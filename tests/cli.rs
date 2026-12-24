@@ -107,6 +107,12 @@ fn backends_agree_on_maps() {
 }
 
 #[test]
+fn backends_agree_when_calls_fail_midway() {
+    let out = agree("tests/programs/leaks.rat", &[], "", None);
+    has(&out, "no 2 [\"a\", \"b\", \"c\"]");
+}
+
+#[test]
 fn backends_agree_on_effects_and_rollback() {
     let d = Dir::new("effects");
     let out = agree("tests/programs/effects.rat", &[], "l1\nl2", Some(&d));
@@ -135,15 +141,19 @@ fn backends_agree_on_traps() {
         ("range", "print(fill(-1, 0))"),
         ("key", "let m = {\"a\": 1}\nprint(m[\"b\"])"),
         ("pre", "print(positive(0))"),
+        ("depth", "print(down(0))"),
     ];
     for (i, (kind, body)) in bodies.iter().enumerate() {
         let f = format!("{}.rat", i);
-        d.write(&f, &format!("fn positive(n: int) -> int\n  pre n > 0\n{{ return n }}\nfn main() uses io {{\nprint(\"before\")\n{}\n}}\n", body));
+        d.write(&f, &format!("fn positive(n: int) -> int\n  pre n > 0\n{{ return n }}\nfn down(n: int) -> int {{ return down(n + 1) + 1 }}\nfn main() uses io {{\nprint(\"before\")\n{}\n}}\n", body));
         let (c, out, err) = d.go(&["run", &f], "");
         let (nc, nout, nerr) = d.go(&["run", "--native", &f], "");
         assert_eq!((c, nc, out.as_str()), (4, 4, nout.as_str()), "{}\n{}\n{}", body, err, nerr);
         has(&err, &format!("\"trap\":\"{}\"", kind));
         has(&nerr, &format!("\"trap\":\"{}\"", kind));
+        if *kind == "depth" {
+            continue;
+        }
         // The same place, too (a broken `pre` is reported at the call or at the function).
         if *kind != "pre" {
             let at = |s: &str| s.split("\"at\":\"").nth(1).unwrap().split('"').next().unwrap().to_string();

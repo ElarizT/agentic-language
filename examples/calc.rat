@@ -1,0 +1,152 @@
+// Arithmetic calculator: tokenize, parse into an Expr tree, then evaluate the tree.
+
+enum Tok { TNum(int), TOp(str) }       // TOp holds + - * / ( )
+enum Expr { ELit(int), ENeg(Expr), EBin(str, Expr, Expr) }
+
+fn tokenize(s: str) -> [Tok] fails
+  ex tokenize("99999999999999999999") fails
+{
+  var toks: [Tok] = []
+  var i = 0
+  while i < len(s) {
+    let c = slice(s, i, i + 1)
+    if c == " " {
+      i += 1
+    } else if c >= "0" && c <= "9" {
+      let start = i
+      while i < len(s) && slice(s, i, i + 1) >= "0" && slice(s, i, i + 1) <= "9" {
+        i += 1
+      }
+      match parse_int(slice(s, start, i)) {
+        some(n) => push(mut toks, TNum(n))
+        none => { fail "number too large" }
+      }
+    } else if c == "+" || c == "-" || c == "*" || c == "/" || c == "(" || c == ")" {
+      push(mut toks, TOp(c))
+      i += 1
+    } else {
+      fail f"bad character '{c}'"
+    }
+  }
+  return toks
+}
+
+// Operator or parenthesis at pos, or "" if there is none.
+fn op_at(toks: [Tok], pos: int) -> str
+  pre pos >= 0
+{
+  if pos >= len(toks) { return "" }
+  match toks[pos] {
+    TOp(o) => { return o }
+    _ => { return "" }
+  }
+}
+
+fn parse_atom(toks: [Tok], mut pos: int) -> Expr fails
+  pre pos >= 0
+{
+  if pos >= len(toks) { fail "unexpected end of input" }
+  match toks[pos] {
+    TNum(n) => {
+      pos += 1
+      return ELit(n)
+    }
+    _ => {}
+  }
+  if op_at(toks, pos) == "(" {
+    pos += 1
+    let e = parse_expr(toks, mut pos)?
+    if op_at(toks, pos) != ")" { fail "missing )" }
+    pos += 1
+    return e
+  }
+  fail "unexpected token"
+}
+
+fn parse_unary(toks: [Tok], mut pos: int) -> Expr fails
+  pre pos >= 0
+{
+  if op_at(toks, pos) == "-" {
+    pos += 1
+    let e = parse_unary(toks, mut pos)?
+    return ENeg(e)
+  }
+  return parse_atom(toks, mut pos)?
+}
+
+fn parse_term(toks: [Tok], mut pos: int) -> Expr fails
+  pre pos >= 0
+{
+  var left = parse_unary(toks, mut pos)?
+  var op = op_at(toks, pos)
+  while op == "*" || op == "/" {
+    pos += 1
+    let right = parse_unary(toks, mut pos)?
+    left = EBin(op, left, right)
+    op = op_at(toks, pos)
+  }
+  return left
+}
+
+fn parse_expr(toks: [Tok], mut pos: int) -> Expr fails
+  pre pos >= 0
+{
+  var left = parse_term(toks, mut pos)?
+  var op = op_at(toks, pos)
+  while op == "+" || op == "-" {
+    pos += 1
+    let right = parse_term(toks, mut pos)?
+    left = EBin(op, left, right)
+    op = op_at(toks, pos)
+  }
+  return left
+}
+
+fn parse(toks: [Tok]) -> Expr fails {
+  var pos = 0
+  let e = parse_expr(toks, mut pos)?
+  if pos < len(toks) { fail "unexpected token" }
+  return e
+}
+
+fn eval(e: Expr) -> int fails
+  ex { eval(EBin("+", ELit(1), ELit(2)))? == 3 }
+  ex { eval(EBin("-", ELit(1), ELit(2)))? == -1 }
+  ex eval(EBin("/", ELit(1), ELit(0))) fails
+{
+  match e {
+    ELit(n) => return n
+    ENeg(x) => {
+      let v = eval(x)?
+      return 0 - v
+    }
+    EBin(op, a, b) => {
+      let x = eval(a)?
+      let y = eval(b)?
+      if op == "+" { return x + y }
+      if op == "-" { return x - y }
+      if op == "*" { return x * y }
+      if y == 0 { fail "division by zero" }
+      return x / y
+    }
+  }
+}
+
+fn main() uses io {
+  while true {
+    match read_line() {
+      some(line) => {
+        attempt {
+          let toks = tokenize(line)?
+          if len(toks) > 0 {
+            let e = parse(toks)?
+            print(eval(e)?)
+          }
+        } else err {
+          print(f"error: {err}")
+        }
+      }
+      none => { break }
+    }
+  }
+}

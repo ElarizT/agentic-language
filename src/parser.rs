@@ -1235,7 +1235,7 @@ impl<'a> Parser<'a> {
                         while !self.eat("}") {
                             let p = self.pats()?;
                             self.expect("=>", "after the pattern")?;
-                            let v = if self.is("{") && !matches!(self.peek_at(1), Tok::P("}")) && !matches!(self.peek_at(2), Tok::P(":")) {
+                            let v = if self.is("{") && !self.map_ahead() {
                                 self.branch()?
                             } else {
                                 self.expr()?
@@ -1328,6 +1328,24 @@ impl<'a> Parser<'a> {
                 self.err(format!("expected an expression, found {}", got))
             }
         }
+    }
+
+    /// Does the `{` here open a map literal rather than a branch?
+    fn map_ahead(&self) -> bool {
+        let mut depth = 0;
+        for t in &self.toks[self.pos..] {
+            match &t.t {
+                Tok::P("(" | "[" | "{") => depth += 1,
+                Tok::P(")" | "]") => depth -= 1,
+                Tok::P("}") if depth > 1 => depth -= 1,
+                Tok::P("}") => return self.peek_at(1) == &Tok::P("}"),
+                Tok::P(":") if depth == 1 => return true,
+                Tok::P("," | ";") if depth == 1 => return false,
+                Tok::Eof => return false,
+                _ => {}
+            }
+        }
+        false
     }
 
     /// `{ expr }` — one arm of an `if` or `match` used as a value.

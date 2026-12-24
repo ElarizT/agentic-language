@@ -790,17 +790,28 @@ FN bool r_run_cmd(A_S argv, S in, int64_t *code, S *out, S *err, S *why) {
 #endif
 
 static void *r_main(void *);
-FN void r_overflowed(int sig) {
-  (void)sig;
-  static const char m[] = "{\"trap\":\"depth\",\"msg\":\"recursion used up the stack\"}\n";
-  if (write(2, m, sizeof m - 1)) {}
-  _exit(4);
+static char *r_stack_low; // bottom of the program's stack
+FN void r_segv(int sig, siginfo_t *i, void *u) {
+  (void)sig; (void)u;
+  static const char deep[] = "{\"trap\":\"depth\",\"msg\":\"recursion used up the stack\"}\n";
+  static const char bug[] = "{\"error\":\"internal\",\"msg\":\"native code crashed; this is a bug in ratchet, not in the program. `ratchet run` without --native does not use it\"}\n";
+  char *p = i->si_addr;
+  bool d = p > r_stack_low - (1 << 20) && p < r_stack_low + (1 << 20);
+  // Overflow happens in generated code, practically never inside stdio itself.
+  if (d) fflush(stdout);
+  if (write(2, d ? deep : bug, d ? sizeof deep - 1 : sizeof bug - 1)) {}
+  _exit(d ? 4 : 70);
 }
 FN void *r_thread(void *a) {
 #ifndef R_PLAIN_ALLOC // ASan installs its own
   stack_t ss = {.ss_sp = malloc(1 << 16), .ss_size = 1 << 16};
   sigaltstack(&ss, NULL);
-  struct sigaction sa = {.sa_handler = r_overflowed, .sa_flags = SA_ONSTACK};
+  pthread_attr_t at;
+  size_t size;
+  void *low = NULL;
+  if (!pthread_getattr_np(pthread_self(), &at)) pthread_attr_getstack(&at, &low, &size);
+  r_stack_low = low;
+  struct sigaction sa = {.sa_sigaction = r_segv, .sa_flags = SA_ONSTACK | SA_SIGINFO};
   sigaction(SIGSEGV, &sa, NULL);
 #endif
   return r_main(a);

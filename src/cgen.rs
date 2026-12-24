@@ -388,6 +388,8 @@ impl<'p> Types<'p> {
 enum Kind {
     Block,
     Loop,
+    /// A C `switch`, which would swallow a plain `break`.
+    Switch,
     /// Label number, and whether the body has effects to commit.
     Attempt(usize, bool),
 }
@@ -409,7 +411,11 @@ struct Gen<'p> {
     names: HashMap<usize, String>,
     scopes: Vec<Scope>,
     tmps: Vec<(String, Ty)>,
+    /// Temporaries of enclosing expressions while one branch of them is generated.
+    outer: Vec<Vec<(String, Ty)>>,
     n: usize,
+    /// Label after each enclosing loop, and whether a `break` needs it.
+    loops: Vec<(usize, bool)>,
     /// Arrays whose buffer is known not to move during the current loop.
     pins: HashMap<usize, (String, String)>,
 }
@@ -671,7 +677,8 @@ impl<'p> Gen<'p> {
 
     /// Fail with an owned message: to the nearest attempt, or out of the function.
     fn fail(&mut self, msg: &str) {
-        for (n, t) in self.tmps.clone().iter().rev().filter(|t| t.0 != msg) {
+        let all: Vec<(String, Ty)> = self.outer.iter().flatten().chain(&self.tmps).cloned().collect();
+        for (n, t) in all.iter().rev().filter(|t| t.0 != msg) {
             w!(self, "{}({});", self.t.rel(t), n);
         }
         for i in (0..self.scopes.len()).rev() {
@@ -698,6 +705,17 @@ impl<'p> Gen<'p> {
         }
         let falls = !crate::check::diverges(b);
         self.pop_scope(falls);
+    }
+
+    /// The body of a loop. Returns the label to put after it.
+    fn loop_body(&mut self, b: &'p [HStmt]) -> String {
+        self.n += 1;
+        self.loops.push((self.n, false));
+        self.block(b, Kind::Loop);
+        match self.loops.pop() {
+            Some((k, true)) => format!("brk{}:;", k),
+            _ => String::new(),
+        }
     }
 
     fn cond(&mut self, e: &'p HExpr) -> String {
@@ -751,10 +769,13 @@ impl<'p> Gen<'p> {
                     let k = self.settle_owned(k, &kt);
                     let m = self.place(p, p.path.len() - 1);
                     let mt = self.t.n(&Ty::Map(kt, std::rc::Rc::new(ty)));
+                    self.hand_over(&k);
+                    self.hand_over(&v);
                     w!(self, "put_{}(&{}, {}, {});", mt, m, k, v);
                 } else if self.t.rc(&ty) {
                     let v = self.settle_owned(v, &ty);
                     let q = self.place(p, p.path.len());
+                    self.hand_over(&v);
                     // Release the old value last: it may keep others alive until now.
                     let old = self.tmp();
                     w!(self, "{} {} = {}; {} = {}; {}({});", self.t.c(&ty), old, q, q, v, self.t.rel(&ty), old);
@@ -842,8 +863,8 @@ impl<'p> Gen<'p> {
                 } else {
                     w!(self, "for (;;) {{\n{}if (!({})) break;", pre, v);
                 }
-                self.block(b, Kind::Loop);
-                w!(self, "}} }}");
+                let l = self.loop_body(b);
+                w!(self, "}} {} }}", l);
                 self.pins = saved;
             }
             HS::ForRange(slot, l, h, b, _) => {
@@ -860,9 +881,9 @@ impl<'p> Gen<'p> {
                 self.push_scope(Kind::Block);
                 let n = self.name(*slot);
                 w!(self, "for (int64_t {n} = {l}, {end} = {h}; {n} < {end}; {n}++) {{");
-                self.block(b, Kind::Loop);
+                let l = self.loop_body(b);
                 self.pop_scope(false);
-                w!(self, "}} }}");
+                w!(self, "}} {} }}", l);
                 self.pins = saved;
             }
             HS::ForArr(slot, e, b, _) => {
@@ -878,9 +899,9 @@ impl<'p> Gen<'p> {
                 self.push_scope(Kind::Block);
                 let n = self.name(*slot);
                 w!(self, "{} {} = {}->d[{}];", self.t.c(&et), n, a, i);
-                self.block(b, Kind::Loop);
+                let l = self.loop_body(b);
                 self.pop_scope(false);
-                w!(self, "}}");
+                w!(self, "}} {}", l);
                 self.pins = saved;
                 self.pop_scope(true);
                 w!(self, "}}");
@@ -895,9 +916,9 @@ impl<'p> Gen<'p> {
                 self.push_scope(Kind::Block);
                 let (kn, vn) = (self.name(*ks), self.name(*vs));
                 w!(self, "{} {} = {}->e[{}].k; {} {} = {}->e[{}].v;", self.t.c(&kt), kn, a, i, self.t.c(&vt), vn, a, i);
-                self.block(b, Kind::Loop);
+                let l = self.loop_body(b);
                 self.pop_scope(false);
-                w!(self, "}}");
+                w!(self, "}} {}", l);
                 self.pop_scope(true);
                 w!(self, "}}");
             }
@@ -958,7 +979,16 @@ impl<'p> Gen<'p> {
             HS::Break | HS::Continue => {
                 let to = self.scopes.iter().rposition(|s| matches!(s.kind, Kind::Loop)).unwrap();
                 self.leave(to, None, None);
-                w!(self, "{};", if matches!(s.k, HS::Break) { "break" } else { "continue" });
+                if matches!(s.k, HS::Continue) {
+                    w!(self, "continue;");
+                } else if self.scopes[to..].iter().any(|s| matches!(s.kind, Kind::Switch)) {
+                    let l = self.loops.last_mut().unwrap();
+                    l.1 = true;
+                    let k = l.0;
+                    w!(self, "goto brk{};", k);
+                } else {
+                    w!(self, "break;");
+                }
             }
             HS::Fail(e) => {
                 let v = self.ex(e);
@@ -1050,19 +1080,21 @@ impl<'p> Gen<'p> {
         true
     }
 
+    /// A named value the statement owns. It stays registered, so that a failure while
+    /// the target is worked out releases it; `hand_over` it just before storing it.
     fn settle_owned(&mut self, v: String, t: &Ty) -> String {
         if !self.t.rc(t) {
             return self.settle(t, v);
         }
-        let moved = self.tmps.iter().any(|x| x.0 == v);
-        let v = self.take(v, t);
-        if moved {
-            v
-        } else {
-            let n = self.tmp();
-            w!(self, "{} {} = {};", self.t.c(t), n, v);
-            n
+        if self.tmps.iter().any(|x| x.0 == v) {
+            return v;
         }
+        let v = self.take(v, t);
+        self.owned(t, v)
+    }
+
+    fn hand_over(&mut self, v: &str) {
+        self.tmps.retain(|x| x.0 != v);
     }
 
     /// A container to iterate: borrowed when the body leaves it alone, shared otherwise.
@@ -1131,7 +1163,7 @@ impl<'p> Gen<'p> {
                     continue;
                 }
                 w!(self, "{{");
-                self.push_scope(Kind::Block);
+                self.push_scope(Kind::Switch);
                 if let [HPat::Variant(t, slots)] = &ps[..] {
                     for (j, s) in slots.iter().enumerate() {
                         if let Some(s) = s {
@@ -1141,7 +1173,6 @@ impl<'p> Gen<'p> {
                         }
                     }
                 }
-                // `break` in the source leaves the loop, so arms never sit directly in `switch`.
                 body(self, b);
                 self.pop_scope(false);
                 w!(self, "}} break;");
@@ -1288,6 +1319,7 @@ impl<'p> Gen<'p> {
     /// `if`-like expressions: a ternary when both sides are plain, else a variable.
     fn choose(&mut self, t: &Ty, c: String, a: &mut dyn FnMut(&mut Self) -> String, b: &mut dyn FnMut(&mut Self) -> String) -> String {
         let outer = std::mem::take(&mut self.tmps);
+        self.outer.push(outer);
         let rc = self.t.rc(t);
         let side = |g: &mut Self, f: &mut dyn FnMut(&mut Self) -> String| {
             let (pre, v) = g.aside(|g| f(g));
@@ -1297,7 +1329,7 @@ impl<'p> Gen<'p> {
         };
         let x = side(self, a);
         let y = side(self, b);
-        self.tmps = outer;
+        self.tmps = self.outer.pop().unwrap();
         if !rc && x.0.is_empty() && y.0.is_empty() {
             return format!("({} ? {} : {})", c, x.1, y.1);
         }
@@ -1386,13 +1418,14 @@ impl<'p> Gen<'p> {
                 let n = self.tmp();
                 w!(self, "{} {};", self.t.c(&e.ty), n);
                 let outer = std::mem::take(&mut self.tmps);
+                self.outer.push(outer);
                 self.arms(&v, &x.ty, arms, |g, b| {
                     let r = g.ex(b);
                     let r = g.take(r, &b.ty);
                     w!(g, "{} = {};", n, r);
                     g.end_stmt();
                 });
-                self.tmps = outer;
+                self.tmps = self.outer.pop().unwrap();
                 if self.t.rc(&e.ty) {
                     self.tmps.push((n.clone(), e.ty.clone()));
                 }
@@ -1557,6 +1590,9 @@ impl<'p> Gen<'p> {
             let t = p.ty().clone();
             let n = self.t.n(&t);
             let q = self.place(p, p.path.len());
+            if let (Push | Insert, Some(v)) = (b, vs.last()) {
+                self.hand_over(v);
+            }
             let et = match &t {
                 Ty::Arr(e) => (**e).clone(),
                 _ => Ty::Unit,
@@ -1873,7 +1909,9 @@ pub fn generate(l: &Loaded, main: usize) -> Result<String, String> {
         names: HashMap::new(),
         scopes: vec![],
         tmps: vec![],
+        outer: vec![],
         n: 0,
+        loops: vec![],
         pins: HashMap::new(),
     };
     let int_opt = Ty::Opt(std::rc::Rc::new(Ty::Int));

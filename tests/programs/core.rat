@@ -248,6 +248,21 @@ fn main() uses io {
   print(deep)
   match "b" { "a" => print("A"), "b" | "c" => print("BC"), _ => print("?") }
   match 3 { 1 | 2 => print("low"), 3 => print("three"), _ => print("hi") }
+  // `break` and `continue` inside `match` belong to the loop around it.
+  for c in [Red, Green, Blue] {
+    match c {
+      Red => { continue }
+      Green => {
+        for d in [Blue, Red] { match d { Blue => { break }, _ => print("not reached") } }
+        print("green")
+      }
+      Blue => break
+    }
+    print("after green")
+  }
+  while true { match Num(1) { Num(_) => { let held = "x" + "y"
+      if len(held) == 2 { break } }, _ => {} } }
+  for kk, vv in {"a": Red, "b": Blue} { match vv { Red => break, _ => print(kk) } }
   var i = 0
   while true {
     i += 1
