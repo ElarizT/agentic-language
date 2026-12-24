@@ -100,7 +100,7 @@ Claims are tested, not proved, so I measured how often a false one gets through.
 | 240 planted bugs | |
 |---|---|
 | Refused | **230** |
-| Accepted | **10**: five need JSON nested past the depth limit, four sit on the edges of the surrogate-pair code, one is in the closing of an object |
+| Accepted | **10**: five need JSON nested past the depth limit, four sit on the edges of the surrogate-pair code, one skips a byte after an object's colon, which only shows when no space follows it |
 
 Of 81 edits that cannot change behaviour (`tests/mutants.py --honest`), all 81 were accepted. Expect worse results on functions that need long structured text and have no `ex` to start from; before the JSON library had an example for surrogate pairs, those edits were refused as untested.
 
