@@ -41,6 +41,8 @@ pub struct Checker<'a> {
     loops: u32,
     olds: Vec<Option<usize>>,
     spec: Spec,
+    /// Values passed to `mut` parameters by the example being lowered.
+    ex_lets: Vec<HStmt>,
     line_cache: Vec<Vec<u32>>,
 }
 
@@ -77,25 +79,31 @@ pub fn check(src: &Sources, items: &[(Item, u32)]) -> (Prog, Vec<Diag>) {
         loops: 0,
         olds: vec![],
         spec: Spec::Body,
+        ex_lets: vec![],
         line_cache,
     };
     c.run(items);
     (c.p, c.diags)
 }
 
+/// Insertions, deletions, substitutions and swaps of neighbours.
 fn edit_distance(a: &str, b: &str) -> usize {
-    let b: Vec<char> = b.chars().collect();
-    let mut row: Vec<usize> = (0..=b.len()).collect();
-    for (i, ca) in a.chars().enumerate() {
-        let mut prev = row[0];
-        row[0] = i + 1;
-        for j in 0..b.len() {
-            let cur = row[j + 1];
-            row[j + 1] = (prev + (ca != b[j]) as usize).min(cur + 1).min(row[j] + 1);
-            prev = cur;
+    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+    let mut d = vec![vec![0; b.len() + 1]; a.len() + 1];
+    for i in 0..=a.len() {
+        for j in 0..=b.len() {
+            if i == 0 || j == 0 {
+                d[i][j] = i + j;
+                continue;
+            }
+            let c = (a[i - 1] != b[j - 1]) as usize;
+            d[i][j] = (d[i - 1][j - 1] + c).min(d[i - 1][j] + 1).min(d[i][j - 1] + 1);
+            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                d[i][j] = d[i][j].min(d[i - 2][j - 2] + 1);
+            }
         }
     }
-    row[b.len()]
+    d[a.len()][b.len()]
 }
 
 fn closest<'s>(n: &str, pool: impl Iterator<Item = &'s str>) -> Option<&'s str> {
@@ -378,8 +386,9 @@ impl<'a> Checker<'a> {
         let mut exs = vec![];
         for x in &f.ex {
             self.scopes = vec![HashMap::new()];
-            let setup = self.block_in(&x.setup);
+            let mut setup = self.block_in(&x.setup);
             let cond = if x.fails { self.expr(&x.cond, None) } else { self.want(&x.cond, &Ty::Bool) };
+            setup.append(&mut self.ex_lets);
             let t = self.src.text(x.span).trim_start_matches("ex").split_whitespace().collect::<Vec<_>>().join(" ");
             exs.push(HEx { setup, cond, fails: x.fails, text: t.into(), line: self.line(x.span) });
         }
@@ -1333,24 +1342,38 @@ impl<'a> Checker<'a> {
         }
         if n == "old" {
             if self.spec != Spec::Post {
-                self.e("E110", e.span, "`old(param)` exists only in `post`");
+                self.e("E110", e.span, "`old(...)` exists only in `post`");
                 return bad();
             }
-            if let [Arg { e: Expr { k: ExprKind::Var(v), .. }, .. }] = &args[..] {
-                if let Some(k) = self.sigs[self.cur].params.iter().position(|p| p.0 == *v) {
-                    let t = self.sigs[self.cur].params[k].1.clone();
-                    let s = match self.olds[k] {
+            if let [Arg { e: inner, .. }] = &args[..] {
+                // Evaluate the expression with `mut` parameters standing for their entry values.
+                let mut names = vec![];
+                vars(inner, false, &mut names);
+                let mut scope = HashMap::new();
+                for (k, p) in self.sigs[self.cur].params.clone().into_iter().enumerate() {
+                    if !p.2 || !names.iter().any(|n| n.0 == p.0) {
+                        continue;
+                    }
+                    let slot = match self.olds[k] {
                         Some(s) => s,
                         None => {
-                            let s = self.slot(&format!("old({})", v), t.clone());
+                            let s = self.slot(&format!("old({})", p.0), p.1.clone());
                             self.olds[k] = Some(s);
                             s
                         }
                     };
-                    return mk(HK::Local(s), t);
+                    scope.insert(p.0, Local { slot, mutable: false, kw: None, is_param: false });
                 }
+                if let Some(r) = names.iter().find(|n| n.0 == "result") {
+                    self.e("E115", r.2, "`result` has no old value");
+                    return bad();
+                }
+                self.scopes.push(scope);
+                let h = self.expr(inner, exp);
+                self.scopes.pop();
+                return h;
             }
-            self.e("E115", e.span, "old(p) takes the name of a parameter");
+            self.e("E115", e.span, "old(e) takes one expression");
             return bad();
         }
         if let Some(&(en, tag)) = self.variants.get(n) {
@@ -1440,6 +1463,14 @@ impl<'a> Checker<'a> {
 
     fn arg(&mut self, a: &Arg, t: &Ty, m: bool, pn: &str) -> Option<HArg> {
         if m {
+            // Examples may pass a plain value and ignore what becomes of it.
+            if self.spec == Spec::Ex && !matches!(a.e.k, ExprKind::Var(_) | ExprKind::Index(..) | ExprKind::Field(..)) {
+                let h = self.want(&a.e, t);
+                let line = h.line;
+                let slot = self.slot("_", t.clone());
+                self.ex_lets.push(HStmt { k: HS::Let(slot, h), line });
+                return Some(HArg::Mut(HPlace { root: slot, root_ty: t.clone(), path: vec![], line }));
+            }
             if !a.mutable {
                 self.diag(Diag::new("E121", a.e.span, format!("`{}` is modified by the call; write `mut`", pn)).fix(a.e.span.start(), "mut "));
             }

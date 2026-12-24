@@ -1,0 +1,373 @@
+//! End-to-end tests: every test drives the real binary the way an agent would.
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
+
+struct Dir(PathBuf);
+
+impl Dir {
+    fn new(name: &str) -> Dir {
+        let d = std::env::temp_dir().join(format!("ratchet-test-{}-{}", std::process::id(), name));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        Dir(d)
+    }
+    fn write(&self, f: &str, s: &str) {
+        fs::write(self.0.join(f), s).unwrap();
+    }
+    fn read(&self, f: &str) -> String {
+        fs::read_to_string(self.0.join(f)).unwrap()
+    }
+    fn go(&self, args: &[&str], stdin: &str) -> (i32, String, String) {
+        text(ratchet(&self.0, args, stdin))
+    }
+    fn hash(&self, f: &str, name: &str) -> String {
+        let (_, out, _) = self.go(&["ctx", f, name], "");
+        out.lines().next().unwrap().rsplit(' ').next().unwrap().to_string()
+    }
+    /// Apply one claim; returns (exit code, reply).
+    fn claim(&self, claim: &str, name: &str, body: &str) -> (i32, String) {
+        let h = if claim == "new" { String::new() } else { self.hash("m.rat", name) };
+        let (c, out, _) = self.go(&["patch", "m.rat"], &format!("@{} {} {}\n{}", claim, name, h, body));
+        (c, out)
+    }
+}
+
+impl Drop for Dir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn ratchet(dir: &Path, args: &[&str], stdin: &str) -> Output {
+    let mut c = Command::new(env!("CARGO_BIN_EXE_ratchet"))
+        .args(args)
+        .current_dir(dir)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let _ = c.stdin.take().unwrap().write_all(stdin.as_bytes());
+    c.wait_with_output().unwrap()
+}
+
+fn text(o: Output) -> (i32, String, String) {
+    let s = |b: Vec<u8>| String::from_utf8_lossy(&b).into_owned();
+    (o.status.code().unwrap_or(-1), s(o.stdout), s(o.stderr))
+}
+
+fn root() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn has(out: &str, what: &str) {
+    assert!(out.contains(what), "expected {:?} in:\n{}", what, out);
+}
+
+/// Interpreter and native code must print the same and exit the same.
+fn agree(file: &str, args: &[&str], stdin: &str, scratch: Option<&Dir>) -> String {
+    let mut seen = vec![];
+    for native in [false, true] {
+        let mut a = vec!["run", file];
+        if native {
+            a.push("--native");
+        }
+        let data;
+        if let Some(d) = scratch {
+            let s = d.0.join("data");
+            let _ = fs::remove_dir_all(&s);
+            fs::create_dir(&s).unwrap();
+            data = s.to_str().unwrap().to_string();
+            a.extend(["--", &data]);
+        } else {
+            a.push("--");
+            a.extend(args);
+        }
+        let (c, out, err) = text(ratchet(root(), &a, stdin));
+        assert!(!err.contains("C compiler"), "{}", err);
+        seen.push((c, out, err));
+    }
+    assert_eq!(seen[0], seen[1], "{}: interpreter (left) and native (right) disagree", file);
+    seen.pop().unwrap().1
+}
+
+#[test]
+fn backends_agree_on_core() {
+    let out = agree("tests/programs/core.rat", &[], "", None);
+    has(&out, "failed(too big: 3) r=0 log=[]");
+    has(&out, "[[0, 2, 4, 6], [0, 1, -5, 3], [0, 0, 0, 0]]");
+}
+
+#[test]
+fn backends_agree_on_maps() {
+    let out = agree("tests/programs/maps.rat", &[], "", None);
+    has(&out, "{\"x\": {3: [\"p!\", \"q\"]}}");
+}
+
+#[test]
+fn backends_agree_on_effects_and_rollback() {
+    let d = Dir::new("effects");
+    let out = agree("tests/programs/effects.rat", &[], "l1\nl2", Some(&d));
+    has(&out, "undone: changed my mind\n");
+    has(&out, "/a: A\n");
+    has(&out, "line l2\n");
+}
+
+#[test]
+fn backends_agree_on_traps() {
+    let d = Dir::new("traps");
+    let bodies = [
+        ("index", "let xs = [1, 2]\nprint(xs[2])"),
+        ("index", "var xs = [1, 2]\nxs[-1] = 1"),
+        ("overflow", "print(9223372036854775807 + len([1]))"),
+        ("overflow", "print(4611686018427387904 * 2)"),
+        ("overflow", "print(to_int(1e19))"),
+        ("overflow", "print(abs(-9223372036854775807 - 1))"),
+        ("div_zero", "print(1 / len(\"\"))"),
+        ("div_zero", "print(1 % len(\"\"))"),
+        ("assert", "assert 1 + 1 == 3"),
+        ("unwrap", "let o: int? = none\nprint(unwrap(o))"),
+        ("range", "print(slice(\"abc\", 2, 1))"),
+        ("range", "print(1 << 64)"),
+        ("range", "print(chr(256))"),
+        ("range", "print(fill(-1, 0))"),
+        ("key", "let m = {\"a\": 1}\nprint(m[\"b\"])"),
+        ("pre", "print(positive(0))"),
+    ];
+    for (i, (kind, body)) in bodies.iter().enumerate() {
+        let f = format!("{}.rat", i);
+        d.write(&f, &format!("fn positive(n: int) -> int\n  pre n > 0\n{{ return n }}\nfn main() uses io {{\nprint(\"before\")\n{}\n}}\n", body));
+        let (c, out, err) = d.go(&["run", &f], "");
+        let (nc, nout, nerr) = d.go(&["run", "--native", &f], "");
+        assert_eq!((c, nc, out.as_str()), (4, 4, nout.as_str()), "{}\n{}\n{}", body, err, nerr);
+        has(&err, &format!("\"trap\":\"{}\"", kind));
+        has(&nerr, &format!("\"trap\":\"{}\"", kind));
+        // The same place, too (a broken `pre` is reported at the call or at the function).
+        if *kind != "pre" {
+            let at = |s: &str| s.split("\"at\":\"").nth(1).unwrap().split('"').next().unwrap().to_string();
+            assert_eq!(at(&err), at(&nerr), "{}", body);
+        }
+    }
+}
+
+#[test]
+fn the_spec_example_works() {
+    let d = Dir::new("spec");
+    let (c, spec, _) = d.go(&["spec"], "");
+    assert_eq!(c, 0);
+    let code = spec.split("```ratchet\n").nth(1).unwrap().split("```").next().unwrap();
+    d.write("s.rat", code);
+    let (c, out, _) = d.go(&["check", "s.rat"], "");
+    assert_eq!(c, 0, "{}", out);
+    for native in [&["run", "s.rat"][..], &["run", "--native", "s.rat"]] {
+        let _ = fs::remove_file(d.0.join("stock.txt"));
+        let (c, out, err) = d.go(native, "");
+        assert_eq!((c, out.as_str()), (0, ""), "{}", err);
+        assert_eq!(d.read("stock.txt"), "2 items, first nut\n");
+    }
+    // The spec has to stay small enough to live in a context window.
+    assert!(spec.len() < 9000, "the spec grew to {} bytes", spec.len());
+}
+
+#[test]
+fn std_passes_its_own_check() {
+    let (c, out, _) = text(ratchet(root(), &["check", "std/json.rat"], ""));
+    assert_eq!(c, 0, "{}", out);
+}
+
+const DEDUP: &str = "fn dedup(xs: [int]) -> [int]
+  post len(result) <= len(xs)
+  ex dedup([1, 1, 2]) == [1, 2]
+{
+  var out: [int] = []
+  for x in xs {
+    if !contains(out, x) { push(mut out, x) }
+  }
+  return out
+}
+";
+const FAST: &str = "fn dedup(xs: [int]) -> [int]
+  post len(result) <= len(xs)
+  ex dedup([1, 1, 2]) == [1, 2]
+{
+  var out: [int] = []
+  var seen: {int: bool} = {}
+  for x in xs {
+    if !contains(seen, x) {
+      seen[x] = true
+      push(mut out, x)
+    }
+  }
+  return out
+}
+";
+const MEAN: &str = "fn mean(xs: [int]) -> int
+  ex mean([1, 2, 3]) == 2
+{
+  var t = 0
+  for x in xs { t += x }
+  return t / len(xs)
+}
+";
+
+fn module(name: &str) -> Dir {
+    let d = Dir::new(name);
+    d.write("m.rat", &format!("{}\n{}\nfn report(xs: [int]) -> str\n  pre len(xs) > 0\n{{ return f\"{{mean(dedup(xs))}}\" }}\n", DEDUP, MEAN));
+    d
+}
+
+#[test]
+fn true_claims_are_applied() {
+    let d = module("true");
+    let (c, out) = d.claim("faster", "dedup", FAST);
+    assert_eq!(c, 0, "{}", out);
+    has(&d.read("m.rat"), "seen[x] = true");
+    // A quadratic version is a correct refactor of the linear one.
+    let (c, out) = d.claim("same", "dedup", DEDUP);
+    assert_eq!(c, 0, "{}", out);
+    let total = MEAN.replace("  ex mean([1, 2, 3]) == 2\n{", "  ex mean([1, 2, 3]) == 2\n  ex mean([]) == 0\n{\n  if len(xs) == 0 { return 0 }");
+    let (c, out) = d.claim("extend", "mean", &total);
+    assert_eq!(c, 0, "{}", out);
+    let round = total.replace("return t / len(xs)", "return (t + len(xs) / 2) / len(xs)").replace("{\n  if", "  ex mean([1, 2]) == 2\n{\n  if");
+    let (c, out) = d.claim("fix", "mean", &round);
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"callers_changed\"");
+    has(&out, "report(");
+    let (c, out) = d.claim("delete", "report", "");
+    assert_eq!(c, 0, "{}", out);
+    assert!(!d.read("m.rat").contains("report"));
+}
+
+#[test]
+fn false_claims_are_rejected_and_change_nothing() {
+    let d = module("false");
+    let before = d.read("m.rat");
+    let sorts = DEDUP.replace("var out: [int] = []", "var out: [int] = []\n  var ys = xs\n  sort(mut ys)").replace("for x in xs", "for x in ys");
+    let magic = FAST.replace("!contains(seen, x)", "!contains(seen, x) || x == 7919");
+    let empty = MEAN.replace("return t / len(xs)", "return if len(xs) == 0 { 0 } else { t / len(xs) }");
+    let cases = [
+        ("same", "dedup", sorts.as_str(), "\"counterexample\":{\"call\":\"dedup([1, 0])\""),
+        ("same", "dedup", &magic, "dedup([7919, 7919])"),
+        ("faster", "dedup", DEDUP, "not faster"),
+        ("same", "dedup", "fn dedup(xs: [int]) -> [int] {\n  return xs\n}\n", "removed: post len(result) <= len(xs)"),
+        ("same", "mean", &empty, "counterexample"),
+        ("fix", "mean", &empty, "must add an `ex`"),
+        ("same", "mean", &MEAN.replace("{\n  var", "  pre len(xs) > 0\n{\n  var"), "added: pre len(xs) > 0"),
+        ("delete", "mean", "", "unknown function `mean`"),
+        ("new", "mean", MEAN, "mean"),
+    ];
+    for (claim, name, body, why) in cases {
+        let (c, out) = d.claim(claim, name, body);
+        assert!(c == 1 || c == 2, "@{} {} was accepted: {}", claim, name, out);
+        has(&out, "\"applied\":false");
+        has(&out, why);
+        assert_eq!(d.read("m.rat"), before);
+    }
+}
+
+#[test]
+fn stale_and_denied_edits() {
+    let d = module("stale");
+    let (c, out, _) = d.go(&["patch", "m.rat"], &format!("@same dedup 0123456789\n{}", FAST));
+    assert_eq!(c, 1);
+    has(&out, "\"error\":\"stale\"");
+    has(&out, "\"current\":\"fn dedup");
+    let h = d.hash("m.rat", "mean");
+    let (c, out, _) = d.go(&["patch", "m.rat", "--deny", "change"], &format!("@change mean {}\nfn mean(xs: [int]) -> int {{ return 0 }}\n", h));
+    assert_eq!(c, 1);
+    has(&out, "\"error\":\"denied\"");
+}
+
+#[test]
+fn holes_and_sessions_do_not_repeat_effects() {
+    let d = Dir::new("session");
+    let src = |body: &str| {
+        format!("fn fetch(n: int) -> str uses proc fails {{\n  return trim(run_cmd([\"sh\", \"-c\", f\"echo x >> calls; echo d{{n}}\"], \"\")?.out)\n}}\nfn sum(parts: [str]) -> str {{ return {} }}\nfn main() uses proc, io, rand fails {{\n  var ps: [str] = []\n  for i in 0..3 {{ push(mut ps, fetch(i)?) }}\n  print(f\"{{rand_int(0, 1000000000)}} {{sum(ps)}}\")\n}}\n", body)
+    };
+    d.write("s.rat", &src("?sum"));
+    let (c, _, err) = d.go(&["run", "s.rat", "--session", "a"], "");
+    assert_eq!(c, 3, "{}", err);
+    has(&err, "\"type\":\"str\"");
+    has(&err, "d2");
+    assert_eq!(d.read("calls").lines().count(), 3);
+    d.write("s.rat", &src("join(parts, \"+\")"));
+    let (c, first, err) = d.go(&["run", "s.rat", "--session", "a"], "");
+    assert_eq!(c, 0, "{}", err);
+    has(&first, "d0+d1+d2");
+    assert_eq!(d.read("calls").lines().count(), 3, "the commands ran again");
+    let (c, _, _) = d.go(&["run", "s.rat", "--session", "a", "--offline"], "");
+    assert_eq!(c, 0);
+    // A different path cannot silently use the wrong recording.
+    d.write("s.rat", &src("join(parts, \"+\")").replace("0..3", "1..3"));
+    let (c, _, err) = d.go(&["run", "s.rat", "--session", "a", "--offline"], "");
+    assert_eq!(c, 6);
+    has(&err, "diverged");
+}
+
+#[test]
+fn permissions_are_checked_before_running() {
+    let d = Dir::new("allow");
+    d.write("p.rat", "fn main() uses io, fs fails {\n  print(\"started\")\n  write_file(\"x\", \"y\")?\n}\n");
+    let (c, out, err) = d.go(&["run", "p.rat", "--allow", "io"], "");
+    assert_eq!(c, 6);
+    assert!(!out.contains("started\n") && !d.0.join("x").exists());
+    has(&(out + &err), "can use fs");
+}
+
+#[test]
+fn foreign_idioms_are_fixed() {
+    let d = Dir::new("idioms");
+    d.write(
+        "m.rat",
+        "pub fn total(xs: Vec<i64>, m: HashMap<String, i64>) -> i64\n  ex total([1, 2], {\"a\": 3}) == 6\n{\n  let mut t = 0;\n  let mut ys = xs;\n  ys.push(0);\n  for i in range(0, ys.len()) { t += ys[i]; }\n  if m.contains(\"a\") and not (t == 0) { t += m[\"a\"] }\n  t\n}\n",
+    );
+    let (c, out, _) = d.go(&["fix", "m.rat"], "");
+    assert_eq!(c, 0, "{}\n{}", out, d.read("m.rat"));
+    let (c, out, _) = d.go(&["check", "m.rat"], "");
+    assert_eq!(c, 0, "{}", out);
+}
+
+#[test]
+fn guesses_are_never_applied() {
+    let d = Dir::new("guess");
+    let src = "fn f(count: int) -> int {\n  return cuont\n}\n";
+    d.write("m.rat", src);
+    let (_, out, _) = d.go(&["fix", "m.rat"], "");
+    has(&out, "did you mean `count`?");
+    assert_eq!(d.read("m.rat"), src);
+}
+
+#[test]
+fn one_run_reports_every_syntax_error() {
+    let d = Dir::new("syntax");
+    d.write("m.rat", "fn f(a: int) -> int {\n  let x = a ? 1 : 2\n  let y = [z for z in a]\n  return @\n}\n");
+    let (c, out, _) = d.go(&["check", "m.rat"], "");
+    assert_eq!(c, 2);
+    has(&out, "m.rat:2:");
+    has(&out, "m.rat:3:");
+    has(&out, "m.rat:4:");
+}
+
+#[test]
+fn check_finds_what_examples_miss() {
+    let d = Dir::new("bugs");
+    d.write("m.rat", "fn last(xs: [int]) -> int\n  ex last([1, 2]) == 2\n{ return xs[len(xs) - 1] }\n\nfn clamp(x: int, lo: int, hi: int) -> int\n  pre lo <= hi\n  post result >= lo && result <= hi\n{\n  if x < lo { return lo }\n  if x > hi { return x }\n  return x\n}\n\nfn slow(n: int) -> int\n  pre n >= 0 && n < 50\n  cost 20 + 5 * n\n{\n  var t = 0\n  for i in 0..n { for j in 0..n { t += 1 } }\n  return t\n}\n");
+    let (c, out, _) = d.go(&["check", "m.rat"], "");
+    assert_eq!(c, 1);
+    has(&out, "last([])");
+    has(&out, "\"kind\":\"post\"");
+    has(&out, "\"kind\":\"cost\"");
+}
+
+#[test]
+fn contracts_can_use_old_values() {
+    let d = Dir::new("old");
+    d.write("m.rat", "fn add(mut xs: [int], v: int) -> int\n  post result == old(len(xs)) + 1\n  post old(xs) == slice(xs, 0, len(xs) - 1)\n  ex add([1], 2) == 2\n{\n  push(mut xs, v)\n  return len(xs)\n}\n");
+    let (c, out, _) = d.go(&["check", "m.rat"], "");
+    assert_eq!(c, 0, "{}", out);
+    d.write("m.rat", &d.read("m.rat").replace("push(mut xs, v)", "push(mut xs, v)\n  xs[0] = 0"));
+    let (c, out, _) = d.go(&["check", "m.rat"], "");
+    assert_eq!(c, 1, "{}", out);
+}
