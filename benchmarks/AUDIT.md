@@ -51,4 +51,5 @@ The only `fork()` is in `run_cmd`. It flushes output first, the child does nothi
 
 - 11 planted bugs still get through (see the README).
 - The list of programs that run their arguments as code is a list. A program that is not on it is not recognised.
+- `--` is taken to end the options even where it is itself the value of an option, as in `["grep", "-e", "--", x]`. The checker can't know which options take a value.
 - An error message about a file name that is not UTF-8 differs between the interpreter and native code.
