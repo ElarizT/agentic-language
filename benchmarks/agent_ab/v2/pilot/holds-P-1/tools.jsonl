@@ -1,0 +1,33 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "3794eec2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "command.py ledger.py report.py main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q ", "before": "c91c06c2", "after": "c91c06c2", "exit": 5, "patch": ""}
+{"tool": "mypy", "args": "command.py ledger.py report.py main.py ", "before": "c91c06c2", "after": "c91c06c2", "exit": 0, "patch": ""}

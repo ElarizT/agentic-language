@@ -1,0 +1,10 @@
+@change charge cd3c253cae
+fn charge(balance: int) -> int
+  ex charge(25000) == 250
+  ex charge(100) == 100
+  ex charge(-5) == 0
+  ex charge(500000) == 1000
+{
+  let price = if balance >= 500000 { 1000 } else { 250 }
+  return min(price, max(balance, 0))
+}

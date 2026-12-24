@@ -1,0 +1,1 @@
+{"ok":true,"applied":true,"claims":[{"claim":"change","name":"checked","weakened":["added: pre balance > -10000000000000 && balance < 10000000000000"],"cases":2000,"branches":"4/4","changed_cases":"0/2000","holds":true}],"hashes":{"checked":"28c65bef7f"}}

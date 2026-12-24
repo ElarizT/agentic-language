@@ -1,0 +1,1 @@
+{"ok":true,"applied":true,"claims":[{"claim":"change","name":"load","weakened":["added: uses io"],"cases":2000,"branches":"6/6","changed_cases":"914/2000","smallest_change":{"call":"load()","old":"fails \"damaged\"","new":"[]; [\"write_file\",\"data.log\",\"\"]; [\"print\",\"recovered 0\"]"},"holds":true}],"hashes":{"load":"b62688dc45"}}

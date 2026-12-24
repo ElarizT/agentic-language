@@ -1,0 +1,31 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "258289a6", "after": "258289a6", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "258289a6", "after": "258289a6", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "258289a6", "after": "258289a6", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "258289a6", "after": "258289a6", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "--version ", "before": "258289a6", "after": "258289a6", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "cbe9c67f", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I fuzz.py 1 ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I fuzz.py 1 ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I edge.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py log.py state.py change.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I fuzz.py 7 ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ffb7551e", "after": "ffb7551e", "exit": 0, "patch": ""}

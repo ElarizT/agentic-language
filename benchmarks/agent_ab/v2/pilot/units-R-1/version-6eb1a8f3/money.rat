@@ -1,0 +1,48 @@
+// Amounts of money, kept in cents.
+
+fn digits(text: str) -> bool
+  ex digits("0129")
+  ex !digits("")
+  ex !digits("1a")
+{
+  for i in 0..len(text) {
+    let c = byte(text, i)
+    if c < '0' || c > '9' { return false }
+  }
+  return text != ""
+}
+
+// `12`, `-12.5` or `12.50`, with at most 9 digits before the point.
+fn parse(text: str) -> int fails
+  ex parse("12") == 12000
+  ex parse("-12.5") == -12500
+  ex parse("0.07") == 70
+  ex parse("1.255") == 1255
+  ex parse("-0.001") == -1
+  ex parse("1.") fails
+  ex parse("1.2345") fails
+  ex parse("1.x") fails
+{
+  let minus = starts_with(text, "-")
+  let size = if minus { slice(text, 1, len(text)) } else { text }
+  let point = index_of(size, ".") ?? len(size)
+  let whole = slice(size, 0, point)
+  if !digits(whole) || len(whole) > 9 { fail "amount" }
+  var tenths = (parse_int(whole) ?? 0) * 1000
+  if point < len(size) {
+    let rest = slice(size, point + 1, len(size))
+    if !digits(rest) || len(rest) > 3 { fail "amount" }
+    tenths += parse_int(slice(rest + "000", 0, 3)) ?? 0
+  }
+  return if minus { -tenths } else { tenths }
+}
+
+fn show(cents: int) -> str
+  ex show(1205) == "12.05"
+  ex show(-7) == "-0.07"
+{
+  let sign = if cents < 0 { "-" } else { "" }
+  let size = abs(cents)
+  let rest = to_str(100 + size % 100)
+  return f"{sign}{size / 100}.{slice(rest, 1, 3)}"
+}

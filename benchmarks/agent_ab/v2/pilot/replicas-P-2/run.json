@@ -1,0 +1,27 @@
+{
+ "task": "replicas",
+ "arm": "P",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `merge`, `view` and `main` are now linear or near-linear (keys in dicts, one sort per key and one global recent ranking, bisect for `at`, buffered output), so the 200k-edit, 100k-question cases run in under 2 seconds; the existing tests, mypy, and randomized and medium-size comparisons against the original all match.\nThe background timing run `b5kachp67` was stopped. It was an earlier run on `big.txt`, which asks for far more than 1,000,000 output lines and so falls outside the spec. The valid-size inputs were timed separately and finish in under 2 seconds, so I didn't restart it.",
+ "answers": 2,
+ "turns": 12,
+ "seconds": 918.9,
+ "tokens": {
+  "in": 195962,
+  "of which cached": 174053,
+  "out": 17346
+ },
+ "dollars": 0.0148,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 10,
+ "never ended": [
+  "cd /tmp/gen && for f in big big2; do s=$(date +%s.%N); python3 /tmp/ab-run-0gsmpzxe/work/main.py < $f.txt > $f.new; e=$(date +%s.%N); echo \"$f: $(echo \"$e - $s\" | bc) s, $(wc -l < $f.new) lines\"; done; head -3 big.new; tail -2 big.new"
+ ]
+}

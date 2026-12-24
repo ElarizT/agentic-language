@@ -1,0 +1,80 @@
+// The file: the lines of a batch, then `commit N`, where N is the number of these lines.
+use "change.rat"
+use "state.rat"
+
+const FILE: str = "data.log"
+
+// The batches in the text of a file.
+fn read_log(content: str) -> [[Change]] fails
+  ex read_log("set a b\ndel a\ncommit 2\n") == [[Change { key: "a", value: some("b") }, Change { key: "a", value: none }]]
+  ex read_log("set a b\n") fails
+  ex read_log("set a b\ncommit 2\n") fails
+{
+  var lines = split(content, "\n")
+  if (pop(mut lines) ?? "") != "" { fail "damaged" }
+  var out: [[Change]] = []
+  var batch: [Change] = []
+  for line in lines {
+    if starts_with(line, "commit ") {
+      if len(batch) == 0 || line != f"commit {len(batch)}" { fail "damaged" }
+      push(mut out, batch)
+      batch = []
+    } else {
+      attempt { push(mut batch, parse(line)?) } else _ { fail "damaged" }
+    }
+  }
+  if len(batch) > 0 { fail "damaged" }
+  return out
+}
+
+// The batches of the file. An incomplete batch at its end is cut off, and the number of complete
+// batches is printed as `recovered N`.
+fn load() -> [[Change]] uses io, fs fails {
+  if !file_exists(FILE) { return [] }
+  let text = read_file(FILE)?
+  let keep = complete_len(text)?
+  let batches = read_log(slice(text, 0, keep))?
+  if keep < len(text) {
+    write_file(FILE, slice(text, 0, keep))?
+    print(f"recovered {len(batches)}")
+  }
+  return batches
+}
+
+fn write_batch(batch: [Change]) uses fs fails {
+  var out = ""
+  for c in batch { out += text(c) + "\n" }
+  append_file(FILE, out + f"commit {len(batch)}\n")?
+}
+
+// The length of the text up to the end of its last complete batch. Lines are complete with their
+// line end; a complete line that is wrong, or a complete batch that does not apply, fails. What
+// comes after the returned length is the incomplete batch.
+fn complete_len(content: str) -> int fails
+  ex complete_len("") == 0
+  ex complete_len("set a 1\n") == 0
+  ex complete_len("set a 1\ncommit 1\nset b") == 17
+  ex complete_len("set a 1\ncommit 1\nset b 2\ncommit 1") == 17
+  ex complete_len("set a 1\ncommit 2\n") fails
+  ex complete_len("del a\n") fails
+{
+  var lines = split(content, "\n")
+  pop(mut lines)
+  var state: {str: str} = {}
+  var batch: [Change] = []
+  var pos = 0
+  var good = 0
+  for line in lines {
+    pos += len(line) + 1
+    if starts_with(line, "commit ") {
+      if len(batch) == 0 || line != f"commit {len(batch)}" { fail "damaged" }
+      state = apply(state, batch)?
+      batch = []
+      good = pos
+    } else {
+      attempt { push(mut batch, parse(line)?) } else _ { fail "damaged" }
+    }
+  }
+  let rest = apply(state, batch)?
+  return good
+}

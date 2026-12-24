@@ -1,0 +1,18 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "48315bf0", "after": "c43faa1f", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py fields.py order.py store.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c43faa1f", "after": "c43faa1f", "exit": 0, "patch": ""}

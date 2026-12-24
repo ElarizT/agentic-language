@@ -1,0 +1,16 @@
+@new export_book
+fn export_book(book: {str: int}) -> [str]
+  ex export_book({"a": 1005}) == ["a 101", "rest -5"]
+  ex export_book({"a": -5}) == ["a -1", "rest 5"]
+  ex export_book({}) == ["rest 0"]
+{
+  var out: [str] = []
+  var rest = 0
+  for name, units in book {
+    let cents = if units < 0 { -((-units + 5) / 10) } else { (units + 5) / 10 }
+    push(mut out, f"{name} {cents}")
+    rest += units - cents * 10
+  }
+  push(mut out, f"rest {rest}")
+  return out
+}

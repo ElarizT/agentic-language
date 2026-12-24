@@ -1,0 +1,14 @@
+@change load 4d479143bb
+// The batches of the file. An incomplete batch at its end is cut off, and the number of complete
+// batches is printed as `recovered N`.
+fn load() -> [[Change]] uses io, fs fails {
+  if !file_exists(FILE) { return [] }
+  let text = read_file(FILE)?
+  let keep = complete_len(text)?
+  let batches = read_log(slice(text, 0, keep))?
+  if keep < len(text) {
+    write_file(FILE, slice(text, 0, keep))?
+    print(f"recovered {len(batches)}")
+  }
+  return batches
+}

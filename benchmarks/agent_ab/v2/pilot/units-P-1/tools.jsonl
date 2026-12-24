@@ -1,0 +1,26 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5fe9e6ee", "after": "5fe9e6ee", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5fe9e6ee", "after": "5fe9e6ee", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5fe9e6ee", "after": "5fe9e6ee", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5fe9e6ee", "after": "5fe9e6ee", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "4c785b95", "after": "6b5f35ee", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6b5f35ee", "after": "6b5f35ee", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6b5f35ee", "after": "6b5f35ee", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6b5f35ee", "after": "6b5f35ee", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6b5f35ee", "after": "6b5f35ee", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py money.py report.py rules.py store.py ", "before": "c04fc7bc", "after": "c04fc7bc", "exit": 0, "patch": ""}

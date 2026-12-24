@@ -1,0 +1,36 @@
+// Puts the edits of all devices in order.
+use "edit.rat"
+
+// Versions of a key.
+const KEEP: int = 64
+
+// `versions`: the newest first.
+struct History { key: str, versions: [Edit] }
+
+// Add an edit in its place. One that is there already is not added again.
+fn insert_edit(mut history: History, e: Edit)
+  pre len(history.versions) <= KEEP
+{
+  var at = 0
+  while at < len(history.versions) && newer(history.versions[at], e) { at += 1 }
+  if at < len(history.versions) && history.versions[at] == e { return }
+  insert(mut history.versions, at, e)
+  if len(history.versions) > KEEP { let _ = pop(mut history.versions) }
+}
+
+// The history of each key, in the order in which the keys first appear.
+fn merge(edits: [Edit]) -> [History] {
+  var out: [History] = []
+  for e in edits {
+    var found = false
+    for i in 0..len(out) {
+      if out[i].key == e.key {
+        insert_edit(mut out[i], e)
+        found = true
+        break
+      }
+    }
+    if !found { push(mut out, History { key: e.key, versions: [e] }) }
+  }
+  return out
+}

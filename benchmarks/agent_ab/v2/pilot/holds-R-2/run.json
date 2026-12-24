@@ -1,0 +1,25 @@
+{
+ "task": "holds",
+ "arm": "R",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: reservations are implemented (`time`, `hold`, `capture`, `release`, `table`, with holds respected by `transfer` and `close`), the existing tests and a new `tests/holds` test pass, and one judgment call is that `hold` checks the time before the account, so an unknown account with a past UNTIL answers `error: time`.",
+ "answers": 1,
+ "turns": 16,
+ "seconds": 125.3,
+ "tokens": {
+  "in": 451143,
+  "of which cached": 411549,
+  "out": 25902
+ },
+ "dollars": 0.025,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 15,
+ "never ended": []
+}

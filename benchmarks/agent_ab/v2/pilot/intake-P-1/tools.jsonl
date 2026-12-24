@@ -1,0 +1,23 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "daf369b5", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py order.py fields.py store.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py fields.py order.py store.py ", "before": "42ad076c", "after": "42ad076c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q -p no:cacheprovider ", "before": "42ad076c", "after": "42ad076c", "exit": 5, "patch": ""}

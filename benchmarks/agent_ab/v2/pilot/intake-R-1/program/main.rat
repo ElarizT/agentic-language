@@ -1,0 +1,55 @@
+// Reads orders from standard input, stores the good ones and answers each.
+use "fields.rat"
+use "order.rat"
+use "store.rat"
+
+fn main() uses io, fs {
+  var good = 0
+  var bad = 0
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          store(check(fields(line)?)?)?
+          good += 1
+          print("ok")
+        } else e {
+          bad += 1
+          print(f"error: {e}")
+        }
+      }
+    }
+  }
+  print(f"{good} stored, {bad} refused")
+}
+
+fn chars(text: str) -> int
+  ex chars("tea") == 3
+  ex chars("") == 0
+  ex chars("é") == 1
+{
+  var n = 0
+  for i in 0..len(text) {
+    let b = byte(text, i)
+    if b < 128 || b >= 192 { n += 1 }
+  }
+  return n
+}
+
+fn dotted(text: str) -> str fails
+  ex dotted("29.02.2024") == "2024-02-29"
+  ex dotted("01.12.2026") == "2026-12-01"
+  ex dotted("29.02.23") fails
+  ex dotted("1.12.2026") fails
+  ex dotted("01.1.2026") fails
+  ex dotted("01.12.26") fails
+  ex dotted("0a.12.2026") fails
+  ex dotted("1.2") fails
+  ex dotted("1.2.3.4") fails
+{
+  let parts = split(text, ".")
+  if len(parts) != 3 || len(parts[0]) != 2 || len(parts[1]) != 2 || len(parts[2]) != 4 { fail "date" }
+  for p in parts { if !only(p, DIGITS) { fail "date" } }
+  return parts[2] + "-" + parts[1] + "-" + parts[0]
+}

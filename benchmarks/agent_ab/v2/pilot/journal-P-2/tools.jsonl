@@ -1,0 +1,20 @@
+{"tool": "python3", "args": "- ", "before": "44daf495", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "main.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/tmp/mytests/check.py ", "before": "86d77f88", "after": "86d77f88", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "check.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "check.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "check.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "check.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "main.py log.py change.py state.py ", "before": "86d77f88", "after": "86d77f88", "exit": 0, "patch": ""}

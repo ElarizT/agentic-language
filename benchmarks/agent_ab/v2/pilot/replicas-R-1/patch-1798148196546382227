@@ -1,0 +1,62 @@
+@new head_time
+// The time of a history's newest edit, negated: sorting by it puts the newest first.
+fn head_time(h: History) -> int {
+  return -h.versions[0].time
+}
+@new rank
+// The histories whose newest edit is a set, the newest first; at the same time in the order of the keys.
+fn rank(doc: [History]) -> [History] {
+  var heads: [History] = []
+  for h in doc { if len(h.versions) > 0 && !h.versions[0].gone { push(mut heads, h) } }
+  sort_by(mut heads, head_time)
+  return heads
+}
+@change versions d47edeaaae
+// The versions of a key. The document is in the order of the keys, so the key is searched for.
+fn versions(doc: [History], key: str) -> [Edit] {
+  var lo = 0
+  var hi = len(doc)
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    if doc[mid].key == key { return doc[mid].versions }
+    if doc[mid].key < key { lo = mid + 1 } else { hi = mid }
+  }
+  return []
+}
+@change newest 782e2db28b
+// The newest value of a key.
+fn newest(doc: [History], key: str) -> str {
+  let found = versions(doc, key)
+  return if len(found) > 0 { show(found[0]) } else { "none" }
+}
+@change value_at 6eefbbf054
+// The value that a key had at a time.
+fn value_at(doc: [History], key: str, time: int) -> str {
+  let found = versions(doc, key)
+  for e in found { if e.time <= time { return show(e) } }
+  // There may have been older versions than those that are kept.
+  return if len(found) == KEEP { "forgotten" } else { "none" }
+}
+@change recent 05afc5b13f
+// The n keys that changed last, from `ranked`, which is in that order.
+fn recent(ranked: [History], n: int) -> [str] {
+  var out: [str] = []
+  for i in 0..min(n, len(ranked)) {
+    push(mut out, f"{ranked[i].versions[0].time} {ranked[i].key}")
+  }
+  return out
+}
+@change ask 60c7ed831e
+// `get KEY`, `at KEY TIME` or `recent N`.
+fn ask(doc: [History], ranked: [History], line: str) -> [str] fails
+  ex ask([], [], "get k") == ["none"]
+  ex ask([], [], "at k 5") == ["none"]
+  ex ask([], [], "recent 5") == ["."]
+  ex ask([], [], "get") fails
+{
+  let w = split(line, " ")
+  if w[0] == "get" && len(w) == 2 { return [newest(doc, w[1])] }
+  if w[0] == "at" && len(w) == 3 { return [value_at(doc, w[1], number(w[2])?)] }
+  if w[0] == "recent" && len(w) == 2 { return recent(ranked, number(w[1])?) + ["."] }
+  fail "question"
+}

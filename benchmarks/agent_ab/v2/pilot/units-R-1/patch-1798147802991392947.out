@@ -1,0 +1,1 @@
+{"ok":true,"applied":true,"claims":[{"claim":"change","name":"show","weakened":["removed: ex show(1205) == \"12.05\"","removed: ex show(-7) == \"-0.07\""],"cases":2000,"branches":"6/6","changed_cases":"1524/2000","smallest_change":{"call":"show(1)","old":"\"0.01\"","new":"\"0.001\""},"holds":true}],"hashes":{"show":"0a3974744a"}}

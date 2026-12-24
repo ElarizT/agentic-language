@@ -1,0 +1,32 @@
+@change main c12c919b43
+// Reads edits and questions from standard input and prints the answers.
+fn main() uses io {
+  var edits: [Edit] = []
+  var number = 0
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        if line == "---" { break }
+        number += 1
+        var edit: Edit? = none
+        attempt { edit = some(parse(line)?) } else e { print(f"error: line {number}: {e}") }
+        if is_some(edit) { push(mut edits, unwrap(edit)) }
+      }
+    }
+  }
+  let doc = merge(edits)
+  let ranked = rank(doc)
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in ask(doc, ranked, line)? { print(row) }
+        } else e {
+          print(f"error: {e}")
+        }
+      }
+    }
+  }
+}

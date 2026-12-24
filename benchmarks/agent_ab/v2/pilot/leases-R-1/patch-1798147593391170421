@@ -1,0 +1,100 @@
+@change Queue efda655072
+// The jobs, and who works on them. `jobs`: each job is "waiting", "leased", "done" or "dead".
+struct Queue { now: int, jobs: {str: str}, waiting: [str], leases: [Lease], limit: {str: int}, used: {str: int} }
+@change new_queue c65d1c95b2
+fn new_queue() -> Queue {
+  return Queue { now: 0, jobs: {}, waiting: [], leases: [], limit: {}, used: {} }
+}
+@change tick cfa86380b9
+// The clock goes on, and the leases whose time is over end at once.
+fn tick(mut q: Queue, time: int) {
+  q.now = max(q.now, time)
+  expire(mut q)
+}
+@change add df19b3d780
+// `limit`: the most leases the job may get, 0 for no limit.
+fn add(mut q: Queue, job: str, limit: int) -> str fails {
+  if contains(q.jobs, job) { fail "exists" }
+  q.limit[job] = limit
+  q.used[job] = 0
+  back(mut q, job)
+  return "ok"
+}
+@new release
+// The lease on a job has ended without `done`: the job waits again at the end, or is dead when
+// it has no tries left.
+fn release(mut q: Queue, job: str)
+  ex { var q = Queue { now: 0, jobs: {"a": "leased"}, waiting: [], leases: [], limit: {"a": 0}, used: {"a": 5} }; release(mut q, "a"); q.waiting == ["a"] }
+  ex { var q = Queue { now: 0, jobs: {"a": "leased"}, waiting: [], leases: [], limit: {"a": 2}, used: {"a": 2} }; release(mut q, "a"); q.jobs["a"] == "dead" }
+  ex { var q = Queue { now: 0, jobs: {"a": "leased"}, waiting: [], leases: [], limit: {"a": 2}, used: {"a": 1} }; release(mut q, "a"); q.waiting == ["a"] }
+{
+  if (get(q.jobs, job) ?? "") == "leased" {
+    let limit = get(q.limit, job) ?? 0
+    if limit > 0 && (get(q.used, job) ?? 0) >= limit {
+      q.jobs[job] = "dead"
+    } else {
+      back(mut q, job)
+    }
+  }
+}
+@change expire 3dfc147c27
+// End the leases whose time is over, the oldest first.
+fn expire(mut q: Queue)
+  ex { var q = Queue { now: 40, jobs: {"a": "leased"}, waiting: [], leases: [Lease { worker: "w", job: "a", until: 40, open: true }], limit: {"a": 0}, used: {"a": 1} }; expire(mut q); q.waiting == ["a"] }
+  ex { var q = Queue { now: 40, jobs: {"a": "leased"}, waiting: [], leases: [Lease { worker: "w", job: "a", until: 40, open: true }], limit: {"a": 1}, used: {"a": 1} }; expire(mut q); q.jobs["a"] == "dead" }
+{
+  var over: [Lease] = []
+  for i in 0..len(q.leases) {
+    if q.leases[i].open && q.leases[i].until <= q.now {
+      push(mut over, q.leases[i])
+      q.leases[i].open = false
+    }
+  }
+  sort_by(mut over, ends)
+  for lease in over {
+    release(mut q, lease.job)
+  }
+}
+@change take 917f03bdcf
+fn take(mut q: Queue, worker: str) -> str
+  pre q.now >= 0 && q.now < 1000000000
+{
+  expire(mut q)
+  if len(q.waiting) == 0 { return "none" }
+  let job = remove_at(mut q.waiting, 0)
+  q.jobs[job] = "leased"
+  q.used[job] = (get(q.used, job) ?? 0) + 1
+  let until = q.now + SECONDS
+  push(mut q.leases, Lease { worker: worker, job: job, until: until, open: true })
+  return f"lease {len(q.leases)} {job}"
+}
+@change find dc0997c189
+// The place in `leases` of the lease that an answer is about. Only a lease that is open and
+// not over yet can be answered.
+fn find(q: Queue, worker: str, text: str) -> int fails
+  post result >= 0 && result < len(q.leases)
+{
+  let n = number(text)?
+  if n < 1 || n > len(q.leases) { fail "lease" }
+  let lease = q.leases[n - 1]
+  if lease.worker != worker || !lease.open || lease.until <= q.now { fail "lease" }
+  return n - 1
+}
+@change give_up 6ebf911a8b
+fn give_up(mut q: Queue, worker: str, text: str) -> str fails {
+  let i = find(q, worker, text)?
+  let job = q.leases[i].job
+  q.leases[i].open = false
+  release(mut q, job)
+  return "ok"
+}
+@new revive
+// A dead job waits again at the end of the queue, with all of its tries.
+fn revive(mut q: Queue, job: str) -> str fails
+  ex { var q = Queue { now: 0, jobs: {"a": "dead"}, waiting: [], leases: [], limit: {"a": 2}, used: {"a": 2} }; revive(mut q, "a")? == "ok" }
+{
+  if (get(q.jobs, job) ?? "") != "dead" { fail "job" }
+  q.used[job] = 0
+  back(mut q, job)
+  return "ok"
+}

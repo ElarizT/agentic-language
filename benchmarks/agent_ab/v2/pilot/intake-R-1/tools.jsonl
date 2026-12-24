@@ -1,0 +1,16 @@
+{"tool": "ratchet", "args": "spec ", "before": "06ede784", "after": "06ede784", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.zLOLJi7gFB/program ", "before": "06ede784", "after": "06ede784", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "06ede784", "after": "06ede784", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "06ede784", "after": "06ede784", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat ", "before": "06ede784", "after": "b8aeb9fe", "exit": 0, "patch": "1798147540806688536"}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "b8aeb9fe", "after": "b8aeb9fe", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat ", "before": "b8aeb9fe", "after": "b8aeb9fe", "exit": 1, "patch": "1798147553903337065"}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.cdSJ6OUOLY/program ", "before": "b8aeb9fe", "after": "b8aeb9fe", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat ", "before": "b8aeb9fe", "after": "1e384bbe", "exit": 0, "patch": "1798147567909958947"}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.3MttoDSGAm/program ", "before": "1e384bbe", "after": "1e384bbe", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/main.rat -o /tmp/t1/prog ", "before": "1e384bbe", "after": "1e384bbe", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.C57cPlZFpf/program ", "before": "1e384bbe", "after": "1e384bbe", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native /work/main.rat ", "before": "1e384bbe", "after": "1e384bbe", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.iFOrZjIn6n/program ", "before": "1e384bbe", "after": "1e384bbe", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.skPQpuX55v/program ", "before": "1e384bbe", "after": "1e384bbe", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "1e384bbe", "after": "1e384bbe", "exit": 0, "patch": ""}

@@ -1,0 +1,25 @@
+{
+ "task": "holds",
+ "arm": "P+",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented as specified, and the old commands still match the original program on 600 random inputs; one judgment call is that `hold` checks the time before the account, so `hold` with a bad UNTIL and an unknown account answers `error: time`.",
+ "answers": 1,
+ "turns": 15,
+ "seconds": 422.7,
+ "tokens": {
+  "in": 307818,
+  "of which cached": 277256,
+  "out": 22936
+ },
+ "dollars": 0.0203,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 14,
+ "never ended": []
+}

@@ -1,0 +1,1 @@
+{"ok":true,"applied":true,"claims":[{"claim":"new","name":"export_book","holds":true}],"warnings":[{"fn":"export_book","kind":"overflow","call":"export_book({\"\\n\\n\\n\\n\\n\\n\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05\\x05a\": 9223372036854775803})","msg":"9223372036854775803 + 5 does not fit in int","at":"report.rat:28"}],"hashes":{"export_book":"eccde48825"}}

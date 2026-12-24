@@ -1,0 +1,25 @@
+{
+ "task": "units",
+ "arm": "P",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: amounts are kept in tenths of a cent (`book 2` saves, `book 1` loads as cents ×10), `show` prints the optional third decimal, interest and shares work to a tenth of a cent, the limit and charge amounts are rescaled to stay the same money, and `export` prints whole cents plus `rest`, with all tests and `mypy --strict` passing.",
+ "answers": 1,
+ "turns": 9,
+ "seconds": 62.8,
+ "tokens": {
+  "in": 115539,
+  "of which cached": 94865,
+  "out": 14350
+ },
+ "dollars": 0.0123,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 8,
+ "never ended": []
+}

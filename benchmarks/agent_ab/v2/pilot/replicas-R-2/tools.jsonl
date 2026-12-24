@@ -1,0 +1,24 @@
+{"tool": "ratchet", "args": "spec ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.PvsiHuSBai/program ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "--help ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls merge.rat ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls view.rat ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls edit.rat ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ctx merge.rat merge ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build main.rat -o /run/orig.bin ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch merge.rat --dry ", "before": "0b48ade8", "after": "0b48ade8", "exit": 0, "patch": "1798149269657872915"}
+{"tool": "ratchet", "args": "patch merge.rat ", "before": "0b48ade8", "after": "802a8592", "exit": 0, "patch": "1798149276625176627"}
+{"tool": "ratchet", "args": "ls merge.rat ", "before": "802a8592", "after": "802a8592", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch view.rat ", "before": "802a8592", "after": "802a8592", "exit": 1, "patch": "1798149282237038484"}
+{"tool": "ratchet", "args": "patch merge.rat ", "before": "802a8592", "after": "e6897510", "exit": 0, "patch": "1798149291700106857"}
+{"tool": "ratchet", "args": "ls merge.rat ", "before": "e6897510", "after": "e6897510", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch view.rat ", "before": "e6897510", "after": "42a7c24f", "exit": 0, "patch": "1798149295357617606"}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.M2iMzVqpoM/program ", "before": "42a7c24f", "after": "42a7c24f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build main.rat -o /run/new.bin ", "before": "42a7c24f", "after": "42a7c24f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "42a7c24f", "after": "42a7c24f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "42a7c24f", "after": "42a7c24f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.NYF4jHSW39/program ", "before": "42a7c24f", "after": "42a7c24f", "exit": 0, "patch": ""}

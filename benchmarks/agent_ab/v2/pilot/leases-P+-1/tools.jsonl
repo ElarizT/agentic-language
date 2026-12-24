@@ -1,0 +1,42 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "--version ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "469777af", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "main.py jobs.py event.py report.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I fuzz.py 1 400 ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I fuzz.py 1 400 ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-c  import sys; sys.path.insert(0,'.') import fuzz ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I fuzz.py 1 300 ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I fuzz.py 2 300 ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I fuzz.py 3 300 ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I fuzz.py 4 300 ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I fuzz.py 7 300 ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "../../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 2, "patch": ""}
+{"tool": "python3", "args": "../../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 2, "patch": ""}
+{"tool": "python3", "args": "../../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 2, "patch": ""}
+{"tool": "python3", "args": "../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "main.py event.py jobs.py report.py ", "before": "34c886a1", "after": "34c886a1", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q -p no:cacheprovider /run/fuzz ", "before": "34c886a1", "after": "34c886a1", "exit": 5, "patch": ""}

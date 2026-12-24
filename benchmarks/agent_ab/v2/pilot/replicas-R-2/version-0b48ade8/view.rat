@@ -1,0 +1,58 @@
+// Answers questions about the merged document.
+use "edit.rat"
+use "merge.rat"
+
+fn show(e: Edit) -> str {
+  return if e.gone { "deleted" } else { f"= {e.value}" }
+}
+
+fn versions(doc: [History], key: str) -> [Edit] {
+  for history in doc { if history.key == key { return history.versions } }
+  return []
+}
+
+// The newest value of a key.
+fn newest(doc: [History], key: str) -> str {
+  let found = versions(doc, key)
+  return if len(found) > 0 { show(found[0]) } else { "none" }
+}
+
+// The value that a key had at a time.
+fn value_at(doc: [History], key: str, time: int) -> str {
+  let found = versions(doc, key)
+  for e in found { if e.time <= time { return show(e) } }
+  // There may have been older versions than those that are kept.
+  return if len(found) == KEEP { "forgotten" } else { "none" }
+}
+
+// The n keys that changed last, without deleted ones; at the same time in the order of the keys.
+fn recent(doc: [History], n: int) -> [str] {
+  var left: [History] = []
+  for h in doc { if len(h.versions) > 0 && !h.versions[0].gone { push(mut left, h) } }
+  var out: [str] = []
+  while len(left) > 0 && len(out) < n {
+    var best = 0
+    for i in 0..len(left) {
+      let a = left[i].versions[0].time
+      let b = left[best].versions[0].time
+      if a > b || (a == b && left[i].key < left[best].key) { best = i }
+    }
+    let h = remove_at(mut left, best)
+    push(mut out, f"{h.versions[0].time} {h.key}")
+  }
+  return out
+}
+
+// `get KEY`, `at KEY TIME` or `recent N`.
+fn ask(doc: [History], line: str) -> [str] fails
+  ex ask([], "get k") == ["none"]
+  ex ask([], "at k 5") == ["none"]
+  ex ask([], "recent 5") == ["."]
+  ex ask([], "get") fails
+{
+  let w = split(line, " ")
+  if w[0] == "get" && len(w) == 2 { return [newest(doc, w[1])] }
+  if w[0] == "at" && len(w) == 3 { return [value_at(doc, w[1], number(w[2])?)] }
+  if w[0] == "recent" && len(w) == 2 { return recent(doc, number(w[1])?) + ["."] }
+  fail "question"
+}

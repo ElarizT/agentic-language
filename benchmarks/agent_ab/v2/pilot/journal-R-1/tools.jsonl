@@ -1,0 +1,16 @@
+{"tool": "ratchet", "args": "spec ", "before": "47334385", "after": "47334385", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.9uGQyeYkHj/program ", "before": "47334385", "after": "47334385", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "47334385", "after": "47334385", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls log.rat ", "before": "47334385", "after": "47334385", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch --help ", "before": "47334385", "after": "47334385", "exit": 64, "patch": "1798147735073487506"}
+{"tool": "ratchet", "args": "--help ", "before": "47334385", "after": "47334385", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build main.rat -o prog ", "before": "47334385", "after": "47334385", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch log.rat --dry ", "before": "47334385", "after": "47334385", "exit": 2, "patch": "1798147749385613102"}
+{"tool": "ratchet", "args": "patch log.rat ", "before": "47334385", "after": "b23b0ce9", "exit": 0, "patch": "1798147753414935927"}
+{"tool": "ratchet", "args": "ls log.rat ", "before": "b23b0ce9", "after": "b23b0ce9", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat ", "before": "b23b0ce9", "after": "189bba9f", "exit": 0, "patch": "1798147758936958750"}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.xyO6ooOVDN/program ", "before": "189bba9f", "after": "189bba9f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/main.rat -o /tmp/scratch/prog ", "before": "189bba9f", "after": "189bba9f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /tmp/orig/main.rat -o /tmp/scratch/orig_prog ", "before": "189bba9f", "after": "189bba9f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.JnnG6VYmIw/program ", "before": "189bba9f", "after": "189bba9f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "189bba9f", "after": "189bba9f", "exit": 0, "patch": ""}

@@ -1,0 +1,18 @@
+@change answer 80f648f60c
+fn answer(mut q: Queue, e: Event) -> [str] fails
+  pre (len(e.args) == (words(e.verb) ?? -1) || (e.verb == "add" && len(e.args) == 2)) && q.now >= 0 && q.now < 1000000000
+{
+  match e.verb {
+    "add" => {
+      var limit = 0
+      if len(e.args) == 2 { limit = parse_int(e.args[1]) ?? 0 }
+      return [add(mut q, e.args[0], limit)?]
+    }
+    "take" => return [take(mut q, e.args[0])]
+    "done" => return [done(mut q, e.args[0], e.args[1])?]
+    "fail" => return [give_up(mut q, e.args[0], e.args[1])?]
+    "beat" => return [beat(mut q, e.args[0], e.args[1])?]
+    "revive" => return [revive(mut q, e.args[0])?]
+    _ => return rows(q)
+  }
+}

@@ -1,0 +1,25 @@
+{
+ "task": "replicas",
+ "arm": "P",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `merge.py`, `view.py` and `main.py` now use dictionaries, a sort per key and a precomputed `recent` list instead of linear scans, and they match the original on 400 random inputs, a 20,000-edit comparison, and all tests. At full size (200,000 edits, 100,000 questions) they finish in about 1–2 seconds, and a 1,000,000-line output takes about 2 seconds.",
+ "answers": 1,
+ "turns": 12,
+ "seconds": 223.5,
+ "tokens": {
+  "in": 177603,
+  "of which cached": 155265,
+  "out": 14420
+ },
+ "dollars": 0.0132,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 11,
+ "never ended": []
+}

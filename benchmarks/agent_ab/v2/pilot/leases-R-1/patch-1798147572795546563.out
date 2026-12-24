@@ -1,0 +1,1 @@
+{"ok":false,"applied":false,"error":"syntax","errors":[{"code":"E001","at":"patch:words:1:1","msg":"expected `fn`, `struct`, `enum`, `const` or `use`, found `ex`","src":"ex words(\"revive\") == some(1)"}]}

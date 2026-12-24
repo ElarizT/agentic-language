@@ -1,0 +1,55 @@
+@change fields 96e4e1a447
+fn fields(line: str) -> [str] fails
+  ex fields("a,b") == ["a", "b"]
+  ex fields("") == [""]
+  ex fields("a,") == ["a", ""]
+  ex fields("\"a\"") == ["a"]
+  ex fields("\"\"") == [""]
+  ex fields("\"a,b\",c") == ["a,b", "c"]
+  ex fields("\"a\"\"b\"") == ["a\"b"]
+  ex fields("\"a\"\"\"") == ["a\""]
+  ex fields("\"a\",") == ["a", ""]
+  ex fields("\"a\"b") fails
+  ex fields("a\"b") fails
+  ex fields("\"a") fails
+  ex fields("\"a\"\"") fails
+{
+  var out: [str] = []
+  var i = 0
+  var more = true
+  while more {
+    var text = ""
+    if i < len(line) && slice(line, i, i + 1) == "\"" {
+      var j = i + 1
+      var closed = false
+      while !closed {
+        if j >= len(line) { fail "quote" }
+        if slice(line, j, j + 1) == "\"" {
+          if j + 1 < len(line) && slice(line, j + 1, j + 2) == "\"" {
+            text += "\""
+            j += 2
+          } else {
+            closed = true
+            j += 1
+          }
+        } else {
+          text += slice(line, j, j + 1)
+          j += 1
+        }
+      }
+      if j < len(line) && slice(line, j, j + 1) != "," { fail "quote" }
+      i = j
+    } else {
+      var j = i
+      while j < len(line) && slice(line, j, j + 1) != "," {
+        if slice(line, j, j + 1) == "\"" { fail "quote" }
+        j += 1
+      }
+      text = slice(line, i, j)
+      i = j
+    }
+    push(mut out, text)
+    if i >= len(line) { more = false } else { i += 1 }
+  }
+  return out
+}

@@ -1,0 +1,40 @@
+@change words 61b3316f19
+ex words("revive") == some(1)
+// How many words follow each verb (`add` may take one more word: TRIES).
+fn words(verb: str) -> int? {
+  match verb {
+    "add" | "take" | "revive" => return some(1)
+    "done" | "fail" | "beat" => return some(2)
+    "list" => return some(0)
+    _ => return none
+  }
+}
+@change parse 431ba585e4
+fn parse(line: str) -> Event fails
+  ex parse("5 take ann") == Event { time: 5, verb: "take", args: ["ann"] }
+  ex parse("5 take") fails
+  ex parse("5 take ") fails
+  ex parse("5 add ann 3") == Event { time: 5, verb: "add", args: ["ann", "3"] }
+  ex parse("5 add ann") == Event { time: 5, verb: "add", args: ["ann"] }
+  ex parse("5 add ann 0") fails
+  ex parse("5 add ann 10") fails
+  ex parse("5 add ann x") fails
+{
+  let parts = split(line, " ")
+  if len(parts) < 2 || contains(parts, "") { fail "syntax" }
+  let time = number(parts[0])?
+  let args = slice(parts, 2, len(parts))
+  match words(parts[1]) {
+    none => { fail "unknown" }
+    some(n) => {
+      let two = parts[1] == "add" && len(args) == 2
+      if len(args) != n && !two { fail "syntax" }
+      if two {
+        if len(args[1]) != 1 { fail "syntax" }
+        let c = byte(args[1], 0)
+        if c < '1' || c > '9' { fail "syntax" }
+      }
+      return Event { time: time, verb: parts[1], args: args }
+    }
+  }
+}

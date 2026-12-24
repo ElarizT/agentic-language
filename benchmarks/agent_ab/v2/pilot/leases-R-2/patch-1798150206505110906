@@ -1,0 +1,47 @@
+@change words 61b3316f19
+fn words(verb: str) -> int? {
+  match verb {
+    "add" | "take" | "revive" => return some(1)
+    "done" | "fail" | "beat" => return some(2)
+    "list" => return some(0)
+    _ => return none
+  }
+}
+@new tries_ok
+// A TRIES word: one digit from 1 to 9.
+fn tries_ok(text: str) -> bool
+  ex tries_ok("3") == true
+  ex tries_ok("0") == false
+  ex tries_ok("10") == false
+{
+  return len(text) == 1 && contains("123456789", text)
+}
+@new tries_of
+// The tries of an `add` event: 0 when there is no TRIES.
+fn tries_of(e: Event) -> int
+  ex tries_of(Event { time: 1, verb: "add", args: ["a", "3"] }) == 3
+  ex tries_of(Event { time: 1, verb: "add", args: ["a"] }) == 0
+{
+  if len(e.args) == 2 { return byte(e.args[1], 0) - '0' }
+  return 0
+}
+@change parse 431ba585e4
+fn parse(line: str) -> Event fails
+  ex parse("5 take ann") == Event { time: 5, verb: "take", args: ["ann"] }
+  ex parse("5 take") fails
+  ex parse("5 take ") fails
+{
+  let parts = split(line, " ")
+  if len(parts) < 2 || contains(parts, "") { fail "syntax" }
+  let time = number(parts[0])?
+  let args = slice(parts, 2, len(parts))
+  match words(parts[1]) {
+    none => { fail "unknown" }
+    some(n) => {
+      let tried = parts[1] == "add" && len(args) == 2
+      if len(args) != n && !tried { fail "syntax" }
+      if tried && !tries_ok(args[1]) { fail "syntax" }
+      return Event { time: time, verb: parts[1], args: args }
+    }
+  }
+}

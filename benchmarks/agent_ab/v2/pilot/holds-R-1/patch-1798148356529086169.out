@@ -1,0 +1,1 @@
+{"ok":false,"applied":false,"error":"claim","claims":[{"claim":"extend","name":"words","cases":27,"branches":"9/10","never_reached":["command.rat:10 match arm"],"counterexample":{"call":"words(\"hold\")","old":"none","new":"some(3)"},"holds":false,"reason":"the result differs on an input the old version handled"},{"claim":"new","name":"whole","holds":true}]}

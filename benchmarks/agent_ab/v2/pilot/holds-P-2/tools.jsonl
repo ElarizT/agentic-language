@@ -1,0 +1,20 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "42195f55", "after": "8b438212", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "adf0e383", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0d04230", "after": "b0d04230", "exit": 0, "patch": ""}

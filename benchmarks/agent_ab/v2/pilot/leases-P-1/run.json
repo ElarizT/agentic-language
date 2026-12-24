@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "P",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: late `done`, `fail` and `beat` now get `error: lease` once their lease has ended, expired leases requeue or die at their exact time, `add JOB TRIES` / `revive JOB` are implemented, and `list` truncates names to 12 characters; the existing and new tests pass and mypy is clean.",
+ "answers": 1,
+ "turns": 7,
+ "seconds": 66.9,
+ "tokens": {
+  "in": 98888,
+  "of which cached": 77599,
+  "out": 14505
+ },
+ "dollars": 0.0123,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 6,
+ "never ended": []
+}

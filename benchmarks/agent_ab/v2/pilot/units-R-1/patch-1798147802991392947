@@ -1,0 +1,15 @@
+@change show 191f8c5097
+fn show(tenths: int) -> str
+  ex show(12050) == "12.05"
+  ex show(-70) == "-0.07"
+  ex show(-7) == "-0.007"
+  ex show(1255) == "1.255"
+  ex show(1250) == "1.25"
+  ex show(0) == "0.00"
+{
+  let sign = if tenths < 0 { "-" } else { "" }
+  let size = abs(tenths)
+  let third = slice(to_str(1000 + size % 1000), 1, 4)
+  let tail = if size % 10 == 0 { slice(third, 0, 2) } else { third }
+  return f"{sign}{size / 1000}.{tail}"
+}

@@ -1,0 +1,15 @@
+@change rows 95d339ecf5
+// What `list` prints: a line for each job, in the order in which they were added. The name
+// is cut to its first 12 characters.
+fn rows(q: Queue) -> [str] {
+  var out: [str] = []
+  for job, state in q.jobs {
+    let short = slice(job, 0, min(len(job), 12))
+    if state == "leased" {
+      push(mut out, f"{short} leased {holder(q, job)}")
+    } else {
+      push(mut out, f"{short} {state}")
+    }
+  }
+  return out
+}
