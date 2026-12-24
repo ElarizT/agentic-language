@@ -29,17 +29,19 @@ def bodies(src):
     for m in re.finditer(r"^fn (\w+)", src, re.M):
         i = re.compile(r"^\{|\{$", re.M).search(src, m.end())
         j = src.find("\n}", i.start() if i else m.end())
-        if i and m[1] != "main":
+        one_line = i and re.search(r"^fn ", src[m.end():i.start()], re.M)
+        if i and m[1] != "main" and not one_line:
             yield m[1], i.end(), j
 
-def in_string(src, at):
-    line = src[src.rfind("\n", 0, at) + 1:at]
-    return line.replace('\\"', "").count('"') % 2 == 1
+def in_text(src, at):
+    """In a string or a comment?"""
+    line = re.sub(r'\\.', "", src[src.rfind("\n", 0, at) + 1:at])
+    return line.count('"') % 2 == 1 or "//" in re.sub(r'"[^"]*"', "", line)
 
 def bugs(src, lo, hi):
     for x, y in SWAPS:
         for m in re.finditer(re.escape(x), src[lo:hi]):
-            if not in_string(src, lo + m.start()):
+            if not in_text(src, lo + m.start()):
                 yield lo + m.start(), x, y
 
 def rewrites(src, lo, hi):
@@ -65,7 +67,8 @@ def judge(job):
         kind = "accepted" if j["ok"] else {"compile": "invalid", "syntax": "invalid"}.get(j["error"], "refuted")
         if kind == "refuted" and "untested" in j.get("claims", [{}])[0]:
             kind = "untested"
-        return kind, f"{kind} {os.path.basename(f)}:{src.count(chr(10), 0, at) + 1} {name}: `{x.strip()}` -> `{y.strip()}`"
+        col = at - src.rfind("\n", 0, at) - 1 + len(x) - len(x.lstrip())
+        return kind, f"{kind} {os.path.relpath(f, home)}:{src.count(chr(10), 0, at) + 1}:{col} {name}: `{x.strip()}` -> `{y.strip()}`"
 
 jobs = []
 for f in a.files:

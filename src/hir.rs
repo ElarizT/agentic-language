@@ -1,6 +1,7 @@
 //! Typed, resolved program. The interpreter and the C backend both consume this,
 //! so there is one definition of what a program means.
 use crate::ast::BinOp;
+use crate::diag::Span;
 use std::rc::Rc;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -135,6 +136,8 @@ pub struct HExpr {
     pub line: u32,
     /// Written inside `trust(...)`: text from outside that is used as it is on purpose.
     pub trust: bool,
+    /// One clause of a condition: the branch id for true; the next one is for false.
+    pub seen: Option<u32>,
 }
 
 pub type BE = Box<HExpr>;
@@ -150,8 +153,8 @@ pub enum HK {
     Local(usize),
     Hole(usize),
     Bin(BinOp, BE, BE),
-    And(BE, BE, u32),
-    Or(BE, BE, u32),
+    And(BE, BE),
+    Or(BE, BE),
     Coalesce(BE, BE, u32),
     Not(BE),
     Neg(BE),
@@ -165,7 +168,7 @@ pub enum HK {
     Map(Vec<(HExpr, HExpr)>),
     Struct(usize, Vec<HExpr>),
     Variant(usize, usize, Vec<HExpr>),
-    If(BE, BE, BE, u32),
+    If(BE, BE, BE),
     Match(BE, Vec<(Vec<HPat>, HExpr)>, u32),
     Concat(Vec<HExpr>),
 }
@@ -217,8 +220,8 @@ pub enum HS {
     /// `x += v` on strings and arrays: appends in place when unshared.
     Append(HPlace, HExpr),
     OpAssign(HPlace, BinOp, HExpr),
-    If(HExpr, Vec<HStmt>, Vec<HStmt>, u32),
-    While(HExpr, Vec<HStmt>, u32),
+    If(HExpr, Vec<HStmt>, Vec<HStmt>),
+    While(HExpr, Vec<HStmt>),
     ForRange(usize, HExpr, HExpr, Vec<HStmt>, u32),
     ForArr(usize, HExpr, Vec<HStmt>, u32),
     ForMap(usize, usize, HExpr, Vec<HStmt>, u32),
@@ -313,8 +316,18 @@ pub struct Prog {
     pub enums: Vec<HEnum>,
     pub fns: Vec<HFn>,
     pub holes: Vec<HoleInfo>,
-    /// For each branch id: line, and which way ("then", "else", ...).
-    pub branches: Vec<(u32, &'static str)>,
+    pub branches: Vec<Way>,
+}
+
+/// One way that running code can go, for coverage.
+#[derive(Clone, Debug)]
+pub struct Way {
+    pub line: u32,
+    pub name: &'static str,
+    /// The clause, loop, arm or `??` that decides.
+    pub at: Span,
+    /// For a clause: what it said, and its text.
+    pub said: Option<(bool, Rc<str>)>,
 }
 
 pub const LINE_BITS: u32 = 22;

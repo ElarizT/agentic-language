@@ -474,7 +474,7 @@ impl<'p> Flow<'p> {
                 let v = mixed(self.read(a, p).join(&v));
                 self.assign(a, p, &v, true);
             }
-            HS::If(c, x, y, _) => {
+            HS::If(c, x, y) => {
                 self.expr(a, c);
                 let save = a.env.clone();
                 self.assume(a, c, true);
@@ -484,7 +484,7 @@ impl<'p> Flow<'p> {
                 self.block(a, y);
                 merge(&mut a.env, &then);
             }
-            HS::While(c, b, _) => self.looped(a, Some(c), vec![], b),
+            HS::While(c, b) => self.looped(a, Some(c), vec![], b),
             HS::ForRange(x, l, h, b, _) => {
                 self.expr(a, l);
                 self.expr(a, h);
@@ -593,11 +593,11 @@ impl<'p> Flow<'p> {
         }
         match &e.k {
             HK::Not(x) => self.assume(a, x, !truth),
-            HK::And(x, y, _) if truth => {
+            HK::And(x, y) if truth => {
                 self.assume(a, x, true);
                 self.assume(a, y, true);
             }
-            HK::Or(x, y, _) if !truth => {
+            HK::Or(x, y) if !truth => {
                 self.assume(a, x, false);
                 self.assume(a, y, false);
             }
@@ -759,7 +759,7 @@ impl<'p> Flow<'p> {
                     x.join(&y)
                 }
             }
-            HK::And(x, y, _) | HK::Or(x, y, _) => {
+            HK::And(x, y) | HK::Or(x, y) => {
                 self.expr(a, x);
                 let save = a.env.clone();
                 self.assume(a, x, matches!(e.k, HK::And(..)));
@@ -768,7 +768,7 @@ impl<'p> Flow<'p> {
                 FIXED
             }
             HK::Coalesce(x, y, _) => self.expr(a, x).join(&self.expr(a, y)),
-            HK::If(c, x, y, _) => {
+            HK::If(c, x, y) => {
                 self.expr(a, c);
                 let save = a.env.clone();
                 self.assume(a, c, true);

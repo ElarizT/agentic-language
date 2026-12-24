@@ -107,6 +107,6 @@ A claim passes only if:
 - `@change name hash`: always, even with a new signature; differences are reported
 - `@delete name hash`: nothing uses it any more
 
-Only `@change` may drop or loosen a `post`, `ex`, `cost`, `pre` or effect list, add `trust` (also by calling a helper that has it; a new such helper is `@change name` without a hash), or replace a definition that doesn't compile. An edited line that no input reaches makes a claim `untested`: add an `ex` that reaches it (or pass `--untested`). Edits in one patch apply together or not at all. A stale hash gets you the current source.
+Only `@change` may drop or loosen a `post`, `ex`, `cost`, `pre` or effect list, add `trust` (also by calling a helper that has it; a new such helper is `@change name` without a hash), or replace a definition that doesn't compile. A claim is refused as `untested` if the edit touches a line that never ran or a condition (each part of `a && b` counts) that never came out both ways: add an `ex` that does it, or pass `--untested`. Keep bounds checks and `?? default` even if nothing ever needs them: a new one is only noted (`guards`), and deleting one is refused (`removed_guards`) except under `@change`. Edits in one patch apply together or not at all. A stale hash gets you the current source.
 
 `ratchet run --session S F` records effects; run again after an edit, it replays them and goes on live (`--offline` only replays, `--fork N` keeps the first N). `ratchet diff HEAD:F F` lists changes in behaviour.

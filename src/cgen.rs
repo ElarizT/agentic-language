@@ -496,12 +496,12 @@ fn uses(b: &[HStmt], u: &mut HashMap<usize, Use>) {
                 uses_e(e, u);
                 uses_p(p, false, u);
             }
-            HS::If(c, a, b, _) => {
+            HS::If(c, a, b) => {
                 uses_e(c, u);
                 uses(a, u);
                 uses(b, u);
             }
-            HS::While(c, b, _) | HS::ForMap(_, _, c, b, _) => {
+            HS::While(c, b) | HS::ForMap(_, _, c, b, _) => {
                 uses_e(c, u);
                 uses(b, u);
             }
@@ -566,7 +566,7 @@ fn uses_e(e: &HExpr, u: &mut HashMap<usize, Use>) {
             }
         }
         HK::Some(a) | HK::Not(a) | HK::Neg(a) | HK::BitNot(a) | HK::Field(a, _) => uses_e(a, u),
-        HK::Bin(_, a, b) | HK::And(a, b, _) | HK::Or(a, b, _) | HK::Coalesce(a, b, _) | HK::Key(a, b) => {
+        HK::Bin(_, a, b) | HK::And(a, b) | HK::Or(a, b) | HK::Coalesce(a, b, _) | HK::Key(a, b) => {
             uses_e(a, u);
             uses_e(b, u);
         }
@@ -575,7 +575,7 @@ fn uses_e(e: &HExpr, u: &mut HashMap<usize, Use>) {
             uses_e(a, u);
             uses_e(b, u);
         }),
-        HK::If(a, b, c, _) => [a, b, c].iter().for_each(|a| uses_e(a, u)),
+        HK::If(a, b, c) => [a, b, c].iter().for_each(|a| uses_e(a, u)),
         HK::Match(a, b, _) => {
             uses_e(a, u);
             b.iter().for_each(|a| uses_e(&a.1, u));
@@ -1123,7 +1123,7 @@ impl<'p> Gen<'p> {
                 self.track(p);
                 self.end_stmt();
             }
-            HS::If(c, a, b, _) => {
+            HS::If(c, a, b) => {
                 let c = self.cond(c);
                 w!(self, "if ({}) {{", c);
                 self.block(a, Kind::Block);
@@ -1133,7 +1133,7 @@ impl<'p> Gen<'p> {
                 }
                 w!(self, "}}");
             }
-            HS::While(c, b, _) => {
+            HS::While(c, b) => {
                 let mut u = HashMap::new();
                 uses_e(c, &mut u);
                 uses(b, &mut u);
@@ -1662,11 +1662,11 @@ impl<'p> Gen<'p> {
                 let y = self.ex(b);
                 self.arith(*op, &a.ty, x, y, e.line)
             }
-            HK::And(a, b, _) => {
+            HK::And(a, b) => {
                 let c = self.ex(a);
                 self.choose(&Ty::Bool, c, &mut |g| g.ex(b), &mut |_| "false".into())
             }
-            HK::Or(a, b, _) => {
+            HK::Or(a, b) => {
                 let c = self.ex(a);
                 self.choose(&Ty::Bool, c, &mut |_| "true".into(), &mut |g| g.ex(b))
             }
@@ -1676,7 +1676,7 @@ impl<'p> Gen<'p> {
                 let (h, v) = (self.t.has(&a.ty, &o), self.t.val(&a.ty, &o));
                 self.choose(&e.ty, h, &mut |_| v.clone(), &mut |g| g.ex(b))
             }
-            HK::If(c, a, b, _) => {
+            HK::If(c, a, b) => {
                 let c = self.ex(c);
                 self.choose(&e.ty, c, &mut |g| g.ex(a), &mut |g| g.ex(b))
             }
@@ -2259,11 +2259,11 @@ fn sort_keys(b: &[HStmt], out: &mut Vec<(usize, Ty)>) {
         match &s.k {
             // sort_by returns nothing, so it is always a statement.
             HS::Expr(x) => e(x, out),
-            HS::If(_, a, b, _) => {
+            HS::If(_, a, b) => {
                 sort_keys(a, out);
                 sort_keys(b, out);
             }
-            HS::While(_, b, _) | HS::ForRange(_, _, _, b, _) | HS::ForArr(_, _, b, _) | HS::ForMap(_, _, _, b, _) => sort_keys(b, out),
+            HS::While(_, b) | HS::ForRange(_, _, _, b, _) | HS::ForArr(_, _, b, _) | HS::ForMap(_, _, _, b, _) => sort_keys(b, out),
             HS::Match(_, a, _) => a.iter().for_each(|a| sort_keys(&a.1, out)),
             HS::Attempt { body, els, .. } => {
                 sort_keys(body, out);

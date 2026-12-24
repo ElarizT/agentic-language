@@ -16,6 +16,8 @@
 | Seconds, when solved | 126 (31 to 695) | 50 (18 to 120) |
 | Cost per run, all runs | $0.018 | $0.007 |
 
+No token count was recorded for `notes-ratchet-5`. The two token rows leave it out; every other row counts it.
+
 ## calc
 
 | | Ratchet | Python |
@@ -52,6 +54,8 @@
 | Seconds, when solved | 137 (130 to 304) | 41 (30 to 50) | 185 (77 to 873) |
 | Cost per run, all runs | $0.017 | $0.005 | $0.024 |
 
+No token count was recorded for `busiest-ratchet-patch-1`. The two token rows leave it out; every other row counts it.
+
 ## pack
 
 | | Ratchet | Python | Ratchet, told to use `patch` |
@@ -87,3 +91,5 @@
 | Tokens written, when solved | 17,368 (14,656 to 23,665) | 11,559 (9,796 to 15,079) |
 | Seconds, when solved | 84 (71 to 302) | 56 (50 to 67) |
 | Cost per run, all runs | $0.018 | $0.009 |
+
+No token count was recorded for `notes-ratchet-5`. The two token rows leave it out; every other row counts it.

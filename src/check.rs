@@ -41,6 +41,8 @@ pub struct Checker<'a> {
     loops: u32,
     olds: Vec<Option<usize>>,
     spec: Spec,
+    /// Inside `assert`.
+    asserting: bool,
     /// Values passed to `mut` parameters by the example being lowered.
     ex_lets: Vec<HStmt>,
     line_cache: Vec<Vec<u32>>,
@@ -79,6 +81,7 @@ pub fn check(src: &Sources, items: &[(Item, u32)]) -> (Prog, Vec<Diag>) {
         loops: 0,
         olds: vec![],
         spec: Spec::Body,
+        asserting: false,
         ex_lets: vec![],
         line_cache,
     };
@@ -128,17 +131,31 @@ impl<'a> Checker<'a> {
         }
         self.diags.push(d);
     }
-    fn branch(&mut self, line: u32, ways: &[&'static str]) -> u32 {
-        let b = self.p.branches.len() as u32;
-        self.p.branches.extend(ways.iter().map(|w| (line, *w)));
-        b
+    fn branch(&mut self, at: Span, name: &'static str) -> u32 {
+        self.p.branches.push(Way { line: self.line(at), name, at, said: None });
+        self.p.branches.len() as u32 - 1
+    }
+
+    /// Track both outcomes of each clause of a condition: what `&&`, `||` and `!` combine.
+    fn clauses(&mut self, h: &mut HExpr, e: &Expr) {
+        match (&mut h.k, &e.k) {
+            (HK::Not(h), ExprKind::Un(_, e)) => self.clauses(h, e),
+            (HK::And(..) | HK::Or(..), _) => {}
+            _ if self.spec != Spec::Body || self.asserting || h.seen.is_some() || h.ty != Ty::Bool => {}
+            _ => {
+                let text: Rc<str> = self.src.text(e.span).split_whitespace().collect::<Vec<_>>().join(" ").into();
+                h.seen = Some(self.p.branches.len() as u32);
+                for (said, name) in [(true, "never true"), (false, "never false")] {
+                    self.p.branches.push(Way { line: self.line(e.span), name, at: e.span, said: Some((said, text.clone())) });
+                }
+            }
+        }
     }
 
     fn arm_branches(&mut self, arms: impl Iterator<Item = Span>) -> u32 {
         let b = self.p.branches.len() as u32;
         for s in arms {
-            let l = self.line(s);
-            self.p.branches.push((l, "match arm"));
+            self.branch(s, "match arm");
         }
         b
     }
@@ -490,21 +507,20 @@ impl<'a> Checker<'a> {
             }
             StmtKind::If(c, a, b) => {
                 self.alias_rule(&[c]);
-                let br = self.branch(line, &["then", "else"]);
-                let c = self.want(c, &Ty::Bool);
-                HS::If(c, self.block(a), b.as_ref().map_or(vec![], |b| self.block(b)), br)
+                let c = self.cond(c);
+                HS::If(c, self.block(a), b.as_ref().map_or(vec![], |b| self.block(b)))
             }
             StmtKind::While(c, b) => {
                 self.alias_rule(&[c]);
-                let br = self.branch(line, &["loop body"]);
-                let c = self.want(c, &Ty::Bool);
+                // `while true` decides nothing.
+                let c = if matches!(c.k, ExprKind::Bool(true)) { self.want(c, &Ty::Bool) } else { self.cond(c) };
                 self.loops += 1;
                 let b = self.block(b);
                 self.loops -= 1;
-                HS::While(c, b, br)
+                HS::While(c, b)
             }
             StmtKind::For(a, b, it, body) => {
-                let br = self.branch(line, &["loop body"]);
+                let br = self.branch(s.span, "loop body");
                 let r = match it {
                     ForIter::Range(l, h) => {
                         if b.is_some() {
@@ -623,7 +639,7 @@ impl<'a> Checker<'a> {
             }
             StmtKind::Attempt(b, n, els) => {
                 let first = self.slots.len();
-                let br = self.branch(line, &["attempt recovers"]);
+                let br = self.branch(s.span, "attempt recovers");
                 self.attempts += 1;
                 let before = self.sigs[self.cur].eff;
                 let _ = before;
@@ -654,7 +670,11 @@ impl<'a> Checker<'a> {
             }
             StmtKind::Assert(e) => {
                 let t = self.src.text(e.span).to_string();
-                HS::Assert(self.want(e, &Ty::Bool), t.into())
+                // An assertion is meant never to be false.
+                self.asserting = true;
+                let h = self.want(e, &Ty::Bool);
+                self.asserting = false;
+                HS::Assert(h, t.into())
             }
             StmtKind::Expr(e) => {
                 self.alias_rule(&[e]);
@@ -951,10 +971,17 @@ impl<'a> Checker<'a> {
         HExpr { ty: Ty::Err, ..h }
     }
 
+    /// A condition: both outcomes of each of its clauses count for coverage.
+    fn cond(&mut self, e: &Expr) -> HExpr {
+        let mut h = self.want(e, &Ty::Bool);
+        self.clauses(&mut h, e);
+        h
+    }
+
     fn expr(&mut self, e: &Expr, exp: Option<&Ty>) -> HExpr {
         let line = self.line(e.span);
-        let mk = |k: HK, ty: Ty| HExpr { k, ty, line, trust: false };
-        let bad = || HExpr { k: HK::Int(0), ty: Ty::Err, line, trust: false };
+        let mk = |k: HK, ty: Ty| HExpr { k, ty, line, trust: false, seen: None };
+        let bad = || HExpr { k: HK::Int(0), ty: Ty::Err, line, trust: false, seen: None };
         match &e.k {
             ExprKind::Int(i) => {
                 if exp == Some(&Ty::Float) && !e.paren {
@@ -1036,7 +1063,7 @@ impl<'a> Checker<'a> {
             ExprKind::Call(..) => self.call(e, exp, false),
             ExprKind::Un(op, x) => match op {
                 UnOp::Not => {
-                    let h = self.want(x, &Ty::Bool);
+                    let h = self.cond(x);
                     mk(HK::Not(Box::new(h)), Ty::Bool)
                 }
                 UnOp::BitNot => {
@@ -1193,12 +1220,11 @@ impl<'a> Checker<'a> {
                 mk(HK::Struct(id, vals.into_iter().flatten().collect()), Ty::Struct(id))
             }
             ExprKind::If(c, a, b) => {
-                let br = self.branch(line, &["then", "else"]);
-                let c = self.want(c, &Ty::Bool);
+                let c = self.cond(c);
                 let a = self.expr(a, exp);
                 let t = if a.ty == Ty::Err { exp.cloned().unwrap_or(Ty::Err) } else { a.ty.clone() };
                 let b = self.want(b, &t);
-                mk(HK::If(Box::new(c), Box::new(a), Box::new(b), br), t)
+                mk(HK::If(Box::new(c), Box::new(a), Box::new(b)), t)
             }
             ExprKind::Match(x, arms) => {
                 let h = self.expr(x, None);
@@ -1227,14 +1253,13 @@ impl<'a> Checker<'a> {
     fn binary(&mut self, e: &Expr, op: BinOp, a: &Expr, b: &Expr, exp: Option<&Ty>) -> HExpr {
         use BinOp::*;
         let line = self.line(e.span);
-        let mk = |k: HK, ty: Ty| HExpr { k, ty, line, trust: false };
-        let bad = || HExpr { k: HK::Int(0), ty: Ty::Err, line, trust: false };
+        let mk = |k: HK, ty: Ty| HExpr { k, ty, line, trust: false, seen: None };
+        let bad = || HExpr { k: HK::Int(0), ty: Ty::Err, line, trust: false, seen: None };
         match op {
             And | Or => {
-                let br = self.branch(line, &["short-circuit", "right operand"]);
-                let a = Box::new(self.want(a, &Ty::Bool));
-                let b = Box::new(self.want(b, &Ty::Bool));
-                return mk(if op == And { HK::And(a, b, br) } else { HK::Or(a, b, br) }, Ty::Bool);
+                let a = Box::new(self.cond(a));
+                let b = Box::new(self.cond(b));
+                return mk(if op == And { HK::And(a, b) } else { HK::Or(a, b) }, Ty::Bool);
             }
             Coalesce => {
                 let want = exp.map(|t| Ty::Opt(Rc::new(t.clone())));
@@ -1251,7 +1276,7 @@ impl<'a> Checker<'a> {
                         return bad();
                     }
                 };
-                let br = self.branch(line, &["default used"]);
+                let br = self.branch(e.span, "default used");
                 let r = self.want(b, &t);
                 return mk(HK::Coalesce(Box::new(l), Box::new(r), br), t);
             }
@@ -1317,14 +1342,18 @@ impl<'a> Checker<'a> {
             return bad();
         }
         let rt = if op.is_cmp() { Ty::Bool } else { t };
-        mk(HK::Bin(op, Box::new(l), Box::new(r)), rt)
+        let mut h = mk(HK::Bin(op, Box::new(l), Box::new(r)), rt);
+        if op.is_cmp() {
+            self.clauses(&mut h, e);
+        }
+        h
     }
 
     fn call(&mut self, e: &Expr, exp: Option<&Ty>, tried: bool) -> HExpr {
         let ExprKind::Call(n, ns, args) = &e.k else { unreachable!() };
         let line = self.line(e.span);
-        let mk = |k: HK, ty: Ty| HExpr { k, ty, line, trust: false };
-        let bad = || HExpr { k: HK::Int(0), ty: Ty::Err, line, trust: false };
+        let mk = |k: HK, ty: Ty| HExpr { k, ty, line, trust: false, seen: None };
+        let bad = || HExpr { k: HK::Int(0), ty: Ty::Err, line, trust: false, seen: None };
         if n == "some" {
             if args.len() != 1 {
                 self.e("E115", e.span, "some(x) takes one value");
@@ -1749,19 +1778,19 @@ fn vars(e: &Expr, m: bool, out: &mut Vec<(String, bool, Span)>) {
 pub fn diverges(b: &[HStmt]) -> bool {
     b.last().is_some_and(|s| match &s.k {
         HS::Return(_) | HS::Fail(_) | HS::Break | HS::Continue => true,
-        HS::If(_, a, b, _) => diverges(a) && diverges(b),
+        HS::If(_, a, b) => diverges(a) && diverges(b),
         HS::Match(_, a, _) => !a.is_empty() && a.iter().all(|a| diverges(&a.1)),
         HS::Attempt { body, els, .. } => diverges(body) && diverges(els),
-        HS::While(c, b, _) => matches!(c.k, HK::Bool(true)) && !has_break(b),
+        HS::While(c, b) => matches!(c.k, HK::Bool(true)) && !has_break(b),
         HS::Expr(HExpr { k: HK::Hole(_), .. }) => true,
         _ => false,
     })
 }
 
-fn has_break(b: &[HStmt]) -> bool {
+pub fn has_break(b: &[HStmt]) -> bool {
     b.iter().any(|s| match &s.k {
         HS::Break => true,
-        HS::If(_, a, b, _) => has_break(a) || has_break(b),
+        HS::If(_, a, b) => has_break(a) || has_break(b),
         HS::Match(_, a, _) => a.iter().any(|a| has_break(&a.1)),
         HS::Attempt { body, els, .. } => has_break(body) || has_break(els),
         _ => false,
@@ -1774,6 +1803,8 @@ pub enum V<'a> {
     /// `trust(...)` on this line.
     Trust(u32),
     Mut(usize),
+    /// What the last `Mut` changes is inside an element of an array.
+    Part,
     Call(usize),
     Builtin(B),
     Int(i64),
@@ -1791,12 +1822,12 @@ pub fn visit<'a>(b: &'a [HStmt], f: &mut dyn FnMut(V<'a>)) {
                 visit_p(p, f);
                 visit_e(e, f);
             }
-            HS::If(c, a, b, _) => {
+            HS::If(c, a, b) => {
                 visit_e(c, f);
                 visit(a, f);
                 visit(b, f);
             }
-            HS::While(c, b, _) | HS::ForArr(_, c, b, _) | HS::ForMap(_, _, c, b, _) => {
+            HS::While(c, b) | HS::ForArr(_, c, b, _) | HS::ForMap(_, _, c, b, _) => {
                 visit_e(c, f);
                 visit(b, f);
             }
@@ -1823,6 +1854,9 @@ pub fn visit<'a>(b: &'a [HStmt], f: &mut dyn FnMut(V<'a>)) {
 
 fn visit_p<'a>(p: &'a HPlace, f: &mut dyn FnMut(V<'a>)) {
     f(V::Mut(p.root));
+    if !p.path.is_empty() && matches!(p.root_ty, Ty::Arr(_)) {
+        f(V::Part);
+    }
     for (x, _) in &p.path {
         if let HProj::Index(e) | HProj::Key(e) = x {
             visit_e(e, f);
@@ -1855,7 +1889,7 @@ pub fn visit_e<'a>(e: &'a HExpr, f: &mut dyn FnMut(V<'a>)) {
     }
     match &e.k {
         HK::Some(a) | HK::Not(a) | HK::Neg(a) | HK::BitNot(a) | HK::Field(a, _) => visit_e(a, f),
-        HK::Bin(_, a, b) | HK::And(a, b, _) | HK::Or(a, b, _) | HK::Coalesce(a, b, _) | HK::Index(a, b) | HK::Key(a, b) => {
+        HK::Bin(_, a, b) | HK::And(a, b) | HK::Or(a, b) | HK::Coalesce(a, b, _) | HK::Index(a, b) | HK::Key(a, b) => {
             visit_e(a, f);
             visit_e(b, f);
         }
@@ -1872,7 +1906,7 @@ pub fn visit_e<'a>(e: &'a HExpr, f: &mut dyn FnMut(V<'a>)) {
             visit_e(a, f);
             visit_e(b, f);
         }),
-        HK::If(a, b, c, _) => [a, b, c].iter().for_each(|a| visit_e(a, f)),
+        HK::If(a, b, c) => [a, b, c].iter().for_each(|a| visit_e(a, f)),
         HK::Match(a, b, _) => {
             visit_e(a, f);
             b.iter().for_each(|a| {

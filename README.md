@@ -27,7 +27,7 @@ fn total(prices: [int], discount: int) -> int
 ...
 END
 {"ok":false,"applied":false,"error":"claim","claims":[{"claim":"same","name":"total",
- "counterexample":{"call":"total([1, 1], 1)","old":"1","new":"0"},
+ "counterexample":{"call":"total([-1, -1], 1)","old":"-1","new":"0"},
  "holds":false,"reason":"the two versions behave differently"}]}
 ```
 
@@ -46,7 +46,7 @@ ratchet build examples/lru.rat -o lru    # native code; needs clang or gcc
 
 ## What it does
 
-**Claims.** `@same`, `@faster`, `@extend`, `@fix`, `@change`, `@new` and `@delete` each have their own test. `@faster` counts deterministic steps on growing inputs, not noisy time. `@fix` must bring an example that the old version fails. Every claim but `@change` also refuses to drop or loosen a contract, an example or an effect list, so an agent can't get to green by deleting the test. `--deny change` closes that exit too. If no input ever reaches a line the edit touched, the claim is refused as untested instead of waved through. `ratchet diff HEAD:f.rat f.rat` gives a reviewer the behavioural differences instead of the textual ones.
+**Claims.** `@same`, `@faster`, `@extend`, `@fix`, `@change`, `@new` and `@delete` each have their own test. `@faster` counts deterministic steps on growing inputs, not noisy time. `@fix` must bring an example that the old version fails. Every claim but `@change` also refuses to drop or loosen a contract, an example or an effect list, so an agent can't get to green by deleting the test. `--deny change` closes that exit too. If no input ever reaches a line the edit touched, or a condition in it never came out both ways, the claim is refused as untested instead of waved through; in `a && b && c`, each part counts. A bounds check or a `?? default` that nothing ever needed is no reason to refuse, but deleting one is. `ratchet diff HEAD:f.rat f.rat` gives a reviewer the behavioural differences instead of the textual ones.
 
 **Checking without writing tests.** `ratchet check` runs each function on generated inputs, guided by branch coverage and by the constants in the code. It reports the smallest input that traps or breaks a promise. A file of nine functions takes about 10 ms.
 
@@ -116,10 +116,15 @@ Claims are tested, not proved, so I measured how often a false one gets through.
 
 | What | Command | Result |
 |---|---|---|
-| Planted bugs that are refused | `python3 tests/mutants.py` | **307 of 319** |
-| Harmless rewrites that are accepted | `python3 tests/mutants.py --honest` | **90 of 90** |
+| Planted bugs that are refused | `python3 tests/mutants.py` | **312 of 319** (was 307) |
+| Harmless rewrites that are accepted | `python3 tests/mutants.py --honest` | **90 of 90** (was 90) |
+| Right edits with a true claim that were refused, among 27 patches by agents | `python3 benchmarks/agent_ab/ab.py replay` | **0** (was 5) |
 
-Of the 12 that got through, 11 are real misses and one changes nothing. All are in the JSON library: four need JSON nested about 500 deep, five sit on the exact edge of the surrogate range and two on the edge of a UTF-8 range. `--show` lists them, and ten times the `--effort` catches two more. The other files have no misses, but they are short. Three of the 307 were refused because no input reached the edited line, not because a counterexample was found.
+"Was" is the gate before it looked at each part of a condition and told guards from untested code.
+
+All 7 that got through are real misses, and all are in the JSON library: five need JSON nested about 500 deep, and two sit on the edge of a UTF-8 range. `--show` lists them, and ten times the `--effort` catches two more. The other files have no misses, but they are short. Nine of the 312 were refused because no input tested the edit, not because a counterexample was found.
+
+The inputs are random but always the same. With five other seeds, 4 to 6 bugs got through (13 or 14 before), and 1 to 6 of the 90 harmless rewrites were sent back as untested (2 to 6 before). So 90 of 90 is a lucky draw.
 
 These are one-character bugs in small programs. The rate for the mistakes an agent really makes may differ. Expect worse on functions that need long structured text and have no `ex` to start from. [benchmarks/AUDIT.md](benchmarks/AUDIT.md) explains why earlier versions of this page gave other numbers, and lists what an adversarial audit of the checks found.
 
@@ -134,13 +139,15 @@ These are one-character bugs in small programs. The rate for the mistakes an age
 | Silent bug: the agent says DONE, hidden tests fail | 0 of 20 | 0 of 20 |
 | False rejection: checks that failed on a right program | 5 of 30 | 15 of 69 |
 | Turns, when solved: median (range) | 9 (5 to 20) | 4 (2 to 8) |
-| Tokens read and written, when solved | 185,537 (56,233 to 755,599) | 50,104 (18,149 to 86,555) |
+| Tokens read and written, when solved¹ | 185,537 (56,233 to 755,599) | 50,104 (18,149 to 86,555) |
 | Seconds, when solved | 126 (31 to 695) | 50 (18 to 120) |
 | Cost per run, all runs | $0.018 | $0.007 |
 
+¹ 19 of the 20 Ratchet runs: `notes-ratchet-5` has no token count. Whatever it was, the median lies between 184,593 and 190,770. One of the 10 extra runs below lacks it too.
+
 - Both got everything right in the end, so this says nothing about which language prevents more bugs. The tasks were too easy for that.
 - Ratchet took 3.7 times the tokens and 2.5 times the time. Every agent has to learn it from the spec first.
-- No agent used `ratchet patch` unless told to. In 10 extra runs that had to, the gate refused 5 right edits with true claims out of 27 patches, always over a guard that is never needed. The agents got through by deleting it.
+- No agent used `ratchet patch` unless told to. In 10 extra runs that had to, the gate refused 5 right edits with true claims out of 27 patches, always over a guard that is never needed. The agents got through by deleting it. The gate now accepts those 5 and refuses the deletions. No agent has worked with the new gate yet.
 
 The rules, raw transcripts and limits are in [`benchmarks/agent_ab`](benchmarks/agent_ab/README.md). To grade the saved programs again: `python3 benchmarks/agent_ab/ab.py report`.
 
@@ -148,7 +155,9 @@ The rules, raw transcripts and limits are in [`benchmarks/agent_ab`](benchmarks/
 
 ## Limits
 
-- Claims are **tested, not proved**. A difference that needs a rare input can get through, as the table above shows. One known gap: in `a && b && c` the gate doesn't notice that `b` was never false, so a changed limit in the middle can pass as `@same` ([example](benchmarks/agent_ab/README.md#the-gate-misses-the-bug-of-this-benchmark)).
+- Claims are **tested, not proved**. A difference that needs a rare input can get through, as the table above shows. An edit is refused if its own conditions never came out both ways, but for a condition elsewhere in the function that is only noted (`one_sided`).
+- A guard that was never needed is **not proven** to be needless. The compiler proves that only in simple cases, such as `i < len(xs)` inside `for i in 0..len(xs)`. What counts as a guard is a rule about its form: it compares a position or size, or gives a plain default, and keeps an operation that can trap from running.
+- The gate compares a patch with the program in the file. It can't know about a guard that an agent wrote and dropped before it submitted anything.
 - The check on outside text knows a fixed list of programs that run their arguments as code (54 names: shells, `python3`, `env`, `sed` and so on). It can't know what every program does with an argument. A fixed start is taken as your decision, so `"--to-command=" + x` for `tar` is allowed.
 - The check on outside text follows data, not decisions: `if line == "x" { cmd = "rm" }` is allowed, because your program wrote `rm`. It doesn't watch which files are *read*, what is printed, or what a command does with its standard input unless that command is an interpreter. `args()` is trusted.
 - `@same` can't judge real effects. Files, commands, time and randomness are simulated during checks.
@@ -168,6 +177,6 @@ In rough order of value to agents:
 
 ## Layout
 
-`src/` holds the toolchain: `parser`, `check` (types and effects), `interp` (reference semantics), `verify` (input generation and comparison), `claims`, `flow` (where outside text goes), `par` (loops that can be split), `cgen` (C output). `runtime/ratchet.h` is the native runtime and `std/` the library.
+`src/` holds the toolchain: `parser`, `check` (types and effects), `interp` (reference semantics), `verify` (input generation and comparison), `claims`, `guard` (which edits were tested, and which guards are gone), `prove` (code that can never run), `flow` (where outside text goes), `par` (loops that can be split), `cgen` (C output). `runtime/ratchet.h` is the native runtime and `std/` the library.
 
-`cargo test` runs the end-to-end tests. `tests/fuzz.py` writes random programs and compares the interpreter, native code and native code under sanitizers. `tests/flow.py` does the same for the check on outside text: it writes programs that move marked text around, and looks for the mark in commands and paths. `tests/par.py` splits every loop it can, ready or not, and checks the outcome against the interpreter, with sanitizers for races and memory errors. `tests/mutants.py` measures how many false claims get through.
+`cargo test` runs the end-to-end tests, including the patches that agents submitted in the benchmark, and checks on random programs that nothing `prove` calls dead ever runs. `tests/fuzz.py` writes random programs and compares the interpreter, native code and native code under sanitizers. `tests/flow.py` does the same for the check on outside text: it writes programs that move marked text around, and looks for the mark in commands and paths. `tests/par.py` splits every loop it can, ready or not, and checks the outcome against the interpreter, with sanitizers for races and memory errors. `tests/mutants.py` measures how many false claims get through.

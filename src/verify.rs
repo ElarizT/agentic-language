@@ -2,8 +2,9 @@
 //! comparing two versions of a function on the same inputs. Fully deterministic.
 use crate::check::{visit, visit_e, V};
 use crate::hir::*;
-use crate::interp::{order, Stop, Trap, Vm};
+use crate::interp::{order, Rival, Stop, Trap, Vm};
 use crate::json::{obj, J};
+use crate::prove::Dead;
 use crate::project::{analyze, Loaded};
 use crate::value::{lit, Key, OMap, Val};
 use crate::world::{Req, Virtual};
@@ -106,9 +107,27 @@ impl Gen<'_> {
         }
         self.pool.bytes[self.r.below(self.pool.bytes.len())]
     }
+    /// A count that a number in the code may be the limit of.
+    fn count(&mut self, most: i64) -> Option<usize> {
+        let near: Vec<i64> = self.pool.ints.iter().copied().filter(|&i| 1 < i && i < most).collect();
+        if near.is_empty() {
+            return None;
+        }
+        Some((near[self.r.below(near.len())] + self.r.range(-1, 2)) as usize)
+    }
     fn str(&mut self, size: i64) -> Vec<u8> {
         let n = self.r.range(0, size) as usize;
-        match self.r.below(15) {
+        match self.r.below(17) {
+            // Runs of one character, as long as a limit in the code.
+            15..=16 => {
+                let mut o = vec![];
+                for _ in 0..1 + self.r.below(3) {
+                    let n = if self.r.chance(3) { None } else { self.count(300) }.unwrap_or(n);
+                    let c = if self.r.chance(2) { b'a' } else { self.byte() };
+                    o.extend(std::iter::repeat_n(c, n));
+                }
+                o
+            }
             12..=14 if !self.pool.bytes.is_empty() => (0..n).map(|_| self.byte()).collect(),
             0..=2 if !self.pool.strs.is_empty() => {
                 let i = self.r.below(self.pool.strs.len());
@@ -155,7 +174,14 @@ impl Gen<'_> {
             Ty::Arr(e) => {
                 let n = if depth > 3 { 0 } else { self.r.range(0, if depth == 0 { size } else { size.min(6) }) };
                 let mut a: Vec<Val> = (0..n).map(|_| self.val(e, size, depth + 1)).collect();
-                if **e == Ty::Int && self.r.chance(16) {
+                if depth == 0 && !a.is_empty() && self.r.chance(12) {
+                    // As many as a limit in the code, with many equal ones.
+                    let want = self.count(100).unwrap_or(0);
+                    while a.len() < want {
+                        a.push(a[self.r.below(a.len().min(3))].clone());
+                    }
+                }
+                if **e == Ty::Int && self.r.chance(4) {
                     // Totals that go to the edge and back: the order of adding decides which overflow.
                     a.truncate(8);
                     a.iter_mut().for_each(|x| *x = Val::Int(self.r.range(-1, 1)));
@@ -519,23 +545,30 @@ impl<'p> Runner<'p> {
         Out { end, muts, log, steps: self.vm.steps }
     }
     /// Branches of the function itself: (covered, total, uncovered as text).
+    /// What can be proven unreachable does not count.
     pub fn coverage(&self) -> (usize, usize, Vec<String>) {
         let p = self.vm.p;
         let (a, b) = p.fns[self.f].br;
-        let miss = (a..b).filter(|&i| !self.vm.cov[i as usize]).map(|i| {
-            let (l, w) = p.branches[i as usize];
-            format!("{} {}", p.at(l), w)
+        let dead = crate::prove::dead(p, self.f).ways;
+        debug_assert!(!dead.iter().any(|&i| self.vm.cov[i as usize]), "{}: ran what was proven dead", p.fns[self.f].name);
+        let all: Vec<u32> = (a..b).filter(|i| !dead.contains(i)).collect();
+        let miss = all.iter().filter(|&&i| !self.vm.cov[i as usize]).map(|&i| {
+            let w = &p.branches[i as usize];
+            match &w.said {
+                Some((_, t)) => format!("{} `{}` {}", p.at(w.line), t, w.name),
+                None => format!("{} {}", p.at(w.line), w.name),
+            }
         });
         let miss: Vec<String> = miss.collect();
-        ((b - a) as usize - miss.len(), (b - a) as usize, miss)
+        (all.len() - miss.len(), all.len(), miss)
     }
     /// Note which of these lines run, from now on.
-    fn follow(&mut self, lines: &[u32]) {
+    pub fn follow(&mut self, lines: &[u32]) {
         let last = lines.iter().map(|l| l & ((1 << LINE_BITS) - 1)).max().unwrap_or(0) as usize;
         self.vm.ran = (lines.first().map_or(0, |l| l >> LINE_BITS), vec![false; if lines.is_empty() { 0 } else { last + 1 }]);
     }
-    /// The lines among these with a statement that never started or a branch never taken.
-    fn untested(&self, lines: &[u32]) -> Vec<u32> {
+    /// Edited lines with a statement that never started, or with a loop or arm never entered.
+    fn untested(&self, e: &Edited) -> Vec<u32> {
         let p = self.vm.p;
         let mut starts = vec![];
         visit(&p.fns[self.f].body, &mut |v| {
@@ -544,13 +577,18 @@ impl<'p> Runner<'p> {
             }
         });
         let (a, b) = p.fns[self.f].br;
-        let out = lines.iter().copied().filter(|&l| {
+        let out = e.lines.iter().copied().filter(|&l| {
             let ran = |l: u32| self.vm.ran.1.get((l & ((1 << LINE_BITS) - 1)) as usize) == Some(&true);
             // A line inside a longer statement counts as that statement.
-            let missed = starts.iter().filter(|&&s| s <= l).max().is_some_and(|&s| !ran(s));
-            missed || (a..b).any(|i| p.branches[i as usize].0 == l && !self.vm.cov[i as usize])
+            let missed = starts.iter().filter(|&&s| s <= l).max().is_some_and(|&s| !ran(s) && !e.dead.lines.contains(&s));
+            let arm = |i: u32| p.branches[i as usize].said.is_none() && p.branches[i as usize].name != "default used";
+            missed || (a..b).any(|i| p.branches[i as usize].line == l && arm(i) && !self.vm.cov[i as usize] && !e.dead.ways.contains(&i))
         });
         out.collect()
+    }
+    /// Has all of the edit run?
+    fn all_ran(&self, e: &Edited) -> bool {
+        e.ways.iter().all(|&w| self.vm.cov[w as usize]) && self.untested(e).is_empty()
     }
     pub fn show(&self, o: &Out) -> String {
         let p = self.vm.p;
@@ -921,6 +959,10 @@ pub struct Comparison {
     pub missed: Vec<String>,
     /// Edited lines that no input reached, in the old and the new version.
     pub untested: (Vec<u32>, Vec<u32>),
+    /// Which branches ran, by id.
+    pub ran: (Vec<bool>, Vec<bool>),
+    /// For each rewritten comparison: did some input tell the two forms apart?
+    pub told: Vec<bool>,
     pub steps: (u64, u64),
     /// Input size, old steps, new steps.
     pub growth: Vec<(i64, u64, u64)>,
@@ -948,8 +990,18 @@ pub struct How {
     pub growth: bool,
     /// Stop at the first difference, or count them all.
     pub stop: bool,
-    /// Lines the edit removed from the old version and added to the new one.
-    pub edited: (Vec<u32>, Vec<u32>),
+    /// What the edit touches in the old version and in the new one.
+    pub edited: (Edited, Edited),
+}
+
+#[derive(Clone, Default)]
+pub struct Edited {
+    pub lines: Vec<u32>,
+    /// Branch ids: outcomes of edited clauses.
+    pub ways: Vec<u32>,
+    /// Rewritten comparisons, in the same order for both versions.
+    pub rivals: Vec<Rival>,
+    pub dead: Dead,
 }
 
 pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
@@ -964,11 +1016,14 @@ pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
     s.seeds.extend(extra);
     let mut a = Runner::new(p, f, &pool);
     let mut b = Runner::new(q, g, &pool);
-    let mut c = Comparison { differs: None, differing: 0, cases: 0, branches: (0, 0), missed: vec![], untested: (vec![], vec![]), steps: (0, 0), growth: vec![] };
-    a.follow(&edited.0);
-    b.follow(&edited.1);
+    let mut c = Comparison { differs: None, differing: 0, cases: 0, branches: (0, 0), missed: vec![], untested: (vec![], vec![]), ran: (vec![], vec![]), told: vec![], steps: (0, 0), growth: vec![] };
+    a.follow(&edited.0.lines);
+    b.follow(&edited.1.lines);
+    a.vm.rivals = edited.0.rivals.clone();
+    b.vm.rivals = edited.1.rivals.clone();
+    let told = |a: &Runner, b: &Runner| -> Vec<bool> { a.vm.rivals.iter().zip(&b.vm.rivals).map(|(x, y)| x.told || y.told).collect() };
     // Search longer while part of the edit has not run.
-    let more = |a: &Runner, b: &Runner, n: usize| n < max || (n < max * 8 && !(a.untested(&edited.0).is_empty() && b.untested(&edited.1).is_empty()));
+    let more = |a: &Runner, b: &Runner, n: usize| n < max || (n < max * 8 && !(a.all_ran(&edited.0) && b.all_ran(&edited.1) && told(a, b).iter().all(|t| *t)));
     let mut goal = max;
     let (mut tried, mut seen, mut total) = (0, 0, 0u64);
     let run2 = |a: &mut Runner, b: &mut Runner, k: &Case, lim: u64| {
@@ -1047,5 +1102,7 @@ pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
     c.branches = (h1 + h2, t1 + t2);
     c.missed = miss;
     c.untested = (a.untested(&edited.0), b.untested(&edited.1));
+    c.told = told(&a, &b);
+    c.ran = (a.vm.cov, b.vm.cov);
     c
 }

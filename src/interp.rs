@@ -47,6 +47,18 @@ struct Tx {
     lines: Vec<Option<Vec<u8>>>,
 }
 
+/// Another form of a comparison in this program, from the other version of an edited function.
+#[derive(Clone, Debug)]
+pub struct Rival {
+    /// Branch id of the comparison.
+    pub of: u32,
+    pub op: BinOp,
+    /// Its operands, where they are other constants.
+    pub sides: [Option<Val>; 2],
+    /// Did the two forms ever decide differently?
+    pub told: bool,
+}
+
 pub struct Vm<'p> {
     pub p: &'p Prog,
     stack: Vec<Val>,
@@ -57,6 +69,7 @@ pub struct Vm<'p> {
     frames: Vec<usize>,
     pub cov: Vec<bool>,
     pub covering: bool,
+    pub rivals: Vec<Rival>,
     /// Which lines of one file started a statement: file number, then a flag per line.
     pub ran: (u32, Vec<bool>),
     pub world: Box<dyn World + 'p>,
@@ -88,6 +101,7 @@ impl<'p> Vm<'p> {
             frames: vec![],
             cov: vec![],
             covering: false,
+            rivals: vec![],
             ran: (0, vec![]),
             world,
             tx: vec![],
@@ -150,6 +164,16 @@ impl<'p> Vm<'p> {
         if self.covering {
             self.cov[b as usize] = true;
         }
+    }
+
+    /// A condition or a clause of one, noting how it turned out.
+    #[inline]
+    fn truth(&mut self, e: &'p HExpr) -> R<bool> {
+        let v = self.eval(e)?.bool();
+        if let Some(s) = e.seen {
+            self.cover(s + !v as u32);
+        }
+        Ok(v)
     }
 
     pub fn literal_call(&self, f: usize, args: &[Val]) -> String {
@@ -383,18 +407,9 @@ impl<'p> Vm<'p> {
                 let n = self.arith(*op, &cur, &v, s.line)?;
                 *self.walk(p, &ix)? = n;
             }
-            HS::If(c, a, b, br) => {
-                return if self.eval(c)?.bool() {
-                    self.cover(*br);
-                    self.block(a)
-                } else {
-                    self.cover(*br + 1);
-                    self.block(b)
-                }
-            }
-            HS::While(c, b, br) => {
-                while self.eval(c)?.bool() {
-                    self.cover(*br);
+            HS::If(c, a, b) => return if self.truth(c)? { self.block(a) } else { self.block(b) },
+            HS::While(c, b) => {
+                while self.truth(c)? {
                     self.tick(1)?;
                     match self.block(b)? {
                         Flow::Break => break,
@@ -695,26 +710,23 @@ impl<'p> Vm<'p> {
             HK::Bin(op, a, b) => {
                 let a = self.eval(a)?;
                 let b = self.eval(b)?;
-                return self.arith(*op, &a, &b, e.line);
-            }
-            HK::And(a, b, br) => {
-                if self.eval(a)?.bool() {
-                    self.cover(*br + 1);
-                    self.eval(b)?
-                } else {
-                    self.cover(*br);
-                    Val::Bool(false)
+                let v = self.arith(*op, &a, &b, e.line)?;
+                if let Some(s) = e.seen {
+                    self.cover(s + !v.bool() as u32);
+                    let steps = self.steps;
+                    for i in 0..self.rivals.len() {
+                        let r = &self.rivals[i];
+                        if r.of == s && !r.told {
+                            let (op, x, y) = (r.op, r.sides[0].clone().unwrap_or(a.clone()), r.sides[1].clone().unwrap_or(b.clone()));
+                            self.rivals[i].told = self.arith(op, &x, &y, e.line)?.bool() != v.bool();
+                        }
+                    }
+                    self.steps = steps;
                 }
+                return Ok(v);
             }
-            HK::Or(a, b, br) => {
-                if self.eval(a)?.bool() {
-                    self.cover(*br);
-                    Val::Bool(true)
-                } else {
-                    self.cover(*br + 1);
-                    self.eval(b)?
-                }
-            }
+            HK::And(a, b) => Val::Bool(self.truth(a)? && self.truth(b)?),
+            HK::Or(a, b) => Val::Bool(self.truth(a)? || self.truth(b)?),
             HK::Coalesce(a, b, br) => match self.eval(a)? {
                 Val::Some(v) => (*v).clone(),
                 _ => {
@@ -722,7 +734,7 @@ impl<'p> Vm<'p> {
                     self.eval(b)?
                 }
             },
-            HK::Not(a) => Val::Bool(!self.eval(a)?.bool()),
+            HK::Not(a) => Val::Bool(!self.truth(a)?),
             HK::BitNot(a) => Val::Int(!self.eval(a)?.int()),
             HK::Neg(a) => match self.eval(a)? {
                 Val::Int(i) => match i.checked_neg() {
@@ -788,12 +800,10 @@ impl<'p> Vm<'p> {
                 }
                 Val::Enum(*t as u32, Some(Rc::new(v)))
             }
-            HK::If(c, a, b, br) => {
-                if self.eval(c)?.bool() {
-                    self.cover(*br);
+            HK::If(c, a, b) => {
+                if self.truth(c)? {
                     self.eval(a)?
                 } else {
-                    self.cover(*br + 1);
                     self.eval(b)?
                 }
             }

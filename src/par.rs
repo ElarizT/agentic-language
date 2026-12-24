@@ -75,11 +75,11 @@ fn find(p: &Prog, b: &[HStmt], out: &mut HashMap<usize, Plan>) {
             HS::ForRange(i, _, _, b, _) => (vec![*i], Some(*i), b),
             HS::ForArr(x, _, b, _) => (vec![*x], None, b),
             HS::ForMap(k, v, _, b, _) => (vec![*k, *v], None, b),
-            HS::While(_, b, _) => {
+            HS::While(_, b) => {
                 find(p, b, out);
                 continue;
             }
-            HS::If(_, a, b, _) => {
+            HS::If(_, a, b) => {
                 find(p, a, out);
                 find(p, b, out);
                 continue;
@@ -212,12 +212,12 @@ impl Walk<'_> {
                 self.place(p, false);
                 self.expr(e);
             }
-            HS::If(c, a, b, _) => {
+            HS::If(c, a, b) => {
                 self.expr(c);
                 self.block(a);
                 self.block(b);
             }
-            HS::While(c, b, _) => {
+            HS::While(c, b) => {
                 self.expr(c);
                 self.inner(b);
             }
@@ -315,7 +315,7 @@ impl Walk<'_> {
                 self.args(a);
             }
             HK::Some(a) | HK::Not(a) | HK::Neg(a) | HK::BitNot(a) | HK::Field(a, _) => self.expr(a),
-            HK::Bin(_, a, b) | HK::And(a, b, _) | HK::Or(a, b, _) | HK::Coalesce(a, b, _) | HK::Key(a, b) => {
+            HK::Bin(_, a, b) | HK::And(a, b) | HK::Or(a, b) | HK::Coalesce(a, b, _) | HK::Key(a, b) => {
                 self.expr(a);
                 self.expr(b);
             }
@@ -330,7 +330,7 @@ impl Walk<'_> {
                     self.expr(v);
                 });
             }
-            HK::If(a, b, c, _) => [a, b, c].iter().for_each(|a| self.expr(a)),
+            HK::If(a, b, c) => [a, b, c].iter().for_each(|a| self.expr(a)),
             HK::Match(a, arms, _) => {
                 self.expr(a);
                 for (p, e) in arms {
@@ -412,11 +412,11 @@ pub fn light(b: &[HStmt]) -> bool {
 fn each_loop(b: &[HStmt], f: &mut dyn FnMut(&HStmt, &[HStmt])) {
     for s in b {
         match &s.k {
-            HS::ForRange(_, _, _, b, _) | HS::ForArr(_, _, b, _) | HS::ForMap(_, _, _, b, _) | HS::While(_, b, _) => {
+            HS::ForRange(_, _, _, b, _) | HS::ForArr(_, _, b, _) | HS::ForMap(_, _, _, b, _) | HS::While(_, b) => {
                 f(s, b);
                 each_loop(b, f);
             }
-            HS::If(_, a, b, _) => {
+            HS::If(_, a, b) => {
                 each_loop(a, f);
                 each_loop(b, f);
             }

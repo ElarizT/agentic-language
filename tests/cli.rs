@@ -285,18 +285,18 @@ fn a_refactor_that_moves_rounding_is_caught() {
     let new = old.replace("sum += p }", "sum += p * (100 - discount) / 100 }").replace("return sum * (100 - discount) / 100", "return sum");
     let (c, out) = d.claim("same", "total", &new);
     assert_eq!(c, 1);
-    has(&out, "\"call\":\"total([1, 1], 1)\",\"old\":\"1\",\"new\":\"0\"");
+    has(&out, "\"call\":\"total([-1, -1], 1)\",\"old\":\"-1\",\"new\":\"0\"");
 }
 
 #[test]
 fn claims_about_code_that_never_ran_are_refused() {
     let d = Dir::new("untested");
-    let old = "fn f(n: int) -> int {\n  if n > 3 && n < 3 {\n    return 1\n  }\n  return n\n}\n";
+    let old = "fn f(n: int) -> int {\n  if n * n == 7 {\n    return 1\n  }\n  return n\n}\n";
     let new = old.replace("return 1", "return 2");
     d.write("m.rat", old);
     let (c, out) = d.claim("same", "f", &new);
     assert_eq!(c, 1, "{}", out);
-    has(&out, "\"untested\":[\"+ return 2\"]");
+    has(&out, "\"untested\":[\"+ return 2\"");
     has(&out, "add an `ex`");
     let patch = format!("@same f {}\n{}", d.hash("m.rat", "f"), new);
     let (c, out, _) = d.go(&["patch", "m.rat", "--untested", "--deny", "untested"], &patch);
@@ -306,17 +306,262 @@ fn claims_about_code_that_never_ran_are_refused() {
     // Layout and comments are not edits.
     let (c, out) = d.claim("same", "f", &new.replace("return 2\n", "// never\n    return   2\n"));
     assert_eq!(c, 0, "{}", out);
+    // On one line, too.
+    let old = "fn f(n: int) -> int {\n  if n * n == 7 { return 1 }\n  return n\n}\n";
+    d.write("m.rat", old);
+    let (c, out) = d.claim("same", "f", &old.replace("return 1", "return 2"));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "`n * n == 7` was never true, and the edit changes what runs then");
+}
+
+/// The planted bug of benchmarks/agent_ab: the old gate accepted it, because `run < 29` is one clause
+/// of three, and `a && b && c` counted as covered as soon as `a` was false once.
+#[test]
+fn the_planted_bug_of_the_benchmark_is_refused() {
+    let d = Dir::new("pack");
+    let file = fs::read_to_string(root().join("benchmarks/agent_ab/tasks/pack/ref.rat")).unwrap();
+    let from = file.find("fn pack(").unwrap();
+    let pack = &file[from..from + file[from..].find("\n}\n").unwrap() + 3];
+    assert_eq!(pack.matches("run < 29").count(), 1);
+    d.write("m.rat", &file);
+    for claim in ["same", "faster", "extend"] {
+        for limit in ["run < 30", "run <= 29", "run < 28", "run < 12"] {
+            let (c, out) = d.claim(claim, "pack", &pack.replace("run < 29", limit));
+            assert_eq!(c, 1, "@{} {}: {}", claim, limit, out);
+            has(&out, "\"counterexample\"");
+        }
+    }
+    // The same limit in other words.
+    d.write("m.rat", &file);
+    for limit in ["run <= 28", "29 > run", "!(run >= 29)", "run != 29"] {
+        let (c, out) = d.claim("same", "pack", &pack.replace("run < 29", limit));
+        assert_eq!(c, 0, "{}: {}", limit, out);
+    }
+}
+
+#[test]
+fn every_clause_of_a_condition_must_be_seen_both_ways() {
+    let d = Dir::new("clauses");
+    // No generated text has 2900 equal characters, so the tests can only say that they don't know.
+    let old = "fn run_at(s: str, at: int) -> int\n  pre at >= 0 && at < len(s)\n{\n  let c = byte(s, at)\n  var n = 1\n  while at + n < len(s) && n < 2900 && byte(s, at + n) == c { n += 1 }\n  return n\n}\n";
+    let limit = |to: &str| old.replace("n < 2900", to);
+    d.write("m.rat", old);
+    for (new, why) in [
+        (limit("n < 2901"), "`n < 2900` became `n < 2901`, and no input told them apart"),
+        (limit("n <= 2900"), "`n < 2900` became `n <= 2900`, and no input told them apart"),
+        (limit("n < 2900 && n < 2850"), "`n < 2850` was never false"),
+        (limit("true"), "`n < 2900` was never false, and the edit removes it"),
+        (limit("n < 2900").replace("  var n", "  let most = 2950\n  var n").replace("2900", "most"), "was never false"),
+    ] {
+        for claim in ["same", "extend"] {
+            let (c, out) = d.claim(claim, "run_at", &new);
+            assert_eq!(c, 1, "{}: {}", why, out);
+            has(&out, why);
+            assert_eq!(d.read("m.rat"), old);
+        }
+    }
+    // An edit elsewhere is accepted, and says what stays untested.
+    let (c, out) = d.claim("same", "run_at", &old.replace("n += 1", "n = 1 + n"));
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"one_sided\":[\"`n < 2900` was never false\"]");
+    has(&d.go(&["check", "m.rat"], "").1, "m.rat:6 `n < 2900` never false");
+
+    // A limit may also move in the `let` or `const` that names it.
+    for def in ["  let most = 2900\n", ""] {
+        let head = if def.is_empty() { "const most: int = 2900\n" } else { "" };
+        let old = limit("n < most").replace("  var n", &format!("{}  var n", def));
+        d.write("m.rat", &format!("{}{}", head, old));
+        let mut patch = format!("@same run_at {}\n{}", d.hash("m.rat", "run_at"), old.replace("2900", "2901").replace("n += 1", "n = n + 1"));
+        if !head.is_empty() {
+            patch = format!("@change most {}\n{}{}", d.hash("m.rat", "most"), head.replace("2900", "2901"), patch);
+        }
+        let (c, out, _) = d.go(&["patch", "m.rat"], &patch);
+        assert_eq!(c, 1, "{}", out);
+        has(&out, "`n < most` was never false, and the edit changes `most`");
+    }
+
+    // The edited clause came out both ways, but another one always decided.
+    let old = "fn odd(a: int, b: int) -> int {\n  if a > 3 && b % 3 == 5 { return 1 }\n  return 0\n}\n";
+    d.write("m.rat", old);
+    let (c, out) = d.claim("same", "odd", &old.replace("a > 3", "a < 3"));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "`b % 3 == 5` was never true, so nothing shows what `a < 3` does");
+
+    // Both forms came out both ways, but never on the one value where they differ.
+    let old = "fn big(n: int) -> bool {\n  return n / 7 * 7 > 123456\n}\n";
+    d.write("m.rat", old);
+    let (c, out) = d.claim("same", "big", &old.replace("> 123456", "> 123457"));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "became `n / 7 * 7 > 123457`, and no input told them apart");
+}
+
+const LATEST: &str = "// For each time, how many of the times lie at most `w` before it.
+fn latest(ts: [int], w: int) -> [int]
+  pre w >= 0 && w < 1000
+{
+  var out: [int] = []
+  for t in ts {
+    var n = 0
+    for u in ts { if u <= t && u >= t - w { n += 1 } }
+    push(mut out, n)
+  }
+  return out
+}
+";
+const WINDOW: &str = "fn latest(ts: [int], w: int) -> [int]
+  pre w >= 0 && w < 1000
+{
+  var xs = ts
+  sort(mut xs)
+  var seen: {int: int} = {}
+  var lo = 0
+  var hi = 0
+  for x in xs {
+    while hi < len(xs) && xs[hi] <= x { hi += 1 }
+    while lo < hi && xs[lo] < x - w { lo += 1 }
+    seen[x] = hi - lo
+  }
+  var out: [int] = []
+  for t in ts { push(mut out, get(seen, t) ?? 0) }
+  return out
+}
+";
+
+/// The benchmark's agents wrote `while lo < hi && xs[lo] < ...` and `?? 0`. Both are never needed there,
+/// so the old gate refused the edits as untested, and the agents got through by deleting the guards.
+#[test]
+fn a_guard_that_is_never_needed_is_no_reason_to_refuse() {
+    let d = Dir::new("guards");
+    d.write("m.rat", LATEST);
+    let (c, out) = d.claim("faster", "latest", WINDOW);
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"guards\":[\"`lo < hi` was never false\",\"the default of `get(seen, t) ?? 0` was never used\"]");
+
+    // Deleting a guard is not a clean patch, however the claim is worded.
+    let bare = WINDOW.replace("lo < hi && ", "");
+    let index = WINDOW.replace("get(seen, t) ?? 0", "seen[t]");
+    for claim in ["same", "extend"] {
+        for (new, why) in [(&bare, "`lo < hi` was never false, but it guards `xs[lo]`"), (&index, "the default of `get(seen, t) ?? 0` was never used, but it guards `seen[t]`")] {
+            for more in [&[][..], &["--untested"]] {
+                let patch = format!("@{} latest {}\n{}", claim, d.hash("m.rat", "latest"), new);
+                let (c, out, _) = d.go(&[&["patch", "m.rat"], more].concat(), &patch);
+                assert_eq!(c, 1, "{}", out);
+                has(&out, &format!("\"removed_guards\":[\"{}\"]", why));
+                has(&out, "the edit removes a guard");
+                assert!(!out.contains("\"applied\":true"), "{}", out);
+            }
+        }
+    }
+    // Moving its edge is refused as well, and so is another default.
+    for (from, to) in [("lo < hi &&", "lo <= hi &&"), ("lo < hi &&", "lo < hi + 1 &&"), ("t) ?? 0", "t) ?? 1")] {
+        let (c, out) = d.claim("same", "latest", &WINDOW.replace(from, to));
+        assert_eq!(c, 1, "{}", out);
+        has(&out, "\"untested\":[");
+    }
+    // Written another way it is still there.
+    let turned = WINDOW.replace("while lo < hi && xs[lo] < x - w { lo += 1 }", "while true {\n      if lo >= hi { break }\n      if xs[lo] >= x - w { break }\n      lo += 1\n    }");
+    let (c, out) = d.claim("same", "latest", &turned);
+    assert_eq!(c, 0, "{}", out);
+    d.write("m.rat", WINDOW);
+    // With other names, too, it can't be told from a new algorithm. That is accepted, but not silently.
+    let renamed = |text: &str| text.replace("lo ", "first ").replace("[lo]", "[first]").replace("- lo", "- first");
+    let (c, out) = d.claim("same", "latest", &renamed(&bare));
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"removed_guards\":[\"`lo < hi` was never false; it guarded `xs[lo]`, which the edit rewrites\"]");
+    d.write("m.rat", WINDOW);
+    // `@change` may remove it, and says so.
+    let (c, out) = d.claim("change", "latest", &bare);
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"removed_guards\":[");
+}
+
+/// The 27 patches that agents submitted in benchmarks/agent_ab. The gate had refused 12; 5 of those were
+/// right edits with a true claim. `ab.py replay` also runs the hidden tests on them.
+#[test]
+fn the_recorded_patches_of_the_benchmark() {
+    let mut submitted = 0;
+    let mut refused = vec![];
+    for run in fs::read_dir(root().join("benchmarks/agent_ab/results")).unwrap() {
+        let run = run.unwrap();
+        for f in fs::read_dir(run.path()).into_iter().flatten() {
+            let f = f.unwrap().path();
+            // Without `.before`, the patch named a file that isn't there.
+            let Some(patch) = f.to_str().unwrap().strip_suffix(".before") else { continue };
+            let d = Dir::new(&format!("replay{}", submitted));
+            d.write("main.rat", &fs::read_to_string(&f).unwrap());
+            let (_, out, _) = d.go(&["patch", "main.rat"], &fs::read_to_string(patch).unwrap());
+            submitted += 1;
+            if !out.contains("\"applied\":true") {
+                let why = ["not faster", "differs on an input the old version handled", "\"error\":\"check\"", "patch_syntax"];
+                let why = why.iter().find(|w| out.contains(**w)).unwrap_or_else(|| panic!("{}: {}", patch, out));
+                refused.push(format!("{}: {}", run.file_name().to_str().unwrap(), why));
+            }
+        }
+    }
+    refused.sort();
+    assert_eq!(submitted, 26);
+    assert_eq!(refused, [
+        "busiest-ratchet-patch-4: \"error\":\"check\"",
+        "busiest-ratchet-patch-4: not faster",
+        "busiest-ratchet-patch-5: not faster",
+        "busiest-ratchet-patch-5: patch_syntax",
+        "pack-ratchet-patch-2: differs on an input the old version handled",
+        "pack-ratchet-patch-5: \"error\":\"check\"",
+    ]);
+}
+
+#[test]
+fn an_early_exit_can_be_a_guard_but_not_new_behaviour() {
+    let d = Dir::new("exits");
+    let old = "fn first(xs: [int]) -> int\n  pre len(xs) > 0\n{\n  var m = 0\n  for i in 0..len(xs) { if xs[i] < xs[m] { m = i } }\n  let k = m\n  return xs[k]\n}\n";
+    d.write("m.rat", old);
+    let with = |line: &str| old.replace("  let k = m\n", &format!("  let k = m\n  {}\n", line));
+    let (c, out) = d.claim("same", "first", &with("if k >= len(xs) { return 0 }"));
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"guards\":[\"`k >= len(xs)` was never true\"]");
+    d.write("m.rat", old);
+    for line in [
+        // A special case, not a guard: a number of its own, or work of its own.
+        "if xs[k] == 987654 { return 0 }",
+        "if k > 5000 { return 0 }",
+        "if k >= len(xs) { return xs[0] * 2 }",
+        "if k >= len(xs) {\n    m = 7\n    return m\n  }",
+    ] {
+        let (c, out) = d.claim("same", "first", &with(line));
+        assert_eq!(c, 1, "{}: {}", line, out);
+        assert!(out.contains("\"untested\"") || out.contains("counterexample"), "{}", out);
+    }
+}
+
+#[test]
+fn what_is_proven_unreachable_needs_no_test() {
+    let d = Dir::new("dead");
+    let old = "fn f(xs: [int], m: {str: int}) -> int {\n  var t = 0\n  for i in 0..len(xs) {\n    if i < len(xs) { t = wrap_add(t, xs[i]) }\n  }\n  for k in keys(m) { t = wrap_add(t, get(m, k) ?? 0) }\n  return t\n}\n";
+    d.write("m.rat", old);
+    // The clause that can't be false and the default that can't be used are not gaps.
+    let (_, out, _) = d.go(&["check", "m.rat"], "");
+    assert!(!out.contains("gaps"), "{}", out);
+    // Without them, nothing is lost.
+    let (c, out) = d.claim("same", "f", &old.replace("if i < len(xs) { t = wrap_add(t, xs[i]) }", "t = wrap_add(t, xs[i])").replace("get(m, k) ?? 0", "m[k]"));
+    assert_eq!(c, 0, "{}", out);
+    assert!(!out.contains("guard"), "{}", out);
+    // A changed `m` or `xs` ends what was known about it.
+    let shrinks = "fn g(ys: [int]) -> int {\n  var xs = ys\n  var t = 0\n  for i in 0..len(xs) {\n    if i < len(xs) { t += 1 }\n    let _ = pop(mut xs)\n  }\n  return t\n}\n";
+    d.write("m.rat", shrinks);
+    let (c, out) = d.claim("same", "g", &shrinks.replace("if i < len(xs) { t += 1 }", "t += 1"));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "counterexample");
 }
 
 #[test]
 fn cached_verdicts_do_not_go_stale() {
     let d = Dir::new("cache");
-    let f = "fn a(n: int) -> int { return n / 2 }\nfn b(n: int) -> int {\n  if n > 3 && n < 3 { return 1 }\n  return n\n}\n";
+    let f = "fn a(n: int) -> int { return n / 2 }\nfn b(n: int) -> int {\n  if n * n == 7 { return 1 }\n  return n\n}\n";
     d.write("m.rat", f);
-    has(&d.go(&["check", "m.rat"], "").1, "m.rat:3 then");
+    has(&d.go(&["check", "m.rat"], "").1, "m.rat:3 `n * n == 7` never true");
     d.write("m.rat", &format!("// a new first line\n{}", f));
     let out = d.go(&["check", "m.rat"], "").1;
-    has(&out, "m.rat:4 then");
+    has(&out, "m.rat:4 `n * n == 7` never true");
     has(&out, "\"reused\":1");
 }
 

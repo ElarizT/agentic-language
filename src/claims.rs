@@ -4,6 +4,7 @@
 use crate::ast::{Example, Expr, FnDef, Item};
 use crate::diag::{apply_fixes, Diag, Sources, Span};
 use crate::flow::trusted;
+use crate::guard::{Verdict, Versions};
 use crate::hir::{Prog, LINE_BITS};
 use crate::json::{obj, J};
 use crate::lexer::{hash_text, lex};
@@ -71,7 +72,7 @@ fn as_fn(l: &Loaded, name: &str) -> Option<FnDef> {
     }
 }
 
-fn norm(src: &Sources, s: Span) -> String {
+pub fn norm(src: &Sources, s: Span) -> String {
     let t = src.text(s);
     let mut toks: Vec<&str> = lex(t, 0, 0, t.len(), &mut vec![]).iter().map(|k| &t[k.span.lo as usize..k.span.hi as usize]).collect();
     while toks.last().is_some_and(|t| t.is_empty() || *t == ";") {
@@ -124,22 +125,37 @@ fn edited_lines(a: &Sources, f: &FnDef, b: &Sources, g: &FnDef) -> (Vec<u32>, Ve
     out
 }
 
-/// Edited lines no input reached, as text: the new version's, else the old one's.
-fn untested_json(c: &Comparison, a: &Loaded, b: &Loaded) -> Option<J> {
-    let show = |l: &Loaded, v: &[u32], tag: &str| -> Vec<J> {
-        v.iter()
-            .take(6)
-            .map(|&n| {
-                let (file, line) = ((n >> LINE_BITS) as usize, (n & ((1 << LINE_BITS) - 1)) as usize);
-                format!("{}{}", tag, l.src.files[file].text.lines().nth(line - 1).unwrap_or("").trim()).into()
-            })
-            .collect()
+/// The edit as the search needs it: which lines and which clauses to reach.
+fn touched(a: &Loaded, f: &FnDef, b: &Loaded, g: &FnDef) -> (Versions, (Edited, Edited)) {
+    let v = Versions::new(a, f, b, g);
+    let mut e = v.edited();
+    (e.0.lines, e.1.lines) = edited_lines(&a.src, f, &b.src, g);
+    (v, e)
+}
+
+/// Adds to the report what the inputs did not show.
+fn gaps(v: &Versions, c: &Comparison, a: &Loaded, b: &Loaded, fix: bool, j: &mut J) -> Verdict {
+    let mut r = v.judge(c, fix);
+    let show = |l: &Loaded, n: u32, tag: &str| {
+        let (file, line) = ((n >> LINE_BITS) as usize, (n & ((1 << LINE_BITS) - 1)) as usize);
+        format!("{}{}", tag, l.src.files[file].text.lines().nth(line - 1).unwrap_or("").trim())
     };
-    match &c.untested {
-        (x, y) if x.is_empty() && y.is_empty() => None,
-        (x, y) if y.is_empty() => Some(J::A(show(a, x, "- "))),
-        (_, y) => Some(J::A(show(b, y, "+ "))),
+    let excused = |n: u32| {
+        let at = |s: u32, f: u32| f << LINE_BITS | b.src.line_col(f, s).0 as u32;
+        r.excused.iter().any(|s| at(s.lo, s.file) <= n && n <= at(s.hi, s.file))
+    };
+    let mut lines: Vec<String> = c.untested.1.iter().filter(|&&n| !excused(n)).map(|&n| show(b, n, "+ ")).collect();
+    if lines.is_empty() {
+        lines = c.untested.0.iter().map(|&n| show(a, n, "- ")).collect();
     }
+    lines.append(&mut r.untested);
+    r.untested = lines;
+    for (k, v) in [("untested", &r.untested), ("removed_guards", &[&r.removed[..], &r.gone[..]].concat()), ("guards", &r.guards), ("one_sided", &r.one_sided)] {
+        if !v.is_empty() {
+            j.push(k, J::A(v.iter().take(6).map(|x| x.clone().into()).collect()));
+        }
+    }
+    r
 }
 
 /// Promises the old version made that the new one no longer makes.
@@ -473,7 +489,8 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, old_ok: bool, edited: 
     }
     let mode = if e.claim == "extend" { Mode::Extend } else { Mode::Strict };
     let strict = matches!(e.claim.as_str(), "same" | "faster" | "extend");
-    let edited_at = if e.claim == "change" { (vec![], vec![]) } else { edited_lines(&base.src, &f, &new.src, &g) };
+    let (versions, edited_at) = touched(base, &f, new, &g);
+    let edited_at = if e.claim == "change" { Default::default() } else { edited_at };
     let how = How { mode, tol: o.tol, effort: o.effort, growth: e.claim == "faster", stop: strict, edited: edited_at };
     let c = compare(&base.prog, fi, &new.prog, gi, how);
     for (k, v) in c.evidence() {
@@ -535,10 +552,19 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, old_ok: bool, edited: 
         }
         _ => {}
     }
-    if let Some(u) = untested_json(&c, base, new) {
-        j.push("untested", u);
-        if !o.untested {
-            return Err("no input reached these edited lines, so nothing supports the claim there; add an `ex` that does, or pass --untested".into());
+    if e.claim == "change" {
+        let r = versions.judge(&c, false);
+        let r = [r.removed, r.gone].concat();
+        if !r.is_empty() {
+            j.push("removed_guards", J::A(r.into_iter().map(|x| x.into()).collect()));
+        }
+    } else {
+        let r = gaps(&versions, &c, base, new, e.claim == "fix", j);
+        if !r.removed.is_empty() {
+            return Err("the edit removes a guard; that no test needed it does not prove that nothing does. Keep it: a guard that is never needed does not count against a claim. Or use `@change`".into());
+        }
+        if !r.untested.is_empty() && !o.untested {
+            return Err("no input tested these parts of the edit, so nothing supports the claim there; add an `ex` that does, or pass --untested".into());
         }
     }
     if !strict {
@@ -560,7 +586,7 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, old_ok: bool, edited: 
             if !crate::verify::comparable(&base.prog, k, &new.prog, m) {
                 continue;
             }
-            let how = How { mode: Mode::Strict, tol: o.tol, effort: 1, growth: false, stop: true, edited: (vec![], vec![]) };
+            let how = How { mode: Mode::Strict, tol: o.tol, effort: 1, growth: false, stop: true, edited: Default::default() };
             if let Some(d) = compare(&base.prog, k, &new.prog, m, how).differs {
                 hit.push(case_json(&d));
             }
@@ -614,7 +640,8 @@ pub fn diff(a: &Loaded, b: &Loaded, o: &Opts) -> (J, bool) {
             j.push("new", b.prog.sig(&b.prog.fns[gi]).into());
             clean = false;
         } else {
-            let how = How { mode: Mode::Strict, tol: o.tol, effort: o.effort, growth: false, stop: false, edited: edited_lines(&a.src, f, &b.src, g) };
+            let (versions, edited) = touched(a, f, b, g);
+            let how = How { mode: Mode::Strict, tol: o.tol, effort: o.effort, growth: false, stop: false, edited };
             let c = compare(&a.prog, fi, &b.prog, gi, how);
             match &c.differs {
                 Some(d) => {
@@ -632,10 +659,8 @@ pub fn diff(a: &Loaded, b: &Loaded, o: &Opts) -> (J, bool) {
                     for (k, v) in c.evidence() {
                         j.push(k, v);
                     }
-                    if let Some(u) = untested_json(&c, a, b) {
-                        j.push("untested", u);
-                        clean = false;
-                    }
+                    let r = gaps(&versions, &c, a, b, false, &mut j);
+                    clean &= r.untested.is_empty() && r.removed.is_empty();
                     if c.steps.0 > 0 {
                         j.push("steps_ratio", J::F((c.steps.1 as f64 / c.steps.0 as f64 * 1000.0).round() / 1000.0));
                     }
