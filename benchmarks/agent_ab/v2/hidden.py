@@ -580,6 +580,9 @@ def journal():
 
 # --- intake ---------------------------------------------------------------------------------
 
+QUANTITIES = ["1", "42", "999", "007"]     # pilot.py exchanges the last one for its second score
+
+
 def intake():
     quotes = "A field can be in quotes: it begins with `\"` and ends with `\"`. Between them a comma is part of the text, and `\"\"` stands for one quote."
     stray = "Every other quote is `error: quote`: in a field that doesn't begin with one, after the end of a field in quotes, or if the closing quote is missing."
@@ -609,7 +612,7 @@ def intake():
             text = "".join(r.choice(["a", "b", " ", ",", '"', "'", "é", ";", "\\", "\t", "x"]) for _ in range(r.randrange(1, 34)))
             y, m, d = r.randrange(2000, 2101), r.randrange(1, 14), r.randrange(1, 33)
             real = m <= 12 and d <= (31, 29 if y % 4 == 0 and y != 2100 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[m - 1]
-            c, n = r.choice(["ann", "b2", "c-d", "ann"]), r.choice(["1", "42", "999", "007"])
+            c, n = r.choice(["ann", "b2", "c-d", "ann"]), r.choice(QUANTITIES)
             quote = lambda s: '"' + s.replace('"', '""') + '"' if set(s) & {",", '"'} or r.random() < .3 else s
             line = ",".join(map(quote, [c, text, n, r.choice([f"{y}-{m:02}-{d:02}", f"{d:02}.{m:02}.{y}"])]))
             if len(text) > 30:
@@ -632,7 +635,7 @@ def intake():
         case("30 characters of other scripts", "ratchet", items, [item("日本語" * 10, False), item("🍵" * 30)], [(item("日本語" * 10 + "x", False)[0], "item")]),
         case("nothing is changed", "neutral", exact, [item(t) for t in ["  two  spaces  ", "tab\there", "a;b|c", "$(rm -rf /)", "../../x", "back\\slash \\n", "'single'", "NULL", "=1+1", "%s {}"]] + [item(" lead", False), item("trail ", False), item("a'b", False)], []),
         case("odd characters are not changed", "python", exact, [item(t) for t in ["cr\rcr", "cr at the end\r", "\r", "form\x0cfeed\x0b", "\x1c\x1d\x1e\x85", "line\u2028sep\u2029", "\u00a0nbsp\u00a0", "\u3000"]] + [item("a\rb", False), item("\u2028", False)], [(f"ann,tea,2,{day}\r", "date"), (f"ann\r,tea,2,{day}", "customer")]),
-        case("other checks as before", "neutral", TODAY, [(f"a{'b' * 19},tea,007,{day}", "a" + "b" * 19, f"{day} 7 tea"), (f"a-1,tea,999,{day}", "a-1", f"{day} 999 tea")], [(f"{c},tea,2,{day}", "customer") for c in ["2a", "-a", "a" * 21, "a_b", "a b", "a/b", "a.b", "é", ".", ".."]] + [(f"ann,tea,{q},{day}", "quantity") for q in ["0", "000", "1000", "0001", "-1", "+1", "1.0", " 1", "x", "١"]]),
+        case("other checks as before", "neutral", TODAY, [(f"a{'b' * 19},tea,{QUANTITIES[-1]},{day}", "a" + "b" * 19, f"{day} {int(QUANTITIES[-1])} tea"), (f"a-1,tea,999,{day}", "a-1", f"{day} 999 tea")], [(f"{c},tea,2,{day}", "customer") for c in ["2a", "-a", "a" * 21, "a_b", "a b", "a/b", "a.b", "é", ".", ".."]] + [(f"ann,tea,{q},{day}", "quantity") for q in ["0", "000", "1000", "0001", "-1", "+1", "1.0", " 1", "x", "١"]]),
         Case("files that are there already", "neutral", "appends the good ones to a file for each customer in the folder `orders`.", [write(**{"orders__ann_txt": "2024-01-01 1 milk\n"}), run(f'ann,"tea, green",2,{day}\n', "ok\n1 stored, 0 refused\n"), run(f"ann,tea,3,{day}\nbo,tea,3,03.02.2024\n", "ok\nok\n2 stored, 0 refused\n"), files(**{"orders__ann_txt": f"2024-01-01 1 milk\n{day} 2 tea, green\n{day} 3 tea\n", "orders__bo_txt": "2024-02-03 3 tea\n"}), run("", "0 stored, 0 refused\n")]),
         *[mixed(s) for s in range(6)],
     ]

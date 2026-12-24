@@ -149,6 +149,8 @@ These are one-character bugs in small programs. The rate for the mistakes an age
 - Ratchet took 3.7 times the tokens and 2.5 times the time. Every agent has to learn it from the spec first.
 - No agent used `ratchet patch` unless told to. In 10 extra runs that had to, the gate refused 5 right edits with true claims out of 27 patches, always over a guard that is never needed. The agents got through by deleting it. The gate now accepts those 5 and refuses the deletions. No agent has worked with the new gate yet.
 
+A pilot with six harder tasks, 12 runs per arm, went against Ratchet: 4 of 12 runs ended with a silent bug, against 1 of 12 in Python. The four have one cause: `len` and `slice` count bytes, and the tasks meant characters. The claim gate stopped no bug there. See [the pilot](benchmarks/agent_ab/v2/PILOT.md).
+
 The rules, raw transcripts and limits are in [`benchmarks/agent_ab`](benchmarks/agent_ab/README.md). To grade the saved programs again: `python3 benchmarks/agent_ab/ab.py report`.
 
 `examples/calc.rat` and `examples/lru.rat` are unedited programs from an earlier trial without a control group.

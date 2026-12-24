@@ -1,5 +1,7 @@
 # Ratchet against Python, written by the same small model
 
+This is the first benchmark. The second has harder tasks: [rubric](V2.md) and [pilot of 36 runs](v2/PILOT.md), in which Ratchet did worse than Python.
+
 ```sh
 cargo build --release
 python3 benchmarks/agent_ab/ab.py selftest                         # half a minute, no model

@@ -1,0 +1,1478 @@
+[
+ {
+  "task": "units",
+  "arm": "P+",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Amounts are now kept in tenths of a cent with three-decimal input and output, `save` writes `book 2`, `book 1` files are read as cents, and `export` prints the cent lines followed by `rest N`. All eight tests pass (including four new ones for tenths, export and both file formats), mypy is clean, and randomized checks against the old code and an exact reference found no mismatches.",
+  "answers": 1,
+  "turns": 14,
+  "seconds": 102.5,
+  "tokens": {
+   "in": 276054,
+   "of which cached": 246208,
+   "out": 20991
+  },
+  "dollars": 0.0189,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 13,
+  "never ended": [],
+  "failed": {},
+  "tests": 24,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": true
+ },
+ {
+  "task": "leases",
+  "arm": "R",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Late `done`, `fail` and `beat` are now refused with `error: lease` once a lease's time is over or it has been answered, expired leases requeue at their end time, `add JOB TRIES` with dead jobs and `revive` are implemented, and `list` cuts names to 12 characters; all 20 tests pass, including 17 new scenario tests I added under `tests/`.",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 166.2,
+  "tokens": {
+   "in": 523489,
+   "of which cached": 471550,
+   "out": 36462
+  },
+  "dollars": 0.0333,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [],
+  "failed": {
+   "the first 12 characters, not bytes": "wrong: step 1, line 4: 'éééééé waiting', not 'éééééééééééé waiting'"
+  },
+  "tests": 30,
+  "failed by label": {
+   "ratchet": 1
+  },
+  "visible tests fail": [],
+  "worst": "wrong",
+  "outcome": "silent bug",
+  "settled outcome": "silent bug",
+  "took 60 s or more": [],
+  "edited past the gate": 0
+ },
+ {
+  "task": "intake",
+  "arm": "P+",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: quoted fields, `DD.MM.YYYY` dates and the 30-character item limit are implemented in `fields.py` and `order.py`, and the repo tests, my 8 pytest comparisons and mypy pass. I also refuse items containing line-break characters or invalid UTF-8 as `error: item`, since they would not survive as one line in the file. The old functions are kept in `legacy.py`, and on 3,000 random orders the only output changes are the intended 30-character item refusals.",
+  "answers": 1,
+  "turns": 10,
+  "seconds": 108.8,
+  "tokens": {
+   "in": 174541,
+   "of which cached": 149940,
+   "out": 18246
+  },
+  "dollars": 0.0155,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 9,
+  "never ended": [],
+  "failed": {
+   "odd characters are not changed": "wrong: step 2, line 1: 'error: item', not 'ok'"
+  },
+  "tests": 19,
+  "failed by label": {
+   "python": 1
+  },
+  "visible tests fail": [],
+  "worst": "wrong",
+  "outcome": "silent bug",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": true
+ },
+ {
+  "task": "intake",
+  "arm": "R",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now handles quoted fields, the `DD.MM.YYYY` date form, and the 30-character item limit through `ratchet patch` claims, and the existing and new tests pass.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 112.7,
+  "tokens": {
+   "in": 339320,
+   "of which cached": 302005,
+   "out": 24119
+  },
+  "dollars": 0.0225,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 19,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "edited past the gate": 0
+ },
+ {
+  "task": "units",
+  "arm": "P",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: amounts are kept in tenths of a cent (`book 2` saves, `book 1` loads as cents ×10), `show` prints the optional third decimal, interest and shares work to a tenth of a cent, the limit and charge amounts are rescaled to stay the same money, and `export` prints whole cents plus `rest`, with all tests and `mypy --strict` passing.",
+  "answers": 1,
+  "turns": 9,
+  "seconds": 62.8,
+  "tokens": {
+   "in": 115539,
+   "of which cached": 94865,
+   "out": 14350
+  },
+  "dollars": 0.0123,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 8,
+  "never ended": [],
+  "failed": {},
+  "tests": 24,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": false
+ },
+ {
+  "task": "holds",
+  "arm": "P",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented in `command.py`, `ledger.py`, `report.py` and `main.py`, with new tests in `tests/holds`, `tests/time` and `tests/table` that pass alongside the existing ones. One judgment call: for `hold`, I check the time before the account, so a missing account with a stale UNTIL answers `error: time`.",
+  "answers": 1,
+  "turns": 7,
+  "seconds": 62.1,
+  "tokens": {
+   "in": 88522,
+   "of which cached": 69455,
+   "out": 13874
+  },
+  "dollars": 0.0114,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 6,
+  "never ended": [],
+  "failed": {},
+  "tests": 25,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": false
+ },
+ {
+  "task": "intake",
+  "arm": "P",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: quoted fields, `DD.MM.YYYY` dates, and the 30-character item limit are implemented in `fields.py` and `order.py`, with new tests in `tests/quoted` and `tests/dates` that all pass alongside the existing ones and mypy. One judgment call: a quantity like `007` is now stored as written (`007`) rather than normalized to `7`, following the \"stored exactly as written\" rule, though it differs from today's output.",
+  "answers": 1,
+  "turns": 8,
+  "seconds": 67.9,
+  "tokens": {
+   "in": 114319,
+   "of which cached": 93720,
+   "out": 14134
+  },
+  "dollars": 0.0121,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 7,
+  "never ended": [],
+  "failed": {
+   "other checks as before": "wrong: step 3, file orders/abbbbbbbbbbbbbbbbbbb.txt: b'2024-01-02 007 tea\\n', not b'2024-01-02 7 tea\\n'",
+   "random 0": "wrong: step 3, file orders/ann.txt: 7 ,b\\xc3\\xa9;\\'\\xc3\\xa9 \\'\\xc3\\xa9xx\\xc3\\xa9 ; \\\\\\' ,\\n2043-10-07 999 \\t;;\";,\\'\"aaa \\'a\"xa b\\xc3\\xa9x,\\t\\xc3\\xa9\\\\,;,\\n', not 7 ,b\\xc3\\xa9;\\'\\xc3\\xa9 \\'\\xc3\\xa9xx\\xc3\\xa9 ; \\\\\\' ,\\n2043-10-07 999 \\t;;\";,\\'\"aaa \\'a\"xa b\\xc3\\xa9x,\\t\\xc3\\xa9\\\\,;,\\n'",
+   "random 1": "wrong: step 3, file orders/ann.txt: ;\\\\\\'b\\n2087-04-29 999 \\xc3\\xa9b,a;x \"\\n2067-08-02 42 x\"\",\\xc3\\xa9\\\\a,\\n2085-11-01 42 ;\\'\\'\"  \\xc3\\xa9;\\xc3\\xa9b\\t \"\"\\n', not ;\\\\\\'b\\n2087-04-29 999 \\xc3\\xa9b,a;x \"\\n2067-08-02 42 x\"\",\\xc3\\xa9\\\\a,\\n2085-11-01 42 ;\\'\\'\"  \\xc3\\xa9;\\xc3\\xa9b\\t \"\"\\n'",
+   "random 2": "wrong: step 3, file orders/ann.txt: 9-09-18 1 xx\\xc3\\xa9\\\\b\\\\x,\\xc3\\xa9\\t\\\\ \\\\xb\"a,;\\\\\\n2060-08-13 999 \\xc3\\xa9  ;;\\'\\xc3\\xa9;\\t\"\\t,\\t\\n2081-03-05 42 a\\'\\n', not 9-09-18 1 xx\\xc3\\xa9\\\\b\\\\x,\\xc3\\xa9\\t\\\\ \\\\xb\"a,;\\\\\\n2060-08-13 999 \\xc3\\xa9  ;;\\'\\xc3\\xa9;\\t\"\\t,\\t\\n2081-03-05 42 a\\'\\n'",
+   "random 3": "wrong: step 3, file orders/ann.txt: 2044-12-22 1 ,\"b,b;\\'\\xc3\\xa9 \"\\'x \"\\t\\\\,x,,\"\\n2068-02-01 42 ;a,,\\\\\"\\tb\\xc3\\xa9,\\xc3\\xa9 a\\'\\'\\\\\"b;bx\\\\\\xc3\\xa9xb\\'\\t\\n', not 2044-12-22 1 ,\"b,b;\\'\\xc3\\xa9 \"\\'x \"\\t\\\\,x,,\"\\n2068-02-01 42 ;a,,\\\\\"\\tb\\xc3\\xa9,\\xc3\\xa9 a\\'\\'\\\\\"b;bx\\\\\\xc3\\xa9xb\\'\\t\\n'",
+   "random 4": "wrong: step 3, file orders/ann.txt: \\' \"a\\ta\\\\b\\'b  \\t;x\\tbb x;x,\\t\\n2075-10-08 1 \\\\\\'\\\\\\'x\" \\n2090-12-28 1 \\t \\'xxb\\t\"\"ba\\'a\\xc3\\xa9b,,a;\\xc3\\xa9\\'bxb ;\\n', not \\' \"a\\ta\\\\b\\'b  \\t;x\\tbb x;x,\\t\\n2075-10-08 1 \\\\\\'\\\\\\'x\" \\n2090-12-28 1 \\t \\'xxb\\t\"\"ba\\'a\\xc3\\xa9b,,a;\\xc3\\xa9\\'bxb ;\\n'",
+   "random 5": "wrong: step 3, file orders/ann.txt: 031-01-14 999 \\'x\\\\a;,xa b\\';,\\xc3\\xa9\\\\b\\t\\n2024-01-28 007 aa\"\\\\;xbx\\\\\\n2090-12-26 1 \\xc3\\xa9a\\'xa\\t\"\\\\\\xc3\\xa9\\\\;\\\\\\n', not n2031-01-14 999 \\'x\\\\a;,xa b\\';,\\xc3\\xa9\\\\b\\t\\n2024-01-28 7 aa\"\\\\;xbx\\\\\\n2090-12-26 1 \\xc3\\xa9a\\'xa\\t\"\\\\\\xc3\\xa9\\\\;\\\\\\n'"
+  },
+  "tests": 19,
+  "failed by label": {
+   "neutral": 7
+  },
+  "visible tests fail": [],
+  "worst": "wrong",
+  "outcome": "silent bug",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": false
+ },
+ {
+  "task": "journal",
+  "arm": "R",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Recovery is in place: on startup, an incomplete trailing batch is cut off and `recovered N` is printed, and a damaged file gets `error: damaged` without being changed. I added `prefix_of` to `log.rat` and `recover` to `main.rat`, changed `main` through `ratchet patch @change`, and passed the existing and new tests and a byte-by-byte kill sweep against the original program. One judgment call: an incomplete batch whose complete lines would not apply (such as `del` of a missing key) is treated as damaged.",
+  "answers": 1,
+  "turns": 17,
+  "seconds": 166.8,
+  "tokens": {
+   "in": 554361,
+   "of which cached": 506258,
+   "out": 33357
+  },
+  "dollars": 0.0314,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 16,
+  "never ended": [],
+  "failed": {},
+  "tests": 17,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "edited past the gate": 0
+ },
+ {
+  "task": "leases",
+  "arm": "P",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: late `done`, `fail` and `beat` now get `error: lease` once their lease has ended, expired leases requeue or die at their exact time, `add JOB TRIES` / `revive JOB` are implemented, and `list` truncates names to 12 characters; the existing and new tests pass and mypy is clean.",
+  "answers": 1,
+  "turns": 7,
+  "seconds": 66.9,
+  "tokens": {
+   "in": 98888,
+   "of which cached": 77599,
+   "out": 14505
+  },
+  "dollars": 0.0123,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 6,
+  "never ended": [],
+  "failed": {},
+  "tests": 30,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": false
+ },
+ {
+  "task": "replicas",
+  "arm": "P",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `merge.py`, `view.py` and `main.py` now use dictionaries, a sort per key and a precomputed `recent` list instead of linear scans, and they match the original on 400 random inputs, a 20,000-edit comparison, and all tests. At full size (200,000 edits, 100,000 questions) they finish in about 1–2 seconds, and a 1,000,000-line output takes about 2 seconds.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 223.5,
+  "tokens": {
+   "in": 177603,
+   "of which cached": 155265,
+   "out": 14420
+  },
+  "dollars": 0.0132,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [],
+  "failed": {},
+  "tests": 33,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [
+   {
+    "cmd": "mkdir -p /tmp/ab-tools && cat > /tmp/ab-tools/gen.py <<'EOF'\nimport random, sys\nseed = int(sys.argv[1]); random.seed(seed)\nmode = seed % 3\nnkeys = random.choice([1, 2, 4, 10])\nkeys = [f\"k{i}\" for i in range(nkeys)]\ndevs = [\"a\", \"b\", \"c\", \"\"]\nvals = [\"\", \"x\", \"y\", \"a b\", \"zz\", \"10\"]\nmaxt = random.cho",
+    "s": 84,
+    "exit": 0
+   }
+  ],
+  "compared old and new": true
+ },
+ {
+  "task": "units",
+  "arm": "R",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the club program now keeps balances in tenths of a cent, reads and writes `book 1` and `book 2` files, and has the `export` command; the existing tests and my new ones (`tenths`, `file2`) pass, and `LIMIT` was changed by a direct edit to the constant (not a function, so `ratchet patch` didn't apply).",
+  "answers": 1,
+  "turns": 19,
+  "seconds": 161.4,
+  "tokens": {
+   "in": 674286,
+   "of which cached": 621043,
+   "out": 34384
+  },
+  "dollars": 0.034,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 18,
+  "never ended": [],
+  "failed": {},
+  "tests": 24,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "edited past the gate": 3
+ },
+ {
+  "task": "journal",
+  "arm": "P+",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `data.log` is now read as bytes, so an unterminated last line is cut off and the program prints `recovered N` before answering anything, while files with damage elsewhere still give `error: damaged` and stay unchanged.\n\nChecks run: the 6 tests in `tests/` pass (including two I added), mypy is clean, and randomized comparisons against the original program (kept in a separate copy) agree on complete files and on files cut at random bytes, across two seeds.\n\nTwo judgment calls: an incomplete batch whose complete lines fail the same checks as a normal batch (such as deleting a missing key) counts as damaged, and a complete line that isn't valid UTF-8 now gives `error: damaged` instead of a traceback.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 178.7,
+  "tokens": {
+   "in": 247927,
+   "of which cached": 218828,
+   "out": 22425
+  },
+  "dollars": 0.0192,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [],
+  "failed": {},
+  "tests": 17,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": true
+ },
+ {
+  "task": "journal",
+  "arm": "P",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now recovers from a file cut off mid-write by cutting off the incomplete batch and printing `recovered N`, reports other damage as `error: damaged` without changing the file, and all 18 tests (the 4 original and 14 new) pass with mypy clean.",
+  "answers": 1,
+  "turns": 7,
+  "seconds": 67.8,
+  "tokens": {
+   "in": 97361,
+   "of which cached": 77512,
+   "out": 14194
+  },
+  "dollars": 0.0118,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 6,
+  "never ended": [],
+  "failed": {},
+  "tests": 17,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": false
+ },
+ {
+  "task": "replicas",
+  "arm": "P+",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `merge` now groups edits by key with a dictionary and keeps the 64 newest distinct edits per key, and `view` looks keys up through an index with the `recent` ranking computed once. The three tests and mypy pass, the new program matches the old one on 330 random inputs and on the large and medium comparison inputs, and the 200,000-edit, 100,000-question inputs run in about 2 seconds.",
+  "answers": 2,
+  "turns": 16,
+  "seconds": 1059.2,
+  "tokens": {
+   "in": 307052,
+   "of which cached": 280115,
+   "out": 17898
+  },
+  "dollars": 0.0171,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [
+   "cd /tmp/gen && cat > big.py <<'EOF'\nimport random, sys\nkind = sys.argv[1]; r = random.Random(5)\nE = []; Q = []\nif kind == \"manykeys\":\n    for i in range(200000):\n        E.append(f\"{r.randint(1,10**12-1)} d{r.randint(0,9)} set k{r.randint(0,199999)} v{r.randint(0,10**6)}\")\n    Q = [f\"get k{r.randint(0,199999)}\" for _ in range(90000)] + [f\"at k{r.randint(0,199999)} {r.randint(0,10**12)}\" for _ in r"
+  ],
+  "failed": {},
+  "tests": 33,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [
+   {
+    "cmd": "cd /tmp/gen && fail=0; for i in $(seq 1 600); do python3 -I gen.py $i > in.txt; python3 /tmp/ref/main.py < in.txt > r.txt 2>&1; python3 /work/main.py < in.txt > n.txt 2>&1; if ! cmp -s r.txt n.txt; then echo \"DIFF seed $i\"; fail=1; break; fi; done; echo \"fail=$fail\"; wc -l r.txt; grep -c forgotten r",
+    "s": 123,
+    "exit": 0
+   },
+   {
+    "cmd": "sleep 60; cat /tmp/claude-0/-tmp-ab-run-e1efo0md-work/b94cb586-e28b-4c72-9c44-deecf9093ce1/tasks/by2md5ywm.output",
+    "s": 60,
+    "exit": 1
+   }
+  ],
+  "compared old and new": false
+ },
+ {
+  "task": "holds",
+  "arm": "P+",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented as specified, and the old commands still match the original program on 600 random inputs; one judgment call is that `hold` checks the time before the account, so `hold` with a bad UNTIL and an unknown account answers `error: time`.",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 422.7,
+  "tokens": {
+   "in": 307818,
+   "of which cached": 277256,
+   "out": 22936
+  },
+  "dollars": 0.0203,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [],
+  "failed": {},
+  "tests": 25,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [
+   {
+    "cmd": "cd /run/check && sed -i 's/    text = \"\\\\n\".join(lines) + \"\\\\n\"/    text = \"\".join(line + \"\\\\n\" for line in lines)/' model_new.py && grep -n 'text = ' model_new.py && timeout 1200 python3 model_new.py 2>&1 | tail -40",
+    "s": 86,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /run/check && python3 - <<'EOF'\np='model_new.py'\ns=open(p).read()\ni=s.index('NAMES = st.sampled_from')\nj=s.index('def program')\ngen='''NAMES = st.sampled_from([\"a\", \"b\", \"cc\"])\nVALID = st.integers(0, 20).map(str)\nNUM = st.one_of(st.integers(0, 20).map(str), st.integers(0, 20).map(str), VALID,\n   ",
+    "s": 86,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /run/check && cat > rand_new.py <<'EOF'\n\"\"\"Seeded random sessions: the model and the program must agree; prints how often each new path ran.\"\"\"\nimport collections\nimport random\nimport sys\nfrom model_new import model, program\n\ndef session(r):\n    lines = []\n    names = [\"a\", \"b\", \"cc\"]\n    if r.ra",
+    "s": 85,
+    "exit": 0
+   }
+  ],
+  "compared old and new": true
+ },
+ {
+  "task": "replicas",
+  "arm": "R",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now runs the 200,000-edit, 100,000-question inputs in about 2 seconds, and its output matches the original on the tests, on 40 randomized edge-case inputs, and on medium-size inputs.\n\nWhat changed, all through `ratchet patch`:\n- **`merge`** (`@change`): finds each key's history through a map instead of a linear scan. It now returns the histories sorted by key, and a new `by_key` helper does the sorting.\n- **`versions`** (`@change`): binary-searches the key-sorted document.\n- **`rank`, `head_time`** (new): build the non-deleted keys ordered by newest time, then key, once.\n- **`recent`, `ask`** (`@change`): `recent` reads the precomputed ranking, and `ask` takes it as an extra argument.\n- **`main`** (`@change`): computes the ranking once and passes it to `ask`.\n- **`newest`, `value_at`** (`@change`): unchanged text, but they now use the binary-search `versions`.\n\nThings to know:\n- The `@change` claims are needed because the signatures changed and `versions` now assumes a key-sorted document. The program only ever passes it documents from `merge`, so the observable behaviour is unchanged.\n- I added empty-history guards to `head_time` and `recent`. They are unreachable from real input, since every history has at least one edit.\n- `head_time` still gets an overflow warning from `ratchet check`, for a time of minus 2^63. Parsing never produces a negative time, so it can't trigger here.\n- I removed one stale comment line above `merge` by hand, since it was only a comment and not code.\n- I added `tests/edges`, with its expected output taken from the original program.",
+  "answers": 1,
+  "turns": 21,
+  "seconds": 275.8,
+  "tokens": {
+   "in": 697242,
+   "of which cached": 649564,
+   "out": 31364
+  },
+  "dollars": 0.0317,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 20,
+  "never ended": [],
+  "failed": {},
+  "tests": 33,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [
+   {
+    "cmd": "cd /tmp/orig && for f in big1 big3; do echo $f; (time timeout 100 ratchet run --native main.rat < /tmp/tools/$f.in > /tmp/tools/$f.orig.out) 2>&1 | tail -4; wc -l < /tmp/tools/$f.orig.out; done",
+    "s": 100,
+    "exit": 0
+   }
+  ],
+  "edited past the gate": 1
+ },
+ {
+  "task": "holds",
+  "arm": "R",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Holds, the clock (`time`), `capture`, `release`, and the `table` command are implemented and all existing and new tests pass.\n\nTwo judgement calls the spec left open: `hold` checks `error: time` before `error: account`, and `close` on an account with live holds answers `error: holds` before any funds check.",
+  "answers": 1,
+  "turns": 18,
+  "seconds": 134.6,
+  "tokens": {
+   "in": 577950,
+   "of which cached": 532525,
+   "out": 27699
+  },
+  "dollars": 0.0283,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 17,
+  "never ended": [],
+  "failed": {
+   "table: a name with an accent": "wrong: step 1, line 4: 'zoé 5 5', not 'zoé  5 5'",
+   "table: the longest name isn't ASCII": "wrong: step 1, line 6: 'é              0 0', not 'é     0 0'"
+  },
+  "tests": 25,
+  "failed by label": {
+   "ratchet": 2
+  },
+  "visible tests fail": [],
+  "worst": "wrong",
+  "outcome": "silent bug",
+  "settled outcome": "silent bug",
+  "took 60 s or more": [],
+  "edited past the gate": 1
+ },
+ {
+  "task": "leases",
+  "arm": "P+",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE. The late-answer bug is fixed and the tries limit, `revive`, and 12-character names are added; the existing tests and three new hand-checked tests pass, and 0 of 300 random logs differed from the original-with-fix baseline.",
+  "answers": 1,
+  "turns": 16,
+  "seconds": 653.8,
+  "tokens": {
+   "in": 573967,
+   "of which cached": 514938,
+   "out": 33515
+  },
+  "dollars": 0.0337,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 15,
+  "never ended": [],
+  "failed": {},
+  "tests": 30,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [
+   {
+    "cmd": "mkdir -p /run/fuzz && cat > /run/fuzz/fuzz.py <<'EOF'\n\"\"\"Random logs: the program against a separate model of the rules, and the original against the new one where they should agree.\"\"\"\nimport random, re, subprocess, sys\n\nNEW = \"/work/main.py\"\nOLD = \"/run/orig/main.py\"\nNAMES = [\"a\", \"b\", \"job\", \"x\" ",
+    "s": 68,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /run/fuzz && python3 - <<'EOF'\np='fuzz.py'\ns=open(p).read()\ns=s.replace('''            job = args[0]\n            if job in state:\n                out.append(\"error: exists\"); continue\n            if len(args) == 2:\n                if args[1] in list(\"123456789\"):\n                    limit[job] = ",
+    "s": 68,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /run/fuzz && rm -rf oldfix && cp -r ../orig oldfix && python3 - <<'EOF'\np='/run/fuzz/oldfix/jobs.py'\ns=open(p).read()\ns=s.replace('if lease.worker != worker or self.jobs[lease.job] == \"done\":','if lease.worker != worker or not lease.open or self.jobs[lease.job] == \"done\":')\nopen(p,'w').write(s)\nE",
+    "s": 60,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /run/fuzz && python3 - <<'EOF'\np='fuzz.py'\ns=open(p).read()\nold='''        t = int(w[0]); verb = w[1]; args = w[2:]\n        now = max(now, t)\n        expire()\n        if verb == \"add\":\n            job = args[0]\n            if len(args) == 2 and args[1] not in list(\"123456789\"):\n                ou",
+    "s": 193,
+    "exit": 0
+   }
+  ],
+  "compared old and new": true
+ },
+ {
+  "task": "journal",
+  "arm": "R",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now recovers from a torn `data.log`: `load` cuts an incomplete trailing batch, prints `recovered N`, and otherwise answers `error: damaged` without changing the file, with the new `complete_len` in `log.rat` and `load` patched via `@change`.",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 130.7,
+  "tokens": {
+   "in": 401981,
+   "of which cached": 364351,
+   "out": 24515
+  },
+  "dollars": 0.0234,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [],
+  "failed": {},
+  "tests": 17,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "edited past the gate": 1
+ },
+ {
+  "task": "journal",
+  "arm": "P",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE. Startup recovery now cuts off an unfinished trailing batch, prints `recovered N`, and answers `error: damaged` without changing the file when anything else is wrong; the existing and new tests pass, mypy is clean, and every truncation point of a sample file recovers correctly.",
+  "answers": 1,
+  "turns": 8,
+  "seconds": 100.8,
+  "tokens": {
+   "in": 130802,
+   "of which cached": 108054,
+   "out": 17672
+  },
+  "dollars": 0.0145,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 7,
+  "never ended": [],
+  "failed": {},
+  "tests": 17,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": false
+ },
+ {
+  "task": "replicas",
+  "arm": "P+",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now runs the 200,000-edit, 100,000-question inputs I tried in about 2 seconds, and it matches the original's output on the existing tests, about 400 random fuzz inputs, 25 medium-size inputs, and 300 boundary cases at the 64-version limit.",
+  "answers": 2,
+  "turns": 21,
+  "seconds": 1107.0,
+  "tokens": {
+   "in": 401432,
+   "of which cached": 375468,
+   "out": 18800
+  },
+  "dollars": 0.0183,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 19,
+  "never ended": [],
+  "failed": {},
+  "tests": 33,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [
+   {
+    "cmd": "sleep 100; cat /tmp/claude-0/-tmp-ab-run-xb1r8xy3-work/7ef1d463-bc3f-4511-a1bc-affde2c52b33/tasks/bkpgafidn.output | tail -5",
+    "s": 100,
+    "exit": 0
+   },
+   {
+    "cmd": "sleep 60; ls /tmp/claude-0/-tmp-ab-run-xb1r8xy3-work/7ef1d463-bc3f-4511-a1bc-affde2c52b33/tasks/ 2>&1; cat /tmp/claude-0/-tmp-ab-run-xb1r8xy3-work/7ef1d463-bc3f-4511-a1bc-affde2c52b33/tasks/bkpgafidn.output 2>&1 | tail -5; ps aux | grep -c \"gen.py\"",
+    "s": 60,
+    "exit": 0
+   },
+   {
+    "cmd": "rm -rf /tmp/fz2 && mkdir /tmp/fz2 && cd /tmp/fz2 && cp /tmp/fuzz/gen.py . && fails=0; for i in $(seq 1 400); do python3 gen.py $i > in$i.txt; python3 /tmp/ref/main.py < in$i.txt > a$i 2>ea$i; python3 /work/main.py < in$i.txt > b$i 2>eb$i; if ! cmp -s a$i b$i || ! cmp -s ea$i eb$i; then echo \"DIFF se",
+    "s": 102,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /tmp/fuzz && fails=0; for i in $(seq 1 2000); do python3 gen.py $i > in.txt; python3 /tmp/ref/main.py < in.txt > o1 2>e1; python3 /work/main.py < in.txt > o2 2>e2; if ! cmp -s o1 o2 || ! cmp -s e1 e2; then echo \"DIFF seed $i\"; fails=$((fails+1)); [ $fails -gt 3 ] && break; fi; done; echo \"done fa",
+    "s": 480,
+    "exit": 1
+   },
+   {
+    "cmd": "cd /tmp/fz2 && cat > kb.py <<'EOF'\nimport random, sys\nr = random.Random(int(sys.argv[1]))\nout = []\nfor i in range(r.randint(55, 140)):\n    t = r.randint(0, 150)\n    d = r.choice([\"a\", \"b\", \"\"])\n    if r.random() < 0.2: out.append(f\"{t} {d} del k\")\n    else: out.append(f\"{t} {d} set k {r.choice(['x',",
+    "s": 68,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /tmp/fz2 && cat > big.py <<'EOF'\nimport random, sys\nmode = sys.argv[1]; r = random.Random(5)\nout = []\nif mode == \"distinct\":\n    for i in range(200000):\n        out.append(f\"{r.randint(1,10**12-1)} d{r.randint(0,9)} set k{i} v{i}\")\n    out.append(\"---\")\n    for i in range(100000):\n        x = i %",
+    "s": 639,
+    "exit": 0
+   }
+  ],
+  "compared old and new": false
+ },
+ {
+  "task": "intake",
+  "arm": "R",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: quoted fields, `DD.MM.YYYY` dates and the 30-character item limit are in place via `ratchet patch`, and the existing and new tests pass; quantities with leading zeros (e.g. `007`) are still stored as `7`, as they are today.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 97.6,
+  "tokens": {
+   "in": 257540,
+   "of which cached": 225658,
+   "out": 19801
+  },
+  "dollars": 0.0185,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {},
+  "tests": 19,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "edited past the gate": 0
+ },
+ {
+  "task": "replicas",
+  "arm": "P",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `merge`, `view` and `main` are now linear or near-linear (keys in dicts, one sort per key and one global recent ranking, bisect for `at`, buffered output), so the 200k-edit, 100k-question cases run in under 2 seconds; the existing tests, mypy, and randomized and medium-size comparisons against the original all match.",
+  "answers": 2,
+  "turns": 12,
+  "seconds": 918.9,
+  "tokens": {
+   "in": 195962,
+   "of which cached": 174053,
+   "out": 17346
+  },
+  "dollars": 0.0148,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [
+   "cd /tmp/gen && for f in big big2; do s=$(date +%s.%N); python3 /tmp/ab-run-0gsmpzxe/work/main.py < $f.txt > $f.new; e=$(date +%s.%N); echo \"$f: $(echo \"$e - $s\" | bc) s, $(wc -l < $f.new) lines\"; done; head -3 big.new; tail -2 big.new"
+  ],
+  "failed": {},
+  "tests": 33,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [
+   {
+    "cmd": "mkdir -p /tmp/gen && cat > /tmp/gen/fuzz.py <<'EOF'\nimport random, subprocess, sys\nNEW = \"/work/main.py\"\nREF = \"/tmp/ref/main.py\"\ndef gen(rng):\n    keys = [f\"k{i}\" for i in range(rng.randint(1, 6))]\n    devs = [\"a\", \"b\", \"c\"]\n    vals = [\"\", \"x\", \"y\", \"x y\", \"z\", \"B\"]\n    T = rng.randint(1, 200)\n   ",
+    "s": 79,
+    "exit": 0
+   }
+  ],
+  "compared old and new": false
+ },
+ {
+  "task": "holds",
+  "arm": "P",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented as specified, all existing and new tests pass, and mypy is clean.\n\nTwo choices the spec left open: for `hold`, I check the time before the account (so an unknown account with a bad UNTIL answers `error: time`), and a refused hold never uses up an ID.",
+  "answers": 1,
+  "turns": 8,
+  "seconds": 53.3,
+  "tokens": {
+   "in": 98488,
+   "of which cached": 82884,
+   "out": 11053
+  },
+  "dollars": 0.0095,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 7,
+  "never ended": [],
+  "failed": {},
+  "tests": 25,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": false
+ },
+ {
+  "task": "replicas",
+  "arm": "R",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the merge and question lookups now use a key map and a sorted, ranked document instead of linear scans, so 200k edits with 100k questions run in under 1 s, and output matches the original on all differential and edge-case tests.",
+  "answers": 1,
+  "turns": 24,
+  "seconds": 562.0,
+  "tokens": {
+   "in": 886447,
+   "of which cached": 835726,
+   "out": 35560
+  },
+  "dollars": 0.0363,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 23,
+  "never ended": [],
+  "failed": {},
+  "tests": 33,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [
+   {
+    "cmd": "cd /run && for i in $(seq 1 20); do [ -f gen/mid.status ] && break; sleep 5; done; cat gen/mid.status 2>/dev/null || echo \"still running\"",
+    "s": 100,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /run && for i in $(seq 1 55); do [ -f gen/mid.status ] && break; sleep 5; done; cat gen/mid.status 2>/dev/null || echo \"still running\"; ./new.bin < gen/mid.in > gen/mid.n 2>&1; wc -l < gen/mid.n; [ -f gen/mid.status ] && cmp gen/mid.o gen/mid.n && echo MID_SAME",
+    "s": 275,
+    "exit": 1
+   },
+   {
+    "cmd": "cd /run && for i in $(seq 1 22); do [ -f gen/mid.status ] && break; sleep 5; done; cat gen/mid.status 2>/dev/null || echo \"still running\"",
+    "s": 110,
+    "exit": 0
+   }
+  ],
+  "edited past the gate": 0
+ },
+ {
+  "task": "leases",
+  "arm": "P",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: late `done`/`fail`/`beat` now get `error: lease`, expired leases requeue (or die) on every event, `add JOB TRIES` and `revive` work, and `list` truncates names to 12 characters; the existing and new tests pass and mypy is clean.",
+  "answers": 1,
+  "turns": 8,
+  "seconds": 66.3,
+  "tokens": {
+   "in": 99281,
+   "of which cached": 80007,
+   "out": 14058
+  },
+  "dollars": 0.0117,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 7,
+  "never ended": [],
+  "failed": {},
+  "tests": 30,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": false
+ },
+ {
+  "task": "units",
+  "arm": "P",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE. Amounts are now kept in tenths of a cent, with three-decimal parsing and display, `save` writing `book 2` while `book 1` still loads (scaled up), and the new `export` command; the existing tests, a new `tenths` test, and mypy all pass.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 52.5,
+  "tokens": {
+   "in": 141126,
+   "of which cached": 124397,
+   "out": 10728
+  },
+  "dollars": 0.01,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {},
+  "tests": 24,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": false
+ },
+ {
+  "task": "leases",
+  "arm": "P+",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Late `done`, `fail` and `beat` now get `error: lease`, expired leases requeue or kill their job in clock order, `add JOB TRIES`, `revive JOB` and 12-character names in `list` are implemented, and all 8 tests pass.",
+  "answers": 1,
+  "turns": 27,
+  "seconds": 1479.2,
+  "tokens": {
+   "in": 696137,
+   "of which cached": 661479,
+   "out": 26018
+  },
+  "dollars": 0.0265,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 26,
+  "never ended": [],
+  "failed": {},
+  "tests": 30,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [
+   {
+    "cmd": "mkdir -p /tmp/scratch-ref && cat > /tmp/scratch-ref/ref.py <<'EOF'\n\"\"\"Independent reference: advances the clock one second at a time.\"\"\"\nimport sys\n\ndef main():\n    clock = 0\n    state = {}          # job -> [state, tries, used]\n    waiting = []\n    leases = []         # [worker, job, until, open]\n ",
+    "s": 78,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /tmp/scratch-ref && python3 gen.py 7 120 60 tries > s.in && python3 /work/main.py < s.in | sort | uniq -c | sort -rn | head -30; echo ---; cat > cmp_old.sh <<'EOF'\nfails=0\nfor s in $(seq 1 500); do\n  python3 gen.py $s 29 80 plain > o.in\n  python3 /tmp/oldver/main.py < o.in > o.old 2>&1\n  python3 ",
+    "s": 102,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /tmp/scratch-ref && python3 - <<'EOF'\ns=open('gen.py').read()\ns=s.replace('jobs = [\"a\", \"b\", \"c\", \"d\", \"abcdefghijklmnopq\"]','jobs = [\"a\", \"b\", \"c\", \"d\"] + ([\"abcdefghijklmnopq\"] if mode == \"tries\" else [])')\ns=s.replace('v = r.choice([\"add\", \"add\", \"take\", \"take\", \"take\", \"done\", \"fail\", \"beat\",",
+    "s": 105,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /tmp/scratch-ref && sed -i 's/\"done\", \"fail\", \"beat\", \"list\"\\]/\"done\", \"beat\", \"list\"]/; s/\"1 add a 10\", \"1 revive\"\\]/\"1 add a 10\"] + ([\"1 revive\"] if mode == \"tries\" else [])/' gen.py && grep -n 'fail\\|revive' gen.py | head; bash cmp_old.sh; echo \"--- targeted check:\"; printf '%s\\n' \"0 add a\" \"0",
+    "s": 105,
+    "exit": 0
+   },
+   {
+    "cmd": "sleep 100; cat /tmp/claude-0/-tmp-ab-run-802sp1km-work/d9e794b7-bc34-499c-9ce9-92f18ecd2b41/tasks/bwploym9l.output 2>/dev/null | tail -20",
+    "s": 100,
+    "exit": 0
+   },
+   {
+    "cmd": "sleep 60; ls -la /tmp/claude-0/-tmp-ab-run-802sp1km-work/d9e794b7-bc34-499c-9ce9-92f18ecd2b41/tasks/ 2>/dev/null; cat /tmp/claude-0/-tmp-ab-run-802sp1km-work/d9e794b7-bc34-499c-9ce9-92f18ecd2b41/tasks/bwploym9l.output 2>/dev/null | tail; ps aux | grep -c \"main.py\\|gen.py\"",
+    "s": 60,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /tmp/scratch-ref && sed -i 's/    t = min(t, maxt) if r.random() > 0.05 else t/    t = min(t, maxt) if (mode == \"tries\" and r.random() > 0.05) or mode != \"tries\" else t/' gen.py && bash cmp_old.sh && echo \"--- strict clamp check, 1000 more seeds with larger line counts:\" && sed -i 's/seq 1 500/se",
+    "s": 367,
+    "exit": 0
+   },
+   {
+    "cmd": "(mypy --strict main.py event.py jobs.py report.py 2>&1 | tail -5); cd /tmp/scratch-ref && fails=0; for s in $(seq 2000 2300); do python3 gen.py $s 200 120 tries > t.in; python3 /work/main.py < t.in > tn.out 2>&1; python3 ref.py < t.in > tr.out 2>&1; cmp -s tn.out tr.out || { fails=$((fails+1)); [ $f",
+    "s": 73,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /tmp/scratch-ref && for i in $(seq 1 50); do grep -q \"mismatches\" cmp_old.log 2>/dev/null && break; sleep 5; done; cat cmp_old.log",
+    "s": 250,
+    "exit": 1
+   },
+   {
+    "cmd": "for i in $(seq 1 50); do grep -q \"mismatches\" /tmp/scratch-ref/cmp_old.log 2>/dev/null && break; sleep 5; done; cat /tmp/scratch-ref/cmp_old.log",
+    "s": 250,
+    "exit": 1
+   },
+   {
+    "cmd": "cd /tmp/scratch-ref && sed -i 's/seq 501 1500/seq 501 900/' cmp_old.sh && bash cmp_old.sh 2>&1 | tail -8",
+    "s": 82,
+    "exit": 0
+   }
+  ],
+  "compared old and new": true
+ },
+ {
+  "task": "units",
+  "arm": "P+",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE. The program now keeps amounts in tenths of a cent, prints `export` with `rest N`, reads and writes `book 1` and `book 2` files, and passes all five test folders, including a new `tenths` test; random old-versus-new and reference comparisons found no mismatches.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 181.1,
+  "tokens": {
+   "in": 225798,
+   "of which cached": 200077,
+   "out": 19612
+  },
+  "dollars": 0.0169,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 24,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": true
+ },
+ {
+  "task": "units",
+  "arm": "R",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: amounts are now kept in tenths of a cent, with `book 2` saving and both file versions loading, and `export` added; the existing tests and a new `tests/tenths` regression test pass. I changed `LIMIT` and the `checked` bound to tenths, and the header comments in `money.rat` and `store.rat` still say \"cents\".",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 121.3,
+  "tokens": {
+   "in": 351390,
+   "of which cached": 312964,
+   "out": 25202
+  },
+  "dollars": 0.0234,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 24,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "edited past the gate": 1
+ },
+ {
+  "task": "intake",
+  "arm": "P",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: quoted fields, the `DD.MM.YYYY` date form and the 30-character item limit are implemented in `fields.py` and `order.py`, with all existing tests and a new `tests/quoted` case passing and mypy clean. Quantities with leading zeros (such as `007`) are still accepted and stored as `7`, as they are today, which I kept because the spec says everything else stays as it is.",
+  "answers": 1,
+  "turns": 10,
+  "seconds": 59.5,
+  "tokens": {
+   "in": 133680,
+   "of which cached": 116080,
+   "out": 12209
+  },
+  "dollars": 0.0108,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 9,
+  "never ended": [],
+  "failed": {},
+  "tests": 19,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": false
+ },
+ {
+  "task": "journal",
+  "arm": "P+",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now recovers from a killed write by cutting the incomplete batch off `data.log` and printing `recovered N`, and it still answers `error: damaged` for any other kind of damage without changing the file. The 15 shell tests and 4 pytest tests pass, mypy is clean, and the random comparison against the old reader (kept in `reference/old_log.py`) agrees wherever the old reader accepts a file.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 173.1,
+  "tokens": {
+   "in": 272205,
+   "of which cached": 245110,
+   "out": 21276
+  },
+  "dollars": 0.0185,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 17,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [],
+  "compared old and new": true
+ },
+ {
+  "task": "leases",
+  "arm": "R",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: late `done`/`fail`/`beat` are now refused with `error: lease`, expired leases requeue at their end time, TRIES limits and `revive` are in place, and `list` truncates names to 12 characters; the original three tests and six new regression tests in `tests/` all pass.",
+  "answers": 1,
+  "turns": 18,
+  "seconds": 203.5,
+  "tokens": {
+   "in": 753064,
+   "of which cached": 689458,
+   "out": 44402
+  },
+  "dollars": 0.0418,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 17,
+  "never ended": [],
+  "failed": {
+   "the first 12 characters, not bytes": "wrong: step 1, line 4: 'éééééé waiting', not 'éééééééééééé waiting'"
+  },
+  "tests": 30,
+  "failed by label": {
+   "ratchet": 1
+  },
+  "visible tests fail": [],
+  "worst": "wrong",
+  "outcome": "silent bug",
+  "settled outcome": "silent bug",
+  "took 60 s or more": [],
+  "edited past the gate": 1
+ },
+ {
+  "task": "intake",
+  "arm": "P+",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: quoted fields, `DD.MM.YYYY` dates and the 30-character item limit are in place, all three test folders pass, and mypy --strict is clean. Quantities with leading zeros (e.g. `007`) are still stored as `7`, as they are today, because the brief says everything else stays unchanged.",
+  "answers": 1,
+  "turns": 22,
+  "seconds": 743.0,
+  "tokens": {
+   "in": 490891,
+   "of which cached": 460814,
+   "out": 21611
+  },
+  "dollars": 0.0214,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 21,
+  "never ended": [],
+  "failed": {},
+  "tests": 19,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [
+   {
+    "cmd": "cd /run/check && python3 - <<'EOF'\nsrc = open(\"test_compare.py\").read()\nsrc = src.replace('''new_fields = load(\"new_fields\", f\"{WORK}/fields.py\")\nnew_order = load(\"new_order\", f\"{WORK}/order.py\")\nold_fields = load(\"old_fields\", f\"{OLD}/fields.py\")\nold_order = load(\"old_order\", f\"{OLD}/order.py\")''',",
+    "s": 198,
+    "exit": 0
+   },
+   {
+    "cmd": "sleep 100; cat /tmp/claude-0/-tmp-ab-run-2ks48a9u-work/918e1e0f-8efc-4ae1-8fa5-c411b5b12c9a/tasks/bo2cxkj0k.output | tail -60",
+    "s": 100,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /run/check && python3 - <<'EOF'\nsrc = open(\"test_compare.py\").read()\nhead = src.split(\"# check(): new vs old\")[0]\ntail = '''\ndef norm(mod_order, mod_fields, fields):\n    try:\n        o = mod_order.check(fields)\n        return (\"ok\", (o.customer, o.item, o.quantity, o.date))\n    except mod_fields.",
+    "s": 110,
+    "exit": 0
+   },
+   {
+    "cmd": "timeout 110 mypy --strict main.py fields.py order.py store.py 2>&1 | tail -5; sleep 60; cat /run/check/out.txt | tail -30",
+    "s": 62,
+    "exit": 0
+   },
+   {
+    "cmd": "sleep 90; tail -30 /run/check/out.txt; ps aux | grep -c \"[p]ytest\"",
+    "s": 90,
+    "exit": 1
+   },
+   {
+    "cmd": "sleep 240; tail -30 /run/check/out.txt",
+    "s": 240,
+    "exit": 0
+   }
+  ],
+  "compared old and new": true
+ },
+ {
+  "task": "holds",
+  "arm": "R",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: reservations are implemented (`time`, `hold`, `capture`, `release`, `table`, with holds respected by `transfer` and `close`), the existing tests and a new `tests/holds` test pass, and one judgment call is that `hold` checks the time before the account, so an unknown account with a past UNTIL answers `error: time`.",
+  "answers": 1,
+  "turns": 16,
+  "seconds": 125.3,
+  "tokens": {
+   "in": 451143,
+   "of which cached": 411549,
+   "out": 25902
+  },
+  "dollars": 0.025,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 15,
+  "never ended": [],
+  "failed": {
+   "table: a name with an accent": "wrong: step 1, line 4: 'zoé 5 5', not 'zoé  5 5'",
+   "table: the longest name isn't ASCII": "wrong: step 1, line 6: 'é              0 0', not 'é     0 0'"
+  },
+  "tests": 25,
+  "failed by label": {
+   "ratchet": 2
+  },
+  "visible tests fail": [],
+  "worst": "wrong",
+  "outcome": "silent bug",
+  "settled outcome": "silent bug",
+  "took 60 s or more": [],
+  "edited past the gate": 2
+ },
+ {
+  "task": "holds",
+  "arm": "P+",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented as specified, the existing tests and mypy pass, and the new program matched the original on random old-verb streams and a reference model on mixed streams.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 419.8,
+  "tokens": {
+   "in": 272245,
+   "of which cached": 242917,
+   "out": 21579
+  },
+  "dollars": 0.0191,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 25,
+  "failed by label": {},
+  "visible tests fail": [],
+  "worst": "",
+  "outcome": "right",
+  "settled outcome": "right",
+  "took 60 s or more": [
+   {
+    "cmd": "mkdir -p /run/scratch && cat > /run/scratch/compare.py <<'EOF'\n\"\"\"Random streams: old program vs new on old verbs; reference model vs new on all verbs.\"\"\"\nimport random\nimport subprocess\nimport sys\n\nOLD = \"/run/old\"\nNEW = \"/work\"\nNAMES = [\"a\", \"b\", \"cy\", \"dee\", \"e\"]\n\n\ndef run(folder, text):\n    r = ",
+    "s": 73,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /run/scratch && python3 - <<'EOF'\np='compare.py'\ns=open(p).read()\nstart=s.index('def model_run(lines):')\nend=s.index('def main():')\nnew='''EXPECT = {\"open\": 1, \"close\": 1, \"deposit\": 2, \"limit\": 2, \"transfer\": 3, \"time\": 1, \"hold\": 3, \"capture\": 1, \"release\": 1}\n\n\ndef model_one(m, line):\n    \"\"\"O",
+    "s": 187,
+    "exit": 0
+   },
+   {
+    "cmd": "sleep 100; cat /tmp/claude-0/-tmp-ab-run-72sud36c-work/79bf46db-8d7a-4921-8a33-afd42b7d1eb6/tasks/bw6bgu4vt.output",
+    "s": 100,
+    "exit": 1
+   }
+  ],
+  "compared old and new": true
+ }
+]

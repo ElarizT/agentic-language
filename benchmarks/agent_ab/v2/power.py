@@ -50,8 +50,8 @@ def power(p, q, per_arm, r, times=1500):
 
 
 def needed(p, q, goal, r):
-    for per_arm in (30, 42, 60, 78, 90, 120, 150, 180, 240, 300, 420, 600):
-        if power(p, q, per_arm, r, 800) >= goal:
+    for per_arm in (18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 102, 120, 138, 150, 180, 210, 240, 300, 420, 600):
+        if power(p, q, per_arm, r, 2000) >= goal:
             return str(per_arm)
     return "over 600"
 
@@ -83,7 +83,7 @@ def main():
     by = collections.defaultdict(list)
     for x in rows:
         by[x["arm"]].append(x)
-    for what, f in (("silent bugs", lambda x: x["outcome"] == "silent bug"), ("failures of any kind", lambda x: x["outcome"] != "right")):
+    for what, f in (("silent bugs", lambda x: x["outcome"] == "silent bug"), ("silent bugs, without tests that the text doesn't settle", lambda x: x["settled outcome"] == "silent bug"), ("failures of any kind", lambda x: x["outcome"] != "right")):
         k = {arm: (sum(map(f, rs)), len(rs)) for arm, rs in by.items()}
         print(f"\n{what}: " + ", ".join(f"{arm} {x} of {n} (95%: {interval(x, n)[0]:.0%} to {interval(x, n)[1]:.0%})" for arm, (x, n) in k.items()))
         for one in ("P+", "P"):

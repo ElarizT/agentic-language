@@ -3,6 +3,7 @@
 
 usage: pilot.py plan                       the runs in their order, and the prompts; starts nothing
        pilot.py run [--reps 2] [--jobs 3] [--total 4]        never starts a run twice, stops at the total cost
+       pilot.py read --name RUN            prints a transcript to read, long steps shortened
        pilot.py report                     grades the saved programs, writes graded.json, gate.json, table.md
 """
 import argparse, collections, concurrent.futures as cf, glob, json, os, random, re, shlex, shutil, signal, statistics, subprocess, sys, tempfile, threading, time
@@ -111,7 +112,7 @@ def agent(task, arm, rep, a):
         u = {k: sum(e["usage"].get(k, 0) for e in ends) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")} if counted else None
         began, ended = lines(f"{log}/started.jsonl"), lines(f"{log}/shell.jsonl")
         came_back = {s["start"] for s in ended}
-        run = {"task": task, "arm": arm, "rep": rep, "model": a.model, "end": "out of time" if late else end.get("subtype", "no result"), "says": "\n".join((e.get("result") or "")[-600:] for e in ends), "answers": len(ends),
+        run = {"task": task, "arm": arm, "rep": rep, "model": a.model, "end": "out of time" if late else end.get("subtype", "no result"), "says": "\n".join(e.get("result") or "" for e in ends), "answers": len(ends),
                "turns": sum(e.get("num_turns", 0) for e in ends) if ends else None, "seconds": round(wall, 1),
                "tokens": {"in": u["input_tokens"] + u["cache_creation_input_tokens"] + u["cache_read_input_tokens"], "of which cached": u["cache_read_input_tokens"], "out": u["output_tokens"]} if u else None,
                "dollars": round(end["total_cost_usd"], 4) if "total_cost_usd" in end else None, "was given": tools,
@@ -178,6 +179,20 @@ def outcome(r):
     return "silent bug" if r["failed"] else "right"
 
 
+DISPUTED = {"intake"}
+
+
+def settled(task):
+    """`intake`: "stored exactly as they wrote it" can mean that the quantity 007 stays 007, and
+    "or be refused" that an order with odd characters is refused. Neither is tested here."""
+    random_choice = ["1", "42", "999", "007"]
+    g.hidden.QUANTITIES[:] = random_choice[:3] + ["700"]
+    try:
+        return [c for c in g.hidden.TASKS[task]() if c.name != "odd characters are not changed"]
+    finally:
+        g.hidden.QUANTITIES[:] = random_choice
+
+
 def load(path):
     """All source files in a folder and below it."""
     return {os.path.relpath(f, path): open(f, errors="replace").read() for f in glob.glob(path + "/**", recursive=True) if f.endswith((".py", ".rat")) and os.path.isfile(f)}
@@ -208,7 +223,7 @@ def gate(a, rows):
     for r in rows:
         name = f"{r['task']}-{r['arm']}-{r['rep']}"
         for t in lines(f"{a.out}/{name}/tools.jsonl"):
-            if t["patch"]:
+            if t["patch"] and "--help" not in t["args"]:
                 todo.append((r, name, t))
     def one(x):
         r, name, t = x
@@ -219,19 +234,20 @@ def gate(a, rows):
         except ValueError:
             said = {"ok": False, "error": "no answer"}
         cs = said.get("claims", [])
-        row = {"run": name, "patch": t["patch"], "args": t["args"].strip(), "claims": [" ".join(e) for e in edits(text)], "accepted": bool(said.get("ok")), "error": said.get("error", ""),
+        row = {"run": name, "patch": t["patch"], "args": t["args"].strip(), "claims": [" ".join(e) for e in edits(text)], "accepted": bool(said.get("ok")), "dry": "--dry" in t["args"], "error": said.get("error", ""),
                "untested": [u for c in cs for u in c.get("untested", [])], "removed guards": [u for c in cs for u in c.get("removed_guards", [])], "new guards": [u for c in cs for u in c.get("guards", [])],
                "one-sided": [u for c in cs for u in c.get("one_sided", [])], "reasons": [f"{c.get('claim')} {c.get('name')}: {c.get('reason', c.get('msg', ''))}" for c in cs if not c.get("holds")] or ([] if said.get("ok") else [str(said.get("msg") or said.get("errors") or said.get("failures"))[:300]])}
         old = load(f"{out}/version-{t['before']}")
         # Would the program have been better or worse? Apply a refused edit as `@change`.
-        if row["accepted"]:
+        target = next((w.split("/")[-1] for w in t["args"].split() if w.endswith(".rat")), "main.rat")
+        if row["accepted"] and not row["dry"]:
             new = load(f"{out}/version-{t['after']}")
         else:
             with tempfile.TemporaryDirectory(prefix="ab-patch-") as d:
                 for f, s in old.items():
                     g.put(f"{d}/{f}", s)
                 forced = re.sub(r"^@(claim )?(same|faster|extend|fix)\b", "@change", text, flags=re.M)
-                p = subprocess.run([RATCHET, "patch", "main.rat"], cwd=d, input=forced, capture_output=True, text=True)
+                p = subprocess.run([RATCHET, "patch", target], cwd=d, input=forced, capture_output=True, text=True)
                 new = load(d) if '"applied":true' in p.stdout else None
         if new and old and new != old and row["error"] in ("", "claim", "check", "denied"):
             x, y = raw(r["task"], old), raw(r["task"], new)
@@ -260,6 +276,10 @@ def report(a):
     names = [n for n in ("{}-{}-{}".format(*x) for x in plan(a)) if os.path.exists(f"{a.out}/{n}/run.json")]
     def one(name):
         r = json.load(open(f"{a.out}/{name}/run.json"))
+        # The last answer that says DONE or NOT DONE: a remark can follow it, and the pilot's run.json
+        # has only the end of a long answer.
+        said = [m["says"] for m in lines(f"{a.out}/{name}/transcript.jsonl") if re.search(r"^\W*(NOT )?DONE\b", m.get("says", ""), re.M)]
+        r["says"] = said[-1] if said else r["says"]
         lang = ARMS[r["arm"]]["lang"]
         program = load(f"{a.out}/{name}/program")
         res = g.grade(r["task"], lang, program)
@@ -271,6 +291,9 @@ def report(a):
         kinds = {v.split(":")[0] for v in r["failed"].values()}
         r["worst"] = next((k for k in ("wrong", "not run", "crash", "slow") if k in kinds), "").replace("not run", "crash")
         r["outcome"] = outcome(r)
+        # Tests that the text of the task doesn't settle, found while the pilot ran: see PILOT.md.
+        again = g.grade(r["task"], lang, program, settled(r["task"])) if r["failed"] and r["task"] in DISPUTED else res
+        r["settled outcome"] = outcome({**r, "failed": {k: v for k, v in again.items() if v}})
         cmds = lines(f"{a.out}/{name}/commands.jsonl")
         r["took 60 s or more"] = [{"cmd": c["cmd"][:300], "s": c["ms"] // 1000, "exit": c["exit"]} for c in cmds if c["ms"] >= 60000]
         text = "\n".join(c["cmd"] for c in cmds)
@@ -295,12 +318,13 @@ def tables(a, rows, patches):
     for r in sorted(rows, key=lambda r: (list(g.hidden.TASKS).index(r["task"]), list(ARMS).index(r["arm"]), r["rep"])):
         mine = [p for p in patches if p["run"] == f"{r['task']}-{r['arm']}-{r['rep']}"]
         f = f"{len(r['failed'])} of {r['tests']}" + (f" ({', '.join(f'{n} {k}' for k, n in r['failed by label'].items())})" if r["failed"] else "")
-        out.append(f"| {r['task']} {r['arm']} {r['rep']} | {r['outcome']} | {f} | {r['worst'] or '-'} | {num(r['turns'])} | {num(r['tokens'] and r['tokens']['in'] + r['tokens']['out'])} | {num(r['seconds'], '{:,.0f}')} | {num(r['dollars'], '${:.4f}')} | " + (f"{sum(not p['accepted'] for p in mine)} / {len(mine)}" if r["arm"] == "R" else "-") + f" | {len(r['never ended'])} |")
+        out.append(f"| {r['task']} {r['arm']} {r['rep']} | {r['outcome']}{'' if r['settled outcome'] == r['outcome'] else ' (unsettled text)'} | {f} | {r['worst'] or '-'} | {num(r['turns'])} | {num(r['tokens'] and r['tokens']['in'] + r['tokens']['out'])} | {num(r['seconds'], '{:,.0f}')} | {num(r['dollars'], '${:.4f}')} | " + (f"{sum(not p['accepted'] for p in mine)} / {len(mine)}" if r["arm"] == "R" else "-") + f" | {len(r['never ended'])} |")
     by = {arm: [r for r in rows if r["arm"] == arm] for arm in ARMS}
     n = lambda rs, f: f"{sum(bool(f(r)) for r in rs)} of {len(rs)}"
     mid = lambda rs, f, s: (lambda v: s.format(statistics.median(v)) + (f"; {len(rs) - len(v)} missing" if len(v) < len(rs) else ""))([f(r) for r in rs if f(r) is not None]) if rs else "-"
     out += ["\n# By arm\n", "| | " + " | ".join(TITLES[x] for x in by) + " |", "|---" * (len(by) + 1) + "|"]
     for what, f in [(k.capitalize(), lambda rs, k=k: n(rs, lambda r: r["outcome"] == k)) for k in ("right", "silent bug", "known failure", "out of budget")] + [
+            ("Silent bug, without tests that the text doesn't settle", lambda rs: n(rs, lambda r: r["settled outcome"] == "silent bug")),
             ("Silent bug, neutral tests alone", lambda rs: n(rs, lambda r: r["outcome"] == "silent bug" and r["failed by label"].get("neutral"))),
             ("Silent bug, without `intake`", lambda rs: n([r for r in rs if r["task"] != "intake"], lambda r: r["outcome"] == "silent bug")),
             ("Turns, median", lambda rs: mid(rs, lambda r: r["turns"], "{:,.0f}")), ("Tokens, median", lambda rs: mid(rs, lambda r: r["tokens"] and r["tokens"]["in"] + r["tokens"]["out"], "{:,.0f}")),
@@ -310,7 +334,33 @@ def tables(a, rows, patches):
     out += ["\n# By task\n", "| | " + " | ".join(TITLES[x] for x in by) + " |", "|---" * (len(by) + 1) + "|"]
     for t in g.hidden.TASKS:
         out.append(f"| {t}: right | " + " | ".join(n([r for r in rs if r["task"] == t], lambda r: r["outcome"] == "right") for rs in by.values()) + " |")
-    return "\n".join(out) + "\n"
+    return "\n".join(out) + "\n" + gate_table(patches)
+
+
+def gate_table(patches):
+    """What the gate did, from gate.json. "Right" and "true" are the verdicts in verdicts.json."""
+    real = lambda x, k, v: (x["verdict"] or {}).get(k) == v
+    no = [p for p in patches if not p["accepted"]]
+    flagged = [p for p in patches if p["accepted"] and p["removed guards"]]
+    rows = [("Patches, trials with `--dry` among them", f"{len(patches)}, {sum(p['dry'] for p in patches)}"), ("Refused", len(no)),
+            ("... for an error in the text (syntax, compile)", sum(p["error"] in ("syntax", "compile") for p in no)),
+            ("... because a generated input crashes (check)", sum(p["error"] == "check" for p in no)), ("... for a claim", sum(p["error"] == "claim" for p in no)),
+            ("**Refused although the edit was right**", sum(real(p, "edit", "right") for p in no)), ("... and the claim was true, too", sum(real(p, "edit", "right") and real(p, "claim", "true") for p in no)),
+            ("... of these refused for the claim itself", sum(real(p, "edit", "right") and real(p, "claim", "true") and p["error"] == "claim" for p in no)),
+            ("**Harmless edits refused as untested**", sum(bool(p["untested"]) and real(p, "edit", "right") for p in no)), ('... with "no input told them apart"', sum(any("told them apart" in u for u in p["untested"]) for p in no)),
+            ("**Refused edits with a real bug**", sum(real(p, "edit", "wrong") for p in no)),
+            ("**Accepted edits with `removed_guards`**", f"{len(flagged)} ({sum(len(p['removed guards']) for p in flagged)} notes)"), ("... where a guard was really lost", sum(real(p, "edit", "wrong") for p in flagged))]
+    return "\n# The gate\n\n| | Ratchet, 12 runs |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows) + "\n"
+
+
+def read(a):
+    r = json.load(open(f"{a.out}/{a.name}/run.json"))
+    print(f"# {a.name}\n\n{r['turns']} turns, {r['seconds']:,.0f} seconds, ${r['dollars']}. Long steps are shortened; all of it is in `{a.name}/transcript.jsonl`.")
+    for m in lines(f"{a.out}/{a.name}/transcript.jsonl"):
+        k, v = next(iter(m.items()))
+        n = 2600 if k != "gets" else 700
+        v = v if len(v) <= n else v[:n] + f"\n... {len(v) - n:,} more characters"
+        print({"says": f"\n**Says:** {v}", "told": f"\n**Is told:** {v}", "runs": f"\n**Runs:**\n\n````sh\n{v}\n````", "gets": f"\nGets:\n\n````text\n{v}\n````"}[k])
 
 
 def show(a):
@@ -322,7 +372,8 @@ def show(a):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("do", choices=["plan", "run", "report"])
+    p.add_argument("do", choices=["plan", "run", "report", "read"])
+    p.add_argument("--name", help="for read: a run, such as holds-R-2")
     p.add_argument("--reps", type=int, default=2)
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument("--first", type=int, default=36, help="start at most the first N of the plan")
@@ -331,4 +382,4 @@ if __name__ == "__main__":
     p.add_argument("--claude", default="claude", help="another command in its place, to test this script")
     p.add_argument("--out", default=f"{HERE}/pilot")
     a = p.parse_args()
-    {"plan": show, "run": run, "report": report}[a.do](a)
+    {"plan": show, "run": run, "report": report, "read": read}[a.do](a)
