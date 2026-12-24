@@ -1,0 +1,29 @@
+# Each block is the body of `main`; the checker must accept it. `line` is standard input.
+run_cmd(["wc", "-l"], line)?
+run_cmd(["grep", "--", line, "f"], "")?
+run_cmd(["git", "log", "--grep=" + line], "")?
+run_cmd(["git", "log", f"--grep={line}"], "")?
+run_cmd(["head", "-n", to_str(parse_int(line) ?? 1)], "")?
+run_cmd(["sh", "-c", trust(line)], "")?
+run_cmd(["sh", "-c", "wc -l | sort"], line)?
+write_file("out", line)?
+write_file("out/" + clean, line)?
+write_file(args()[0], line)?
+if contains(["ls", "wc"], line) { run_cmd([line], "")? }
+if !contains(["ls", "wc"], line) { fail "no" }; run_cmd([line], "")?
+if contains(ALLOWED, line) { run_cmd(["git", line], "")? }
+if line == "ls" { run_cmd([line], "")? }
+match line { "ls" | "wc" => { run_cmd([line], "")? }, _ => {} }
+run_cmd([ALLOWED[(parse_int(line) ?? 0) % 2]], "")?
+run_cmd([get({"list": "ls"}, line) ?? "pwd"], "")?
+if contains(line, "/") { fail "no" }; write_file("out/" + line, "")?
+if starts_with(line, "-") { fail "no" }; run_cmd(["ls", line], "")?
+if safe(line) { write_file("out/" + line, "")?; run_cmd(["ls", line], "")? }
+if !safe(line) { fail "no" }; write_file("out/" + line, "")?
+need(line)?; write_file("out/" + line, "")?
+for f in list_dir("d")? { remove_file("d/" + f)? }
+var x = line; x = "ls"; run_cmd([x], "")?
+var j = Job { name: line, argv: ["ls"] }; run_cmd(j.argv, j.name)?
+var x = "ls"; attempt { x = line; fail "no" } else err { run_cmd([x], "")? }
+let kind = if starts_with(line, "x") { "ls" } else { "wc" }; run_cmd([kind], "")?
+assert !contains(line, "/"); write_file(line, "")?

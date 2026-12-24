@@ -26,7 +26,7 @@ pub enum B {
     Get, Remove, Keys, Values,
     Split, Join, Trim, Upper, Lower, Replace, StartsWith, EndsWith, ToStr, ParseInt, ParseFloat, Byte, Chr, Fixed,
     Abs, Min, Max, Pow, Sqrt, Floor, Ceil, Round, ToFloat, ToInt, Sin, Cos, Exp, Ln, Atan2,
-    WrapAdd, WrapSub, WrapMul, CheckedAdd, CheckedSub, CheckedMul, Unwrap, IsSome,
+    WrapAdd, WrapSub, WrapMul, CheckedAdd, CheckedSub, CheckedMul, Unwrap, IsSome, Trust,
     Print, Eprint, ReadLine, Args, ReadFile, WriteFile, AppendFile, FileExists, ListDir, RemoveFile, RunCmd, NowMs, RandInt,
 }
 
@@ -112,6 +112,7 @@ pub const BUILTINS: &[Bi] = &[
     bi("checked_mul", B::CheckedMul, "checked_mul(a: int, b: int) -> int?"),
     bi("unwrap", B::Unwrap, "unwrap(x: T?) -> T"),
     bi("is_some", B::IsSome, "is_some(x: T?) -> bool"),
+    bi("trust", B::Trust, "trust(x: T) -> T"),
     eff("print", B::Print, IO, false, "print(x: any)"),
     eff("eprint", B::Eprint, IO, false, "eprint(x: any)"),
     eff("read_line", B::ReadLine, IO, false, "read_line() -> str?"),
@@ -132,6 +133,8 @@ pub struct HExpr {
     pub k: HK,
     pub ty: Ty,
     pub line: u32,
+    /// Written inside `trust(...)`: text from outside that is used as it is on purpose.
+    pub trust: bool,
 }
 
 pub type BE = Box<HExpr>;

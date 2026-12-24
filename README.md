@@ -52,6 +52,17 @@ ratchet build examples/lru.rat -o lru    # native code; needs clang or gcc
 
 **Runs that survive edits.** `ratchet run --session s` records every effect. If the program stops at a bug or an unfinished `?hole`, edit it and run again: recorded commands and file reads are replayed, not repeated, and the run goes on live from there. `--fork N` branches from any point.
 
+**Outside text can't steer.** Text from files, commands and standard input may have been written by someone who wants your agent to misbehave. The compiler follows it, with no annotations, and refuses to let it choose a command, reach a shell, pass for an option or pick which file is written:
+
+```
+{"code":"E130","at":"m.rat:2","msg":"text from `read_line` at m.rat:4 begins an argument of this command,
+ where it can pass for an option","hint":"it arrives through show at m.rat:4; put `"--"` before it, give it
+ a fixed start (`"--name=" + x`), or rule it out: `if starts_with(x, "-") { fail "..." }`. If any text is
+ fine here, say so with `trust(x)`"}
+```
+
+Ordinary checks are understood, including ones in helper functions, so `if contains(["ls", "wc"], cmd)` is all it takes. An edit that adds `trust(...)` counts as taking back a promise: it needs `@change`, and `--deny trust` forbids it.
+
 **Undo.** A failed `attempt` block takes back everything it did: variables, output and file writes. Effects that can't be undone are a compile error inside one.
 
 **No spooky action.** There is no aliasing, no garbage collector, no borrow checker, no shadowing and no null. A function's signature lists everything it can do to its caller and to the world, so `ratchet ctx f.rat name` can print all the context needed for one edit.
@@ -69,6 +80,7 @@ I compared Ratchet with the 75 agent-oriented languages in [this catalogue](http
 | `@faster` decided by deterministic step counts across input sizes | Not found as an edit rule; step budgets exist elsewhere |
 | A claim is refused when the edited lines never ran | Not found |
 | Contracts, examples and effects can't be loosened without an explicit `@change` | Not found |
+| An edit is refused when it lets outside text reach further than before | Not found. Following untrusted text is well known ([CodeQL](https://codeql.github.com/) for ordinary code, [FIDES](https://commandline.microsoft.com/information-flow-control-moving-toward-secure-autonomous-agents/) and [Flowsh](https://arxiv.org/pdf/2611.41839) for agents), but not as something an edit must answer for |
 | A recorded run that continues live after the code is edited, and detects divergence | Deterministic replay is common; I didn't find it combined with holes this way |
 | Contracts, effects, typed holes, counterexamples, JSON errors, content hashes, stale-edit checks, small-context views, rollback | **Not new.** Several languages have each of these |
 
@@ -117,6 +129,7 @@ There was no control group in another language, so this shows that the language 
 ## Limits
 
 - Claims are **tested, not proved**. A difference that needs a rare input can get through, as the table above shows. Ten times the `--effort` caught only one more of those ten.
+- The check on outside text follows data, not decisions: `if line == "x" { cmd = "rm" }` is allowed, because your program wrote `rm`. It doesn't watch which files are *read*, what is printed, or what a command does with its standard input unless that command is an interpreter. `args()` is trusted.
 - `@same` can't judge real effects. Files, commands, time and randomness are simulated during checks.
 - No generics, closures, nested patterns, threads, sockets or package manager. The standard library is one JSON module, itself written in Ratchet.
 - Native code has no locals in its trap reports, doesn't check `post` or `cost`, and doesn't work with `--session`.
@@ -127,13 +140,12 @@ There was no control group in another language, so this shows that the language 
 In rough order of value to agents:
 
 1. **Proof where it's cheap.** Hand claims to an SMT solver and label each result proved or tested.
-2. **Taint types for untrusted text.** Text from the web or a tool would have its own type and couldn't reach a command or a file path unchecked. That puts prompt-injection defence in the compiler.
-3. **Automatic parallel loops.** Without aliasing, the compiler already knows which loops are safe.
-4. **Claims across a whole change**, for example "only these three functions behave differently".
-5. Generics, nested patterns, an MCP server and a WebAssembly target.
+2. **Automatic parallel loops.** Without aliasing, the compiler already knows which loops are safe.
+3. **Claims across a whole change**, for example "only these three functions behave differently".
+4. Generics, nested patterns, an MCP server and a WebAssembly target.
 
 ## Layout
 
-`src/` holds the toolchain: `parser`, `check` (types and effects), `interp` (reference semantics), `verify` (input generation and comparison), `claims`, `cgen` (C output). `runtime/ratchet.h` is the native runtime and `std/` the library.
+`src/` holds the toolchain: `parser`, `check` (types and effects), `interp` (reference semantics), `verify` (input generation and comparison), `claims`, `flow` (where outside text goes), `cgen` (C output). `runtime/ratchet.h` is the native runtime and `std/` the library.
 
-`cargo test` runs the end-to-end tests. `tests/fuzz.py` writes random programs and compares the interpreter, native code and native code under sanitizers. `tests/mutants.py` measures how many false claims get through.
+`cargo test` runs the end-to-end tests. `tests/fuzz.py` writes random programs and compares the interpreter, native code and native code under sanitizers. `tests/flow.py` does the same for the check on outside text: it writes programs that move marked text around, and looks for the mark in commands and paths. `tests/mutants.py` measures how many false claims get through.

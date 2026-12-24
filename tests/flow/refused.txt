@@ -1,0 +1,39 @@
+# Each block is the body of `main`; the checker must refuse it. `line` is standard input.
+run_cmd([line], "")?
+run_cmd(["sh", "-c", "echo " + line], "")?
+run_cmd(["/bin/sh", "-c", "echo", line], "")?
+run_cmd(["bash"], line)?
+run_cmd(["ls", line], "")?
+run_cmd(["ls", trim("  " + line)], "")?
+run_cmd(["ls", "" + line], "")?
+run_cmd(["ls", clean + line], "")?
+write_file("out/" + line, "")?
+write_file("out/" + upper(line), "")?
+append_file(f"{line}.txt", "")?
+remove_file(slice(line, 0, 3))?
+var s = line; s += "x"; run_cmd(["ls", s], "")?
+var argv = ["ls"]; argv += [line]; run_cmd(argv, "")?
+let out = run_cmd(["ls"], "")?; run_cmd(["ls", out.out], "")?
+let text = read_file("a")?; run_cmd(["ls", text], "")?
+for f in list_dir(".")? { run_cmd(["ls", f], "")? }
+var s = ""; for i in 0..len(line) { s += chr(byte(line, i)) }; run_cmd(["ls", s], "")?
+var m: {str: int} = {}; m[line] = 1; for k, v in m { run_cmd(["ls", k], "")? }
+var m: {str: str} = {}; m["a"] = line; run_cmd(["ls", m["a"]], "")?
+var j = Job { name: "a", argv: [] }; j.argv = [line]; run_cmd(["ls", j.argv[0]], "")?
+var xs = ["a", "b"]; xs[0] = line; xs[1] = "c"; run_cmd(["ls", xs[0]], "")?
+var x = "a"; fill_in(mut x, line); run_cmd(["ls", x], "")?
+var x = "a"; for i in 0..3 { run_cmd(["ls", x], "")?; x = line }
+var x = "a"; for i in 0..3 { if i == 1 { x = line; continue }; x = "b" }; run_cmd(["ls", x], "")?
+var x = "a"; for i in 0..3 { if i == 1 { x = line; break }; x = "b" }; run_cmd(["ls", x], "")?
+var x = "a"; attempt { deny(line)? } else err { x = err }; run_cmd(["ls", x], "")?
+var x = "a"; attempt { x = "b"; read_file(line)? } else err { x = err }; run_cmd(["ls", x], "")?
+match wrap(line) { Word(w) => { run_cmd(["ls", w], "")? }, Nothing => {} }
+if contains([line], line) { run_cmd([line], "")? }
+if contains(line, "/") { write_file(line, "")? }
+if starts_with(line, "-") { run_cmd(["ls", line], "")? }
+if line == "a" || clean == "a" { run_cmd([line], "")? }
+if safe(line) { write_file("out", "")? } else { write_file(line, "")? }
+var x = line; if x == "ls" { x = line; run_cmd([x], "")? }
+if safe(line) { let x = line + read_file("a")?; write_file(x, "")? }
+run_cmd(["ls", pick([Job { name: line, argv: ["a"] }])], "")?
+if parse_int(line) == none { run_cmd(["ls", line], "")? }

@@ -3,8 +3,8 @@
 //! versions of a file.
 use crate::ast::{Example, Expr, FnDef, Item};
 use crate::diag::{apply_fixes, Diag, Sources, Span};
-use crate::hir::LINE_BITS;
-use crate::hir::Prog;
+use crate::flow::trusted;
+use crate::hir::{Prog, LINE_BITS};
 use crate::json::{obj, J};
 use crate::lexer::{hash_text, lex};
 use crate::parser::parse;
@@ -178,6 +178,9 @@ pub fn weakened(a: &Loaded, f: &FnDef, b: &Loaded, g: &FnDef) -> Vec<String> {
     if y.fails && !x.fails {
         out.push("added: fails".into());
     }
+    if trusted(y).len() > trusted(x).len() {
+        out.push("added: trust(...)".into());
+    }
     out
 }
 
@@ -341,6 +344,15 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
             return Ok((obj(vec![("ok", true.into()), ("applied", (!o.dry).into()), ("note", note.into()), ("errors", errs)]), new));
         }
         return Err(obj(vec![("ok", false.into()), ("applied", false.into()), ("error", "compile".into()), ("errors", errs)]));
+    }
+
+    if o.deny.iter().any(|d| d == "trust") {
+        for e in edits {
+            let n = |l: &Loaded| l.prog.find(&e.name).map_or(0, |f| trusted(&l.prog.fns[f]).len());
+            if n(&new) > n(base) {
+                return Err(err("denied", format!("`{}` adds `trust(...)`, which is not allowed here; check the text instead", e.name)));
+            }
+        }
     }
 
     // The old program must be sound enough to run before it can be compared.

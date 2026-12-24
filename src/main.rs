@@ -4,6 +4,7 @@ mod check;
 mod claims;
 mod ctx;
 mod diag;
+mod flow;
 mod hir;
 mod interp;
 mod json;
@@ -29,7 +30,7 @@ const USAGE: &str = "ratchet: a language for agents. Every edit is a claim; the 
   ratchet build FILE [-o OUT] [--emit-c]    native executable
   ratchet ls FILE                           every definition: hash and signature
   ratchet ctx FILE NAME [--tokens N]        what you need to edit NAME, and nothing else
-  ratchet patch FILE [--deny change] [--dry] [--untested] [--tol X] [--effort N]   claims and code on stdin
+  ratchet patch FILE [--deny change,trust,untested] [--dry] [--untested] [--tol X] [--effort N]   claims and code on stdin
   ratchet diff OLD NEW [--strict]           behavioural diff; OLD may be GITREV:path
   ratchet fix FILE                          apply every machine-applicable fix
 
@@ -238,6 +239,10 @@ fn cmd_check(c: &Cli, file: &str) -> Result<i32, String> {
     j.push("ms", (t0.elapsed().as_millis() as i64).into());
     if !ok {
         j.push("failures", J::A(r.failures));
+    }
+    let trusts: Vec<J> = l.prog.fns.iter().flat_map(flow::trusted).map(|n| l.prog.at(n).into()).collect();
+    if !trusts.is_empty() {
+        j.push("trusted", J::A(trusts));
     }
     if !l.prog.holes.is_empty() {
         j.push("holes", holes_json(&l));

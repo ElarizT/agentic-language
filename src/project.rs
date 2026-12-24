@@ -59,7 +59,10 @@ pub fn analyze_with(mut src: Sources, read: &dyn Fn(&str) -> Result<String, Stri
         }
         i += 1;
     }
-    let (prog, d) = check(&src, &items);
+    let (prog, mut d) = check(&src, &items);
+    if diags.is_empty() && d.is_empty() {
+        d = crate::flow::check(&src, &prog);
+    }
     // A syntax error hides definitions, so name errors that follow from it are noise.
     if diags.iter().any(|d| d.code == "E001") {
         diags.extend(d.into_iter().filter(|d| d.code != "E100"));

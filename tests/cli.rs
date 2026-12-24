@@ -320,6 +320,58 @@ fn cached_verdicts_do_not_go_stale() {
     has(&out, "\"reused\":1");
 }
 
+const FLOW: &str = "const ALLOWED: [str] = [\"ls\", \"wc\"]
+struct Job { name: str, argv: [str] }
+enum Out { Word(str), Nothing }
+fn wrap(s: str) -> Out { return if s == \"\" { Nothing } else { Word(s) } }
+fn fill_in(mut x: str, with: str) { x = with }
+fn deny(s: str) fails { fail \"not \" + s }
+fn safe(s: str) -> bool { return !contains(s, \"/\") && !starts_with(s, \"-\") }
+fn need(s: str) fails { if !safe(s) { fail \"no\" } }
+fn pick(js: [Job]) -> str { for j in js { return j.name }; return \"\" }
+fn main() uses io, fs, proc fails {
+  let line = read_line() ?? \"\"
+  let clean = args()[0]
+";
+
+#[test]
+fn outside_text_cannot_steer_commands_or_paths() {
+    let d = Dir::new("flow");
+    for (file, code) in [(include_str!("flow/refused.txt"), 2), (include_str!("flow/accepted.txt"), 0)] {
+        for body in file.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+            d.write("m.rat", &format!("{}  {}\n}}\n", FLOW, body));
+            let (c, out, _) = d.go(&["check", "m.rat"], "");
+            assert_eq!(c, code, "{}\n{}", body, out);
+            if code == 2 {
+                assert_eq!(out.matches("\"code\"").count(), out.matches("\"E130\"").count(), "{}\n{}", body, out);
+            }
+        }
+    }
+}
+
+#[test]
+fn trusting_text_is_a_promise_taken_back() {
+    let d = Dir::new("trust");
+    let old = "fn show(f: str) -> str uses proc fails {\n  return run_cmd([\"cat\", \"--\", f], \"\")?.out\n}\nfn main() uses proc, io fails { print(show(read_line() ?? \"\")?) }\n";
+    let show = old.split("fn main").next().unwrap().replace("\"--\", f", "trust(f)");
+    d.write("m.rat", old);
+    let (c, out) = d.claim("same", "show", &show);
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "added: trust(...)");
+    let patch = format!("@change show {}\n{}", d.hash("m.rat", "show"), show);
+    let (c, out, _) = d.go(&["patch", "m.rat", "--deny", "trust"], &patch);
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "adds `trust(...)`");
+    let (c, out, _) = d.go(&["patch", "m.rat"], &patch);
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"weakened\":[\"added: trust(...)\"]");
+    has(&d.go(&["check", "m.rat"], "").1, "\"trusted\":[\"m.rat:2\"]");
+    // Without the check or the exception the edit does not compile.
+    let (c, out) = d.claim("change", "show", &show.replace("trust(f)", "f"));
+    assert_eq!(c, 2, "{}", out);
+    has(&out, "it arrives through show at m.rat:4");
+}
+
 #[test]
 fn stale_and_denied_edits() {
     let d = module("stale");

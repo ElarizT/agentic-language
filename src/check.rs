@@ -953,8 +953,8 @@ impl<'a> Checker<'a> {
 
     fn expr(&mut self, e: &Expr, exp: Option<&Ty>) -> HExpr {
         let line = self.line(e.span);
-        let mk = |k: HK, ty: Ty| HExpr { k, ty, line };
-        let bad = || HExpr { k: HK::Int(0), ty: Ty::Err, line };
+        let mk = |k: HK, ty: Ty| HExpr { k, ty, line, trust: false };
+        let bad = || HExpr { k: HK::Int(0), ty: Ty::Err, line, trust: false };
         match &e.k {
             ExprKind::Int(i) => {
                 if exp == Some(&Ty::Float) && !e.paren {
@@ -1227,8 +1227,8 @@ impl<'a> Checker<'a> {
     fn binary(&mut self, e: &Expr, op: BinOp, a: &Expr, b: &Expr, exp: Option<&Ty>) -> HExpr {
         use BinOp::*;
         let line = self.line(e.span);
-        let mk = |k: HK, ty: Ty| HExpr { k, ty, line };
-        let bad = || HExpr { k: HK::Int(0), ty: Ty::Err, line };
+        let mk = |k: HK, ty: Ty| HExpr { k, ty, line, trust: false };
+        let bad = || HExpr { k: HK::Int(0), ty: Ty::Err, line, trust: false };
         match op {
             And | Or => {
                 let br = self.branch(line, &["short-circuit", "right operand"]);
@@ -1323,8 +1323,8 @@ impl<'a> Checker<'a> {
     fn call(&mut self, e: &Expr, exp: Option<&Ty>, tried: bool) -> HExpr {
         let ExprKind::Call(n, ns, args) = &e.k else { unreachable!() };
         let line = self.line(e.span);
-        let mk = |k: HK, ty: Ty| HExpr { k, ty, line };
-        let bad = || HExpr { k: HK::Int(0), ty: Ty::Err, line };
+        let mk = |k: HK, ty: Ty| HExpr { k, ty, line, trust: false };
+        let bad = || HExpr { k: HK::Int(0), ty: Ty::Err, line, trust: false };
         if n == "some" {
             if args.len() != 1 {
                 self.e("E115", e.span, "some(x) takes one value");
@@ -1435,6 +1435,13 @@ impl<'a> Checker<'a> {
             }
             return bad();
         };
+        if bi.b == B::Trust {
+            if args.len() != 1 || args[0].mutable {
+                self.e("E115", e.span, format!("the form is {}", bi.sig));
+                return bad();
+            }
+            return HExpr { trust: true, line, ..self.expr(&args[0].e, exp) };
+        }
         let r = self.builtin(bi, e, args, exp);
         self.need_effects(e.span, bi.eff, &format!("`{}`", n));
         self.tried(e, n, bi.fails, tried);
@@ -1764,6 +1771,8 @@ fn has_break(b: &[HStmt]) -> bool {
 pub enum V<'a> {
     /// A statement starts on this line.
     Line(u32),
+    /// `trust(...)` on this line.
+    Trust(u32),
     Mut(usize),
     Call(usize),
     Builtin(B),
@@ -1840,6 +1849,9 @@ pub fn visit_e<'a>(e: &'a HExpr, f: &mut dyn FnMut(V<'a>)) {
                 HArg::Fun(i) => f(V::Call(*i)),
             }
         }
+    }
+    if e.trust {
+        f(V::Trust(e.line));
     }
     match &e.k {
         HK::Some(a) | HK::Not(a) | HK::Neg(a) | HK::BitNot(a) | HK::Field(a, _) => visit_e(a, f),

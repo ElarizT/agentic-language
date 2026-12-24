@@ -61,6 +61,8 @@ fn main() uses io, fs {
 
 **Effects** Declared after the return type: `uses io` (print, args, stdin), `fs`, `proc`, `time`, `rand`; `fails` comes last. Callers must declare them too. No `proc` inside `attempt`.
 
+**Outside text** What `read_line`, `read_file`, `list_dir` and `run_cmd` return may be written by someone else. The compiler follows it through variables and calls, and refuses (`E130`) to let it choose a command, reach a shell or interpreter as an argument, begin an argument (it could pass for an option), or bring a `/` into a path that is written or removed. Ordinary checks lift this: `if contains(["a", "b"], x)`, `x == "a"` or `match x` with literals, `if contains(x, "/") { fail "..." }`, `if starts_with(x, "-") { fail "..." }`, also inside a helper that returns `bool` or fails. So do `"--"` before the argument, a fixed start (`"--name=" + x`), and `parse_int`. Write the command as a list in the call. `trust(x)` lifts it for one value.
+
 **Clauses** go between the header and the body, in any order: `pre e`, `post e` (`result`, `old(e)`), `cost e` (upper bound on steps, e.g. `cost 50 + 20 * len(xs)`), `ex call == value`, `ex call fails`, `ex { stmts; bool }`. Calls in `ex` may leave out the `?`.
 
 **Holes** `?name` fits any type. Running into one prints its type and the live variables as JSON.
@@ -72,6 +74,7 @@ fn main() uses io, fs {
 - map: `m[k] = v` `get(m, k) -> V?` `contains(m, k)` `remove(mut m, k)` `keys(m)` `values(m)`
 - str: `split(s, sep) -> [str]` `join(xs, sep)` `trim` `upper` `lower` `replace(s, from, to)` `starts_with(s, p)` `ends_with(s, p)` `parse_int(s) -> int?` `parse_float(s) -> float?` `byte(s, i) -> int` `chr(b) -> str` `fixed(x, digits) -> str`
 - number: `abs min max pow` (int or float) `sqrt floor ceil round sin cos exp ln atan2` (float) `wrap_add wrap_sub wrap_mul` (int, wrap around) `checked_add checked_sub checked_mul` (`-> int?`, none on overflow)
+- any: `trust(x)` is `x` (see Outside text)
 - io: `read_line() -> str?` `args() -> [str]`; time: `now_ms()`; rand: `rand_int(lo, hi)` (hi excluded)
 - fs, all but file_exists called with `?`: `read_file(p) -> str` `write_file(p, s)` `append_file(p, s)` `remove_file(p)` `list_dir(p) -> [str]` `file_exists(p) -> bool`
 - proc: `run_cmd(["ls", "-l"], stdin)? -> CmdResult { code: int, out: str, err: str }`
@@ -104,6 +107,6 @@ END
 | `@change name hash` | anything, including new signature; differences are reported |
 | `@delete name hash` | nothing uses it any more |
 
-Every claim but `@change` also refuses to drop or loosen an existing `post`, `ex`, `cost`, `pre`, or effect list. If no input reaches an edited line, the claim is refused as `untested`: add an `ex` that reaches it (`--untested` accepts it anyway). Several edits in one patch apply together or not at all. If the hash is stale, the reply has the current source. A definition that doesn't compile can only be replaced with `@change`.
+Every claim but `@change` also refuses to drop or loosen an existing `post`, `ex`, `cost`, `pre`, or effect list, or to add a `trust(...)`. If no input reaches an edited line, the claim is refused as `untested`: add an `ex` that reaches it (`--untested` accepts it anyway). Several edits in one patch apply together or not at all. If the hash is stale, the reply has the current source. A definition that doesn't compile can only be replaced with `@change`.
 
 `ratchet run --session S F` records every effect. After an edit, the same command replays what already happened and goes on live from there, so nothing expensive runs twice. `--offline` only replays; `--fork N` keeps the first N effects. `ratchet diff HEAD:F F` lists what changed in behaviour.
