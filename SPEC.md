@@ -104,6 +104,6 @@ END
 | `@change name hash` | anything, including new signature; differences are reported |
 | `@delete name hash` | nothing uses it any more |
 
-Every claim but `@change` also refuses to drop or loosen an existing `post`, `ex`, `cost`, `pre`, or effect list. Several edits in one patch apply together or not at all. If the hash is stale, the reply has the current source. A definition that doesn't compile can only be replaced with `@change`.
+Every claim but `@change` also refuses to drop or loosen an existing `post`, `ex`, `cost`, `pre`, or effect list. If no input reaches an edited line, the claim is refused as `untested`: add an `ex` that reaches it (`--untested` accepts it anyway). Several edits in one patch apply together or not at all. If the hash is stale, the reply has the current source. A definition that doesn't compile can only be replaced with `@change`.
 
 `ratchet run --session S F` records every effect. After an edit, the same command replays what already happened and goes on live from there, so nothing expensive runs twice. `--offline` only replays; `--fork N` keeps the first N effects. `ratchet diff HEAD:F F` lists what changed in behaviour.

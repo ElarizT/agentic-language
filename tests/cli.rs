@@ -278,6 +278,49 @@ fn false_claims_are_rejected_and_change_nothing() {
 }
 
 #[test]
+fn a_refactor_that_moves_rounding_is_caught() {
+    let d = Dir::new("rounding");
+    let old = "fn total(prices: [int], discount: int) -> int\n  pre discount >= 0 && discount <= 100\n  ex total([100, 50], 10) == 135\n{\n  var sum = 0\n  for p in prices { sum += p }\n  return sum * (100 - discount) / 100\n}\n";
+    d.write("m.rat", old);
+    let new = old.replace("sum += p }", "sum += p * (100 - discount) / 100 }").replace("return sum * (100 - discount) / 100", "return sum");
+    let (c, out) = d.claim("same", "total", &new);
+    assert_eq!(c, 1);
+    has(&out, "\"call\":\"total([1, 1], 1)\",\"old\":\"1\",\"new\":\"0\"");
+}
+
+#[test]
+fn claims_about_code_that_never_ran_are_refused() {
+    let d = Dir::new("untested");
+    let old = "fn f(n: int) -> int {\n  if n > 3 && n < 3 {\n    return 1\n  }\n  return n\n}\n";
+    let new = old.replace("return 1", "return 2");
+    d.write("m.rat", old);
+    let (c, out) = d.claim("same", "f", &new);
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "\"untested\":[\"+ return 2\"]");
+    has(&out, "add an `ex`");
+    let patch = format!("@same f {}\n{}", d.hash("m.rat", "f"), new);
+    let (c, out, _) = d.go(&["patch", "m.rat", "--untested", "--deny", "untested"], &patch);
+    assert_eq!(c, 1, "{}", out);
+    let (c, out, _) = d.go(&["patch", "m.rat", "--untested"], &patch);
+    assert_eq!(c, 0, "{}", out);
+    // Layout and comments are not edits.
+    let (c, out) = d.claim("same", "f", &new.replace("return 2\n", "// never\n    return   2\n"));
+    assert_eq!(c, 0, "{}", out);
+}
+
+#[test]
+fn cached_verdicts_do_not_go_stale() {
+    let d = Dir::new("cache");
+    let f = "fn a(n: int) -> int { return n / 2 }\nfn b(n: int) -> int {\n  if n > 3 && n < 3 { return 1 }\n  return n\n}\n";
+    d.write("m.rat", f);
+    has(&d.go(&["check", "m.rat"], "").1, "m.rat:3 then");
+    d.write("m.rat", &format!("// a new first line\n{}", f));
+    let out = d.go(&["check", "m.rat"], "").1;
+    has(&out, "m.rat:4 then");
+    has(&out, "\"reused\":1");
+}
+
+#[test]
 fn stale_and_denied_edits() {
     let d = module("stale");
     let (c, out, _) = d.go(&["patch", "m.rat"], &format!("@same dedup 0123456789\n{}", FAST));
@@ -309,6 +352,8 @@ fn holes_and_sessions_do_not_repeat_effects() {
     assert_eq!(d.read("calls").lines().count(), 3, "the commands ran again");
     let (c, _, _) = d.go(&["run", "s.rat", "--session", "a", "--offline"], "");
     assert_eq!(c, 0);
+    let (c, out, _) = d.go(&["run", "s.rat", "--native", "--session", "a"], "");
+    assert_eq!(c, 64, "{}", out);
     // A different path cannot silently use the wrong recording.
     d.write("s.rat", &src("join(parts, \"+\")").replace("0..3", "1..3"));
     let (c, _, err) = d.go(&["run", "s.rat", "--session", "a", "--offline"], "");

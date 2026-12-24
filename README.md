@@ -1,1 +1,139 @@
-# agentic-language
+# Ratchet
+
+A programming language for AI agents. An edit to a Ratchet program is a **claim about behaviour**, such as "same results, faster". The toolchain tests the claim against the old version and rejects the edit with a counterexample if it is false.
+
+"Ratchet" is a working name: evidence about a program can only tighten, unless an edit openly says otherwise.
+
+```
+fn total(prices: [int], discount: int) -> int
+  pre discount >= 0 && discount <= 100
+  ex total([100, 50], 10) == 135
+{
+  var sum = 0
+  for p in prices { sum += p }
+  return sum * (100 - discount) / 100
+}
+```
+
+An agent tidies this up by moving the discount into the loop, and claims that nothing changes:
+
+```
+$ ratchet patch shop.rat <<'END'
+@same total e85c60cada
+fn total(prices: [int], discount: int) -> int
+  ...
+  for p in prices { sum += p * (100 - discount) / 100 }
+  return sum
+...
+END
+{"ok":false,"applied":false,"error":"claim","claims":[{"claim":"same","name":"total",
+ "counterexample":{"call":"total([1, 1], 1)","old":"1","new":"0"},
+ "holds":false,"reason":"the two versions behave differently"}]}
+```
+
+The example in the source still passes and the types are fine, but rounding now happens once per item. The file is left untouched.
+
+## Try it
+
+```
+cargo build --release                    # no dependencies
+alias ratchet=$PWD/target/release/ratchet
+ratchet spec                             # the whole language on one page, meant for a context window
+ratchet check examples/calc.rat
+echo '2 * (3 + 4)' | ratchet run examples/calc.rat
+ratchet build examples/lru.rat -o lru    # native code; needs clang or gcc
+```
+
+## What it does
+
+**Claims.** `@same`, `@faster`, `@extend`, `@fix`, `@change`, `@new` and `@delete` each have their own test. `@faster` counts deterministic steps on growing inputs, not noisy time. `@fix` must bring an example that the old version fails. Every claim but `@change` also refuses to drop or loosen a contract, an example or an effect list, so an agent can't get to green by deleting the test. `--deny change` closes that exit too. If no input ever reaches a line the edit touched, the claim is refused as untested instead of waved through. `ratchet diff HEAD:f.rat f.rat` gives a reviewer the behavioural differences instead of the textual ones.
+
+**Checking without writing tests.** `ratchet check` runs each function on generated inputs, guided by branch coverage and by the constants in the code. It reports the smallest input that traps or breaks a promise. A file of nine functions takes about 10 ms.
+
+**Runs that survive edits.** `ratchet run --session s` records every effect. If the program stops at a bug or an unfinished `?hole`, edit it and run again: recorded commands and file reads are replayed, not repeated, and the run goes on live from there. `--fork N` branches from any point.
+
+**Undo.** A failed `attempt` block takes back everything it did: variables, output and file writes. Effects that can't be undone are a compile error inside one.
+
+**No spooky action.** There is no aliasing, no garbage collector, no borrow checker, no shadowing and no null. A function's signature lists everything it can do to its caller and to the world, so `ratchet ctx f.rat name` can print all the context needed for one edit.
+
+**Errors that fix themselves.** Habits from other languages (`let mut`, `Vec<i64>`, `xs.push(1)`, `range(0, n)`, `None`) are recognised and corrected by `ratchet fix`. Guesses, such as a misspelt name, are only ever suggested.
+
+## What is new here, and what isn't
+
+I compared Ratchet with the 75 agent-oriented languages in [this catalogue](https://github.com/aallan/agentlanguages) and searched for more. "Not found" means only that: I may have missed something.
+
+| Idea | Status |
+|---|---|
+| An edit declares its effect on behaviour and is rejected when tests against the old version contradict it | Not found. Nearest: [Vera](https://github.com/aallan/vera) reports whether an edit keeps its proofs; [SymDiff](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02//symdiff-symdiff-halmstad-june2015.pdf) compares program versions as a separate research tool |
+| `@fix` needs an example the old version fails | Not found as a language rule; good teams do it by hand |
+| `@faster` decided by deterministic step counts across input sizes | Not found as an edit rule; step budgets exist elsewhere |
+| A claim is refused when the edited lines never ran | Not found |
+| Contracts, examples and effects can't be loosened without an explicit `@change` | Not found |
+| A recorded run that continues live after the code is edited, and detects divergence | Deterministic replay is common; I didn't find it combined with holes this way |
+| Contracts, effects, typed holes, counterexamples, JSON errors, content hashes, stale-edit checks, small-context views, rollback | **Not new.** Several languages have each of these |
+
+## Speed
+
+Seconds for the whole process, best of 3 (Python: one run); lower is better. Ratchet checks every index and every integer operation. Reproduce with `bench/run.py`, which also checks that all versions print the same.
+
+| kernel | Ratchet | C (clang -O2) | Rust -O | Go | Node | CPython |
+|---|---|---|---|---|---|---|
+| n-body, 10M steps | 0.66 | 0.67 | **0.48** | 0.85 | 1.13 | ~52 (scaled) |
+| matrix product, 1000² | 0.41 | 0.42 | 0.41 | 0.55 | 1.74 | 41.8 |
+| prime sieve, 5 × 20M | 1.39 | 1.39 | 1.42 | **1.36** | 1.58 | 13.5 |
+| hash map, 5M updates | **0.33** | - | 0.48 | 0.53 | 1.36 | 3.2 |
+| word count, 2M words | 0.26 | - | **0.17** | 0.30 | 0.84 | 1.2 |
+| binary trees, depth 20 | **3.10** | 5.23 | 4.83 | 4.84 | 4.95 | 29.5 |
+| recursive fib(40) | 0.51 | **0.31** | 0.32 | 0.61 | 1.22 | 14.0 |
+
+Read these with care:
+
+- The two wins come from library choices. Trees use per-size free lists, where the C and Rust versions call the system allocator; a C program with an arena would win. Rust's default hash function is slower because it resists hostile keys.
+- `fib` pays for overflow checks and `pre` on every call. `words` copies substrings where Rust borrows them.
+- `ratchet run` without `--native` is a tree-walking interpreter, about 4 times slower than CPython on `fib`. It exists for checking and sessions. Compiling a small program takes about 0.4 s.
+- One machine (4 cores, Xeon 2.6 GHz), and small kernels rather than applications.
+
+## How far can a claim be trusted?
+
+Claims are tested, not proved, so I measured how often a false one gets through. `tests/mutants.py` plants one small bug at a time (`<` for `<=`, `+` for `-`, and so on) in the examples and the JSON library, and claims `@same`:
+
+| 240 planted bugs | |
+|---|---|
+| Refused | **230** |
+| Accepted | **10**: five need JSON nested past the depth limit, four sit on the edges of the surrogate-pair code, one is in the closing of an object |
+
+Of 81 edits that cannot change behaviour (`tests/mutants.py --honest`), all 81 were accepted. Expect worse results on functions that need long structured text and have no `ex` to start from; before the JSON library had an example for surrogate pairs, those edits were refused as untested.
+
+## Is it easier for agents?
+
+There is only a small trial so far. Two agents, both on smaller models, got nothing but the spec page and three tasks: an LRU cache, an expression calculator, and a set of claimed edits to an existing file. Every command was logged.
+
+- All 4 programs written from scratch compiled the first time. Three passed `check` at once; the fourth was fixed after one counterexample.
+- All 4 matched reference implementations on 1,500 generated expressions and 2,000 cache commands.
+- All 6 claimed edits were accepted the first time, once the file compiled. It didn't at first: the toolchain had a parsing bug, which cost both agents about ten calls. That bug and the gaps they reported are fixed.
+
+There was no control group in another language, so this shows that the language is learnable from one page, not that it beats Python. `examples/calc.rat` and `examples/lru.rat` are the agents' programs, unedited.
+
+## Limits
+
+- Claims are **tested, not proved**. A difference that needs a rare input can get through, as the table above shows. Ten times the `--effort` caught only one more of those ten.
+- `@same` can't judge real effects. Files, commands, time and randomness are simulated during checks.
+- No generics, closures, nested patterns, threads, sockets or package manager. The standard library is one JSON module, itself written in Ratchet.
+- Native code has no locals in its trap reports, doesn't check `post` or `cost`, and doesn't work with `--session`.
+- Tested on Linux x86-64 only.
+
+## Next
+
+In rough order of value to agents:
+
+1. **Proof where it's cheap.** Hand claims to an SMT solver and label each result proved or tested.
+2. **Taint types for untrusted text.** Text from the web or a tool would have its own type and couldn't reach a command or a file path unchecked. That puts prompt-injection defence in the compiler.
+3. **Automatic parallel loops.** Without aliasing, the compiler already knows which loops are safe.
+4. **Claims across a whole change**, for example "only these three functions behave differently".
+5. Generics, nested patterns, an MCP server and a WebAssembly target.
+
+## Layout
+
+`src/` holds the toolchain: `parser`, `check` (types and effects), `interp` (reference semantics), `verify` (input generation and comparison), `claims`, `cgen` (C output). `runtime/ratchet.h` is the native runtime and `std/` the library.
+
+`cargo test` runs the end-to-end tests. `tests/fuzz.py` writes random programs and compares the interpreter, native code and native code under sanitizers. `tests/mutants.py` measures how many false claims get through.

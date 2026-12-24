@@ -40,6 +40,8 @@ pub struct Pool {
     ints: Vec<i64>,
     floats: Vec<f64>,
     strs: Vec<Vec<u8>>,
+    /// Bytes the code compares with, and their neighbours.
+    bytes: Vec<u8>,
 }
 
 impl Pool {
@@ -61,6 +63,10 @@ impl Pool {
                 }
             }
         }
+        let near = self.ints.iter().flat_map(|&i| [i.wrapping_sub(1), i, i.wrapping_add(1)]).filter_map(|i| u8::try_from(i).ok());
+        self.bytes = near.chain(self.strs.iter().flatten().copied()).collect();
+        self.bytes.sort();
+        self.bytes.dedup();
     }
     fn texts(&self) -> Rc<Vec<Vec<u8>>> {
         let mut t: Vec<Vec<u8>> = ["", "1\n2\n3\n", "a,b\n1,2\n", "hello world\nfoo bar foo\n", "{\"a\": [1, 2.5, null]}", "k=v\nx = 10\n", "no newline"]
@@ -94,9 +100,16 @@ impl Gen<'_> {
             _ => [i64::MAX, i64::MIN, 1 << 31, -(1 << 31), 255, 256, 1 << 53][self.r.below(7)],
         }
     }
+    fn byte(&mut self) -> u8 {
+        if self.pool.bytes.is_empty() {
+            return self.r.range(32, 126) as u8;
+        }
+        self.pool.bytes[self.r.below(self.pool.bytes.len())]
+    }
     fn str(&mut self, size: i64) -> Vec<u8> {
         let n = self.r.range(0, size) as usize;
-        match self.r.below(12) {
+        match self.r.below(15) {
+            12..=14 if !self.pool.bytes.is_empty() => (0..n).map(|_| self.byte()).collect(),
             0..=2 if !self.pool.strs.is_empty() => {
                 let i = self.r.below(self.pool.strs.len());
                 self.pool.strs[i].clone()
@@ -232,7 +245,7 @@ impl Gen<'_> {
                     0 if !s.is_empty() => {
                         s.remove(i);
                     }
-                    1 if !s.is_empty() => s[i] = self.str(3).first().copied().unwrap_or(b'a'),
+                    1 if !s.is_empty() => s[i] = self.byte(),
                     2 => {
                         let x = self.str(4);
                         let i = i.min(s.len());
@@ -507,6 +520,29 @@ impl<'p> Runner<'p> {
         let miss: Vec<String> = miss.collect();
         ((b - a) as usize - miss.len(), (b - a) as usize, miss)
     }
+    /// Note which of these lines run, from now on.
+    fn follow(&mut self, lines: &[u32]) {
+        let last = lines.iter().map(|l| l & ((1 << LINE_BITS) - 1)).max().unwrap_or(0) as usize;
+        self.vm.ran = (lines.first().map_or(0, |l| l >> LINE_BITS), vec![false; if lines.is_empty() { 0 } else { last + 1 }]);
+    }
+    /// The lines among these with a statement that never started or a branch never taken.
+    fn untested(&self, lines: &[u32]) -> Vec<u32> {
+        let p = self.vm.p;
+        let mut starts = vec![];
+        visit(&p.fns[self.f].body, &mut |v| {
+            if let V::Line(l) = v {
+                starts.push(l);
+            }
+        });
+        let (a, b) = p.fns[self.f].br;
+        let out = lines.iter().copied().filter(|&l| {
+            let ran = |l: u32| self.vm.ran.1.get((l & ((1 << LINE_BITS) - 1)) as usize) == Some(&true);
+            // A line inside a longer statement counts as that statement.
+            let missed = starts.iter().filter(|&&s| s <= l).max().is_some_and(|&s| !ran(s));
+            missed || (a..b).any(|i| p.branches[i as usize].0 == l && !self.vm.cov[i as usize])
+        });
+        out.collect()
+    }
     pub fn show(&self, o: &Out) -> String {
         let p = self.vm.p;
         let h = &p.fns[self.f];
@@ -598,11 +634,11 @@ impl<'a> Search<'a> {
         if i < self.seeds.len() {
             return Case { args: self.seeds[i].clone(), seed };
         }
-        let size = 1 + (i * 24 / self.max.max(1)) as i64;
+        let size = 1 + (i * 24 / self.max.max(1)).min(24) as i64;
         let p = self.g.p;
         let ps = &p.fns[self.f].params;
         self.g.recent.clear();
-        if !self.corpus.is_empty() && self.g.r.chance(3) {
+        if !self.corpus.is_empty() && self.g.r.chance(2) {
             let k = self.g.r.below(self.corpus.len());
             let mut args = self.corpus[k].clone();
             if !args.is_empty() {
@@ -874,6 +910,8 @@ pub struct Comparison {
     pub cases: usize,
     pub branches: (usize, usize),
     pub missed: Vec<String>,
+    /// Edited lines that no input reached, in the old and the new version.
+    pub untested: (Vec<u32>, Vec<u32>),
     pub steps: (u64, u64),
     /// Input size, old steps, new steps.
     pub growth: Vec<(i64, u64, u64)>,
@@ -892,7 +930,7 @@ impl Comparison {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub struct How {
     pub mode: Mode,
     pub tol: f64,
@@ -901,10 +939,12 @@ pub struct How {
     pub growth: bool,
     /// Stop at the first difference, or count them all.
     pub stop: bool,
+    /// Lines the edit removed from the old version and added to the new one.
+    pub edited: (Vec<u32>, Vec<u32>),
 }
 
 pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
-    let How { mode, tol, effort, growth, stop } = how;
+    let How { mode, tol, effort, growth, stop, edited } = how;
     let mut pool = Pool::default();
     pool.mine(p, f);
     pool.mine(q, g);
@@ -915,14 +955,25 @@ pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
     s.seeds.extend(extra);
     let mut a = Runner::new(p, f, &pool);
     let mut b = Runner::new(q, g, &pool);
-    let mut c = Comparison { differs: None, differing: 0, cases: 0, branches: (0, 0), missed: vec![], steps: (0, 0), growth: vec![] };
+    let mut c = Comparison { differs: None, differing: 0, cases: 0, branches: (0, 0), missed: vec![], untested: (vec![], vec![]), steps: (0, 0), growth: vec![] };
+    a.follow(&edited.0);
+    b.follow(&edited.1);
+    // Search longer while part of the edit has not run.
+    let more = |a: &Runner, b: &Runner, n: usize| n < max || (n < max * 8 && !(a.untested(&edited.0).is_empty() && b.untested(&edited.1).is_empty()));
+    let mut goal = max;
     let (mut tried, mut seen, mut total) = (0, 0, 0u64);
     let run2 = |a: &mut Runner, b: &mut Runner, k: &Case, lim: u64| {
         let x = a.run(k, lim);
         let y = b.run(k, x.steps.saturating_mul(20).saturating_add(1_000_000));
         (x, y)
     };
-    while c.cases < max && tried < max * 12 && total < 24_000_000 * effort as u64 {
+    while tried < goal * 12 && total < 24_000_000 * effort as u64 {
+        if c.cases == goal {
+            if !more(&a, &b, goal) {
+                break;
+            }
+            goal += max;
+        }
         tried += 1;
         let k = s.next();
         if !a.admits(&k) {
@@ -986,5 +1037,6 @@ pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
     let (h2, t2, miss) = b.coverage();
     c.branches = (h1 + h2, t1 + t2);
     c.missed = miss;
+    c.untested = (a.untested(&edited.0), b.untested(&edited.1));
     c
 }

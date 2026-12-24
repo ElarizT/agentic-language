@@ -1762,6 +1762,8 @@ fn has_break(b: &[HStmt]) -> bool {
 }
 
 pub enum V<'a> {
+    /// A statement starts on this line.
+    Line(u32),
     Mut(usize),
     Call(usize),
     Builtin(B),
@@ -1773,6 +1775,7 @@ pub enum V<'a> {
 /// Walk every statement and expression, reporting mutated roots and calls.
 pub fn visit<'a>(b: &'a [HStmt], f: &mut dyn FnMut(V<'a>)) {
     for s in b {
+        f(V::Line(s.line));
         match &s.k {
             HS::Let(_, e) | HS::Fail(e) | HS::Assert(e, _) | HS::Expr(e) | HS::Return(Some(e)) => visit_e(e, f),
             HS::Assign(p, e) | HS::Append(p, e) | HS::OpAssign(p, _, e) => {

@@ -57,6 +57,8 @@ pub struct Vm<'p> {
     frames: Vec<usize>,
     pub cov: Vec<bool>,
     pub covering: bool,
+    /// Which lines of one file started a statement: file number, then a flag per line.
+    pub ran: (u32, Vec<bool>),
     pub world: Box<dyn World + 'p>,
     tx: Vec<Tx>,
     unread: Vec<Option<Vec<u8>>>,
@@ -86,6 +88,7 @@ impl<'p> Vm<'p> {
             frames: vec![],
             cov: vec![],
             covering: false,
+            ran: (0, vec![]),
             world,
             tx: vec![],
             unread: vec![],
@@ -325,6 +328,11 @@ impl<'p> Vm<'p> {
 
     fn stmt(&mut self, s: &'p HStmt) -> R<Flow> {
         self.tick(1)?;
+        if self.covering && s.line >> LINE_BITS == self.ran.0 {
+            if let Some(r) = self.ran.1.get_mut((s.line & ((1 << LINE_BITS) - 1)) as usize) {
+                *r = true;
+            }
+        }
         match &s.k {
             HS::Let(slot, e) => {
                 let v = self.eval(e)?;

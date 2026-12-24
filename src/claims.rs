@@ -3,6 +3,7 @@
 //! versions of a file.
 use crate::ast::{Example, Expr, FnDef, Item};
 use crate::diag::{apply_fixes, Diag, Sources, Span};
+use crate::hir::LINE_BITS;
 use crate::hir::Prog;
 use crate::json::{obj, J};
 use crate::lexer::{hash_text, lex};
@@ -77,6 +78,68 @@ fn norm(src: &Sources, s: Span) -> String {
         toks.pop();
     }
     toks.join(" ")
+}
+
+/// Lines of the bodies that an edit removed and added, ignoring layout and comments.
+fn edited_lines(a: &Sources, f: &FnDef, b: &Sources, g: &FnDef) -> (Vec<u32>, Vec<u32>) {
+    let lines = |src: &Sources, f: &FnDef| {
+        let first = src.line_col(f.span.file, f.head.hi).0;
+        let body = Span { file: f.span.file, lo: f.head.hi, hi: f.span.hi };
+        let t = src.text(body);
+        let mut v: Vec<(u32, String)> = vec![];
+        for k in lex(t, 0, 0, t.len(), &mut vec![]) {
+            let s = &t[k.span.lo as usize..k.span.hi as usize];
+            let l = (first + t[..k.span.lo as usize].matches('\n').count()) as u32;
+            if s.trim().is_empty() || s == ";" {
+                continue;
+            }
+            match v.last_mut() {
+                Some(x) if x.0 == l => x.1 += &format!(" {}", s),
+                _ => v.push((l, s.into())),
+            }
+        }
+        v.retain(|x| x.1.bytes().any(|c| c.is_ascii_alphanumeric()));
+        v
+    };
+    let (x, y) = (lines(a, f), lines(b, g));
+    // Longest common subsequence of lines.
+    let mut t = vec![vec![0u32; y.len() + 1]; x.len() + 1];
+    for i in (0..x.len()).rev() {
+        for j in (0..y.len()).rev() {
+            t[i][j] = if x[i].1 == y[j].1 { t[i + 1][j + 1] + 1 } else { t[i + 1][j].max(t[i][j + 1]) };
+        }
+    }
+    let (mut i, mut j, mut out) = (0, 0, (vec![], vec![]));
+    while i < x.len() || j < y.len() {
+        if i < x.len() && j < y.len() && x[i].1 == y[j].1 {
+            (i, j) = (i + 1, j + 1);
+        } else if j == y.len() || (i < x.len() && t[i + 1][j] >= t[i][j + 1]) {
+            out.0.push(f.span.file << LINE_BITS | x[i].0);
+            i += 1;
+        } else {
+            out.1.push(g.span.file << LINE_BITS | y[j].0);
+            j += 1;
+        }
+    }
+    out
+}
+
+/// Edited lines no input reached, as text: the new version's, else the old one's.
+fn untested_json(c: &Comparison, a: &Loaded, b: &Loaded) -> Option<J> {
+    let show = |l: &Loaded, v: &[u32], tag: &str| -> Vec<J> {
+        v.iter()
+            .take(6)
+            .map(|&n| {
+                let (file, line) = ((n >> LINE_BITS) as usize, (n & ((1 << LINE_BITS) - 1)) as usize);
+                format!("{}{}", tag, l.src.files[file].text.lines().nth(line - 1).unwrap_or("").trim()).into()
+            })
+            .collect()
+    };
+    match &c.untested {
+        (x, y) if x.is_empty() && y.is_empty() => None,
+        (x, y) if y.is_empty() => Some(J::A(show(a, x, "- "))),
+        (_, y) => Some(J::A(show(b, y, "+ "))),
+    }
 }
 
 /// Promises the old version made that the new one no longer makes.
@@ -166,6 +229,8 @@ pub struct Opts {
     pub tol: f64,
     pub deny: Vec<String>,
     pub dry: bool,
+    /// Accept claims about edited lines that no input reached.
+    pub untested: bool,
 }
 
 /// Returns the report and, when every claim holds, the new sources.
@@ -370,7 +435,8 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, old_ok: bool, edited: 
     }
     let mode = if e.claim == "extend" { Mode::Extend } else { Mode::Strict };
     let strict = matches!(e.claim.as_str(), "same" | "faster" | "extend");
-    let how = How { mode, tol: o.tol, effort: o.effort, growth: e.claim == "faster", stop: strict };
+    let edited_at = if e.claim == "change" { (vec![], vec![]) } else { edited_lines(&base.src, &f, &new.src, &g) };
+    let how = How { mode, tol: o.tol, effort: o.effort, growth: e.claim == "faster", stop: strict, edited: edited_at };
     let c = compare(&base.prog, fi, &new.prog, gi, how);
     for (k, v) in c.evidence() {
         j.push(k, v);
@@ -431,6 +497,12 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, old_ok: bool, edited: 
         }
         _ => {}
     }
+    if let Some(u) = untested_json(&c, base, new) {
+        j.push("untested", u);
+        if !o.untested {
+            return Err("no input reached these edited lines, so nothing supports the claim there; add an `ex` that does, or pass --untested".into());
+        }
+    }
     if !strict {
         if let Some(d) = &c.differs {
             j.push("changed_cases", format!("{}/{}", c.differing, c.cases).into());
@@ -450,7 +522,7 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, old_ok: bool, edited: 
             if !crate::verify::comparable(&base.prog, k, &new.prog, m) {
                 continue;
             }
-            let how = How { mode: Mode::Strict, tol: o.tol, effort: 1, growth: false, stop: true };
+            let how = How { mode: Mode::Strict, tol: o.tol, effort: 1, growth: false, stop: true, edited: (vec![], vec![]) };
             if let Some(d) = compare(&base.prog, k, &new.prog, m, how).differs {
                 hit.push(case_json(&d));
             }
@@ -504,7 +576,7 @@ pub fn diff(a: &Loaded, b: &Loaded, o: &Opts) -> (J, bool) {
             j.push("new", b.prog.sig(&b.prog.fns[gi]).into());
             clean = false;
         } else {
-            let how = How { mode: Mode::Strict, tol: o.tol, effort: o.effort, growth: false, stop: false };
+            let how = How { mode: Mode::Strict, tol: o.tol, effort: o.effort, growth: false, stop: false, edited: edited_lines(&a.src, f, &b.src, g) };
             let c = compare(&a.prog, fi, &b.prog, gi, how);
             match &c.differs {
                 Some(d) => {
@@ -521,6 +593,10 @@ pub fn diff(a: &Loaded, b: &Loaded, o: &Opts) -> (J, bool) {
                     j = entry("same_behaviour");
                     for (k, v) in c.evidence() {
                         j.push(k, v);
+                    }
+                    if let Some(u) = untested_json(&c, a, b) {
+                        j.push("untested", u);
+                        clean = false;
                     }
                     if c.steps.0 > 0 {
                         j.push("steps_ratio", J::F((c.steps.1 as f64 / c.steps.0 as f64 * 1000.0).round() / 1000.0));

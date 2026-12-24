@@ -29,7 +29,7 @@ const USAGE: &str = "ratchet: a language for agents. Every edit is a claim; the 
   ratchet build FILE [-o OUT] [--emit-c]    native executable
   ratchet ls FILE                           every definition: hash and signature
   ratchet ctx FILE NAME [--tokens N]        what you need to edit NAME, and nothing else
-  ratchet patch FILE [--deny change] [--dry] [--tol X] [--effort N]   claims and code on stdin
+  ratchet patch FILE [--deny change] [--dry] [--untested] [--tol X] [--effort N]   claims and code on stdin
   ratchet diff OLD NEW [--strict]           behavioural diff; OLD may be GITREV:path
   ratchet fix FILE                          apply every machine-applicable fix
 
@@ -44,7 +44,7 @@ struct Cli {
 }
 
 const VALUED: &[&str] = &["effort", "allow", "session", "fork", "o", "tokens", "deny", "tol"];
-const BARE: &[&str] = &["fix", "native", "offline", "emit-c", "dry", "strict"];
+const BARE: &[&str] = &["fix", "native", "offline", "emit-c", "dry", "strict", "untested"];
 
 impl Cli {
     fn parse(a: Vec<String>) -> Result<Cli, String> {
@@ -208,42 +208,24 @@ fn cmd_check(c: &Cli, file: &str) -> Result<i32, String> {
     }
     let effort: usize = c.num("effort", 1)?;
     let fns: Vec<usize> = (0..l.prog.fns.len()).filter(|&f| !l.in_std(f) || l.src.files[0].path.starts_with("std/")).collect();
-    // A verdict is reused while the function and everything it reaches is unchanged.
+    // A clean verdict is reused while the function, everything it reaches and this program
+    // are unchanged. Anything with something to report runs again, so line numbers are right.
     let cache = cache_dir(file).map(|d| d.join("verified"));
-    let tag = |f: usize| format!("{}:{}:{}", env!("CARGO_PKG_VERSION"), effort, l.prog.fns[f].deep);
+    let me = std::env::current_exe().and_then(std::fs::metadata).and_then(|m| Ok((m.len(), m.modified()?)));
+    let me = me.map_or(String::new(), |m| lexer::hash_text(&format!("{:?}", m)));
+    let tag = |f: usize| format!("{}:{}:{}", me, effort, l.prog.fns[f].deep);
     let known: Vec<String> = cache.as_ref().and_then(|p| std::fs::read_to_string(p).ok()).unwrap_or_default().lines().map(String::from).collect();
-    let mut todo = vec![];
-    let mut gaps = vec![];
-    let mut warnings = vec![];
-    let mut keep = vec![];
-    for &f in &fns {
-        let t = tag(f);
-        match known.iter().find(|k| k.starts_with(&t)) {
-            Some(k) => {
-                if let Some(J::A(mut v)) = J::parse(&k[t.len()..]) {
-                    if let (Some(J::A(w)), Some(J::A(g))) = (v.pop(), v.pop()) {
-                        gaps.extend(g);
-                        warnings.extend(w);
-                    }
-                }
-                keep.push(k.clone());
-            }
-            None => todo.push(f),
-        }
-    }
+    let todo: Vec<usize> = fns.iter().copied().filter(|&f| !known.contains(&tag(f))).collect();
     let r = verify::check_all(&l, &todo, effort);
-    let name = |j: &J| j.get("fn").and_then(|n| n.bytes()).map(|b| b.to_vec());
-    for &f in &todo {
-        let mine = |v: &[J]| -> Vec<J> { v.iter().filter(|j| name(j).as_deref() == Some(l.prog.fns[f].name.as_bytes())).cloned().collect() };
-        if mine(&r.failures).is_empty() {
-            keep.push(format!("{} {}", tag(f), J::A(vec![J::A(mine(&r.gaps)), J::A(mine(&r.warnings))]).text()));
-        }
-    }
+    let clean = |f: &&usize| {
+        let name = J::from(l.prog.fns[**f].name.clone());
+        !r.failures.iter().chain(&r.gaps).chain(&r.warnings).any(|j| j.get("fn") == Some(&name))
+    };
     if let Some(p) = cache {
+        let keep: Vec<String> = fns.iter().filter(clean).map(|&f| tag(f)).collect();
         let _ = write_atomic(&p.to_string_lossy(), &(keep.join("\n") + "\n"));
     }
-    gaps.extend(r.gaps);
-    warnings.extend(r.warnings);
+    let (gaps, warnings) = (r.gaps, r.warnings);
     let ok = r.failures.is_empty();
     let mut j = obj(vec![("ok", ok.into())]);
     if fixed > 0 {
@@ -305,6 +287,12 @@ fn cmd_run(c: &Cli, file: &str) -> Result<i32, String> {
     }
     if let Some(code) = allowed(c, &l, main)? {
         return Ok(code);
+    }
+    if c.has("native") && (c.has("session") || c.has("offline") || c.has("fork")) {
+        return Err("sessions need the interpreter; drop --native".into());
+    }
+    if (c.has("offline") || c.has("fork")) && !c.has("session") {
+        return Err("--offline and --fork need --session".into());
     }
     if c.has("native") {
         let exe = cgen::build(&l, main, None)?;
@@ -477,7 +465,9 @@ fn run(a: Vec<String>) -> Result<i32, String> {
             let _guard = lock(f);
             let base = load(f)?;
             let deny = c.get("deny").unwrap_or("").split(',').map(|s| s.trim_start_matches('@').to_string()).collect();
-            let o = claims::Opts { effort: c.num("effort", 1)?, tol: c.num("tol", 0.0)?, deny, dry: c.has("dry") };
+            let deny: Vec<String> = deny;
+            let untested = c.has("untested") && !deny.iter().any(|d| d == "untested");
+            let o = claims::Opts { effort: c.num("effort", 1)?, tol: c.num("tol", 0.0)?, deny, dry: c.has("dry"), untested };
             let (j, new) = claims::patch(&base, &edits, &o);
             if let (Some(n), false) = (&new, o.dry) {
                 save(&n.src, &base.src)?;
@@ -501,7 +491,7 @@ fn run(a: Vec<String>) -> Result<i32, String> {
                     return Ok(2);
                 }
             }
-            let o = claims::Opts { effort: c.num("effort", 1)?, tol: c.num("tol", 0.0)?, deny: vec![], dry: true };
+            let o = claims::Opts { effort: c.num("effort", 1)?, tol: c.num("tol", 0.0)?, deny: vec![], dry: true, untested: false };
             let (j, clean) = claims::diff(&a, &b, &o);
             say(&j);
             Ok(if c.has("strict") && !clean { 1 } else { 0 })
