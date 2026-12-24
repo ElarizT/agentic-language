@@ -1,0 +1,21 @@
+{
+ "task": "calc",
+ "lang": "python",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `main.py` and `test_main.py` are in the working directory, all 60 tests pass, and mypy reports no issues.",
+ "turns": 3,
+ "seconds": 79.4,
+ "tokens": {
+  "in": 47864,
+  "of which cached": 28114,
+  "out": 18557
+ },
+ "dollars": 0.0135,
+ "own checks": {
+  "pytest": 0,
+  "mypy": 0
+ },
+ "started as": "none"
+}

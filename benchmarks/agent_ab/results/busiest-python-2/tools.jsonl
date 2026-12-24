@@ -1,0 +1,8 @@
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "79e00330", "after": "79e00330", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py test_main.py ", "before": "79e00330", "after": "79e00330", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "79e00330", "after": "79e00330", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "79e00330", "after": "79e00330", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "79e00330", "after": "79e00330", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "79e00330", "after": "79e00330", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "79e00330", "after": "79e00330", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "79e00330", "after": "79e00330", "exit": 0, "patch": ""}

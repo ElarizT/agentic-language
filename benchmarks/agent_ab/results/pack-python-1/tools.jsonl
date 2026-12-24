@@ -1,0 +1,4 @@
+{"tool": "python3", "args": "-I -c  import sys; sys.path.insert(0,'.') from main import pack, unpack for n in (28,29,30,31,60):     p=pack('x'*n); print(n, repr(p), unpack(p))  ", "before": "0b95b0e0", "after": "0b95b0e0", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "a28d05fe", "after": "a28d05fe", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "main.py test_main.py ", "before": "a28d05fe", "after": "a28d05fe", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -c  import importlib.util, random def load(p,name):     s=importlib.util.spec_from_file_location(name,p); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); return m old=load('/tmp/orig", "before": "a28d05fe", "after": "a28d05fe", "exit": 0, "patch": ""}

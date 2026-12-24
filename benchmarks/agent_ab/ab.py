@@ -21,10 +21,13 @@ LANGS = {
     "ratchet": dict(file="main.rat", start="start.rat", language="Ratchet, which you haven't seen before", run="ratchet run --native main.rat",
                     tools="Begin with `ratchet spec`: it prints the whole language and how to check and change programs."),
 }
+# Added after the first runs: no agent used the claim gate unless it was told to.
+LANGS["ratchet-patch"] = {**LANGS["ratchet"], "tools": LANGS["ratchet"]["tools"] + " Change functions that already exist only through `ratchet patch`, with the claim that fits the task; don't edit them in the file."}
+TITLES = {"ratchet": "Ratchet", "python": "Python", "ratchet-patch": "Ratchet, told to use `patch`"}
 
 
 def jail(lang, work, cmd, log="", stdin=b"", timeout=60):
-    env = {**os.environ, "AB_LANG": lang, "AB_WORK": work, "AB_LOG": log, "AB_RATCHET": RATCHET}
+    env = {**os.environ, "AB_LANG": lang.split("-")[0], "AB_WORK": work, "AB_LOG": log, "AB_RATCHET": RATCHET}
     env.pop("AB_INSIDE", None)
     env.pop("AB_TMP", None)
     p = subprocess.Popen([f"{HERE}/jail.sh", cmd], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
@@ -49,7 +52,7 @@ def grade(task, lang, program, limit=20):
                 open(f"{w}/log.txt", "w").write(LOG)
             return w
         run, base = LANGS[lang]["run"], None
-        if lang == "ratchet":
+        if lang != "python":
             base = fresh()
             code, out, err = jail(lang, base, "ratchet build main.rat -o main.exe")
             if code != 0:
@@ -87,7 +90,8 @@ def grade(task, lang, program, limit=20):
 def selftest():
     jobs = []
     for task in CASES:
-        for lang, l in LANGS.items():
+        for lang in ("python", "ratchet"):
+            l = LANGS[lang]
             for kind, name in [("reference", l["start"].replace("start", "ref")), ("original", l["start"])]:
                 f = f"{HERE}/tasks/{task}/{name}"
                 if os.path.exists(f) or kind == "reference":
@@ -134,7 +138,7 @@ def agent(task, lang, rep, a):
             os.mkdir(f"{work}/notes")
             open(f"{work}/log.txt", "w").write("first line\nsecond line\n")
         text = open(f"{HERE}/prompt.md").read().format(task=open(f"{HERE}/tasks/{task}/task.md").read().strip(), turns=TURNS, **{k: l[k] for k in ("language", "file", "run", "tools")})
-        env = {**os.environ, "AB_LANG": lang, "AB_WORK": work, "AB_LOG": log, "AB_TMP": f"{d}/tmp", "AB_RATCHET": RATCHET, "CLAUDE_CODE_SHELL_PREFIX": f"{HERE}/jail.sh"}
+        env = {**os.environ, "AB_LANG": lang.split("-")[0], "AB_WORK": work, "AB_LOG": log, "AB_TMP": f"{d}/tmp", "AB_RATCHET": RATCHET, "CLAUDE_CODE_SHELL_PREFIX": f"{HERE}/jail.sh"}
         env.pop("CLAUDE_EFFORT", None)
         cmd = ["claude", "-p", text, "--model", a.model, "--output-format", "stream-json", "--verbose", "--tools", "Bash", "--allowedTools", "Bash", "--system-prompt", SYSTEM, "--setting-sources", "",
                "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--max-turns", str(TURNS), "--max-budget-usd", str(DOLLARS)]
@@ -163,7 +167,7 @@ def agent(task, lang, rep, a):
         f = f"{work}/{l['file']}"
         program = open(f, errors="replace").read() if os.path.exists(f) else ""
         # The checks the agent leaves behind, run once more.
-        if lang == "ratchet":
+        if lang != "python":
             own = {"check": jail(lang, work, "ratchet check main.rat")[0]}
         else:
             own = {"pytest": jail(lang, work, "pytest -q", timeout=120)[0], "mypy": jail(lang, work, "mypy main.py", timeout=120)[0]}
@@ -206,7 +210,7 @@ def refusals(run, tools, out):
     n = bad = 0
     for t in tools:
         a, f = t["args"].split(), f"{out}/version-{t['before']}"
-        check = a[:1] == ["check"] if run["lang"] == "ratchet" else t["tool"] in ("pytest", "mypy") or a[:2] in (["-m", "pytest"], ["-m", "mypy"])
+        check = a[:1] == ["check"] if run["lang"] != "python" else t["tool"] in ("pytest", "mypy") or a[:2] in (["-m", "pytest"], ["-m", "mypy"])
         if check and t["before"] != run["started as"] and os.path.exists(f) and not any(graded(run["task"], run["lang"], open(f, errors="replace").read()).values()):
             n += 1
             bad += t["exit"] not in (0, 5)      # 5: pytest found no tests
@@ -260,11 +264,11 @@ def report(a):
         r = graded(run["task"], run["lang"], open(f"{out}/{LANGS[run['lang']]['file']}").read())
         own = run["own checks"]
         done = run["end"] == "success" and "DONE" in run["says"]
-        green = done and (own.get("check") == 0 if run["lang"] == "ratchet" else own.get("pytest") in (0, 5))
+        green = done and (own.get("check") == 0 if run["lang"] != "python" else own.get("pytest") in (0, 5))
         patches = [t for t in tools if t["patch"]]
         runs, right = first_try(run, tools, out)
         run.update({"first runs": runs, "first right": right, "holdout": {k: v for k, v in r.items() if v}, "cases": len(r), "done": done, "green": green, "checks of right programs": refusals(run, tools, out),
-                    "flow errors": flow_errors(out) if run["lang"] == "ratchet" else [], "patches": len(patches),
+                    "flow errors": flow_errors(out) if run["lang"] != "python" else [], "patches": len(patches),
                     "rejected": rejected(out, run["task"]) if patches else []})
         run["passed"] = not run["holdout"]
         run["silent bug"] = done and not run["passed"]
@@ -274,25 +278,25 @@ def report(a):
         rows = list(ex.map(one, names))
     json.dump(rows, open(f"{a.out}/graded.json", "w"), indent=1, ensure_ascii=False)
     def table(rows):
-        by = {l: [r for r in rows if r["lang"] == l] for l in ("ratchet", "python")}
+        by = {l: [r for r in rows if r["lang"] == l] for l in TITLES if any(r["lang"] == l for r in rows)}
         n = lambda rs, f: f"{sum(bool(f(r)) for r in rs)} of {len(rs)}"
         mid = lambda rs, f, s="{:,.0f}": s.format(sorted(map(f, rs))[len(rs) // 2]) + (f" ({s.format(min(map(f, rs)))} to {s.format(max(map(f, rs)))})" if len(rs) > 1 else "") if rs else "-"
         won = {l: [r for r in rs if r["passed"]] for l, rs in by.items()}
-        wrong = sum(p["edit was right"] for r in by["ratchet"] for p in r["rejected"])
+        refused = lambda rs: f"{sum(p['edit was right'] for r in rs for p in r['rejected'])} of {sum(r['patches'] for r in rs)}"
         out = [("First version compiles and never crashes", *(n(by[l], lambda r: r["first runs"]) for l in by)),
                ("First version passes all hidden tests", *(n(by[l], lambda r: r["first right"]) for l in by)),
                ("Final version passes all hidden tests", *(n(by[l], lambda r: r["passed"]) for l in by)),
                ("Silent bug: the agent says DONE, hidden tests fail", *(n(by[l], lambda r: r["silent bug"]) for l in by)),
                ("- and `check` or `pytest` passes on that program", *(n(by[l], lambda r: r["silent bug"] and r["green"]) for l in by)),
-               ("False rejection: right edits refused by `patch`", f"{wrong} of {sum(r['patches'] for r in by['ratchet'])}", "no such gate"),
+               ("False rejection: right edits refused by `patch`", *("no such gate" if l == "python" else refused(by[l]) for l in by)),
                ("False rejection: checks that failed on a right program", *("{1} of {0}".format(*map(sum, zip(*[r["checks of right programs"] for r in by[l]]))) if by[l] else "-" for l in by)),
                ("Turns, when solved: median (range)", *(mid(won[l], lambda r: r["turns"]) for l in by)),
                ("Tokens read and written, when solved", *(mid(won[l], lambda r: r["tokens"]["in"] + r["tokens"]["out"]) for l in by)),
                ("Tokens written, when solved", *(mid(won[l], lambda r: r["tokens"]["out"]) for l in by)),
                ("Seconds, when solved", *(mid(won[l], lambda r: r["seconds"]) for l in by)),
                ("Cost per run, all runs", *(f"${sum(r['dollars'] for r in by[l]) / max(1, len(by[l])):.3f}" for l in by))]
-        return "\n".join(["| | Ratchet | Python |", "|---|---|---|"] + [f"| {x} | {y} | {z} |" for x, y, z in out])
-    text = "## All tasks\n\n" + table(rows)
+        return "\n".join(["| | " + " | ".join(TITLES[l] for l in by) + " |", "|---" * (len(by) + 1) + "|"] + ["| " + " | ".join(r) + " |" for r in out])
+    text = "## All tasks\n\n" + table([r for r in rows if r["lang"] in ("python", "ratchet")])
     for task in CASES:
         if some := [r for r in rows if r["task"] == task]:
             text += f"\n\n## {task}\n\n" + table(some)
@@ -306,6 +310,7 @@ def report(a):
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("do", choices=["selftest", "run", "report"])
 p.add_argument("--tasks", default=",".join(CASES))
+p.add_argument("--langs", default="python,ratchet")
 p.add_argument("--reps", type=int, default=1)
 p.add_argument("--first", type=int, default=1)
 p.add_argument("--jobs", type=int, default=2)
@@ -317,7 +322,7 @@ if __name__ == "__main__":
         sys.exit(selftest() > 0)
     if a.do == "run":
         # The languages take turns, so that neither gets a busier hour.
-        todo = [(t, l, k, a) for k in range(a.first, a.first + a.reps) for t in a.tasks.split(",") for l in LANGS]
+        todo = [(t, l, k, a) for k in range(a.first, a.first + a.reps) for t in a.tasks.split(",") for l in a.langs.split(",")]
         with cf.ThreadPoolExecutor(a.jobs) as ex:
             for line in ex.map(lambda x: agent(*x), todo):
                 print(line, flush=True)

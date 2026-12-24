@@ -1,0 +1,20 @@
+{
+ "task": "busiest",
+ "lang": "ratchet",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `main.rat` now computes `busiest` in O(n log n) by sorting the events and sliding a window over distinct times, and it matches the original's output and traps on 750+ random inputs, including negative and extreme values, while a 200,000-line log runs in about 0.2 seconds.",
+ "turns": 9,
+ "seconds": 133.1,
+ "tokens": {
+  "in": 255580,
+  "of which cached": 211642,
+  "out": 16441
+ },
+ "dollars": 0.0191,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "052442a8"
+}

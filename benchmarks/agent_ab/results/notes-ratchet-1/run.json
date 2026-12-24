@@ -1,0 +1,20 @@
+{
+ "task": "notes",
+ "lang": "ratchet",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `main.rat` in the work directory implements `put`, `count`, `show` and `unknown`, passes `ratchet check`, and behaves correctly on my own tests (hostile names, NUL bytes, odd spacing, missing trailing newline).",
+ "turns": 10,
+ "seconds": 71.4,
+ "tokens": {
+  "in": 183254,
+  "of which cached": 160534,
+  "out": 14656
+ },
+ "dollars": 0.0135,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "none"
+}

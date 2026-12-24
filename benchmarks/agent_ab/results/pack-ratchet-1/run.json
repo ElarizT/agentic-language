@@ -1,0 +1,20 @@
+{
+ "task": "pack",
+ "lang": "ratchet",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `pack` capped runs at 30, but the length code only reaches `z` (29), so runs of 30+ packed to `~{` and came back damaged, and I changed the cap to 29 in `main.rat`, which round-trips all 3,000 random texts and leaves pack output unchanged for every text that already round-tripped.",
+ "turns": 8,
+ "seconds": 48.9,
+ "tokens": {
+  "in": 99714,
+  "of which cached": 82273,
+  "out": 8922
+ },
+ "dollars": 0.0088,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "708cd3e1"
+}
