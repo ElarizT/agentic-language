@@ -1696,6 +1696,12 @@ impl<'p> Gen<'p> {
                 let op = [(WrapAdd, "+"), (WrapSub, "-"), (WrapMul, "*")].iter().find(|x| x.0 == b).unwrap().1;
                 format!("((int64_t)((uint64_t){} {} (uint64_t){}))", a[0], op, a[1])
             }
+            CheckedAdd | CheckedSub | CheckedMul => {
+                let op = [(CheckedAdd, "add"), (CheckedSub, "sub"), (CheckedMul, "mul")].iter().find(|x| x.0 == b).unwrap().1;
+                let o = self.tmp();
+                w!(self, "O_I {}; {}.has = !__builtin_{}_overflow({}, {}, &{}.v);", o, o, op, a[0], a[1], o);
+                o
+            }
             Unwrap => {
                 let o = self.settle(&t0, a[0].clone());
                 w!(self, "if (UNLIKELY(!{})) r_trap({}, \"unwrap\", \"unwrap of none\");", self.t.has(&t0, &o), l);

@@ -26,7 +26,7 @@ pub enum B {
     Get, Remove, Keys, Values,
     Split, Join, Trim, Upper, Lower, Replace, StartsWith, EndsWith, ToStr, ParseInt, ParseFloat, Byte, Chr, Fixed,
     Abs, Min, Max, Pow, Sqrt, Floor, Ceil, Round, ToFloat, ToInt, Sin, Cos, Exp, Ln, Atan2,
-    WrapAdd, WrapSub, WrapMul, Unwrap, IsSome,
+    WrapAdd, WrapSub, WrapMul, CheckedAdd, CheckedSub, CheckedMul, Unwrap, IsSome,
     Print, Eprint, ReadLine, Args, ReadFile, WriteFile, AppendFile, FileExists, ListDir, RemoveFile, RunCmd, NowMs, RandInt,
 }
 
@@ -107,6 +107,9 @@ pub const BUILTINS: &[Bi] = &[
     bi("wrap_add", B::WrapAdd, "wrap_add(a: int, b: int) -> int"),
     bi("wrap_sub", B::WrapSub, "wrap_sub(a: int, b: int) -> int"),
     bi("wrap_mul", B::WrapMul, "wrap_mul(a: int, b: int) -> int"),
+    bi("checked_add", B::CheckedAdd, "checked_add(a: int, b: int) -> int?"),
+    bi("checked_sub", B::CheckedSub, "checked_sub(a: int, b: int) -> int?"),
+    bi("checked_mul", B::CheckedMul, "checked_mul(a: int, b: int) -> int?"),
     bi("unwrap", B::Unwrap, "unwrap(x: T?) -> T"),
     bi("is_some", B::IsSome, "is_some(x: T?) -> bool"),
     eff("print", B::Print, IO, false, "print(x: any)"),

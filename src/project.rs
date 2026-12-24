@@ -1,7 +1,7 @@
 //! Loading: a root file, the files it uses, and the analysed program.
 use crate::ast::Item;
 use crate::check::check;
-use crate::diag::{Diag, Sources, SrcFile};
+use crate::diag::{Diag, Sources, Span, SrcFile};
 use crate::hir::Prog;
 use crate::parser::parse;
 
@@ -10,6 +10,7 @@ pub struct Loaded {
     pub items: Vec<(Item, u32)>,
     pub prog: Prog,
     pub diags: Vec<Diag>,
+    pub broken: Vec<(String, Span)>,
 }
 
 const STD: &[(&str, &str)] = &[("std/json.rat", include_str!("../std/json.rat"))];
@@ -31,10 +32,12 @@ pub fn analyze(src: Sources) -> Loaded {
 pub fn analyze_with(mut src: Sources, read: &dyn Fn(&str) -> Result<String, String>) -> Loaded {
     let mut items = vec![];
     let mut diags = vec![];
+    let mut broken = vec![];
     let mut i = 0;
     while i < src.files.len() {
         let (m, d) = parse(&src.files[i].text, i as u32);
         diags.extend(d);
+        broken.extend(m.broken);
         items.extend(m.items.into_iter().map(|x| (x, i as u32)));
         for (u, sp) in m.uses {
             let dir = std::path::Path::new(&src.files[i].path).parent().map(|p| p.to_path_buf()).unwrap_or_default();
@@ -63,7 +66,7 @@ pub fn analyze_with(mut src: Sources, read: &dyn Fn(&str) -> Result<String, Stri
     } else {
         diags.extend(d);
     }
-    Loaded { src, items, prog, diags }
+    Loaded { src, items, prog, diags, broken }
 }
 
 impl Loaded {
@@ -72,6 +75,10 @@ impl Loaded {
     }
     pub fn item(&self, name: &str) -> Option<&Item> {
         self.items.iter().map(|x| &x.0).find(|i| i.name() == name)
+    }
+    /// Where a definition is, whether or not it parses.
+    pub fn span(&self, name: &str) -> Option<Span> {
+        self.item(name).map(|i| i.span()).or_else(|| self.broken.iter().find(|b| b.0 == name).map(|b| b.1))
     }
     pub fn in_std(&self, f: usize) -> bool {
         is_std(&self.prog.files[(self.prog.fns[f].line >> crate::hir::LINE_BITS) as usize])

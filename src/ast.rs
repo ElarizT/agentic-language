@@ -251,4 +251,6 @@ impl Item {
 pub struct Module {
     pub items: Vec<Item>,
     pub uses: Vec<(String, Span)>,
+    /// Definitions that do not parse, up to where the next one starts.
+    pub broken: Vec<(String, Span)>,
 }

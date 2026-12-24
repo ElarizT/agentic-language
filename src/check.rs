@@ -1527,6 +1527,7 @@ impl<'a> Checker<'a> {
             B::ToFloat => Some((&[Int], Float)),
             B::ToInt => Some((&[Float], Int)),
             B::WrapAdd | B::WrapSub | B::WrapMul => Some((&[Int, Int], Int)),
+            B::CheckedAdd | B::CheckedSub | B::CheckedMul => Some((&[Int, Int], opt(Int))),
             B::ReadLine => Some((&[], opt(Str))),
             B::Args => Some((&[], arr(Str))),
             B::ReadFile => Some((&[Str], Str)),

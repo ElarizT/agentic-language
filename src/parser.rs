@@ -31,6 +31,17 @@ pub fn parse(src: &str, file: u32) -> (Module, Vec<Diag>) {
                 p.pos += 1;
             }
             p.recover();
+            let all = p.toks[st].span.to(p.prev());
+            let mut head = p.toks[st..p.pos].iter().filter_map(|t| if let Tok::Id(w) = &t.t { Some(w.as_str()) } else { None });
+            let kw = head.find(|w| !matches!(*w, "pub" | "export" | "async")).unwrap_or("");
+            if TOP.contains(&kw) {
+                m.broken.push((head.next().unwrap_or("").to_string(), all));
+            } else if let Some(b) = m.broken.last_mut().filter(|b| m.items.last().is_none_or(|i| i.span().lo < b.1.lo)) {
+                b.1.hi = all.hi;
+            } else if let Some(i) = m.items.pop() {
+                // Stray code after a definition is the rest of it.
+                m.broken.push((i.name().to_string(), i.span().to(all)));
+            }
         }
     }
     (m, p.diags)
@@ -1282,7 +1293,9 @@ impl<'a> Parser<'a> {
                     return mk(ExprKind::Call(name, nspan, a), lo.to(self.prev()));
                 }
                 let upper = name.chars().next().is_some_and(|c| c.is_ascii_uppercase());
-                if self.is("{") && upper && !self.no_struct && !self.nl() {
+                // `Name { field:` cannot start a block, so it is a literal even before one.
+                let literal = matches!(self.peek_at(1), Tok::Id(_)) && self.peek_at(2) == &Tok::P(":");
+                if self.is("{") && upper && (!self.no_struct || literal) && !self.nl() {
                     self.bump();
                     let mut fs = vec![];
                     while !self.is("}") {

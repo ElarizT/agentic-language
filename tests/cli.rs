@@ -362,6 +362,38 @@ fn check_finds_what_examples_miss() {
 }
 
 #[test]
+fn struct_literals_work_in_clauses_and_conditions() {
+    let d = Dir::new("literals");
+    d.write("m.rat", "struct P { x: int }\nfn f(n: int) -> P\n  post result == P { x: n }\n  ex f(1) == P { x: 1 }\n{\n  if P { x: n } == P { x: 0 } { return P { x: 0 } }\n  return P { x: n }\n}\n");
+    let (c, out, _) = d.go(&["check", "m.rat"], "");
+    assert_eq!(c, 0, "{}", out);
+}
+
+#[test]
+fn patch_repairs_broken_files_step_by_step() {
+    let d = Dir::new("repair");
+    d.write("m.rat", "fn a() -> int { return 1 }\n\nfn b(x: int -> int {\n  return x\n}\n\nfn c() -> int {\n  return @\n}\n\nfn main() uses io { print(a() + b(1) + c()) }\n");
+    let (c, out) = d.claim("same", "b", "fn b(x: int) -> int { return x }\n");
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "use `@change`");
+    let (c, out) = d.claim("change", "b", "fn b(x: int) -> int { return x }\n");
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "still does not compile");
+    let (c, out) = d.claim("change", "c", "fn c() -> int { return 3 }\n");
+    assert_eq!(c, 0, "{}", out);
+    assert_eq!(d.go(&["run", "m.rat"], "").1, "5\n");
+}
+
+#[test]
+fn program_arguments_need_no_separator() {
+    let d = Dir::new("args");
+    d.write("m.rat", "fn main() uses io { print(args()) }\n");
+    for a in [&["run", "m.rat", "a", "b"][..], &["run", "m.rat", "--", "a", "b"], &["run", "--native", "m.rat", "a", "--", "b"]] {
+        assert_eq!(d.go(a, "").1, "[\"a\", \"b\"]\n", "{:?}", a);
+    }
+}
+
+#[test]
 fn contracts_can_use_old_values() {
     let d = Dir::new("old");
     d.write("m.rat", "fn add(mut xs: [int], v: int) -> int\n  post result == old(len(xs)) + 1\n  post old(xs) == slice(xs, 0, len(xs) - 1)\n  ex add([1], 2) == 2\n{\n  push(mut xs, v)\n  return len(xs)\n}\n");

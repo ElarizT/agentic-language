@@ -52,7 +52,7 @@ impl Cli {
         let mut it = a.into_iter();
         while let Some(x) = it.next() {
             if x == "--" {
-                c.rest = it.collect();
+                c.rest.extend(it.by_ref());
                 break;
             }
             match x.strip_prefix("--").or(x.strip_prefix('-')) {
@@ -408,7 +408,13 @@ fn run(a: Vec<String>) -> Result<i32, String> {
             Ok(0)
         }
         "check" => cmd_check(&c, file()?),
-        "run" => cmd_run(&c, file()?),
+        "run" => {
+            let mut c = c;
+            // `run F a b` means the same as `run F -- a b`.
+            let extra = if c.pos.len() > 1 { c.pos.split_off(1) } else { vec![] };
+            c.rest.splice(0..0, extra);
+            cmd_run(&c, &c.pos.first().ok_or("which file?")?.clone())
+        }
         "fix" => {
             let l = load(file()?)?;
             let old = l.src.clone();

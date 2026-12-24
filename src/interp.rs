@@ -1146,6 +1146,9 @@ impl<'p> Vm<'p> {
             WrapAdd => Val::Int(a0.int().wrapping_add(a1.int())),
             WrapSub => Val::Int(a0.int().wrapping_sub(a1.int())),
             WrapMul => Val::Int(a0.int().wrapping_mul(a1.int())),
+            CheckedAdd => Val::opt(a0.int().checked_add(a1.int()).map(Val::Int)),
+            CheckedSub => Val::opt(a0.int().checked_sub(a1.int()).map(Val::Int)),
+            CheckedMul => Val::opt(a0.int().checked_mul(a1.int()).map(Val::Int)),
             Unwrap => match a0 {
                 Val::Some(v) => (**v).clone(),
                 _ => trap!(self, "unwrap", line, "unwrap of none"),

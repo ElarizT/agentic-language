@@ -2,7 +2,7 @@
 //! edit only if the evidence supports every claim. `diff`: the same analysis on two
 //! versions of a file.
 use crate::ast::{Example, Expr, FnDef, Item};
-use crate::diag::{apply_fixes, Sources, Span};
+use crate::diag::{apply_fixes, Diag, Sources, Span};
 use crate::hir::Prog;
 use crate::json::{obj, J};
 use crate::lexer::{hash_text, lex};
@@ -184,7 +184,7 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
         if o.deny.contains(&e.claim) {
             return Err(err("denied", format!("`@{}` is not allowed here; use a claim that can be checked", e.claim)));
         }
-        let cur = base.item(&e.name);
+        let cur = base.span(&e.name);
         let body = e.body.trim();
         let (m, d) = parse(body, 0);
         if let Some(d) = d.iter().find(|d| d.code == "E001") {
@@ -203,8 +203,7 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
                 added += &format!("\n{}\n", body);
             }
             (_, None) => return Err(err("missing", format!("`{}` does not exist; use `@new {}`", e.name, e.name))),
-            (c, Some(it)) => {
-                let sp = it.span();
+            (c, Some(sp)) => {
                 if is_std(&base.src.files[sp.file as usize].path) {
                     return Err(err("missing", format!("`{}` belongs to the standard library", e.name)));
                 }
@@ -214,6 +213,9 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
                     j.push("hash", now.into());
                     j.push("current", base.src.text(sp).into());
                     return Err(j);
+                }
+                if base.item(&e.name).is_none() && !matches!(c, "change" | "delete") {
+                    return Err(err("claim", format!("`{}` does not parse, so there is nothing to compare with; use `@change`", e.name)));
                 }
                 if c == "delete" {
                     if !body.is_empty() {
@@ -254,20 +256,26 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
         new = analyze(new.src);
     }
     if !new.ok() {
-        let errs = new.diags.iter().take(20).map(|d| {
+        let inside = |d: &Diag| {
+            edits.iter().find_map(|e| new.span(&e.name).filter(|s| s.file == d.span.file && s.lo <= d.span.lo && d.span.lo <= s.hi).map(|s| (&e.name, s)))
+        };
+        let errs = new.diags.iter().take(12).map(|d| {
             let mut j = d.json(&new.src);
             // Positions inside an edited definition are given relative to it.
-            let inside = new.items.iter().map(|i| &i.0).find(|i| {
-                let s = i.span();
-                s.file == d.span.file && s.lo <= d.span.lo && d.span.lo <= s.hi && edits.iter().any(|e| e.name == i.name())
-            });
-            if let (Some(i), J::O(kv)) = (inside, &mut j) {
-                let l = new.src.line_col(d.span.file, d.span.lo).0 - new.src.line_col(d.span.file, i.span().lo).0 + 1;
-                kv[1].1 = format!("{} line {}", i.name(), l).into();
+            if let (Some((name, s)), J::O(kv)) = (inside(d), &mut j) {
+                let l = new.src.line_col(d.span.file, d.span.lo).0 - new.src.line_col(s.file, s.lo).0 + 1;
+                kv[1].1 = format!("{} line {}", name, l).into();
             }
             j
         });
-        return Err(obj(vec![("ok", false.into()), ("applied", false.into()), ("error", "compile".into()), ("errors", J::A(errs.collect()))]));
+        let errs = J::A(errs.collect());
+        // A broken file may be repaired one definition at a time.
+        let repair = edits.iter().all(|e| matches!(e.claim.as_str(), "change" | "new" | "delete"));
+        if repair && !base.ok() && new.diags.len() < base.diags.len() && !new.diags.iter().any(|d| inside(d).is_some()) {
+            let note = "the file still does not compile, so nothing was tested; these errors are left";
+            return Ok((obj(vec![("ok", true.into()), ("applied", (!o.dry).into()), ("note", note.into()), ("errors", errs)]), new));
+        }
+        return Err(obj(vec![("ok", false.into()), ("applied", false.into()), ("error", "compile".into()), ("errors", errs)]));
     }
 
     // The old program must be sound enough to run before it can be compared.

@@ -19,6 +19,9 @@ pub fn list(l: &Loaded) -> String {
         };
         o += &format!("{} {}\n", hash_text(t), sig);
     }
+    for (n, s) in &l.broken {
+        o += &format!("{} {} // does not parse\n", hash_text(l.src.text(*s)), n);
+    }
     for d in l.diags.iter().take(3) {
         o += &format!("// {} {}: {}\n", d.code, l.src.at(d.span), d.msg);
     }
@@ -37,6 +40,10 @@ fn type_names(t: &TypeExpr, out: &mut Vec<String>) {
 }
 
 pub fn context(l: &Loaded, name: &str, tokens: usize) -> Result<String, String> {
+    if let (None, Some(s)) = (l.item(name), l.span(name)) {
+        let text = l.src.text(s);
+        return Ok(format!("// {} {}\n// does not parse; replace it with `@change`\n{}\n", name, hash_text(text), text));
+    }
     let it = l.item(name).ok_or(format!("there is no `{}`", name))?;
     let text = l.src.text(it.span());
     let mut must = format!("// {} {}\n{}\n", name, hash_text(text), text);

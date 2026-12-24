@@ -241,6 +241,7 @@ fn main() uses io {
   } else err { print(f"json error: {err}") }
   let big = wrap_mul(0x7fffffffffffffff, 3)
   print(big)
+  print([checked_add(1, 2), checked_add(9223372036854775807, 1), checked_sub(-9223372036854775807, 2), checked_mul(4, -5), checked_mul(9223372036854775807, 2)])
   let v = if len(xs) == 0 { "empty" + "!" } else { "full" }
   print(v)
   let deep: [[str]?] = [some(["a"]), none]
