@@ -1,0 +1,20 @@
+{
+ "task": "busiest",
+ "lang": "ratchet",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `main.rat` now sorts the events by time and sweeps a sliding window of distinct users, so 200,000 lines run in under a second and match the old output on randomized and edge-case tests, except that an overflow trap reports a different source line (same exit code and operands).",
+ "turns": 10,
+ "seconds": 304.5,
+ "tokens": {
+  "in": 181103,
+  "of which cached": 159335,
+  "out": 14900
+ },
+ "dollars": 0.0134,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "052442a8"
+}

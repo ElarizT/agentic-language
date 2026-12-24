@@ -1,0 +1,20 @@
+{
+ "task": "calc",
+ "lang": "ratchet",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `main.rat` is written in Ratchet, passes the spec examples and my edge-case tests (precedence, 64-bit overflow, division, power, error ordering, syntax, 100-deep parentheses), and `ratchet check` reports it OK.",
+ "turns": 6,
+ "seconds": 122.1,
+ "tokens": {
+  "in": 153331,
+  "of which cached": 119145,
+  "out": 28941
+ },
+ "dollars": 0.0225,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "none"
+}

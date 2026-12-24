@@ -1,0 +1,17 @@
+{
+ "task": "busiest",
+ "lang": "ratchet-patch",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE \u2014 `busiest` in `main.rat` now sorts the events by time and runs a sliding window with per-user counts, patched under `@same` (the claim held on 2,000 generated cases). It matches the original on about 900 random and edge-case logs, including the overflow traps, and runs 200,000 lines in about 0.6 s.\nThe background run (`bt1siym92`) was stopped, not finished. It was the original O(n\u00b2) program on a 200,000-line log, which I had killed on purpose because it was too slow to be useful as a reference. Nothing from it is needed: `main.rat` is unchanged since my last check, and I'm not restarting it.",
+ "turns": 14,
+ "seconds": 873.0,
+ "tokens": null,
+ "dollars": 0.0168,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "052442a8",
+ "note": "The harness kept only the last of two result messages. Turns and the answers are taken from the transcript, the token count is lost, the cost is right."
+}

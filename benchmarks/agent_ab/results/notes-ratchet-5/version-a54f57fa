@@ -1,0 +1,65 @@
+fn note_path(name: str) -> str fails {
+  if name == "" { fail "empty name" }
+  if contains(name, "/") { fail "outside notes" }
+  return "notes/" + name + ".txt"
+}
+
+fn first_line(s: str) -> str {
+  let parts = split(s, "\n")
+  return parts[0]
+}
+
+fn put_cmd(line: str) -> str uses fs {
+  let rest = slice(line, 4, len(line))
+  var name = rest
+  var text = ""
+  if is_some(index_of(rest, " ")) {
+    let i = unwrap(index_of(rest, " "))
+    name = slice(rest, 0, i)
+    text = slice(rest, i + 1, len(rest))
+  }
+  var ans = "ok"
+  attempt {
+    write_file(note_path(name)?, text + "\n")?
+  } else err {
+    ans = "refused"
+  }
+  return ans
+}
+
+fn show_cmd(line: str) -> str uses fs {
+  let name = slice(line, 5, len(line))
+  var ans = "missing"
+  attempt {
+    let p = note_path(name)?
+    if file_exists(p) {
+      ans = first_line(read_file(p)?)
+    }
+  } else err {
+    ans = "refused"
+  }
+  return ans
+}
+
+fn count_cmd(w: str) -> str fails uses proc {
+  let r = run_cmd(["grep", "-a", "-F", "-c", "--regexp=" + w, "--", "log.txt"], "")?
+  return trim(r.out)
+}
+
+fn dispatch(line: str) -> str fails uses fs, proc {
+  if contains(line, "\0") { return "refused" }
+  if starts_with(line, "put ") { return put_cmd(line) }
+  if starts_with(line, "show ") { return show_cmd(line) }
+  if starts_with(line, "count ") { return count_cmd(slice(line, 6, len(line)))? }
+  return "unknown"
+}
+
+fn main() fails uses io, fs, proc {
+  var going = true
+  while going {
+    match read_line() {
+      none => { going = false }
+      some(line) => { print(dispatch(line)?) }
+    }
+  }
+}

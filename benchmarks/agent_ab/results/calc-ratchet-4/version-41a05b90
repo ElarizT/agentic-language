@@ -1,0 +1,299 @@
+struct R { pos: int, val: int, err: str }
+
+fn mk_syn() -> R {
+  return R { pos: -1, val: 0, err: "" }
+}
+
+fn mk_err(pos: int, msg: str) -> R {
+  return R { pos: pos, val: 0, err: msg }
+}
+
+fn mk_val(pos: int, v: int) -> R {
+  return R { pos: pos, val: v, err: "" }
+}
+
+fn is_digit(b: int) -> bool {
+  return b >= 48 && b <= 57
+}
+
+fn is_alpha(b: int) -> bool {
+  return (b >= 65 && b <= 90) || (b >= 97 && b <= 122) || b == 95
+}
+
+fn is_alnum(b: int) -> bool {
+  return is_alpha(b) || is_digit(b)
+}
+
+fn is_op(b: int) -> bool {
+  return b == 43 || b == 45 || b == 42 || b == 47 || b == 37 || b == 94 || b == 40 || b == 41 || b == 61
+}
+
+fn first_byte(t: str) -> int {
+  if len(t) == 0 {
+    return 0
+  }
+  return byte(t, 0)
+}
+
+fn is_num_tok(t: str) -> bool {
+  return is_digit(first_byte(t))
+}
+
+fn is_name_tok(t: str) -> bool {
+  return is_alpha(first_byte(t))
+}
+
+fn tok_at(toks: [str], i: int) -> str {
+  if i >= 0 && i < len(toks) {
+    return toks[i]
+  }
+  return ""
+}
+
+fn tokenize(s: str) -> [str] {
+  var toks: [str] = []
+  var i = 0
+  let n = len(s)
+  while i < n {
+    let b = byte(s, i)
+    if b == 32 || b == 9 {
+      i += 1
+    } else if b == 35 {
+      break
+    } else if is_digit(b) {
+      var j = i + 1
+      while j < n && is_digit(byte(s, j)) {
+        j += 1
+      }
+      push(mut toks, slice(s, i, j))
+      i = j
+    } else if is_alpha(b) {
+      var k = i + 1
+      while k < n && is_alnum(byte(s, k)) {
+        k += 1
+      }
+      push(mut toks, slice(s, i, k))
+      i = k
+    } else if is_op(b) {
+      push(mut toks, chr(b))
+      i += 1
+    } else {
+      push(mut toks, "?")
+      i += 1
+    }
+  }
+  return toks
+}
+
+fn power_val(base: int, expo: int) -> int? {
+  var result = 1
+  var bs = base
+  var e = expo
+  while e > 0 {
+    if e % 2 == 1 {
+      let p = checked_mul(result, bs)
+      if is_some(p) {
+        result = unwrap(p)
+      } else {
+        return none
+      }
+    }
+    e = e / 2
+    if e > 0 {
+      let q = checked_mul(bs, bs)
+      if is_some(q) {
+        bs = unwrap(q)
+      } else {
+        return none
+      }
+    }
+  }
+  return some(result)
+}
+
+fn apply_op(pos: int, a: int, b: int, op: str) -> R {
+  if op == "+" {
+    let s = checked_add(a, b)
+    if is_some(s) {
+      return mk_val(pos, unwrap(s))
+    }
+    return mk_err(pos, "error: overflow")
+  }
+  if op == "-" {
+    let d = checked_sub(a, b)
+    if is_some(d) {
+      return mk_val(pos, unwrap(d))
+    }
+    return mk_err(pos, "error: overflow")
+  }
+  if op == "*" {
+    let m = checked_mul(a, b)
+    if is_some(m) {
+      return mk_val(pos, unwrap(m))
+    }
+    return mk_err(pos, "error: overflow")
+  }
+  if op == "/" {
+    if b == 0 {
+      return mk_err(pos, "error: division by zero")
+    }
+    if b == -1 && a == -9223372036854775807 - 1 {
+      return mk_err(pos, "error: overflow")
+    }
+    return mk_val(pos, a / b)
+  }
+  if op == "%" {
+    if b == 0 {
+      return mk_err(pos, "error: division by zero")
+    }
+    if b == -1 {
+      return mk_val(pos, 0)
+    }
+    return mk_val(pos, a % b)
+  }
+  // op == "^"
+  if b < 0 {
+    return mk_err(pos, "error: exponent")
+  }
+  let p = power_val(a, b)
+  if is_some(p) {
+    return mk_val(pos, unwrap(p))
+  }
+  return mk_err(pos, "error: overflow")
+}
+
+fn combine(l: R, r: R, op: str) -> R {
+  if r.pos < 0 {
+    return mk_syn()
+  }
+  if l.err != "" {
+    return mk_err(r.pos, l.err)
+  }
+  if r.err != "" {
+    return mk_err(r.pos, r.err)
+  }
+  return apply_op(r.pos, l.val, r.val, op)
+}
+
+fn primary(vars: {str: int}, toks: [str], pos: int) -> R {
+  if pos < 0 {
+    return mk_syn()
+  }
+  let t = tok_at(toks, pos)
+  if t == "(" {
+    let inner = parse_expr(vars, toks, pos + 1)
+    if inner.pos < 0 {
+      return mk_syn()
+    }
+    if tok_at(toks, inner.pos) != ")" {
+      return mk_syn()
+    }
+    return R { pos: inner.pos + 1, val: inner.val, err: inner.err }
+  }
+  if is_num_tok(t) {
+    let lit = parse_int(t)
+    if is_some(lit) {
+      return mk_val(pos + 1, unwrap(lit))
+    }
+    return mk_err(pos + 1, "error: overflow")
+  }
+  if is_name_tok(t) {
+    let found = get(vars, t)
+    if is_some(found) {
+      return mk_val(pos + 1, unwrap(found))
+    }
+    return mk_err(pos + 1, f"error: undefined {t}")
+  }
+  return mk_syn()
+}
+
+fn pow_expr(vars: {str: int}, toks: [str], pos: int) -> R {
+  if pos < 0 {
+    return mk_syn()
+  }
+  let base = primary(vars, toks, pos)
+  if base.pos >= 0 && tok_at(toks, base.pos) == "^" {
+    let ex = unary_expr(vars, toks, base.pos + 1)
+    return combine(base, ex, "^")
+  }
+  return base
+}
+
+fn unary_expr(vars: {str: int}, toks: [str], pos: int) -> R {
+  if pos < 0 {
+    return mk_syn()
+  }
+  if tok_at(toks, pos) == "-" {
+    let inner = unary_expr(vars, toks, pos + 1)
+    if inner.pos < 0 {
+      return mk_syn()
+    }
+    if inner.err != "" {
+      return inner
+    }
+    let neg = checked_sub(0, inner.val)
+    if is_some(neg) {
+      return mk_val(inner.pos, unwrap(neg))
+    }
+    return mk_err(inner.pos, "error: overflow")
+  }
+  return pow_expr(vars, toks, pos)
+}
+
+fn term(vars: {str: int}, toks: [str], pos: int) -> R {
+  if pos < 0 {
+    return mk_syn()
+  }
+  var acc = unary_expr(vars, toks, pos)
+  while acc.pos >= 0 && (tok_at(toks, acc.pos) == "*" || tok_at(toks, acc.pos) == "/" || tok_at(toks, acc.pos) == "%") {
+    let op = tok_at(toks, acc.pos)
+    let rhs = unary_expr(vars, toks, acc.pos + 1)
+    acc = combine(acc, rhs, op)
+  }
+  return acc
+}
+
+fn parse_expr(vars: {str: int}, toks: [str], pos: int) -> R {
+  if pos < 0 {
+    return mk_syn()
+  }
+  var acc = term(vars, toks, pos)
+  while acc.pos >= 0 && (tok_at(toks, acc.pos) == "+" || tok_at(toks, acc.pos) == "-") {
+    let op = tok_at(toks, acc.pos)
+    let rhs = term(vars, toks, acc.pos + 1)
+    acc = combine(acc, rhs, op)
+  }
+  return acc
+}
+
+fn handle(mut vars: {str: int}, line: str) uses io {
+  let toks = tokenize(line)
+  if len(toks) > 0 {
+    let is_assign = is_name_tok(tok_at(toks, 0)) && tok_at(toks, 1) == "="
+    let start = if is_assign { 2 } else { 0 }
+    let target = if is_assign { toks[0] } else { "" }
+    let r = parse_expr(vars, toks, start)
+    if r.pos < 0 || r.pos != len(toks) {
+      print("error: syntax")
+    } else if r.err != "" {
+      print(r.err)
+    } else if is_assign {
+      vars[target] = r.val
+    } else {
+      print(to_str(r.val))
+    }
+  }
+}
+
+fn main() uses io {
+  var vars: {str: int} = {}
+  var more = true
+  while more {
+    let line = read_line()
+    if is_some(line) {
+      handle(mut vars, unwrap(line))
+    } else {
+      more = false
+    }
+  }
+}

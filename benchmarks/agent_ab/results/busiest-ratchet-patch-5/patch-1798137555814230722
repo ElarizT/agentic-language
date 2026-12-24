@@ -1,0 +1,63 @@
+@new Ev
+struct Ev { t: int, i: int, s: str, u: int, lo: int }
+fn user_key(e: Ev) -> str { return e.s }
+@new user_key
+fn time_key(e: Ev) -> int { return e.t }
+@new time_key
+fn busiest(times: [int], users: [str], window: int) -> Peak
+@faster busiest f9ba7e72fb
+  pre len(times) == len(users)
+  ex busiest([0, 5, 6], ["a", "b", "a"], 1) == Peak { best: 2, at: 2 }
+{
+  var evs: [Ev] = []
+  for i in 0..len(times) {
+    push(mut evs, Ev { t: times[i], i: i, s: users[i], u: 0, lo: times[i] - window })
+  }
+  if window < 0 {
+    return Peak { best: 0, at: -1 }
+  }
+  let n = len(evs)
+  sort_by(mut evs, user_key)
+  var uid = -1
+  for k in 0..n {
+    if k == 0 {
+      uid += 1
+    } else if evs[k].s != evs[k - 1].s {
+      uid += 1
+    }
+    evs[k].u = uid
+  }
+  sort_by(mut evs, time_key)
+  var seen: [int] = fill(uid + 1, 0)
+  var cnt: [int] = fill(n, 0)
+  var distinct = 0
+  var r = 0
+  var l = 0
+  for k in 0..n {
+    let t = evs[k].t
+    while r < n && evs[r].t <= t {
+      if seen[evs[r].u] == 0 {
+        distinct += 1
+      }
+      seen[evs[r].u] += 1
+      r += 1
+    }
+    while evs[l].t < evs[k].lo {
+      seen[evs[l].u] -= 1
+      if seen[evs[l].u] == 0 {
+        distinct -= 1
+      }
+      l += 1
+    }
+    cnt[evs[k].i] = distinct
+  }
+  var best = 0
+  var at = -1
+  for i in 0..n {
+    if cnt[i] > best {
+      best = cnt[i]
+      at = i
+    }
+  }
+  return Peak { best: best, at: at }
+}

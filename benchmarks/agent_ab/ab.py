@@ -8,7 +8,7 @@ usage: ab.py selftest                       are the hidden tests fair? reference
 Needs the `claude` command, root or user namespaces (for jail.sh), pytest, mypy, and
 `cargo build --release`.
 """
-import argparse, concurrent.futures as cf, hashlib, json, os, re, shlex, shutil, subprocess, sys, tempfile, time
+import argparse, concurrent.futures as cf, hashlib, json, os, re, shlex, shutil, statistics, subprocess, sys, tempfile, time
 from holdout import CASES, HERE, LOG
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -149,7 +149,9 @@ def agent(task, lang, rep, a):
         except subprocess.TimeoutExpired as e:
             raw = (e.stdout or b"").decode()
         wall = time.time() - t
-        steps, end = [], {}
+        # The command answers once more for each background job that ends later. Turns and tokens are
+        # per answer and have to be added up; the cost is a running total.
+        steps, ends = [], []
         for line in raw.split("\n"):
             m = json.loads(line) if line.startswith("{") else {}
             if m.get("type") in ("assistant", "user"):
@@ -162,7 +164,7 @@ def agent(task, lang, rep, a):
                         c = b["content"] if isinstance(b["content"], str) else "".join(x.get("text", "") for x in b["content"])
                         steps.append({"gets": c if len(c) < 3000 else c[:2000] + f"\n... {len(c) - 3000} characters left out ...\n" + c[-1000:]})
             elif m.get("type") == "result":
-                end = m
+                ends.append(m)
         os.makedirs(out, exist_ok=True)
         f = f"{work}/{l['file']}"
         program = open(f, errors="replace").read() if os.path.exists(f) else ""
@@ -171,9 +173,10 @@ def agent(task, lang, rep, a):
             own = {"check": jail(lang, work, "ratchet check main.rat")[0]}
         else:
             own = {"pytest": jail(lang, work, "pytest -q", timeout=120)[0], "mypy": jail(lang, work, "mypy main.py", timeout=120)[0]}
-        u = end.get("usage", {})
-        run = {"task": task, "lang": lang, "rep": rep, "model": a.model, "end": end.get("subtype", "timeout or crash"), "says": (end.get("result") or "")[-400:], "turns": end.get("num_turns", 0),
-               "seconds": round(wall, 1), "tokens": {"in": u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0) + u.get("cache_read_input_tokens", 0), "of which cached": u.get("cache_read_input_tokens", 0), "out": u.get("output_tokens", 0)},
+        end = ends[-1] if ends else {}
+        u = {k: sum(e["usage"].get(k, 0) for e in ends) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")}
+        run = {"task": task, "lang": lang, "rep": rep, "model": a.model, "end": end.get("subtype", "timeout or crash"), "says": "\n".join((e.get("result") or "")[-400:] for e in ends), "turns": sum(e.get("num_turns", 0) for e in ends),
+               "seconds": round(wall, 1), "tokens": {"in": u["input_tokens"] + u["cache_creation_input_tokens"] + u["cache_read_input_tokens"], "of which cached": u["cache_read_input_tokens"], "out": u["output_tokens"]},
                "dollars": round(end.get("total_cost_usd", 0), 4), "own checks": own, "started as": hashlib.md5(before.encode()).hexdigest()[:8] if before else "none"}
         hide = lambda s: s.replace(work, "/work").replace(d, "/run")
         open(f"{out}/{l['file']}", "w").write(program)
@@ -237,7 +240,9 @@ def first_try(run, tools, out):
 
 
 def rejected(out, task):
-    """Claims the gate refused. Would the edit have been right? Apply it as `@change`, and run the hidden tests."""
+    """Edits the gate refused. Would they have been right? Apply each as `@change`, and run the hidden tests.
+    The claim was true as well if the gate has nothing against it but "no input reached these lines"; its other
+    reasons come with a counterexample or a measurement."""
     res = []
     for f in sorted(x for x in os.listdir(out) if re.fullmatch(r"patch-\d+", x)):
         try:
@@ -252,7 +257,8 @@ def rejected(out, task):
             q = subprocess.run([RATCHET, "patch", "main.rat"], cwd=d, input=p, capture_output=True, text=True)
             good = '"applied":true' in q.stdout and not any(graded(task, "ratchet", open(f"{d}/main.rat").read()).values())
         why = [f"@{c['claim']} {c['name']}: {c.get('reason', '')}" for c in r.get("claims", []) if not c.get("holds")] or [r["error"] + ": " + json.dumps(r.get("failures", r.get("msg")))[:200]]
-        res.append({"patch": f, "why": why, "edit was right": good})
+        res.append({"patch": f, "why": why, "edit was right": good,
+                    "claim was true": good and "no input reached" in " ".join(why)})
     return res
 
 
@@ -280,19 +286,21 @@ def report(a):
     def table(rows):
         by = {l: [r for r in rows if r["lang"] == l] for l in TITLES if any(r["lang"] == l for r in rows)}
         n = lambda rs, f: f"{sum(bool(f(r)) for r in rs)} of {len(rs)}"
-        mid = lambda rs, f, s="{:,.0f}": s.format(sorted(map(f, rs))[len(rs) // 2]) + (f" ({s.format(min(map(f, rs)))} to {s.format(max(map(f, rs)))})" if len(rs) > 1 else "") if rs else "-"
+        mid = lambda rs, f, s="{:,.0f}": s.format(statistics.median(map(f, rs))) + (f" ({s.format(min(map(f, rs)))} to {s.format(max(map(f, rs)))})" if len(rs) > 1 else "") if rs else "-"
         won = {l: [r for r in rs if r["passed"]] for l, rs in by.items()}
-        refused = lambda rs: f"{sum(p['edit was right'] for r in rs for p in r['rejected'])} of {sum(r['patches'] for r in rs)}"
+        told = {l: [r for r in rs if r["tokens"]] for l, rs in won.items()}      # one run has no token count, see README
+        refused = lambda rs, k: f"{sum(p[k] for r in rs for p in r['rejected'])} of {sum(r['patches'] for r in rs)}"
         out = [("First version compiles and never crashes", *(n(by[l], lambda r: r["first runs"]) for l in by)),
                ("First version passes all hidden tests", *(n(by[l], lambda r: r["first right"]) for l in by)),
                ("Final version passes all hidden tests", *(n(by[l], lambda r: r["passed"]) for l in by)),
                ("Silent bug: the agent says DONE, hidden tests fail", *(n(by[l], lambda r: r["silent bug"]) for l in by)),
                ("- and `check` or `pytest` passes on that program", *(n(by[l], lambda r: r["silent bug"] and r["green"]) for l in by)),
-               ("False rejection: right edits refused by `patch`", *("no such gate" if l == "python" else refused(by[l]) for l in by)),
+               ("False rejection: right edits refused by `patch`", *("no such gate" if l == "python" else refused(by[l], "edit was right") for l in by)),
+               ("- and the claim was true as well", *("no such gate" if l == "python" else refused(by[l], "claim was true") for l in by)),
                ("False rejection: checks that failed on a right program", *("{1} of {0}".format(*map(sum, zip(*[r["checks of right programs"] for r in by[l]]))) if by[l] else "-" for l in by)),
                ("Turns, when solved: median (range)", *(mid(won[l], lambda r: r["turns"]) for l in by)),
-               ("Tokens read and written, when solved", *(mid(won[l], lambda r: r["tokens"]["in"] + r["tokens"]["out"]) for l in by)),
-               ("Tokens written, when solved", *(mid(won[l], lambda r: r["tokens"]["out"]) for l in by)),
+               ("Tokens read and written, when solved", *(mid(told[l], lambda r: r["tokens"]["in"] + r["tokens"]["out"]) for l in by)),
+               ("Tokens written, when solved", *(mid(told[l], lambda r: r["tokens"]["out"]) for l in by)),
                ("Seconds, when solved", *(mid(won[l], lambda r: r["seconds"]) for l in by)),
                ("Cost per run, all runs", *(f"${sum(r['dollars'] for r in by[l]) / max(1, len(by[l])):.3f}" for l in by))]
         return "\n".join(["| | " + " | ".join(TITLES[l] for l in by) + " |", "|---" * (len(by) + 1) + "|"] + ["| " + " | ".join(r) + " |" for r in out])

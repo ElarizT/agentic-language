@@ -50,6 +50,8 @@ The only `fork()` is in `run_cmd`. It flushes output first, the child does nothi
 ## What is still open
 
 - 11 planted bugs still get through (see the README).
+- **Found by the agent benchmark:** in `a && b && c` the gate doesn't notice that `b` was never false. Changing `run < 29` to `run < 30` in the benchmark's `pack` passes as `@same` for that reason.
+- **Also from there:** the rule for untested lines refuses right edits that contain a guard which is never needed, like the fallback in `get(m, k) ?? 0`: 5 of 27 patches. The agents answered by deleting the guard.
 - The list of programs that run their arguments as code is a list. A program that is not on it is not recognised.
 - `--` is taken to end the options even where it is itself the value of an option, as in `["grep", "-e", "--", x]`. The checker can't know which options take a value.
 - An error message about a file name that is not UTF-8 differs between the interpreter and native code.

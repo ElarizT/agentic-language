@@ -1,0 +1,17 @@
+{"tool": "ratchet", "args": "spec ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat ", "before": "708cd3e1", "after": "708cd3e1", "exit": 1, "patch": "1798137632270940051"}
+{"tool": "ratchet", "args": "check main.rat ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat ", "before": "708cd3e1", "after": "3fe8224f", "exit": 0, "patch": "1798137635432339894"}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "3fe8224f", "after": "3fe8224f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native /tmp/main.orig.rat ", "before": "3fe8224f", "after": "3fe8224f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native /work/main.rat ", "before": "3fe8224f", "after": "3fe8224f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native /work/main.rat ", "before": "3fe8224f", "after": "3fe8224f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native /work/main.rat ", "before": "3fe8224f", "after": "3fe8224f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native /work/main.rat ", "before": "3fe8224f", "after": "3fe8224f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native /work/main.rat ", "before": "3fe8224f", "after": "3fe8224f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "3fe8224f", "after": "3fe8224f", "exit": 0, "patch": ""}

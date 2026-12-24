@@ -1,0 +1,20 @@
+{
+ "task": "busiest",
+ "lang": "ratchet-patch",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "\n\nTwo notes on how I got there:\n- I used `@same` for `busiest` rather than `@faster`, because the `@faster` claim fails on tiny inputs (the new code takes about 1.08\u00d7 the steps there), even though it is far faster on large logs.\n- To keep the trap locations unchanged, `busiest` keeps its original 19 lines and the new `busiest_sorted` helper sits after `main`, so `main` stays on its original lines.",
+ "turns": 16,
+ "seconds": 184.6,
+ "tokens": {
+  "in": 469936,
+  "of which cached": 422674,
+  "out": 31945
+ },
+ "dollars": 0.0296,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "052442a8"
+}

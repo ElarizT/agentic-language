@@ -1,0 +1,21 @@
+{
+ "task": "busiest",
+ "lang": "python",
+ "rep": 5,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `busiest` now sorts the events and slides a window of per-user counts, so a 200,000-line log runs in about 0.4 s, and it still matches the original brute-force output in randomized tests.",
+ "turns": 5,
+ "seconds": 48.5,
+ "tokens": {
+  "in": 37725,
+  "of which cached": 29272,
+  "out": 6939
+ },
+ "dollars": 0.0055,
+ "own checks": {
+  "pytest": 1,
+  "mypy": 0
+ },
+ "started as": "c993c466"
+}

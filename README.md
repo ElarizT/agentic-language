@@ -125,17 +125,30 @@ These are one-character bugs in small programs. The rate for the mistakes an age
 
 ## Is it easier for agents?
 
-There is only a small trial so far. Two agents, both on smaller models, got nothing but the spec page and three tasks: an LRU cache, an expression calculator, and a set of claimed edits to an existing file. Every command was logged.
+**Not shown so far, and it costs more.** The same small model solved four tasks in Ratchet and in Python, five times each, with the same prompts and budget and hidden tests that neither saw. Python agents had `pytest` and `mypy`; Ratchet agents had `ratchet spec` and the CLI.
 
-- All 4 programs written from scratch compiled the first time. Three passed `check` at once; the fourth was fixed after one counterexample.
-- All 4 matched reference implementations on 1,500 generated expressions and 2,000 cache commands.
-- All 6 claimed edits were accepted the first time, once the file compiled. It didn't at first: the toolchain had a parsing bug, which cost both agents about ten calls. That bug and the gaps they reported are fixed.
+| | Ratchet | Python |
+|---|---|---|
+| First version passes all hidden tests | 17 of 20 | 20 of 20 |
+| Final version passes all hidden tests | 20 of 20 | 20 of 20 |
+| Silent bug: the agent says DONE, hidden tests fail | 0 of 20 | 0 of 20 |
+| False rejection: checks that failed on a right program | 5 of 30 | 15 of 69 |
+| Turns, when solved: median (range) | 9 (5 to 20) | 4 (2 to 8) |
+| Tokens read and written, when solved | 185,537 (56,233 to 755,599) | 50,104 (18,149 to 86,555) |
+| Seconds, when solved | 126 (31 to 695) | 50 (18 to 120) |
+| Cost per run, all runs | $0.018 | $0.007 |
 
-There was no control group in another language, so this shows that the language is learnable from one page, not that it beats Python. `examples/calc.rat` and `examples/lru.rat` are the agents' programs, unedited.
+- Both got everything right in the end, so this says nothing about which language prevents more bugs. The tasks were too easy for that.
+- Ratchet took 3.7 times the tokens and 2.5 times the time. Every agent has to learn it from the spec first.
+- No agent used `ratchet patch` unless told to. In 10 extra runs that had to, the gate refused 5 right edits with true claims out of 27 patches, always over a guard that is never needed. The agents got through by deleting it.
+
+The rules, raw transcripts and limits are in [`benchmarks/agent_ab`](benchmarks/agent_ab/README.md). To grade the saved programs again: `python3 benchmarks/agent_ab/ab.py report`.
+
+`examples/calc.rat` and `examples/lru.rat` are unedited programs from an earlier trial without a control group.
 
 ## Limits
 
-- Claims are **tested, not proved**. A difference that needs a rare input can get through, as the table above shows.
+- Claims are **tested, not proved**. A difference that needs a rare input can get through, as the table above shows. One known gap: in `a && b && c` the gate doesn't notice that `b` was never false, so a changed limit in the middle can pass as `@same` ([example](benchmarks/agent_ab/README.md#the-gate-misses-the-bug-of-this-benchmark)).
 - The check on outside text knows a fixed list of programs that run their arguments as code (54 names: shells, `python3`, `env`, `sed` and so on). It can't know what every program does with an argument. A fixed start is taken as your decision, so `"--to-command=" + x` for `tar` is allowed.
 - The check on outside text follows data, not decisions: `if line == "x" { cmd = "rm" }` is allowed, because your program wrote `rm`. It doesn't watch which files are *read*, what is printed, or what a command does with its standard input unless that command is an interpreter. `args()` is trusted.
 - `@same` can't judge real effects. Files, commands, time and randomness are simulated during checks.

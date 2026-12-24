@@ -1,0 +1,17 @@
+{"tool": "python3", "args": "-I main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -c print((*100+1+)*100) ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -c print(2+^2*20000) ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -c print(-*100000+1) ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -c print(( * 100 + 1 + ) * 99) ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict main.py test_main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-m mypy main.py test_main.py ", "before": "4746d8f3", "after": "4746d8f3", "exit": 0, "patch": ""}

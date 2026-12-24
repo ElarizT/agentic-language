@@ -1,0 +1,21 @@
+{
+ "task": "pack",
+ "lang": "python",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `pack` capped runs at 30, so a run of 30 became the non-letter `{` that `unpack` rejects; I changed the cap to 29 (so `z` is the longest run letter), and tests in `test_main.py` plus a comparison against the original confirm that texts already read correctly pack and unpack exactly as before.",
+ "turns": 5,
+ "seconds": 30.1,
+ "tokens": {
+  "in": 36351,
+  "of which cached": 28546,
+  "out": 5807
+ },
+ "dollars": 0.0047,
+ "own checks": {
+  "pytest": 0,
+  "mypy": 0
+ },
+ "started as": "0b95b0e0"
+}

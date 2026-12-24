@@ -1,0 +1,20 @@
+{
+ "task": "pack",
+ "lang": "ratchet-patch",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `pack` capped runs at 30, which produced the letter `{` (past `z`) that `unpack` rejects, so I changed the cap to 29 via `ratchet patch` as a `@change` claim, and `main.rat` now round-trips every test text while packing short runs exactly as before.",
+ "turns": 7,
+ "seconds": 37.8,
+ "tokens": {
+  "in": 72061,
+  "of which cached": 59140,
+  "out": 7067
+ },
+ "dollars": 0.0067,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "708cd3e1"
+}

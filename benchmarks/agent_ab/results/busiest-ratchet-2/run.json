@@ -1,0 +1,20 @@
+{
+ "task": "busiest",
+ "lang": "ratchet",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `main.rat` now sorts the events by time and slides a window with per-user counts, so 200,000 lines run in about 0.1\u20130.7 s, and it matches the original's output on 550+ random and edge-case logs (the only difference is the source line number inside trap messages, which changed because the file was rewritten).",
+ "turns": 10,
+ "seconds": 174.1,
+ "tokens": {
+  "in": 307047,
+  "of which cached": 266274,
+  "out": 18147
+ },
+ "dollars": 0.0199,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "052442a8"
+}

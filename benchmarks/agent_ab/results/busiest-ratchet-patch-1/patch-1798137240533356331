@@ -1,0 +1,55 @@
+@new Ev
+struct Ev { t: int, lo: int, u: int, i: int }
+@new key_t
+fn key_t(e: Ev) -> int { return e.t }
+@same busiest f9ba7e72fb
+fn busiest(times: [int], users: [str], window: int) -> Peak
+  pre len(times) == len(users)
+{
+  var ids: {str: int} = {}
+  var evs: [Ev] = []
+  for i in 0..len(times) {
+    let lw = times[i] - window
+    var id = get(ids, users[i]) ?? -1
+    if id < 0 {
+      id = len(ids)
+      ids[users[i]] = id
+    }
+    push(mut evs, Ev { t: times[i], lo: lw, u: id, i: i })
+  }
+  if window < 0 { return Peak { best: 0, at: -1 } }
+  sort_by(mut evs, key_t)
+  var cnt: [int] = fill(len(ids), 0)
+  var distinct = 0
+  var best = 0
+  var at = -1
+  var g = 0
+  var r = 0
+  var l = 0
+  while g < len(evs) {
+    let tm = evs[g].t
+    var e = g
+    while e < len(evs) && evs[e].t == tm {
+      e += 1
+    }
+    while r < e {
+      let ur = evs[r].u
+      if cnt[ur] == 0 { distinct += 1 }
+      cnt[ur] += 1
+      r += 1
+    }
+    let lb = evs[g].lo
+    while evs[l].t < lb {
+      let ul = evs[l].u
+      cnt[ul] -= 1
+      if cnt[ul] == 0 { distinct -= 1 }
+      l += 1
+    }
+    if distinct > best || (distinct == best && evs[g].i < at) {
+      best = distinct
+      at = evs[g].i
+    }
+    g = e
+  }
+  return Peak { best: best, at: at }
+}

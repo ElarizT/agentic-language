@@ -1,0 +1,15 @@
+{"tool": "ratchet", "args": "spec ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "spec ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat ", "before": "708cd3e1", "after": "89f65b8f", "exit": 0, "patch": "1798137413181006184"}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native old.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native new.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native new.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run main.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}

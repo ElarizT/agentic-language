@@ -69,4 +69,6 @@ if [ -d $b/snap/shell-snapshots ]; then
 fi
 mount -t proc none /proc
 cd "$AB_WORK"
+# An agent's command has nobody to type for it: a bare `cat` must end, not wait for ever.
+[ -z "$AB_LOG" ] || exec < /dev/null
 exec env -i PATH=$b/bin:/usr/local/bin:/usr/bin:/bin HOME=/root LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 bash -c "$1"

@@ -1,0 +1,20 @@
+{
+ "task": "pack",
+ "lang": "ratchet-patch",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE. Runs of 30 or more equal characters were packed with the invalid length letter `{`, so `pack` now caps runs at 29, and `unpack` also accepts `~{` so files already packed by the old code restore.",
+ "turns": 13,
+ "seconds": 66.2,
+ "tokens": {
+  "in": 191920,
+  "of which cached": 172685,
+  "out": 12030
+ },
+ "dollars": 0.0116,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "708cd3e1"
+}

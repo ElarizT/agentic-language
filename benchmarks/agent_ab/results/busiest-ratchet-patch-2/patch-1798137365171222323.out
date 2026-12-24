@@ -1,0 +1,1 @@
+{"ok":true,"applied":true,"claims":[{"claim":"same","name":"busiest","cases":2000,"branches":"52/52","holds":true}],"warnings":[{"fn":"busiest","kind":"overflow","call":"busiest([0, 0, 0], [\"\", \"\", \"\"], -9223372036854775808)","msg":"0 - -9223372036854775808 does not fit in int","at":"main.rat:13"}],"hashes":{"busiest":"04f8387a41"}}

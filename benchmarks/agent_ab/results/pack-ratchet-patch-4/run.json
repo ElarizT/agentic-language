@@ -1,0 +1,20 @@
+{
+ "task": "pack",
+ "lang": "ratchet-patch",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The bug was that `pack` caps runs at 30 and encodes length 30 as `{`, which `unpack` rejected, so I widened `unpack` to accept `{` as a length of 30 via `ratchet patch` (claim `@fix`), leaving `pack` unchanged; a 3000-text round-trip test passes and the only changed reads were ones that were previously \"damaged\".",
+ "turns": 8,
+ "seconds": 42.8,
+ "tokens": {
+  "in": 95786,
+  "of which cached": 81544,
+  "out": 8224
+ },
+ "dollars": 0.0078,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "708cd3e1"
+}

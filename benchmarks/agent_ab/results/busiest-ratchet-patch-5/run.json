@@ -1,0 +1,20 @@
+{
+ "task": "busiest",
+ "lang": "ratchet-patch",
+ "rep": 5,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE. `busiest` in `main.rat` now sorts the events and slides a window over them, running in about 0.7 s on 200,000 lines, and it matches the original's output and traps on my tests.",
+ "turns": 19,
+ "seconds": 177.2,
+ "tokens": {
+  "in": 558862,
+  "of which cached": 516892,
+  "out": 29139
+ },
+ "dollars": 0.0281,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "052442a8"
+}

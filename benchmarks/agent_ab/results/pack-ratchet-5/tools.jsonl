@@ -1,0 +1,8 @@
+{"tool": "ratchet", "args": "spec ", "before": "708cd3e1", "after": "708cd3e1", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native ab-run-b7iad18t/work/main.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native orig/main.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native ab-run-b7iad18t/work/main.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native ab-run-b7iad18t/work/main.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native ab-run-b7iad18t/work/main.rat ", "before": "89f65b8f", "after": "89f65b8f", "exit": 0, "patch": ""}

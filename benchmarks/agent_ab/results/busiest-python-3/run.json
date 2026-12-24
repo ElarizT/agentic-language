@@ -1,0 +1,21 @@
+{
+ "task": "busiest",
+ "lang": "python",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `busiest` in `main.py` is now a sort-and-sweep (O(n log n)) that matches the original output, and a 200,000-line log runs in about 0.4 seconds.",
+ "turns": 4,
+ "seconds": 40.8,
+ "tokens": {
+  "in": 27153,
+  "of which cached": 19366,
+  "out": 6252
+ },
+ "dollars": 0.0049,
+ "own checks": {
+  "pytest": 0,
+  "mypy": 0
+ },
+ "started as": "c993c466"
+}

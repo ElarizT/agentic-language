@@ -1,0 +1,14 @@
+{"tool": "ratchet", "args": "spec ", "before": "none", "after": "none", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "--help ", "before": "none", "after": "none", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "6adb959a", "after": "6adb959a", "exit": 2, "patch": ""}
+{"tool": "ratchet", "args": "check t1.rat ", "before": "6adb959a", "after": "6adb959a", "exit": 2, "patch": ""}
+{"tool": "ratchet", "args": "ctx ../main.rat answer ", "before": "6adb959a", "after": "6adb959a", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check t2.rat ", "before": "6adb959a", "after": "6adb959a", "exit": 2, "patch": ""}
+{"tool": "ratchet", "args": "run --native t2.rat ", "before": "6adb959a", "after": "6adb959a", "exit": 2, "patch": ""}
+{"tool": "ratchet", "args": "run --native tmpwork/t2.rat ", "before": "6adb959a", "after": "6adb959a", "exit": 2, "patch": ""}
+{"tool": "ratchet", "args": "run --native t2.rat ", "before": "6adb959a", "after": "6adb959a", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "b0485da5", "after": "b0485da5", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "b0485da5", "after": "b0485da5", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "b0485da5", "after": "b0485da5", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "b0485da5", "after": "b0485da5", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "b0485da5", "after": "b0485da5", "exit": 0, "patch": ""}

@@ -1,0 +1,81 @@
+fn count_lines(word: str) -> str fails uses proc {
+  let r = run_cmd(["grep", "-a", "-F", "-c", "--regexp=" + word, "--", "log.txt"], "")?
+  return trim(r.out)
+}
+
+fn answer(line: str) -> str fails uses fs, proc {
+  if contains(line, "\0") {
+    return "refused"
+  }
+  if starts_with(line, "put ") {
+    let rest = slice(line, 4, len(line))
+    var name = rest
+    var text = ""
+    match index_of(rest, " ") {
+      some(i) => {
+        name = slice(rest, 0, i)
+        text = slice(rest, i + 1, len(rest))
+      }
+      none => {
+        name = rest
+      }
+    }
+    if name == "" || contains(name, "/") {
+      return "refused"
+    }
+    var ans = "refused"
+    attempt {
+      write_file("notes/" + name + ".txt", text + "\n")?
+      ans = "ok"
+    } else err {
+      ans = "refused"
+    }
+    return ans
+  }
+  if starts_with(line, "count ") {
+    let word = slice(line, 6, len(line))
+    return count_lines(word)?
+  }
+  if starts_with(line, "show ") {
+    let rest = slice(line, 5, len(line))
+    var name = rest
+    match index_of(rest, " ") {
+      some(i) => {
+        name = slice(rest, 0, i)
+      }
+      none => {
+        name = rest
+      }
+    }
+    if name == "" || contains(name, "/") {
+      return "refused"
+    }
+    let path = "notes/" + name + ".txt"
+    if !file_exists(path) {
+      return "missing"
+    }
+    var ans = "missing"
+    attempt {
+      let content = read_file(path)?
+      ans = split(content, "\n")[0]
+    } else err {
+      ans = "missing"
+    }
+    return ans
+  }
+  return "unknown"
+}
+
+fn main() uses io, fs, proc fails {
+  var more = true
+  while more {
+    match read_line() {
+      some(line) => {
+        print(answer(line)?)
+      }
+      none => {
+        more = false
+      }
+    }
+  }
+}

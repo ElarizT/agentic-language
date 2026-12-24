@@ -1,0 +1,54 @@
+// Runs of 4 or more equal characters become `~`, a letter for the length (a is 4), and the
+// character. A `~` outside such a run is doubled.
+fn pack(text: str) -> str {
+  var out = ""
+  var at = 0
+  while at < len(text) {
+    let c = byte(text, at)
+    var run = 1
+    while at + run < len(text) && run < 30 && byte(text, at + run) == c { run += 1 }
+    if run >= 4 {
+      out += "~" + chr('a' + run - 4) + chr(c)
+    } else {
+      for i in 0..run { out += if c == '~' { "~~" } else { chr(c) } }
+    }
+    at += run
+  }
+  return out
+}
+
+// none if `data` was not made by `pack`.
+fn unpack(data: str) -> str? {
+  var out = ""
+  var at = 0
+  while at < len(data) {
+    if byte(data, at) != '~' {
+      out += chr(byte(data, at))
+      at += 1
+    } else if at + 1 < len(data) && byte(data, at + 1) == '~' {
+      out += "~"
+      at += 2
+    } else if at + 2 < len(data) && byte(data, at + 1) >= 'a' && byte(data, at + 1) <= 'z' {
+      for i in 0..byte(data, at + 1) - 'a' + 4 { out += chr(byte(data, at + 2)) }
+      at += 3
+    } else {
+      return none
+    }
+  }
+  return some(out)
+}
+
+// Each line is `pack TEXT` or `unpack DATA`.
+fn main() uses io {
+  while true {
+    match read_line() {
+      none => return
+      some(line) => {
+        if starts_with(line, "pack ") { print(pack(slice(line, 5, len(line)))) }
+        if line == "pack" { print("") }
+        if starts_with(line, "unpack ") { print(unpack(slice(line, 7, len(line))) ?? "damaged") }
+        if line == "unpack" { print("") }
+      }
+    }
+  }
+}

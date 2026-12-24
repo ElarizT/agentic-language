@@ -1,0 +1,20 @@
+{
+ "task": "notes",
+ "lang": "ratchet",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "e spec left open:\n- **Names with a `/`** are refused for `put` and `show`, not only names that escape `notes`, so `a/b` is also refused.\n- **`show` takes the first token as NAME**, the same as `put`, so `show a b` reads note `a`.\n- **Write or read failures** answer `error`, and a `grep` that cannot start stops the program, since `run_cmd`'s failure cannot be caught without `proc` inside `attempt`.",
+ "turns": 7,
+ "seconds": 80.3,
+ "tokens": {
+  "in": 130404,
+  "of which cached": 107495,
+  "out": 16938
+ },
+ "dollars": 0.0141,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "none"
+}

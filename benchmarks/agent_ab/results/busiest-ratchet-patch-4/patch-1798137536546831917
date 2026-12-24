@@ -1,0 +1,57 @@
+@same busiest 201485d9fe
+fn busiest(times: [int], users: [str], window: int) -> Peak
+  pre len(times) == len(users)
+{
+  var lows: [int] = []
+  for i in 0..len(times) {
+    // The window of event i starts at times[i] - window. An overflow traps
+    // here on the first such event in log order, as the old loop did.
+    //
+    push(mut lows, times[i] - window)
+  }
+  var ids: {str: int} = {}
+  var evs: [Ev] = []
+  for k in 0..len(times) {
+    if !contains(ids, users[k]) {
+      ids[users[k]] = len(ids)
+    }
+    push(mut evs, Ev { t: times[k], u: ids[users[k]], p: k })
+  }
+  sort_by(mut evs, ev_key)
+  let n = len(evs)
+  var cnt: [int] = fill(len(ids), 0)
+  var distinct = 0
+  var best = 0
+  var at = -1
+  var lo = 0
+  var hi = 0
+  var g = 0
+  while g < n {
+    let t = evs[g].t
+    let low = lows[evs[g].p]
+    while hi < n && evs[hi].t <= t {
+      if cnt[evs[hi].u] == 0 {
+        distinct += 1
+      }
+      cnt[evs[hi].u] += 1
+      hi += 1
+    }
+    while lo < hi && evs[lo].t < low {
+      cnt[evs[lo].u] -= 1
+      if cnt[evs[lo].u] == 0 {
+        distinct -= 1
+      }
+      lo += 1
+    }
+    if distinct > best {
+      best = distinct
+      at = evs[g].p
+    } else if distinct == best && distinct > 0 && evs[g].p < at {
+      at = evs[g].p
+    }
+    while g < n && evs[g].t == t {
+      g += 1
+    }
+  }
+  return Peak { best: best, at: at }
+}

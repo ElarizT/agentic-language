@@ -1,0 +1,20 @@
+{
+ "task": "busiest",
+ "lang": "ratchet-patch",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `busiest` in `main.rat` now sorts and sweeps in place of the O(n\u00b2) scan, and matches the old output and traps on 270 random and edge-case logs and on 200k-line logs in under 1 second each; I applied it with `@same` rather than `@faster` because the new code takes more steps on tiny inputs.",
+ "turns": 17,
+ "seconds": 247.5,
+ "tokens": {
+  "in": 584789,
+  "of which cached": 536472,
+  "out": 37853
+ },
+ "dollars": 0.034,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "052442a8"
+}

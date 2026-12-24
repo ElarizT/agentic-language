@@ -1,0 +1,20 @@
+{
+ "task": "calc",
+ "lang": "ratchet",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE. `main.rat` in the working directory implements the calculator and matches the spec on about 75 edge cases, checked line by line and as a full sequential run.",
+ "turns": 9,
+ "seconds": 695.1,
+ "tokens": {
+  "in": 293114,
+  "of which cached": 252305,
+  "out": 33941
+ },
+ "dollars": 0.0277,
+ "own checks": {
+  "check": 1
+ },
+ "started as": "none"
+}

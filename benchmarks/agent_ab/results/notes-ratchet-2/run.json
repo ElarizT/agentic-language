@@ -1,0 +1,20 @@
+{
+ "task": "notes",
+ "lang": "ratchet",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": " `show nut extra` shows `nut`.\n- **Missing NAME part:** a bare `put`, `show` or `count` (no trailing space) answers `unknown`, while `put ` and `show ` with an empty NAME answer `refused`.\n- **Process failure:** `run_cmd` cannot sit inside `attempt` in Ratchet, so if `grep` itself cannot be started, the program stops instead of answering. It only fails in that case, not when `grep` finds no match.",
+ "turns": 15,
+ "seconds": 84.3,
+ "tokens": {
+  "in": 325252,
+  "of which cached": 298173,
+  "out": 17799
+ },
+ "dollars": 0.0173,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "none"
+}

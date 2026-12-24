@@ -1,0 +1,152 @@
+struct Peak { best: int, at: int }
+
+// Index of the first element of the sorted array xs that is >= v (len(xs) if none).
+fn lower_int(xs: [int], v: int) -> int {
+  var lo = 0
+  var hi = len(xs)
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    if xs[mid] < v {
+      lo = mid + 1
+    } else {
+      hi = mid
+    }
+  }
+  return lo
+}
+
+// Same as lower_int, for a sorted array of strings.
+fn lower_str(xs: [str], v: str) -> int {
+  var lo = 0
+  var hi = len(xs)
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    if xs[mid] < v {
+      lo = mid + 1
+    } else {
+      hi = mid
+    }
+  }
+  return lo
+}
+
+// The most different users seen in any `window` seconds that end with an event, and the
+// position in the log of the first event where that happens (-1 if there is none).
+//
+// For an event i the window holds the events j with times[i] - window <= times[j] <= times[i].
+// The count depends only on the time of i, so it is computed once per distinct time, by sliding
+// a window over the sorted times while keeping a count per user. Every event i computes
+// times[i] - window, so an overflow there traps, as it always did.
+fn busiest(times: [int], users: [str], window: int) -> Peak
+  pre len(times) == len(users)
+{
+  for i in 0..len(times) {
+    assert is_some(checked_sub(times[i], window))
+  }
+  if len(times) == 0 || window < 0 {
+    return Peak { best: 0, at: -1 }
+  }
+
+  // Distinct times, sorted.
+  var sorted_times = times
+  sort(mut sorted_times)
+  var uniq: [int] = []
+  for k in 0..len(sorted_times) {
+    if k == 0 {
+      push(mut uniq, sorted_times[k])
+    } else if sorted_times[k] != sorted_times[k - 1] {
+      push(mut uniq, sorted_times[k])
+    }
+  }
+
+  // Distinct users, sorted; each user gets its position as an id.
+  var sorted_users = users
+  sort(mut sorted_users)
+  var uniq_users: [str] = []
+  for k in 0..len(sorted_users) {
+    if k == 0 {
+      push(mut uniq_users, sorted_users[k])
+    } else if sorted_users[k] != sorted_users[k - 1] {
+      push(mut uniq_users, sorted_users[k])
+    }
+  }
+  let nu = len(uniq_users)
+
+  // One key per event: time rank * nu + user id. Sorting the keys sorts by time rank.
+  var keys: [int] = []
+  for j in 0..len(times) {
+    let r = lower_int(uniq, times[j])
+    let u = lower_str(uniq_users, users[j])
+    push(mut keys, r * nu + u)
+  }
+  sort(mut keys)
+  let n = len(keys)
+
+  // Sliding window over the time ranks: events with rank in [lr, r] are inside the window.
+  var cnt: [int] = fill(nu, 0)
+  var distinct = 0
+  var hi = 0
+  var lo = 0
+  var cs: [int] = []
+  for r in 0..len(uniq) {
+    let lim = unwrap(checked_sub(uniq[r], window))
+    let lr = lower_int(uniq, lim)
+    while hi < n && keys[hi] / nu <= r {
+      let u = keys[hi] % nu
+      if cnt[u] == 0 {
+        distinct += 1
+      }
+      cnt[u] += 1
+      hi += 1
+    }
+    while lo < hi && keys[lo] / nu < lr {
+      let u = keys[lo] % nu
+      cnt[u] -= 1
+      if cnt[u] == 0 {
+        distinct -= 1
+      }
+      lo += 1
+    }
+    push(mut cs, distinct)
+  }
+
+  var best = 0
+  for r in 0..len(cs) {
+    if cs[r] > best {
+      best = cs[r]
+    }
+  }
+  if best == 0 {
+    return Peak { best: 0, at: -1 }
+  }
+
+  // The first event whose time reaches the best count.
+  var at = -1
+  for i in 0..len(times) {
+    if cs[lower_int(uniq, times[i])] == best {
+      at = i
+      break
+    }
+  }
+  return Peak { best: best, at: at }
+}
+
+// The first line is the window. Each other line is a time and a user.
+fn main() uses io {
+  let window = unwrap(parse_int(read_line() ?? "0"))
+  var times: [int] = []
+  var users: [str] = []
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        if line == "" { continue }
+        let gap = index_of(line, " ") ?? len(line)
+        push(mut times, unwrap(parse_int(slice(line, 0, gap))))
+        push(mut users, slice(line, min(gap + 1, len(line)), len(line)))
+      }
+    }
+  }
+  let peak = busiest(times, users, window)
+  print(f"{peak.best} {peak.at}")
+}

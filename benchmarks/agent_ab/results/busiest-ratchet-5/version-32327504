@@ -1,0 +1,129 @@
+struct Peak { best: int, at: int }
+
+// Index of the first element of the sorted array xs that is not less than v.
+fn lower_bound(xs: [int], v: int) -> int {
+  var lo = 0
+  var hi = len(xs)
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    if xs[mid] < v {
+      lo = mid + 1
+    } else {
+      hi = mid
+    }
+  }
+  return lo
+}
+
+// The most different users seen in any `window` seconds that end with an event, and the
+// position in the log of the first event where that happens (-1 if there is none).
+fn busiest(times: [int], users: [str], window: int) -> Peak
+  pre len(times) == len(users)
+{
+  let n = len(times)
+
+  // Number each distinct user from 1; uid[k] is the number of the user of entry k.
+  var ids: {str: int} = {}
+  var uid: [int] = []
+  var nu = 0
+  for k in 0..n {
+    let known = get(ids, users[k]) ?? 0
+    if known == 0 {
+      nu += 1
+      ids[users[k]] = nu
+      push(mut uid, nu)
+    } else {
+      push(mut uid, known)
+    }
+  }
+
+  // The distinct times in order. Group g holds the entries whose time is dist[g].
+  var sorted: [int] = times
+  sort(mut sorted)
+  var dist: [int] = []
+  for k in 0..n {
+    if k == 0 {
+      push(mut dist, sorted[k])
+    } else if sorted[k] != sorted[k - 1] {
+      push(mut dist, sorted[k])
+    }
+  }
+  let groups = len(dist)
+  var gof: [int] = []
+  for k in 0..n {
+    push(mut gof, lower_bound(dist, times[k]))
+  }
+
+  // Counting sort of the entries by group; inside a group they keep their log order.
+  var start = fill(groups + 1, 0)
+  for k in 0..n {
+    start[gof[k] + 1] += 1
+  }
+  for g in 0..groups {
+    start[g + 1] += start[g]
+  }
+  var pos = slice(start, 0, groups)
+  var eu = fill(n, 0)
+  var ei = fill(n, 0)
+  for k in 0..n {
+    let slot = pos[gof[k]]
+    eu[slot] = uid[k]
+    ei[slot] = k
+    pos[gof[k]] += 1
+  }
+
+  // Sweep the groups in time order; the window holds the groups with time in [t - window, t].
+  var cu = fill(nu + 1, 0)
+  var distinct = 0
+  var gl = 0
+  var best = 0
+  var at = -1
+  for g in 0..groups {
+    for p in start[g]..start[g + 1] {
+      let u = eu[p]
+      if cu[u] == 0 {
+        distinct += 1
+      }
+      cu[u] += 1
+    }
+    let lo = dist[g] - window
+    while gl <= g && dist[gl] < lo {
+      for p in start[gl]..start[gl + 1] {
+        let v = eu[p]
+        cu[v] -= 1
+        if cu[v] == 0 {
+          distinct -= 1
+        }
+      }
+      gl += 1
+    }
+    let first = ei[start[g]]
+    if distinct > best {
+      best = distinct
+      at = first
+    } else if distinct == best && distinct > 0 && first < at {
+      at = first
+    }
+  }
+  return Peak { best: best, at: at }
+}
+
+// The first line is the window. Each other line is a time and a user.
+fn main() uses io {
+  let window = unwrap(parse_int(read_line() ?? "0"))
+  var times: [int] = []
+  var users: [str] = []
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        if line == "" { continue }
+        let gap = index_of(line, " ") ?? len(line)
+        push(mut times, unwrap(parse_int(slice(line, 0, gap))))
+        push(mut users, slice(line, min(gap + 1, len(line)), len(line)))
+      }
+    }
+  }
+  let peak = busiest(times, users, window)
+  print(f"{peak.best} {peak.at}")
+}
