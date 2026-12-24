@@ -1,0 +1,54 @@
+// Files, commands and rollback. Takes a scratch directory as its first argument.
+fn show(p: str) uses io, fs {
+  attempt { print(f"{p}: {read_file(p)?}") } else err { print(err) }
+}
+
+fn update(dir: str, bad: bool) uses fs, io fails {
+  write_file(f"{dir}/a", "new")?
+  append_file(f"{dir}/b", "more")?
+  remove_file(f"{dir}/c")?
+  print(f"inside {read_file(f"{dir}/a")?} {read_file(f"{dir}/b")?} {file_exists(f"{dir}/c")} {list_dir(dir)?}")
+  if bad { fail "changed my mind" }
+}
+
+fn loop_out(dir: str) -> str uses fs fails {
+  for i in 0..5 {
+    attempt {
+      write_file(f"{dir}/loop", to_str(i))?
+      if i == 2 { break }
+    } else err { return err }
+  }
+  attempt {
+    write_file(f"{dir}/ret", "r")?
+    return "returned " + read_file(f"{dir}/loop")?
+  } else err { return err }
+}
+
+fn main() uses io, fs, proc fails {
+  let dir = args()[0]
+  write_file(f"{dir}/a", "A")?
+  write_file(f"{dir}/b", "B")?
+  write_file(f"{dir}/c", "C")?
+  attempt { update(dir, true)? } else err { print(f"undone: {err}") }
+  show(f"{dir}/a")
+  show(f"{dir}/b")
+  show(f"{dir}/c")
+  attempt {
+    attempt { update(dir, true)? } else err { print(f"inner: {err}") }
+    write_file(f"{dir}/d", "D")?
+    update(dir, false)?
+  } else err { print(err) }
+  show(f"{dir}/a")
+  show(f"{dir}/c")
+  show(f"{dir}/nope")
+  print(list_dir(dir)?)
+  print(loop_out(dir)?)
+  print(file_exists(f"{dir}/ret"))
+  let r = run_cmd(["sh", "-c", "tr a-z A-Z; echo oops >&2; exit 3"], "shout\n")?
+  print(r)
+  print(run_cmd(["cat"], join(fill(200000, "x"), ""))?.out == join(fill(200000, "x"), ""))
+  while true {
+    match read_line() { some(l) => print(f"line {l}"), none => break }
+  }
+  fail "the end"
+}

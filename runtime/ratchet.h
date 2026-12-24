@@ -1,0 +1,821 @@
+// Runtime for programs compiled by Ratchet. Included verbatim in the generated C.
+// Values are reference counted and never aliased while mutable, so there is no
+// garbage collector and no cycle can form.
+#define _GNU_SOURCE
+#include <errno.h>
+#include <math.h>
+#include <pthread.h>
+#include <signal.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+
+#define LIKELY(x) __builtin_expect(!!(x), 1)
+#define UNLIKELY(x) __builtin_expect(!!(x), 0)
+#define COLD __attribute__((noreturn, noinline, cold))
+#define IL static inline __attribute__((always_inline))
+#define FN static __attribute__((unused))
+#define IMMORTAL ((int64_t)1 << 60)
+
+static const char *r_files[];
+
+// ---- traps: bugs end the program with one line of JSON on stderr ----
+FN void r_json(FILE *f, const char *s, int64_t n) {
+  fputc('"', f);
+  for (int64_t i = 0; i < n; i++) {
+    unsigned char c = s[i];
+    if (c == '"' || c == '\\') fprintf(f, "\\%c", c);
+    else if (c == '\n') fputs("\\n", f);
+    else if (c < 32) fprintf(f, "\\u%04x", c);
+    else fputc(c, f);
+  }
+  fputc('"', f);
+}
+COLD static void r_trap(uint32_t line, const char *kind, const char *msg) {
+  fflush(stdout);
+  fprintf(stderr, "{\"trap\":\"%s\",\"msg\":", kind);
+  r_json(stderr, msg, strlen(msg));
+  fprintf(stderr, ",\"at\":\"%s:%u\"}\n", r_files[line >> 22], line & 0x3fffff);
+  exit(strcmp(kind, "hole") ? 4 : 3);
+}
+#define TRAPF(line, kind, ...) do { char b_[256]; snprintf(b_, sizeof b_, __VA_ARGS__); r_trap(line, kind, b_); } while (0)
+COLD FN void r_ovf(int64_t a, const char *op, int64_t b, uint32_t l) { TRAPF(l, "overflow", "%lld %s %lld does not fit in int", (long long)a, op, (long long)b); }
+COLD FN void r_div0(int64_t a, const char *op, uint32_t l) { TRAPF(l, "div_zero", "%lld %s 0", (long long)a, op); }
+COLD FN void r_oob(int64_t i, int64_t n, uint32_t l) { TRAPF(l, "index", "index %lld, length %lld", (long long)i, (long long)n); }
+COLD FN void r_oos(int64_t a, int64_t b, int64_t n, uint32_t l) { TRAPF(l, "range", "slice %lld..%lld, length %lld", (long long)a, (long long)b, (long long)n); }
+
+IL int64_t r_add(int64_t a, int64_t b, uint32_t l) { int64_t r; if (UNLIKELY(__builtin_add_overflow(a, b, &r))) r_ovf(a, "+", b, l); return r; }
+IL int64_t r_sub(int64_t a, int64_t b, uint32_t l) { int64_t r; if (UNLIKELY(__builtin_sub_overflow(a, b, &r))) r_ovf(a, "-", b, l); return r; }
+IL int64_t r_mul(int64_t a, int64_t b, uint32_t l) { int64_t r; if (UNLIKELY(__builtin_mul_overflow(a, b, &r))) r_ovf(a, "*", b, l); return r; }
+IL int64_t r_div(int64_t a, int64_t b, uint32_t l) {
+  if (UNLIKELY(b == 0)) r_div0(a, "/", l);
+  if (UNLIKELY(b == -1)) { if (a == INT64_MIN) r_ovf(a, "/", b, l); return -a; }
+  return a / b;
+}
+IL int64_t r_rem(int64_t a, int64_t b, uint32_t l) {
+  if (UNLIKELY(b == 0)) r_div0(a, "%", l);
+  return UNLIKELY(b == -1) ? 0 : a % b;
+}
+IL int64_t r_neg(int64_t a, uint32_t l) { if (UNLIKELY(a == INT64_MIN)) TRAPF(l, "overflow", "-(%lld) does not fit in int", (long long)a); return -a; }
+IL int64_t r_shc(int64_t b, uint32_t l) { if (UNLIKELY((uint64_t)b > 63)) TRAPF(l, "range", "shift by %lld", (long long)b); return b; }
+IL int64_t r_shl(int64_t a, int64_t b, uint32_t l) { return (int64_t)((uint64_t)a << r_shc(b, l)); }
+IL int64_t r_shr(int64_t a, int64_t b, uint32_t l) { return a >> r_shc(b, l); }
+IL int64_t r_idx(int64_t i, int64_t n, uint32_t l) { if (UNLIKELY((uint64_t)i >= (uint64_t)n)) r_oob(i, n, l); return i; }
+IL int64_t r_abs(int64_t a, uint32_t l) { if (UNLIKELY(a == INT64_MIN)) TRAPF(l, "overflow", "abs(%lld) does not fit in int", (long long)a); return a < 0 ? -a : a; }
+FN int64_t r_ipow(int64_t a, int64_t n, uint32_t l) {
+  int64_t a0 = a, n0 = n, r = 1;
+  if (n < 0) TRAPF(l, "range", "pow with negative exponent %lld; use floats", (long long)n);
+  while (n > 0) {
+    if ((n & 1) && __builtin_mul_overflow(r, a, &r)) goto bad;
+    n >>= 1;
+    if (n > 0 && __builtin_mul_overflow(a, a, &a)) goto bad;
+  }
+  return r;
+bad:
+  TRAPF(l, "overflow", "pow(%lld, %lld) does not fit in int", (long long)a0, (long long)n0);
+}
+COLD static void r_toint_bad(double x, uint32_t l);
+FN int64_t r_toint(double x, uint32_t l) {
+  if (!(x >= -9223372036854775808.0 && x < 9223372036854775808.0)) r_toint_bad(x, l);
+  return (int64_t)x;
+}
+#define r_min(a, b) ({ __typeof__(a) a_ = (a), b_ = (b); b_ < a_ ? b_ : a_; })
+#define r_max(a, b) ({ __typeof__(a) a_ = (a), b_ = (b); b_ > a_ ? b_ : a_; })
+
+// ---- memory: small blocks come from per-size free lists ----
+typedef void *__attribute__((may_alias)) RLink; // free-list links overlay dead objects
+static void *r_free_list[33];
+static char *r_bump, *r_bump_end;
+COLD static void r_oom(void) { fputs("{\"trap\":\"memory\",\"msg\":\"out of memory\"}\n", stderr); exit(4); }
+__attribute__((noinline)) static void *r_refill(size_t c) {
+  size_t n = c * 16;
+  if ((size_t)(r_bump_end - r_bump) < n) {
+    r_bump = malloc(1 << 18);
+    if (!r_bump) r_oom();
+    r_bump_end = r_bump + (1 << 18);
+  }
+  void *p = r_bump;
+  r_bump += n;
+  return p;
+}
+#ifdef R_PLAIN_ALLOC // for sanitizers
+FN void *r_alloc(size_t n) { void *p = malloc(n); if (!p) r_oom(); return p; }
+FN void r_free(void *p, size_t n) { (void)n; free(p); }
+#else
+IL void *r_alloc(size_t n) {
+  size_t c = (n + 15) >> 4;
+  if (LIKELY(c <= 32)) {
+    void *p = r_free_list[c];
+    if (LIKELY(p != NULL)) { r_free_list[c] = *(RLink *)p; return p; }
+    return r_refill(c);
+  }
+  void *p = malloc(n);
+  if (UNLIKELY(!p)) r_oom();
+  return p;
+}
+IL void r_free(void *p, size_t n) {
+  size_t c = (n + 15) >> 4;
+  if (LIKELY(c <= 32)) { *(RLink *)p = r_free_list[c]; r_free_list[c] = p; }
+  else free(p);
+}
+#endif
+FN void *r_grow(void *p, size_t used, size_t old, size_t want) {
+  if (old > 512 && want > 512) {
+    p = realloc(p, want);
+    if (!p) r_oom();
+    return p;
+  }
+  void *q = r_alloc(want);
+  memcpy(q, p, used);
+  r_free(p, old);
+  return q;
+}
+
+// ---- strings: immutable bytes; appended in place when unshared ----
+typedef struct { int64_t rc, len, cap; char d[]; } RStr;
+typedef RStr *S;
+static struct { int64_t rc, len, cap; char d[1]; } r_empty_s = {IMMORTAL, 0, 0, {0}};
+#define EMPTY_S ((S)&r_empty_s)
+IL S ret_S(S s) { s->rc++; return s; }
+IL void rel_S(S s) { if (--s->rc == 0) r_free(s, sizeof(RStr) + s->cap); }
+IL S s_new(int64_t n) { S s = r_alloc(sizeof(RStr) + n); s->rc = 1; s->len = n; s->cap = n; return s; }
+FN S s_make(const char *p, int64_t n) { if (!n) return EMPTY_S; S s = s_new(n); memcpy(s->d, p, n); return s; }
+FN S s_cstr(const char *p) { return s_make(p, strlen(p)); }
+FN void s_append(S *a, const char *p, int64_t n) {
+  if (!n) return;
+  S s = *a;
+  int64_t len = s->len + n;
+  if (s->rc != 1) {
+    S t = r_alloc(sizeof(RStr) + len + len / 2);
+    t->rc = 1; t->cap = len + len / 2;
+    memcpy(t->d, s->d, s->len);
+    t->len = s->len;
+    s->rc--;
+    *a = s = t;
+  } else if (len > s->cap) {
+    int64_t cap = len * 2 + 8;
+    // Appending a string to itself: the source moves with the buffer.
+    bool self = p >= s->d && p < s->d + s->len;
+    int64_t off = self ? p - s->d : 0;
+    *a = s = r_grow(s, sizeof(RStr) + s->len, sizeof(RStr) + s->cap, sizeof(RStr) + cap);
+    s->cap = cap;
+    if (self) p = s->d + off;
+  }
+  memcpy(s->d + s->len, p, n);
+  s->len = len;
+}
+IL bool eq_S(S a, S b) { return a == b || (a->len == b->len && memcmp(a->d, b->d, a->len) == 0); }
+FN int cmp_S(S a, S b) {
+  int64_t n = a->len < b->len ? a->len : b->len;
+  int c = memcmp(a->d, b->d, n);
+  return c ? c : (a->len > b->len) - (a->len < b->len);
+}
+FN S s_cat(S a, S b) {
+  S s = s_new(a->len + b->len);
+  memcpy(s->d, a->d, a->len);
+  memcpy(s->d + a->len, b->d, b->len);
+  return s;
+}
+FN int64_t s_find(S s, S n, int64_t from) {
+  if (!n->len) return from <= s->len ? from : -1;
+  const char *p = s->d + from, *e = s->d + s->len;
+  while (e - p >= n->len && (p = memchr(p, n->d[0], e - p - n->len + 1))) {
+    if (memcmp(p, n->d, n->len) == 0) return p - s->d;
+    p++;
+  }
+  return -1;
+}
+FN S s_slice(S s, int64_t a, int64_t b, uint32_t l) {
+  if (UNLIKELY(a < 0 || b < a || b > s->len)) r_oos(a, b, s->len, l);
+  return s_make(s->d + a, b - a);
+}
+IL int64_t s_byte(S s, int64_t i, uint32_t l) { return (unsigned char)s->d[r_idx(i, s->len, l)]; }
+FN S s_chr(int64_t c, uint32_t l) {
+  if (c < 0 || c > 255) TRAPF(l, "range", "chr(%lld) is not a byte", (long long)c);
+  char b = (char)c;
+  return s_make(&b, 1);
+}
+FN bool s_ws(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
+FN S s_trim(S s) {
+  int64_t a = 0, b = s->len;
+  while (a < b && s_ws(s->d[a])) a++;
+  while (b > a && s_ws(s->d[b - 1])) b--;
+  return s_make(s->d + a, b - a);
+}
+FN S s_case(S s, char lo, char hi) {
+  S t = s_make(s->d, s->len);
+  for (int64_t i = 0; i < t->len; i++) if (t->d[i] >= lo && t->d[i] <= hi) t->d[i] ^= 32;
+  return t;
+}
+FN S s_replace(S s, S a, S b) {
+  if (!a->len) return ret_S(s);
+  S o = EMPTY_S;
+  int64_t at = 0, i;
+  while ((i = s_find(s, a, at)) >= 0) {
+    s_append(&o, s->d + at, i - at);
+    s_append(&o, b->d, b->len);
+    at = i + a->len;
+  }
+  s_append(&o, s->d + at, s->len - at);
+  return o;
+}
+IL bool s_starts(S s, S p) { return s->len >= p->len && memcmp(s->d, p->d, p->len) == 0; }
+IL bool s_ends(S s, S p) { return s->len >= p->len && memcmp(s->d + s->len - p->len, p->d, p->len) == 0; }
+FN bool s_parse_int(S s, int64_t *o) {
+  int64_t i = 0, r = 0;
+  bool neg = false;
+  if (s->len && (s->d[0] == '-' || s->d[0] == '+')) { neg = s->d[0] == '-'; i = 1; }
+  if (i == s->len) return false;
+  for (; i < s->len; i++) {
+    int c = s->d[i] - '0';
+    if (c < 0 || c > 9 || __builtin_mul_overflow(r, 10, &r) || __builtin_sub_overflow(r, c, &r)) return false;
+  }
+  if (!neg && r == INT64_MIN) return false;
+  *o = neg ? r : -r;
+  return true;
+}
+FN bool s_parse_float(S s, double *o) {
+  int64_t i = 0, n = 0, L = s->len;
+  const char *d = s->d;
+#define DIGITS ({ int64_t s_ = i; while (i < L && d[i] >= '0' && d[i] <= '9') i++; i - s_; })
+  if (i < L && (d[i] == '-' || d[i] == '+')) i++;
+  n = DIGITS;
+  if (i < L && d[i] == '.') { i++; n += DIGITS; }
+  if (!n) return false;
+  if (i < L && (d[i] == 'e' || d[i] == 'E')) {
+    i++;
+    if (i < L && (d[i] == '-' || d[i] == '+')) i++;
+    if (!DIGITS) return false;
+  }
+  if (i != L) return false;
+  char small[64], *b = L < 64 ? small : malloc(L + 1);
+  memcpy(b, d, L);
+  b[L] = 0;
+  *o = strtod(b, NULL);
+  if (b != small) free(b);
+  return true;
+}
+
+// ---- formatting ----
+FN void fmt_I(S *o, int64_t x) {
+  char b[24], *p = b + 24;
+  uint64_t u = x < 0 ? -(uint64_t)x : (uint64_t)x;
+  do *--p = '0' + u % 10; while (u /= 10);
+  if (x < 0) *--p = '-';
+  s_append(o, p, b + 24 - p);
+}
+FN void fmt_B(S *o, bool x) { s_append(o, x ? "true" : "false", x ? 4 : 5); }
+FN void fmt_F(S *o, double x) {
+  char b[48], d[24], r[64];
+  if (x != x) { s_append(o, "nan", 3); return; }
+  if (isinf(x)) { s_append(o, x > 0 ? "inf" : "-inf", x > 0 ? 3 : 4); return; }
+  if (x == (double)(int64_t)(fabs(x) < 1e15 ? x : 0.5) && !(x == 0 && signbit(x))) {
+    fmt_I(o, (int64_t)x);
+    s_append(o, ".0", 2);
+    return;
+  }
+  for (int p = 14; p <= 16; p++) { snprintf(b, sizeof b, "%.*e", p, x); if (strtod(b, NULL) == x) break; }
+  char *q = b;
+  int n = 0, k = 0;
+  if (*q == '-') { r[k++] = '-'; q++; }
+  for (; *q != 'e'; q++) if (*q != '.') d[n++] = *q;
+  int e = atoi(q + 1);
+  while (n > 1 && d[n - 1] == '0') n--;
+  if (e >= -5 && e < 16) {
+    if (e < 0) {
+      r[k++] = '0'; r[k++] = '.';
+      for (int i = 0; i < -e - 1; i++) r[k++] = '0';
+      for (int i = 0; i < n; i++) r[k++] = d[i];
+    } else {
+      for (int i = 0; i <= e; i++) r[k++] = i < n ? d[i] : '0';
+      r[k++] = '.';
+      if (n > e + 1) for (int i = e + 1; i < n; i++) r[k++] = d[i];
+      else r[k++] = '0';
+    }
+  } else {
+    r[k++] = d[0];
+    if (n > 1) { r[k++] = '.'; for (int i = 1; i < n; i++) r[k++] = d[i]; }
+    k += sprintf(r + k, "e%d", e);
+  }
+  s_append(o, r, k);
+}
+COLD static void r_toint_bad(double x, uint32_t l) {
+  S s = EMPTY_S;
+  fmt_F(&s, x);
+  TRAPF(l, "overflow", "to_int(%.*s) does not fit in int", (int)s->len, s->d);
+}
+FN void fmt_S(S *o, S s) {
+  s_append(o, "\"", 1);
+  for (int64_t i = 0; i < s->len; i++) {
+    unsigned char c = s->d[i];
+    char b[5];
+    const char *e = c == '"' ? "\\\"" : c == '\\' ? "\\\\" : c == '\n' ? "\\n" : c == '\t' ? "\\t" : c == '\r' ? "\\r" : NULL;
+    if (e) s_append(o, e, 2);
+    else if (c >= 32 && c < 127) s_append(o, (char *)&c, 1);
+    else s_append(o, b, sprintf(b, "\\x%02x", c));
+  }
+  s_append(o, "\"", 1);
+}
+#define LIT(o, s) s_append(o, s, sizeof(s) - 1)
+FN S s_fixed(double x, int64_t n, uint32_t l) {
+  if (n < 0 || n > 100) TRAPF(l, "range", "fixed with %lld digits", (long long)n);
+  S o = EMPTY_S;
+  if (!isfinite(x)) { fmt_F(&o, x); return o; }
+  char b[450];
+  s_append(&o, b, snprintf(b, sizeof b, "%.*f", (int)n, x));
+  return o;
+}
+
+// ---- hashing, equality and order of scalars ----
+IL uint64_t hash_I(int64_t x) { uint64_t h = (uint64_t)x * 0x9e3779b97f4a7c15u; return h ^ (h >> 32); }
+IL uint64_t hash_B(bool x) { return x; }
+FN uint64_t hash_S(S s) {
+  uint64_t h = 0xcbf29ce484222325u ^ s->len, w;
+  int64_t i = 0;
+  for (; i + 8 <= s->len; i += 8) { memcpy(&w, s->d + i, 8); h = (h ^ w) * 0x9e3779b97f4a7c15u; h ^= h >> 29; }
+  w = 0;
+  if (i < s->len) memcpy(&w, s->d + i, s->len - i);
+  h = (h ^ w) * 0x9e3779b97f4a7c15u;
+  return h ^ (h >> 32);
+}
+#define eq_I(a, b) ((a) == (b))
+#define eq_B(a, b) ((a) == (b))
+#define eq_F(a, b) ((a) == (b))
+#define lt_I(a, b) ((a) < (b))
+#define lt_S(a, b) (cmp_S(a, b) < 0)
+IL int64_t r_fkey(double x) { int64_t i; memcpy(&i, &x, 8); return i ^ (int64_t)((uint64_t)(i >> 63) >> 1); }
+#define lt_F(a, b) (r_fkey(a) < r_fkey(b))
+#define NOP(x) ((void)0)
+#define ID(x) (x)
+
+// ---- arrays ----
+typedef struct { int64_t rc, len, cap; } RHdr;
+static RHdr r_empty = {IMMORTAL, 0, 0};
+#define ARR_TYPE(N, T) struct N##_ { int64_t rc, len, cap; T d[]; };
+#define ARR(N, T, RET, REL) \
+  IL N ret_##N(N a) { a->rc++; return a; } \
+  FN __attribute__((noinline)) void drop_##N(N a) { for (int64_t i = 0; i < a->len; i++) REL(a->d[i]); r_free(a, sizeof(*a) + a->cap * sizeof(T)); } \
+  IL void rel_##N(N a) { if (--a->rc == 0) drop_##N(a); } \
+  FN N new_##N(int64_t cap) { \
+    if (!cap) return (N)&r_empty; \
+    if (UNLIKELY((uint64_t)cap > ((uint64_t)1 << 40) / sizeof(T))) r_oom(); \
+    N a = r_alloc(sizeof(*a) + cap * sizeof(T)); a->rc = 1; a->len = 0; a->cap = cap; return a; } \
+  FN __attribute__((noinline)) void copy_##N(N *p, int64_t cap) { N a = *p, b = new_##N(cap); for (int64_t i = 0; i < a->len; i++) b->d[i] = RET(a->d[i]); b->len = cap ? a->len : 0; a->rc--; *p = b; } \
+  IL void uniq_##N(N *p) { if (UNLIKELY((*p)->rc != 1) && (*p)->len) copy_##N(p, (*p)->len); } \
+  FN void room_##N(N *p, int64_t n) { \
+    N a = *p; \
+    int64_t want = a->len + n; \
+    if (UNLIKELY(a->rc != 1)) { copy_##N(p, want < 4 ? 4 : want + want / 2); return; } \
+    if (LIKELY(want <= a->cap)) return; \
+    int64_t cap = want * 2; \
+    *p = a = r_grow(a, sizeof(*a) + a->len * sizeof(T), sizeof(*a) + a->cap * sizeof(T), sizeof(*a) + cap * sizeof(T)); \
+    a->cap = cap; } \
+  IL void push_##N(N *p, T v) { N a = *p; if (UNLIKELY(a->rc != 1 || a->len == a->cap)) { room_##N(p, 1); a = *p; } a->d[a->len++] = v; } \
+  FN void insert_##N(N *p, int64_t i, T v, uint32_t l) { \
+    if (UNLIKELY(i < 0 || i > (*p)->len)) r_oob(i, (*p)->len, l); \
+    room_##N(p, 1); N a = *p; memmove(a->d + i + 1, a->d + i, (a->len - i) * sizeof(T)); a->d[i] = v; a->len++; } \
+  FN T remove_##N(N *p, int64_t i, uint32_t l) { \
+    r_idx(i, (*p)->len, l); uniq_##N(p); N a = *p; T v = a->d[i]; memmove(a->d + i, a->d + i + 1, (a->len - i - 1) * sizeof(T)); a->len--; return v; } \
+  IL void swap_##N(N *p, int64_t i, int64_t j, uint32_t l) { \
+    r_idx(i, (*p)->len, l); r_idx(j, (*p)->len, l); uniq_##N(p); T t = (*p)->d[i]; (*p)->d[i] = (*p)->d[j]; (*p)->d[j] = t; } \
+  FN void reverse_##N(N *p) { uniq_##N(p); N a = *p; for (int64_t i = 0, j = a->len - 1; i < j; i++, j--) { T t = a->d[i]; a->d[i] = a->d[j]; a->d[j] = t; } } \
+  FN N slice_##N(N a, int64_t x, int64_t y, uint32_t l) { \
+    if (UNLIKELY(x < 0 || y < x || y > a->len)) r_oos(x, y, a->len, l); \
+    N b = new_##N(y - x); for (int64_t i = x; i < y; i++) b->d[i - x] = RET(a->d[i]); if (y > x) b->len = y - x; return b; } \
+  FN void append_##N(N *p, N b) { \
+    int64_t n = b->len; if (!n) return; \
+    ret_##N(b); if (b == *p) { copy_##N(p, n * 2); } else room_##N(p, n); \
+    N a = *p; for (int64_t i = 0; i < n; i++) a->d[a->len + i] = RET(b->d[i]); a->len += n; rel_##N(b); } \
+  FN N cat_##N(N a, N b) { N c = new_##N(a->len + b->len); append_##N(&c, a); append_##N(&c, b); return c; } \
+  FN N fill_##N(int64_t n, T v, uint32_t l) { \
+    if (n < 0 || n > (int64_t)1 << 31) TRAPF(l, "range", "fill with %lld elements", (long long)n); \
+    N a = new_##N(n); for (int64_t i = 0; i < n; i++) a->d[i] = RET(v); if (n) a->len = n; return a; }
+#define ARR_EQ(N, T, EQ) \
+  FN int64_t find_##N(N a, T v) { for (int64_t i = 0; i < a->len; i++) if (EQ(a->d[i], v)) return i; return -1; } \
+  FN bool eq_##N(N a, N b) { if (a->len != b->len) return false; for (int64_t i = 0; i < a->len; i++) if (!EQ(a->d[i], b->d[i])) return false; return true; }
+
+// Stable merge sort with insertion sort for short runs.
+#define SORT(NAME, T, LT) \
+  FN void NAME##_run(T *a, T *t, int64_t n) { \
+    if (n <= 12) { for (int64_t i = 1; i < n; i++) { T v = a[i]; int64_t j = i; while (j > 0 && LT(v, a[j - 1])) { a[j] = a[j - 1]; j--; } a[j] = v; } return; } \
+    int64_t m = n / 2; NAME##_run(a, t, m); NAME##_run(a + m, t, n - m); \
+    if (!(LT(a[m], a[m - 1]))) return; \
+    memcpy(t, a, m * sizeof(T)); \
+    int64_t i = 0, j = m, k = 0; \
+    while (i < m && j < n) { if (LT(a[j], t[i])) a[k++] = a[j++]; else a[k++] = t[i++]; } \
+    while (i < m) a[k++] = t[i++]; } \
+  FN void NAME(T *a, int64_t n) { if (n < 2) return; T *t = malloc((n / 2 + 1) * sizeof(T)); if (!t) r_oom(); NAME##_run(a, t, n); free(t); }
+
+// ---- insertion-ordered hash maps ----
+// Index entries hold 32 bits of hash beside the slot, so probes rarely touch keys.
+#define MAP_TYPE(N, K, V) \
+  typedef struct { K k; V v; bool live; } N##_ent; \
+  struct N##_ { int64_t rc, len, used, cap, mask; N##_ent *e; uint64_t *ix; };
+static struct { int64_t rc, len, used, cap, mask; void *e; uint64_t *ix; } r_empty_m = {IMMORTAL, 0, 0, 0, -1, NULL, NULL};
+#define MAP(N, K, V, HASH, EQK, RETK, RELK, RETV, RELV) \
+  IL N ret_##N(N m) { m->rc++; return m; } \
+  FN __attribute__((noinline)) void drop_##N(N m) { \
+    for (int64_t i = 0; i < m->used; i++) if (m->e[i].live) { RELK(m->e[i].k); RELV(m->e[i].v); } \
+    free(m->e); free(m->ix); r_free(m, sizeof(*m)); } \
+  IL void rel_##N(N m) { if (--m->rc == 0) drop_##N(m); } \
+  FN N new_##N(void) { return (N)&r_empty_m; } \
+  FN int64_t at_##N(N m, K k) { \
+    if (!m->len) return -1; \
+    uint64_t h = HASH(k); \
+    for (uint64_t i = h & m->mask;; i = (i + 1) & m->mask) { \
+      uint64_t x = m->ix[i]; \
+      if (!x) return -1; \
+      if ((x >> 32) == (h >> 32)) { int64_t s = (int64_t)(uint32_t)x - 1; if (m->e[s].live && EQK(m->e[s].k, k)) return s; } } } \
+  FN void index_##N(N m) { \
+    memset(m->ix, 0, (m->mask + 1) * 8); \
+    for (int64_t s = 0; s < m->used; s++) { uint64_t h = HASH(m->e[s].k), i = h & m->mask; while (m->ix[i]) i = (i + 1) & m->mask; m->ix[i] = (h >> 32 << 32) | (uint32_t)(s + 1); } } \
+  FN N fresh_##N(int64_t cap) { \
+    N b = r_alloc(sizeof(*b)); b->rc = 1; b->len = b->used = 0; b->cap = cap; b->mask = cap * 2 - 1; \
+    b->e = malloc(cap * sizeof(N##_ent)); b->ix = malloc(cap * 16); if (!b->e || !b->ix) r_oom(); return b; } \
+  FN __attribute__((noinline)) void uniq_slow_##N(N *p) { \
+    N m = *p; int64_t cap = 8; while (cap < m->len + 1) cap *= 2; \
+    N b = fresh_##N(cap); \
+    for (int64_t i = 0; i < m->used; i++) if (m->e[i].live) { N##_ent *x = &b->e[b->used++]; x->k = RETK(m->e[i].k); x->v = RETV(m->e[i].v); x->live = true; } \
+    b->len = b->used; index_##N(b); m->rc--; *p = b; } \
+  IL void uniq_##N(N *p) { if (UNLIKELY((*p)->rc != 1)) uniq_slow_##N(p); } \
+  FN __attribute__((noinline)) void grow_##N(N m) { \
+    int64_t j = 0; for (int64_t i = 0; i < m->used; i++) if (m->e[i].live) m->e[j++] = m->e[i]; \
+    m->used = j; \
+    if (j * 2 > m->cap) { m->cap *= 2; m->mask = m->cap * 2 - 1; m->e = realloc(m->e, m->cap * sizeof(N##_ent)); free(m->ix); m->ix = malloc(m->cap * 16); if (!m->e || !m->ix) r_oom(); } \
+    index_##N(m); } \
+  FN V *slot_##N(N *p, K k, bool *had) { /* takes ownership of k */ \
+    uniq_##N(p); N m = *p; \
+    int64_t s = at_##N(m, k); \
+    if (s >= 0) { RELK(k); *had = true; return &m->e[s].v; } \
+    if (m->used == m->cap) grow_##N(m); \
+    uint64_t h = HASH(k), i = h & m->mask; \
+    while (m->ix[i]) i = (i + 1) & m->mask; \
+    s = m->used++; m->ix[i] = (h >> 32 << 32) | (uint32_t)(s + 1); \
+    m->e[s].k = k; m->e[s].live = true; m->len++; *had = false; return &m->e[s].v; } \
+  FN void put_##N(N *p, K k, V v) { bool had; V *s = slot_##N(p, k, &had); if (had) { V o = *s; *s = v; RELV(o); } else *s = v; } \
+  FN void remove_##N(N *p, K k) { \
+    if (at_##N(*p, k) < 0) return; \
+    uniq_##N(p); N m = *p; int64_t s = at_##N(m, k); \
+    m->e[s].live = false; m->len--; RELK(m->e[s].k); RELV(m->e[s].v); \
+    if (m->used > 16 && m->len * 2 < m->used) { int64_t j = 0; for (int64_t i = 0; i < m->used; i++) if (m->e[i].live) m->e[j++] = m->e[i]; m->used = j; index_##N(m); } }
+#define MAP_EQ(N, EQV) \
+  FN bool eq_##N(N a, N b) { \
+    if (a->len != b->len) return false; \
+    for (int64_t i = 0; i < a->used; i++) if (a->e[i].live) { int64_t s = at_##N(b, a->e[i].k); if (s < 0 || !EQV(a->e[i].v, b->e[s].v)) return false; } \
+    return true; }
+
+typedef struct { bool has; S v; } O_S;
+typedef struct A_S_ *A_S;
+ARR_TYPE(A_S, S)
+ARR(A_S, S, ret_S, rel_S)
+
+// ---- effects; writes inside `attempt` wait for it to succeed ----
+typedef struct RFile { struct RFile *next; S path, data; } RFile; // data == NULL: removed
+typedef struct ROut { struct ROut *next; S text; bool err; } ROut;
+typedef struct RLine { struct RLine *next; S text; } RLine;
+typedef struct RTx { struct RTx *up; RFile *files; ROut *out, **tail; RLine *lines; } RTx;
+static RTx *r_tx;
+static RLine *r_unread;
+static int r_argc;
+static char **r_argv;
+
+
+FN S r_why(const char *op, S p, int e) {
+  S m = EMPTY_S;
+  s_append(&m, op, strlen(op)); LIT(&m, " ");
+  s_append(&m, p->d, p->len); LIT(&m, ": ");
+  s_append(&m, strerror(e), strlen(strerror(e)));
+  return m;
+}
+FN char *r_path(S p, char *b, size_t n) {
+  if ((size_t)p->len >= n) { errno = ENAMETOOLONG; return NULL; }
+  memcpy(b, p->d, p->len);
+  b[p->len] = 0;
+  return b;
+}
+#define PATH(p) char b_[4096]; const char *path = r_path(p, b_, sizeof b_)
+FN void r_print_raw(S s, bool err) {
+  if (err) fflush(stdout);
+  FILE *f = err ? stderr : stdout;
+  fwrite(s->d, 1, s->len, f);
+  fputc('\n', f);
+}
+FN void r_print(S s, bool err) { // takes ownership
+  if (!r_tx) { r_print_raw(s, err); rel_S(s); return; }
+  ROut *o = malloc(sizeof *o);
+  *o = (ROut){NULL, s, err};
+  *r_tx->tail = o;
+  r_tx->tail = &o->next;
+}
+FN O_S r_read_line(void) {
+  O_S r = {false, EMPTY_S};
+  if (r_unread) {
+    RLine *l = r_unread;
+    r_unread = l->next;
+    if (l->text) r = (O_S){true, l->text};
+    free(l);
+  } else {
+    fflush(stdout);
+    char *b = NULL;
+    size_t cap = 0;
+    ssize_t n = getline(&b, &cap, stdin);
+    if (n >= 0) {
+      if (n && b[n - 1] == '\n') n--;
+      r = (O_S){true, s_make(b, n)};
+    }
+    free(b);
+  }
+  if (r_tx) {
+    RLine *l = malloc(sizeof *l);
+    *l = (RLine){r_tx->lines, r.has ? ret_S(r.v) : NULL};
+    r_tx->lines = l;
+  }
+  return r;
+}
+FN bool r_read_raw(S p, S *out, S *why) {
+  PATH(p);
+  FILE *f = path ? fopen(path, "rb") : NULL;
+  if (!f) { *why = r_why("read_file", p, errno); return false; }
+  S o = EMPTY_S;
+  char *b = malloc(1 << 16);
+  size_t n;
+  while ((n = fread(b, 1, 1 << 16, f)) > 0) s_append(&o, b, n);
+  bool bad = ferror(f);
+  int e = errno;
+  free(b);
+  fclose(f);
+  if (bad) { rel_S(o); *why = r_why("read_file", p, e); return false; }
+  *out = o;
+  return true;
+}
+FN bool r_write_raw(S p, S d, const char *mode, const char *op, S *why) {
+  PATH(p);
+  FILE *f = path ? fopen(path, mode) : NULL;
+  if (f && fwrite(d->d, 1, d->len, f) == (size_t)d->len && fclose(f) == 0) return true;
+  *why = r_why(op, p, errno);
+  return false;
+}
+FN bool r_exists_raw(S p) { PATH(p); return path && access(path, F_OK) == 0; }
+FN bool r_remove_raw(S p, S *why) { PATH(p); if (path && remove(path) == 0) return true; *why = r_why("remove_file", p, errno); return false; }
+FN RFile *r_pending(S p) {
+  for (RTx *t = r_tx; t; t = t->up) for (RFile *f = t->files; f; f = f->next) if (eq_S(f->path, p)) return f;
+  return NULL;
+}
+FN void r_hold(RTx *t, S p, S d) { // takes ownership of d
+  for (RFile *f = t->files; f; f = f->next) if (eq_S(f->path, p)) { if (f->data) rel_S(f->data); f->data = d; return; }
+  RFile *f = malloc(sizeof *f);
+  *f = (RFile){t->files, ret_S(p), d};
+  t->files = f;
+}
+FN bool r_file_exists(S p) { RFile *f = r_pending(p); return f ? f->data != NULL : r_exists_raw(p); }
+FN bool r_read_file(S p, S *out, S *why) {
+  RFile *f = r_pending(p);
+  if (!f) return r_read_raw(p, out, why);
+  if (!f->data) { *why = r_why("read_file", p, ENOENT); return false; }
+  *out = ret_S(f->data);
+  return true;
+}
+FN bool r_write_file(S p, S d, S *why) {
+  if (!r_tx) return r_write_raw(p, d, "wb", "write_file", why);
+  r_hold(r_tx, p, ret_S(d));
+  return true;
+}
+FN bool r_append_file(S p, S d, S *why) {
+  if (!r_tx) return r_write_raw(p, d, "ab", "append_file", why);
+  S cur = EMPTY_S;
+  if (r_file_exists(p) && !r_read_file(p, &cur, why)) return false;
+  s_append(&cur, d->d, d->len);
+  r_hold(r_tx, p, cur);
+  return true;
+}
+FN bool r_remove_file(S p, S *why) {
+  if (!r_tx) return r_remove_raw(p, why);
+  if (!r_file_exists(p)) { *why = r_why("remove_file", p, ENOENT); return false; }
+  r_hold(r_tx, p, NULL);
+  return true;
+}
+FN void r_begin(void) {
+  RTx *t = malloc(sizeof *t);
+  *t = (RTx){r_tx, NULL, NULL, NULL, NULL};
+  t->tail = &t->out;
+  r_tx = t;
+}
+FN void r_drop(RTx *t, bool unread) {
+  while (t->files) { RFile *f = t->files; t->files = f->next; rel_S(f->path); if (f->data) rel_S(f->data); free(f); }
+  while (t->out) { ROut *o = t->out; t->out = o->next; rel_S(o->text); free(o); }
+  while (t->lines) {
+    RLine *l = t->lines;
+    t->lines = l->next;
+    if (unread) { l->next = r_unread; r_unread = l; }
+    else { if (l->text) rel_S(l->text); free(l); }
+  }
+  free(t);
+}
+FN void r_rollback(void) { RTx *t = r_tx; r_tx = t->up; r_drop(t, true); }
+// Publish the innermost attempt. On a refused write, files already written go back.
+FN bool r_commit(S *why) {
+  RTx *t = r_tx, *up = t->up;
+  r_tx = up;
+  if (up) {
+    for (RFile *f = t->files; f; f = f->next) r_hold(up, f->path, f->data ? ret_S(f->data) : NULL);
+    if (t->out) { *up->tail = t->out; up->tail = t->tail; t->out = NULL; }
+    if (t->lines) { RLine *l = t->lines; while (l->next) l = l->next; l->next = up->lines; up->lines = t->lines; t->lines = NULL; }
+    r_drop(t, false);
+    return true;
+  }
+  RFile *done = NULL;
+  for (RFile *f = t->files; f; f = f->next) {
+    S before = NULL, ignore = NULL;
+    bool had = r_exists_raw(f->path);
+    if (had && !r_read_raw(f->path, &before, &ignore)) { before = NULL; rel_S(ignore); }
+    bool ok = f->data ? r_write_raw(f->path, f->data, "wb", "write_file", why) : !had || r_remove_raw(f->path, why);
+    if (!ok) {
+      if (before) rel_S(before);
+      while (done) {
+        RFile *d = done;
+        done = d->next;
+        ignore = NULL;
+        if (!(d->data ? r_write_raw(d->path, d->data, "wb", "write_file", &ignore) : r_remove_raw(d->path, &ignore)) && ignore) rel_S(ignore);
+        rel_S(d->path); if (d->data) rel_S(d->data);
+        free(d);
+      }
+      r_drop(t, true);
+      return false;
+    }
+    RFile *d = malloc(sizeof *d);
+    *d = (RFile){done, ret_S(f->path), before};
+    done = d;
+  }
+  while (done) { RFile *d = done; done = d->next; rel_S(d->path); if (d->data) rel_S(d->data); free(d); }
+  for (ROut *o = t->out; o; o = o->next) r_print_raw(o->text, o->err);
+  r_drop(t, false);
+  return true;
+}
+
+FN A_S s_split(S s, S sep) {
+  A_S a = (A_S)&r_empty;
+  if (!sep->len) {
+    for (int64_t i = 0; i < s->len; i++) push_A_S(&a, s_make(s->d + i, 1));
+    return a;
+  }
+  int64_t at = 0, i;
+  while ((i = s_find(s, sep, at)) >= 0) { push_A_S(&a, s_make(s->d + at, i - at)); at = i + sep->len; }
+  push_A_S(&a, s_make(s->d + at, s->len - at));
+  return a;
+}
+FN S s_join(A_S a, S sep) {
+  int64_t n = 0;
+  for (int64_t i = 0; i < a->len; i++) n += a->d[i]->len + (i ? sep->len : 0);
+  if (!n) return EMPTY_S;
+  S s = s_new(n);
+  char *p = s->d;
+  for (int64_t i = 0; i < a->len; i++) {
+    if (i) { memcpy(p, sep->d, sep->len); p += sep->len; }
+    memcpy(p, a->d[i]->d, a->d[i]->len);
+    p += a->d[i]->len;
+  }
+  return s;
+}
+FN A_S r_args(void) {
+  A_S a = (A_S)&r_empty;
+  for (int i = 1; i < r_argc; i++) push_A_S(&a, s_cstr(r_argv[i]));
+  return a;
+}
+FN int64_t r_now_ms(void) { struct timespec t; clock_gettime(CLOCK_REALTIME, &t); return t.tv_sec * 1000 + t.tv_nsec / 1000000; }
+FN int64_t r_rand_int(int64_t a, int64_t b, uint32_t l) {
+  static uint64_t x;
+  if (a >= b) TRAPF(l, "range", "rand_int(%lld, %lld) has no values", (long long)a, (long long)b);
+  if (!x) { FILE *f = fopen("/dev/urandom", "rb"); if (!f || fread(&x, 8, 1, f) != 1) x = r_now_ms(); if (f) fclose(f); }
+  uint64_t z = (x += 0x9e3779b97f4a7c15u);
+  z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9u;
+  z = (z ^ (z >> 27)) * 0x94d049bb133111ebu;
+  return (int64_t)((uint64_t)a + (z ^ (z >> 31)) % ((uint64_t)b - (uint64_t)a));
+}
+#define s_less(a, b) (cmp_S(a, b) < 0)
+SORT(r_sort_names, S, s_less)
+
+#ifdef R_LIST_DIR
+#include <dirent.h>
+FN bool r_list_dir(S p, A_S *out, S *why) {
+  PATH(p);
+  DIR *d = path ? opendir(path) : NULL;
+  if (!d) { *why = r_why("list_dir", p, errno); return false; }
+  A_S a = (A_S)&r_empty;
+  struct dirent *e;
+  while ((e = readdir(d))) if (strcmp(e->d_name, ".") && strcmp(e->d_name, "..")) push_A_S(&a, s_cstr(e->d_name));
+  closedir(d);
+  int64_t dn = p->len && p->d[p->len - 1] == '/' ? p->len - 1 : p->len;
+  // Oldest transaction first, so that the newest state of a file wins.
+  int depth = 0;
+  for (RTx *t = r_tx; t; t = t->up) depth++;
+  while (depth--) {
+    RTx *t = r_tx;
+    for (int i = 0; i < depth; i++) t = t->up;
+    for (RFile *f = t->files; f; f = f->next) {
+      const char *q = memrchr(f->path->d, '/', f->path->len), *name = q ? q + 1 : f->path->d;
+      int64_t fd = q ? q - f->path->d : 1, nl = f->path->d + f->path->len - name;
+      if (fd != dn || memcmp(q ? f->path->d : ".", p->d, dn)) continue;
+      for (int64_t i = 0; i < a->len; i++) if (a->d[i]->len == nl && !memcmp(a->d[i]->d, name, nl)) { rel_S(remove_A_S(&a, i, 0)); break; }
+      if (f->data) push_A_S(&a, s_make(name, nl));
+    }
+  }
+  if (a->len) r_sort_names(a->d, a->len);
+  *out = a;
+  return true;
+}
+#endif
+
+#ifdef R_RUN_CMD
+#include <fcntl.h>
+#include <poll.h>
+#include <sys/wait.h>
+FN bool r_run_cmd(A_S argv, S in, int64_t *code, S *out, S *err, S *why) {
+  if (!argv->len) { *why = s_cstr("run_cmd: empty command"); return false; }
+  fflush(stdout);
+  int i[2], o[2], e[2], x[2];
+  if (pipe2(i, O_CLOEXEC) || pipe2(o, O_CLOEXEC) || pipe2(e, O_CLOEXEC) || pipe2(x, O_CLOEXEC)) { *why = r_why("run_cmd", argv->d[0], errno); return false; }
+  char **av = calloc(argv->len + 1, sizeof *av);
+  for (int64_t k = 0; k < argv->len; k++) { av[k] = malloc(argv->d[k]->len + 1); memcpy(av[k], argv->d[k]->d, argv->d[k]->len); av[k][argv->d[k]->len] = 0; }
+  pid_t pid = fork();
+  if (pid == 0) {
+    dup2(i[0], 0); dup2(o[1], 1); dup2(e[1], 2);
+    execvp(av[0], av);
+    int n = errno;
+    if (write(x[1], &n, sizeof n)) {}
+    _exit(127);
+  }
+  int fork_errno = errno;
+  for (int64_t k = 0; k < argv->len; k++) free(av[k]);
+  free(av);
+  close(i[0]); close(o[1]); close(e[1]); close(x[1]);
+  int bad = 0;
+  if (pid < 0) bad = fork_errno;
+  else if (read(x[0], &bad, sizeof bad) != sizeof bad) bad = 0;
+  close(x[0]);
+  if (bad) { close(i[1]); close(o[0]); close(e[0]); if (pid > 0) waitpid(pid, NULL, 0); *why = r_why("run_cmd", argv->d[0], bad); return false; }
+  void (*old)(int) = signal(SIGPIPE, SIG_IGN);
+  fcntl(i[1], F_SETFL, O_NONBLOCK);
+  int64_t sent = 0;
+  struct pollfd p[3] = {{o[0], POLLIN, 0}, {e[0], POLLIN, 0}, {i[1], POLLOUT, 0}};
+  S got[2] = {EMPTY_S, EMPTY_S};
+  char *b = malloc(1 << 16);
+  while (p[0].fd >= 0 || p[1].fd >= 0 || p[2].fd >= 0) {
+    if (p[2].fd >= 0 && sent == in->len) { close(i[1]); p[2].fd = -1; continue; }
+    if (poll(p, 3, -1) < 0) break;
+    if (p[2].fd >= 0 && p[2].revents) {
+      ssize_t n = write(i[1], in->d + sent, in->len - sent);
+      if (n > 0) sent += n;
+      else if (n < 0 && errno != EAGAIN) sent = in->len;
+    }
+    for (int k = 0; k < 2; k++) if (p[k].fd >= 0 && p[k].revents) {
+      ssize_t n = read(p[k].fd, b, 1 << 16);
+      if (n > 0) s_append(&got[k], b, n);
+      else { close(p[k].fd); p[k].fd = -1; }
+    }
+  }
+  free(b);
+  int st = 0;
+  waitpid(pid, &st, 0);
+  signal(SIGPIPE, old);
+  *code = WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);
+  *out = got[0];
+  *err = got[1];
+  return true;
+}
+#endif
+
+static void *r_main(void *);
+FN void r_overflowed(int sig) {
+  (void)sig;
+  static const char m[] = "{\"trap\":\"depth\",\"msg\":\"recursion used up the stack\"}\n";
+  if (write(2, m, sizeof m - 1)) {}
+  _exit(4);
+}
+FN void *r_thread(void *a) {
+#ifndef R_PLAIN_ALLOC // ASan installs its own
+  stack_t ss = {.ss_sp = malloc(1 << 16), .ss_size = 1 << 16};
+  sigaltstack(&ss, NULL);
+  struct sigaction sa = {.sa_handler = r_overflowed, .sa_flags = SA_ONSTACK};
+  sigaction(SIGSEGV, &sa, NULL);
+#endif
+  return r_main(a);
+}
+int main(int argc, char **argv) {
+  r_argc = argc;
+  r_argv = argv;
+  // Recursion gets a large stack; its pages cost nothing until used.
+  pthread_attr_t at;
+  pthread_t th;
+  void *code = NULL;
+  pthread_attr_init(&at);
+  pthread_attr_setstacksize(&at, (size_t)1 << 30);
+  if (pthread_create(&th, &at, r_thread, NULL)) code = r_main(NULL);
+  else pthread_join(th, &code);
+  fflush(stdout);
+  return (int)(intptr_t)code;
+}

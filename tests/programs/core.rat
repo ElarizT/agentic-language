@@ -1,0 +1,258 @@
+// Touches every statement and type once; interpreter and native output must match.
+use "std/json.rat"
+
+struct P { x: int, y: float, tag: str }
+struct Line { from: P, to: P, notes: [str] }
+struct Tree { v: int, kids: [Tree] }
+struct Chain { v: int, next: Chain? }
+enum Color { Red, Green, Blue }
+enum Expr { Num(int), Add(Expr, Expr), Mul(Expr, Expr), Neg(Expr), Var(str), Zero }
+const LIMIT: int = 5
+const GREETING: str = "hi\tthere \"you\" \x01\xff"
+
+fn eval(e: Expr, env: {str: int}) -> int fails {
+  match e {
+    Num(n) => return n
+    Add(a, b) => return eval(a, env)? + eval(b, env)?
+    Mul(a, b) => return eval(a, env)? * eval(b, env)?
+    Neg(a) => return -eval(a, env)?
+    Var(s) => {
+      match get(env, s) {
+        some(v) => return v
+        none => fail f"unbound {s}"
+      }
+    }
+    Zero => return 0
+  }
+}
+
+fn simplify(e: Expr) -> Expr {
+  match e {
+    Add(a, b) => {
+      let x = simplify(a)
+      let y = simplify(b)
+      if x == Zero { return y }
+      if y == Zero { return x }
+      return Add(x, y)
+    }
+    Mul(a, b) => {
+      let x = simplify(a)
+      let y = simplify(b)
+      if x == Zero || y == Zero { return Zero }
+      return Mul(x, y)
+    }
+    Num(n) => return if n == 0 { Zero } else { Num(n) }
+    Neg(a) => return Neg(simplify(a))
+    _ => return e
+  }
+}
+
+fn total(t: Tree) -> int {
+  var s = t.v
+  for k in t.kids { s += total(k) }
+  return s
+}
+
+fn sum_chain(c: Chain?) -> int {
+  var cur = c
+  var s = 0
+  while is_some(cur) {
+    let node = unwrap(cur)
+    s += node.v
+    cur = node.next
+  }
+  return s
+}
+
+fn build_chain(n: int) -> Chain? {
+  var c: Chain? = none
+  for i in 0..n { c = some(Chain { v: i, next: c }) }
+  return c
+}
+
+fn bump(mut xs: [int], by: int) {
+  for i in 0..len(xs) { xs[i] += by }
+}
+
+fn drain(mut xs: [int]) -> int {
+  var n = 0
+  while true {
+    match pop(mut xs) {
+      some(x) => { n += x }
+      none => break
+    }
+  }
+  return n
+}
+
+fn risky(mut log: [str], n: int) -> int uses io fails {
+  push(mut log, f"risky {n}")
+  print(f"in risky {n}")
+  if n > 2 { fail f"too big: {n}" }
+  return n * 10
+}
+
+fn color_name(c: Color) -> str {
+  return match c { Red => "red", Green | Blue => "cool" }
+}
+
+fn neg_key(p: P) -> float { return -p.y }
+fn tag_key(p: P) -> str { return p.tag }
+
+fn early(xs: [str]) -> str {
+  for x in xs {
+    let y = x + "!"
+    for i in 0..3 {
+      let z = f"{y}{i}"
+      if z == "b!1" { return z }
+      if i == 2 { continue }
+    }
+  }
+  return "none"
+}
+
+fn tx(n: int) -> str uses io {
+  var log: [str] = []
+  var r = 0
+  attempt {
+    r = risky(mut log, n)?
+    r += risky(mut log, n + 1)?
+  } else err {
+    return f"failed({err}) r={r} log={log}"
+  }
+  return f"ok r={r} log={log}"
+}
+
+fn main() uses io {
+  let env = {"x": 3, "y": 4}
+  let e = Add(Mul(Var("x"), Num(2)), Neg(Var("y")))
+  attempt { print(eval(e, env)?) } else err { print(err) }
+  attempt { print(eval(Var("q"), env)?) } else err { print(err) }
+  print(simplify(Add(Num(0), Mul(Num(3), Add(Zero, Var("z"))))))
+  let t = Tree { v: 1, kids: [Tree { v: 2, kids: [] }, Tree { v: 3, kids: [Tree { v: 4, kids: [] }] }] }
+  print(total(t))
+  print(t)
+  print(sum_chain(build_chain(1000)))
+  print(build_chain(2))
+  var xs = [5, 3, 9, 1]
+  let snapshot = xs
+  bump(mut xs, 10)
+  sort(mut xs)
+  print(xs)
+  print(snapshot)
+  print(drain(mut xs))
+  print(xs)
+  for c in [Red, Green, Blue] { print(f"{c} {color_name(c)}") }
+  var ps = [P { x: 1, y: 2.5, tag: "b" }, P { x: 2, y: 7.25, tag: "a" }, P { x: 3, y: 2.5, tag: "c" }]
+  sort_by(mut ps, neg_key)
+  print(ps)
+  sort_by(mut ps, tag_key)
+  print(ps)
+  var ln = Line { from: ps[0], to: ps[1], notes: [] }
+  ln.from.x += 100
+  ln.notes = ["n1"]
+  push(mut ln.notes, "n2")
+  ln.notes[0] += "+"
+  print(ln)
+  print(ps[0].x)
+  print(early(["a", "b", "c"]))
+  print(tx(1))
+  print(tx(2))
+  print(tx(5))
+  var grid = fill(3, fill(4, 0))
+  for i in 0..3 { for j in 0..4 { grid[i][j] = i * j } }
+  grid[1][2] -= 7
+  swap(mut grid, 0, 2)
+  print(grid)
+  var m: {str: [int]} = {}
+  for w in split("one two three four five six", " ") {
+    let k = slice(w, 0, 1)
+    var cur = get(m, k) ?? []
+    push(mut cur, len(w))
+    m[k] = cur
+  }
+  push(mut m["t"], 99)
+  remove(mut m, "o")
+  print(m)
+  print(keys(m))
+  print(values(m))
+  for k, v in m { print(f"{k}={v}") }
+  var im: {int: int} = {}
+  for i in 0..200 { im[i * 7 % 101] = i }
+  for i in 0..150 { remove(mut im, i) }
+  print(len(im))
+  for i in 0..60 { im[i] = i }
+  print(len(im))
+  print(contains(im, 59) && !contains(im, 60))
+  print(GREETING)
+  print([GREETING])
+  print(LIMIT)
+  print(f"{1.0} {0.1} {1e300} {1.5e-7} {100000000000000000000.0} {-0.0} {1.0 / 3.0}")
+  print([some(1), none])
+  print(some("s"))
+  print(some(some(2.5)))
+  print(-7 / 2)
+  print(-7 % 2)
+  print(1 << 10)
+  print(~5 & 0xff)
+  print((5 ^ 3) | 8)
+  print(-8 >> 1)
+  print(parse_int("42") ?? -1)
+  print(parse_int("4x") ?? -1)
+  print(parse_float("2.50"))
+  print(parse_int("-9223372036854775808"))
+  print(parse_int("9223372036854775808"))
+  print(trim("  pad \n") + "|" + upper("abc") + lower("ABC"))
+  print(replace("a-b-c", "-", "+"))
+  print(join(split("a,b,,c", ","), ";"))
+  print(split("", ","))
+  print(split("abc", ""))
+  print(index_of("hello", "l"))
+  print(index_of([4, 5], 6))
+  print(starts_with("hello", "he") && ends_with("hello", "lo"))
+  print(byte("abc", 1))
+  print(chr(65) + chr(255))
+  print(fixed(3.14159, 2) + " " + fixed(-0.5, 0) + " " + fixed(2.5, 0))
+  print(abs(-3) + min(2, 1) + max(4, 9))
+  print(pow(3, 4))
+  print(pow(2.0, 0.5))
+  print(f"{sqrt(2.0)} {floor(-1.5)} {ceil(1.2)} {round(2.5)} {to_int(3.99)} {to_float(3)}")
+  print("a" < "b" && "a" < "ab" && !("b" <= "a"))
+  print([1, 2] == [1, 2] && [1] != [2] && {"a": 1} == {"a": 1})
+  print([1, 2] + [3])
+  var s = ""
+  for i in 0..5 { s += f"{i}," + chr(97 + i) }
+  s += s
+  print(s)
+  print(slice(s, 2, 6))
+  print(slice([1, 2, 3, 4], 1, 3))
+  print(contains("hello", "ell"))
+  var a2 = [3, 1, 2]
+  insert(mut a2, 1, 7)
+  print(remove_at(mut a2, 0))
+  reverse(mut a2)
+  a2 += [8, 9]
+  print(a2)
+  attempt {
+    let j = json_parse("{\"a\": [1, 2.5, null, true], \"b\": {\"c\": \"x\\u00e9y\"}}")?
+    print(json_text(j))
+    print(j)
+    print(json_text(json_parse("[1,")?))
+  } else err { print(f"json error: {err}") }
+  let big = wrap_mul(0x7fffffffffffffff, 3)
+  print(big)
+  let v = if len(xs) == 0 { "empty" + "!" } else { "full" }
+  print(v)
+  let deep: [[str]?] = [some(["a"]), none]
+  print(deep)
+  match "b" { "a" => print("A"), "b" | "c" => print("BC"), _ => print("?") }
+  match 3 { 1 | 2 => print("low"), 3 => print("three"), _ => print("hi") }
+  var i = 0
+  while true {
+    i += 1
+    if i % 2 == 0 { continue }
+    if i > 7 { break }
+    match i { 5 => { continue }, _ => {} }
+    print(i)
+  }
+}

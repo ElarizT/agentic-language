@@ -1,0 +1,16 @@
+fn main() uses io {
+  var seen: {int: int} = {}
+  var x = 1
+  for i in 0..5000000 {
+    x = (x * 48271) % 2147483647
+    let k = x % 500000
+    seen[k] = (get(seen, k) ?? 0) + 1
+  }
+  var top = 0
+  var sum = 0
+  for k, v in seen {
+    top = max(top, v)
+    sum += k * v % 1000
+  }
+  print(f"{len(seen)} {top} {sum}")
+}
