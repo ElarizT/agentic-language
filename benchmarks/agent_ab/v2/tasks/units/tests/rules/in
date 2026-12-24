@@ -1,0 +1,14 @@
+add ann 499.99
+charge ann
+add ann 0.26
+charge ann
+interest ann 10
+add bob -20
+interest bob 5
+charge bob
+add cy 0.10
+charge cy
+show
+add ann 1000000
+add bob 1000021
+add bob 1000021.01

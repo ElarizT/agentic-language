@@ -1,0 +1,12 @@
+pay a
+open
+open a b
+open a
+deposit a 0
+deposit a -1
+deposit a x
+deposit a 1234567890123
+deposit a 123456789012
+open  a
+
+show

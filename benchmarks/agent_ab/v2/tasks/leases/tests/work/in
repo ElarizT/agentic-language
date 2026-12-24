@@ -1,0 +1,12 @@
+0 add wash
+0 add dry
+1 take ann
+2 take bob
+3 take cy
+5 done ann 1
+6 list
+7 fail bob 2
+8 list
+9 take cy
+12 done cy 3
+13 list

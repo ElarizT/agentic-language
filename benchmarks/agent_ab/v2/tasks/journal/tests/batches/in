@@ -1,0 +1,16 @@
+begin
+set a 1
+set b 2
+del a
+end
+list
+begin
+set c 3
+del nothing
+end
+list
+begin
+end
+end
+begin
+set d 4

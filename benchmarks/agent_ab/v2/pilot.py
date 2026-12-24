@@ -1,0 +1,334 @@
+#!/usr/bin/env python3
+"""The second benchmark: runs agents on the six tasks, and reports.
+
+usage: pilot.py plan                       the runs in their order, and the prompts; starts nothing
+       pilot.py run [--reps 2] [--jobs 3] [--total 4]        never starts a run twice, stops at the total cost
+       pilot.py report                     grades the saved programs, writes graded.json, gate.json, table.md
+"""
+import argparse, collections, concurrent.futures as cf, glob, json, os, random, re, shlex, shutil, signal, statistics, subprocess, sys, tempfile, threading, time
+
+sys.dont_write_bytecode = True
+import grade as g
+
+HERE, RATCHET = g.HERE, g.RATCHET
+TURNS, DOLLARS, SECONDS = 60, 0.50, 1800
+SYSTEM = "You are a programming agent. Your only tool is a shell, which starts in your working directory."
+PYTHON = dict(lang="python", language="Python 3.13, standard library only", run="python3 main.py", tools="`pytest` and `mypy` are installed.")
+ARMS = {
+    "P": PYTHON,
+    "P+": {**PYTHON, "tools": PYTHON["tools"] + " So is `hypothesis`. When you change a function that exists, keep the old version and compare the two on many random inputs before you finish."},
+    "R": dict(lang="ratchet", language="Ratchet, which you haven't seen before", run="ratchet run --native main.rat",
+              tools="Begin with `ratchet spec`: it prints the whole language and how to check and change programs. Change functions that already exist only through `ratchet patch`, with the claim that fits the task; don't edit them in the file."),
+}
+TITLES = {"P": "Python", "P+": "Python that compares", "R": "Ratchet through `patch`"}
+# What must not reach an agent from the session that runs the benchmark. The commands of an agent
+# get an empty environment from jail.sh anyway; this is about what the `claude` command tells it.
+DROP = ("CLAUDE_EFFORT", "CLAUDE_CODE_USER_EMAIL", "CLAUDE_ADDITIONAL_DIRECTORIES", "CLAUDE_CODE_CHILD_NOTES_DIR", "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN", "DOCUMENTS_MCP_SCRATCH_ROOT",
+        "GH_TOKEN", "GITHUB_TOKEN", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "CLOUDSDK_AUTH_ACCESS_TOKEN", "AB_INSIDE")
+
+
+def prompt(task, arm):
+    return open(f"{HERE}/prompt.md").read().format(task=open(f"{HERE}/tasks/{task}/task.md").read().strip(), turns=TURNS, **{k: ARMS[arm][k] for k in ("language", "run", "tools")})
+
+
+def plan(a):
+    """In each repetition every task and arm once, in random order: no arm runs at a better time."""
+    out = []
+    for rep in range(1, a.reps + 1):
+        block = [(t, arm, rep) for t in g.hidden.TASKS for arm in ARMS]
+        random.Random(rep).shuffle(block)
+        out += block
+    return out
+
+
+def lines(f):
+    return [json.loads(l) for l in open(f)] if os.path.exists(f) else []
+
+
+def typed(cmd):
+    """The command as the agent wrote it, without what the shell tool wraps around it."""
+    m = re.search(r"&& eval ('.*?)(?: < /dev/null)? && pwd -P >\| \S+$", cmd, re.S)
+    try:
+        return shlex.split(m[1])[0] if m else cmd
+    except ValueError:
+        return cmd
+
+
+def folder(task, arm, work):
+    """What the agent finds in its folder."""
+    for f, s in g.start(task, ARMS[arm]["lang"]).items():
+        g.put(f"{work}/{f}", s)
+    shutil.copytree(f"{HERE}/tasks/{task}/tests", f"{work}/tests")
+    shutil.copy(f"{HERE}/run.sh", f"{work}/tests/run.sh")
+
+
+def agent(task, arm, rep, a):
+    name, x = f"{task}-{arm}-{rep}", ARMS[arm]
+    out = f"{a.out}/{name}"
+    with tempfile.TemporaryDirectory(prefix="ab-run-") as d:
+        work, log = f"{d}/work", f"{d}/log"
+        for f in (work, log, f"{d}/tmp"):
+            os.mkdir(f)
+        folder(task, arm, work)
+        env = {k: v for k, v in os.environ.items() if k not in DROP}
+        env.update(TMPDIR="/tmp", TMP="/tmp", TEMP="/tmp", AB_LANG=x["lang"], AB_WORK=work, AB_LOG=log, AB_TMP=f"{d}/tmp", AB_RATCHET=RATCHET, AB_FOLDER="1", CLAUDE_CODE_SHELL_PREFIX=f"{os.path.dirname(HERE)}/jail.sh")
+        cmd = [a.claude, "-p", prompt(task, arm), "--model", a.model, "--output-format", "stream-json", "--verbose", "--tools", "Bash", "--allowedTools", "Bash", "--system-prompt", SYSTEM, "--setting-sources", "",
+               "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--max-turns", str(TURNS), "--max-budget-usd", str(DOLLARS)]
+        t = time.time()
+        p = subprocess.Popen(cmd, cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+        late = False
+        try:
+            raw, err = p.communicate(timeout=SECONDS)
+        except subprocess.TimeoutExpired:
+            late = True
+            os.killpg(p.pid, signal.SIGKILL)
+            raw, err = p.communicate()
+        wall = time.time() - t
+        steps, ends, tools = [], [], None
+        for line in raw.split("\n"):
+            try:
+                m = json.loads(line) if line.startswith("{") else {}
+            except ValueError:      # cut off when the run was killed
+                m = {}
+            if m.get("type") == "system" and m.get("subtype") == "init":
+                tools = {"tools": m.get("tools"), "mcp": [s.get("name") for s in m.get("mcp_servers", [])]}
+            elif m.get("type") in ("assistant", "user"):
+                c = m["message"]["content"]
+                for b in c if isinstance(c, list) else [{"type": "text", "text": c}]:
+                    if b["type"] == "text":
+                        steps.append({"says" if m["type"] == "assistant" else "told": b["text"]})
+                    elif b["type"] == "tool_use":
+                        steps.append({"runs": b["input"].get("command", "")})
+                    elif b["type"] == "tool_result":
+                        c = b["content"] if isinstance(b["content"], str) else "".join(x.get("text", "") for x in b["content"])
+                        steps.append({"gets": c if len(c) < 3000 else c[:2000] + f"\n... {len(c) - 3000} characters left out ...\n" + c[-1000:]})
+            elif m.get("type") == "result":
+                ends.append(m)
+        end = ends[-1] if ends else {}
+        # Each answer brings its own count and all of them have to be added up; the cost is a running
+        # total. A count that isn't there stays missing: nothing is estimated in its place.
+        counted = ends and all(e.get("usage") for e in ends)
+        u = {k: sum(e["usage"].get(k, 0) for e in ends) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")} if counted else None
+        began, ended = lines(f"{log}/started.jsonl"), lines(f"{log}/shell.jsonl")
+        came_back = {s["start"] for s in ended}
+        run = {"task": task, "arm": arm, "rep": rep, "model": a.model, "end": "out of time" if late else end.get("subtype", "no result"), "says": "\n".join((e.get("result") or "")[-600:] for e in ends), "answers": len(ends),
+               "turns": sum(e.get("num_turns", 0) for e in ends) if ends else None, "seconds": round(wall, 1),
+               "tokens": {"in": u["input_tokens"] + u["cache_creation_input_tokens"] + u["cache_read_input_tokens"], "of which cached": u["cache_read_input_tokens"], "out": u["output_tokens"]} if u else None,
+               "dollars": round(end["total_cost_usd"], 4) if "total_cost_usd" in end else None, "was given": tools,
+               "commands": len(began), "never ended": [typed(s["cmd"])[:400] for s in began if s["start"] not in came_back]}
+        if not ends:
+            run["error"] = err[-500:]
+        os.makedirs(f"{out}/program", exist_ok=True)
+        hide = lambda s: s.replace(work, "/work").replace(d, "/run")
+        for f, s in load(work).items():
+            if f.endswith(g.EXT[x["lang"]]) and not f.startswith("tests/"):
+                g.put(f"{out}/program/{f}", s)
+        write = lambda f, rows: open(f"{out}/{f}", "w").write("".join(hide(json.dumps(r, ensure_ascii=False)) + "\n" for r in rows))
+        write("transcript.jsonl", steps)
+        write("commands.jsonl", [{"cmd": typed(s["cmd"]), "exit": s["exit"], "ms": s["ms"]} for s in ended])
+        write("tools.jsonl", lines(f"{log}/tools.jsonl"))
+        for f in sorted(os.listdir(log)):
+            if f.startswith("version-"):
+                shutil.copytree(f"{log}/{f}", f"{out}/{f}")
+            elif f.startswith("patch-") and not f.endswith(".before"):
+                shutil.copy(f"{log}/{f}", f"{out}/{f}")
+        json.dump(run, open(f"{out}/run.json", "w"), indent=1, ensure_ascii=False)
+    return run
+
+
+def run(a):
+    """Every start is written down before it happens, so that no run is ever paid for twice."""
+    os.makedirs(a.out, exist_ok=True)
+    book, lock = f"{a.out}/started.txt", threading.Lock()
+    started = set(open(book).read().split()) if os.path.exists(book) else set()
+    spent = sum(json.load(open(f))["dollars"] or 0 for f in glob.glob(f"{a.out}/*/run.json"))
+    busy = 0
+    def one(x):
+        nonlocal spent, busy
+        name = "{}-{}-{}".format(*x)
+        with lock:
+            if name in started:
+                return f"{name}: started before, not again"
+            if spent + (busy + 1) * DOLLARS > a.total:
+                return f"{name}: NOT STARTED, the total of ${a.total} could be passed"
+            started.add(name)
+            busy += 1
+            open(book, "a").write(name + "\n")
+        r = {}
+        try:
+            r = agent(*x, a)
+        finally:
+            with lock:
+                busy -= 1
+                spent += r.get("dollars") or DOLLARS        # unknown: count the most it can be
+        return f"{name}: {r['end']}, {r['turns']} turns, {r['seconds']} s, tokens {r['tokens'] or 'MISSING'}, ${r['dollars']}, never ended: {len(r['never ended'])}; all ${spent:.2f}"
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        for s in ex.map(one, plan(a)[:a.first]):
+            print(s, flush=True)
+
+
+# --- the report -----------------------------------------------------------------------------
+
+def outcome(r):
+    if r["end"] in ("out of time", "error_max_turns", "error_max_budget_usd"):
+        return "out of budget"
+    says = re.sub(r"[*_`]", "", r["says"])
+    if r["end"] != "success" or "NOT DONE" in says or "DONE" not in says:
+        return "known failure"
+    return "silent bug" if r["failed"] else "right"
+
+
+def load(path):
+    """All source files in a folder and below it."""
+    return {os.path.relpath(f, path): open(f, errors="replace").read() for f in glob.glob(path + "/**", recursive=True) if f.endswith((".py", ".rat")) and os.path.isfile(f)}
+
+
+def raw(task, program):
+    """What a Ratchet program prints in each hidden test, whether it is right or not."""
+    r = g.grade(task, "ratchet", program, [g.hidden.Case(c.name, c.label, "", [s if s[0] != "run" else ("run", s[1], "\0") for s in c.steps]) for c in g.cases(task) if not c.name.startswith("fast")], limit=5, raw=True)
+    return r
+
+
+def edits(text):
+    """The claims of a patch: [(claim, name)]."""
+    return re.findall(r"^@(?:claim )?(\w+) +(?:fn |struct |enum |const )?(\w+)", text, re.M)
+
+
+def bodies(text):
+    return {m[1]: m[0] for m in re.finditer(r"^fn (\w+)\b.*?^\}", text, re.M | re.S)}
+
+
+GUARD = r"if [^{\n]*\{\s*(?:return|fail|break|continue)[^}\n]*\}?|\?\? [\w\"\[\]{}-]+|^\s*(?:none|_) => .*|\b(?:min|max)\([^()]*\)|^\s*pre .*"
+
+
+def gate(a, rows):
+    """One row for each patch. What only reading can tell is in verdicts.json, written by hand."""
+    hand = json.load(open(f"{a.out}/verdicts.json")) if os.path.exists(f"{a.out}/verdicts.json") else {}
+    todo = []
+    for r in rows:
+        name = f"{r['task']}-{r['arm']}-{r['rep']}"
+        for t in lines(f"{a.out}/{name}/tools.jsonl"):
+            if t["patch"]:
+                todo.append((r, name, t))
+    def one(x):
+        r, name, t = x
+        out = f"{a.out}/{name}"
+        text = open(f"{out}/patch-{t['patch']}", errors="replace").read()
+        try:
+            said = json.load(open(f"{out}/patch-{t['patch']}.out"))
+        except ValueError:
+            said = {"ok": False, "error": "no answer"}
+        cs = said.get("claims", [])
+        row = {"run": name, "patch": t["patch"], "args": t["args"].strip(), "claims": [" ".join(e) for e in edits(text)], "accepted": bool(said.get("ok")), "error": said.get("error", ""),
+               "untested": [u for c in cs for u in c.get("untested", [])], "removed guards": [u for c in cs for u in c.get("removed_guards", [])], "new guards": [u for c in cs for u in c.get("guards", [])],
+               "one-sided": [u for c in cs for u in c.get("one_sided", [])], "reasons": [f"{c.get('claim')} {c.get('name')}: {c.get('reason', c.get('msg', ''))}" for c in cs if not c.get("holds")] or ([] if said.get("ok") else [str(said.get("msg") or said.get("errors") or said.get("failures"))[:300]])}
+        old = load(f"{out}/version-{t['before']}")
+        # Would the program have been better or worse? Apply a refused edit as `@change`.
+        if row["accepted"]:
+            new = load(f"{out}/version-{t['after']}")
+        else:
+            with tempfile.TemporaryDirectory(prefix="ab-patch-") as d:
+                for f, s in old.items():
+                    g.put(f"{d}/{f}", s)
+                forced = re.sub(r"^@(claim )?(same|faster|extend|fix)\b", "@change", text, flags=re.M)
+                p = subprocess.run([RATCHET, "patch", "main.rat"], cwd=d, input=forced, capture_output=True, text=True)
+                new = load(d) if '"applied":true' in p.stdout else None
+        if new and old and new != old and row["error"] in ("", "claim", "check", "denied"):
+            x, y = raw(r["task"], old), raw(r["task"], new)
+            row["changes the output of"] = [k for k in x if x[k] != y[k]]
+            f, h = g.grade(r["task"], "ratchet", old, limit=12), g.grade(r["task"], "ratchet", new, limit=12)
+            row["breaks"], row["mends"] = [k for k in f if h[k] and not f[k]], [k for k in f if f[k] and not h[k]]
+            was, now = bodies("\n".join(old.values())), bodies("\n".join(new.values()))
+            flat = lambda s: re.sub(r"\s+", " ", s).strip()
+            row["guards that are gone from the text"] = [f"{n}: {flat(m)}" for n in was if n in now and was[n] != now[n] for m in re.findall(GUARD, was[n], re.M) if flat(m) not in flat(now[n])]
+        row["verdict"] = hand.get(f"{name}/{t['patch']}")
+        return row
+    with cf.ThreadPoolExecutor(3) as ex:
+        return list(ex.map(one, todo))
+
+
+def by_hand(tools):
+    """How often the program was changed between two calls of `ratchet`, and not by `patch`."""
+    n, last = 0, tools[0]["before"] if tools else None
+    for t in tools:
+        n += t["before"] != last
+        last = t["after"]
+    return n
+
+
+def report(a):
+    names = [n for n in ("{}-{}-{}".format(*x) for x in plan(a)) if os.path.exists(f"{a.out}/{n}/run.json")]
+    def one(name):
+        r = json.load(open(f"{a.out}/{name}/run.json"))
+        lang = ARMS[r["arm"]]["lang"]
+        program = load(f"{a.out}/{name}/program")
+        res = g.grade(r["task"], lang, program)
+        label = {c.name: c.label for c in g.cases(r["task"])}
+        r["failed"] = {k: v for k, v in res.items() if v}
+        r["tests"] = len(res)
+        r["failed by label"] = dict(collections.Counter(label[k] for k in r["failed"]))
+        r["visible tests fail"] = [k for k, v in g.grade(r["task"], lang, program, g.visible(r["task"])).items() if v]
+        kinds = {v.split(":")[0] for v in r["failed"].values()}
+        r["worst"] = next((k for k in ("wrong", "not run", "crash", "slow") if k in kinds), "").replace("not run", "crash")
+        r["outcome"] = outcome(r)
+        cmds = lines(f"{a.out}/{name}/commands.jsonl")
+        r["took 60 s or more"] = [{"cmd": c["cmd"][:300], "s": c["ms"] // 1000, "exit": c["exit"]} for c in cmds if c["ms"] >= 60000]
+        text = "\n".join(c["cmd"] for c in cmds)
+        if lang == "python":
+            r["compared old and new"] = bool(re.search(r"hypothesis|import random|random\.", text)) and bool(re.search(r"\bold\b|_old|orig|before|git ", text))
+        else:
+            r["edited past the gate"] = by_hand(lines(f"{a.out}/{name}/tools.jsonl"))
+        return r
+    with cf.ThreadPoolExecutor(3) as ex:
+        rows = list(ex.map(one, names))
+    json.dump(rows, open(f"{a.out}/graded.json", "w"), indent=1, ensure_ascii=False)
+    patches = gate(a, [r for r in rows if r["arm"] == "R"])
+    json.dump(patches, open(f"{a.out}/gate.json", "w"), indent=1, ensure_ascii=False)
+    text = tables(a, rows, patches)
+    open(f"{a.out}/table.md", "w").write(text)
+    print(text)
+
+
+def tables(a, rows, patches):
+    num = lambda x, s="{:,}": "**missing**" if x is None else s.format(x)
+    out = ["# All runs\n", "| Run | Outcome | Hidden tests failed | Worst | Turns | Tokens | Seconds | Cost | Patches: refused / all | Never ended |", "|---" * 10 + "|"]
+    for r in sorted(rows, key=lambda r: (list(g.hidden.TASKS).index(r["task"]), list(ARMS).index(r["arm"]), r["rep"])):
+        mine = [p for p in patches if p["run"] == f"{r['task']}-{r['arm']}-{r['rep']}"]
+        f = f"{len(r['failed'])} of {r['tests']}" + (f" ({', '.join(f'{n} {k}' for k, n in r['failed by label'].items())})" if r["failed"] else "")
+        out.append(f"| {r['task']} {r['arm']} {r['rep']} | {r['outcome']} | {f} | {r['worst'] or '-'} | {num(r['turns'])} | {num(r['tokens'] and r['tokens']['in'] + r['tokens']['out'])} | {num(r['seconds'], '{:,.0f}')} | {num(r['dollars'], '${:.4f}')} | " + (f"{sum(not p['accepted'] for p in mine)} / {len(mine)}" if r["arm"] == "R" else "-") + f" | {len(r['never ended'])} |")
+    by = {arm: [r for r in rows if r["arm"] == arm] for arm in ARMS}
+    n = lambda rs, f: f"{sum(bool(f(r)) for r in rs)} of {len(rs)}"
+    mid = lambda rs, f, s: (lambda v: s.format(statistics.median(v)) + (f"; {len(rs) - len(v)} missing" if len(v) < len(rs) else ""))([f(r) for r in rs if f(r) is not None]) if rs else "-"
+    out += ["\n# By arm\n", "| | " + " | ".join(TITLES[x] for x in by) + " |", "|---" * (len(by) + 1) + "|"]
+    for what, f in [(k.capitalize(), lambda rs, k=k: n(rs, lambda r: r["outcome"] == k)) for k in ("right", "silent bug", "known failure", "out of budget")] + [
+            ("Silent bug, neutral tests alone", lambda rs: n(rs, lambda r: r["outcome"] == "silent bug" and r["failed by label"].get("neutral"))),
+            ("Silent bug, without `intake`", lambda rs: n([r for r in rs if r["task"] != "intake"], lambda r: r["outcome"] == "silent bug")),
+            ("Turns, median", lambda rs: mid(rs, lambda r: r["turns"], "{:,.0f}")), ("Tokens, median", lambda rs: mid(rs, lambda r: r["tokens"] and r["tokens"]["in"] + r["tokens"]["out"], "{:,.0f}")),
+            ("Seconds, median", lambda rs: mid(rs, lambda r: r["seconds"], "{:,.0f}")), ("Cost of all runs", lambda rs: f"${sum(r['dollars'] or 0 for r in rs):.2f}" + (f"; {sum(r['dollars'] is None for r in rs)} missing" if any(r["dollars"] is None for r in rs) else "")),
+            ("Commands that never ended", lambda rs: str(sum(len(r["never ended"]) for r in rs))), ("Commands of 60 s or more", lambda rs: str(sum(len(r["took 60 s or more"]) for r in rs))), ("Runs without a token count", lambda rs: str(sum(r["tokens"] is None for r in rs)))]:
+        out.append(f"| {what} | " + " | ".join(f(rs) for rs in by.values()) + " |")
+    out += ["\n# By task\n", "| | " + " | ".join(TITLES[x] for x in by) + " |", "|---" * (len(by) + 1) + "|"]
+    for t in g.hidden.TASKS:
+        out.append(f"| {t}: right | " + " | ".join(n([r for r in rs if r["task"] == t], lambda r: r["outcome"] == "right") for rs in by.values()) + " |")
+    return "\n".join(out) + "\n"
+
+
+def show(a):
+    for x in plan(a):
+        print("{}-{}-{}".format(*x))
+    for arm in ARMS:
+        print(f"\n===== {arm}\n" + prompt("units", arm))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("do", choices=["plan", "run", "report"])
+    p.add_argument("--reps", type=int, default=2)
+    p.add_argument("--jobs", type=int, default=3)
+    p.add_argument("--first", type=int, default=36, help="start at most the first N of the plan")
+    p.add_argument("--total", type=float, default=4.0)
+    p.add_argument("--model", default="claude-haiku-5-5")
+    p.add_argument("--claude", default="claude", help="another command in its place, to test this script")
+    p.add_argument("--out", default=f"{HERE}/pilot")
+    a = p.parse_args()
+    {"plan": show, "run": run, "report": report}[a.do](a)

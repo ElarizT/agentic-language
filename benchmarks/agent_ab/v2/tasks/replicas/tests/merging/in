@@ -1,0 +1,21 @@
+5 phone set title Holiday
+7 laptop set title Our holiday
+6 phone set place Rome
+9 tablet del place
+9 phone set place Paris
+5 phone set title Holiday
+8 laptop set food pizza and pasta
+8 tablet set drink tea
+---
+get title
+get place
+get food
+get nothing
+at title 6
+at title 7
+at title 4
+at place 8
+at place 9
+recent 5
+recent 1
+recent 0

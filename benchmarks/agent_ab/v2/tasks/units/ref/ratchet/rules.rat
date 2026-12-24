@@ -1,0 +1,42 @@
+// The rules for interest, charges and shares.
+
+// No balance may be further from zero.
+const LIMIT: int = 1000000000
+
+fn checked(balance: int) -> int fails
+  pre balance > -10000000000000 && balance < 10000000000000
+{
+  if abs(balance) > LIMIT { fail "limit" }
+  return balance
+}
+
+// Rounded to the nearest tenth of a cent, and half of one away from zero. A debt grows, too.
+fn interest(balance: int, percent: int) -> int
+  pre abs(balance) <= LIMIT && percent >= 0 && percent <= 100
+  ex interest(1000, 3) == 30
+  ex interest(-1050, 3) == -32
+{
+  let size = (abs(balance) * percent + 50) / 100
+  return if balance < 0 { -size } else { size }
+}
+
+// What an account costs: 0.25, and 1.00 from a balance of 500.00 on. Never more than there is.
+fn charge(balance: int) -> int {
+  let price = if balance >= 500000 { 1000 } else { 250 }
+  return min(price, max(balance, 0))
+}
+
+// Split a balance into n parts that differ by a tenth of a cent at most; the larger ones come first.
+fn shares(balance: int, n: int) -> [int]
+  pre abs(balance) <= LIMIT && n >= 1 && n <= 100
+  ex shares(100, 3) == [34, 33, 33]
+{
+  let size = abs(balance) / n
+  let more = abs(balance) % n
+  var parts: [int] = []
+  for i in 0..n {
+    let p = if i < more { size + 1 } else { size }
+    push(mut parts, if balance < 0 { -p } else { p })
+  }
+  return parts
+}

@@ -1,0 +1,69 @@
+// The accounts, and what the commands do to them.
+use "command.rat"
+
+// Both in the order in which the accounts were opened. No limit: not in `limits`.
+struct Ledger { balances: {str: int}, limits: {str: int} }
+
+fn balance(l: Ledger, name: str) -> int fails {
+  match get(l.balances, name) {
+    none => { fail "account" }
+    some(n) => return n
+  }
+}
+
+// Add to an account, up to its limit.
+fn put(mut l: Ledger, name: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let sum = checked_add(balance(l, name)?, n)
+  match sum {
+    none => { fail "limit" }
+    some(s) => {
+      if s > (get(l.limits, name) ?? s) { fail "limit" }
+      l.balances[name] = s
+    }
+  }
+}
+
+fn take(mut l: Ledger, name: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let has = balance(l, name)?
+  if has < n { fail "funds" }
+  l.balances[name] = has - n
+}
+
+fn transfer(mut l: Ledger, source: str, target: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let _ = balance(l, target)?
+  take(mut l, source, n)?
+  put(mut l, target, n)?
+}
+
+// Carry out a command and return the answer. The caller undoes what a refused command has changed.
+fn apply(mut l: Ledger, c: Command) -> str fails
+  pre len(c.args) == (words(c.verb) ?? -1)
+{
+  let name = c.args[0]
+  match c.verb {
+    "open" => {
+      if contains(l.balances, name) { fail "exists" }
+      l.balances[name] = 0
+    }
+    "close" => {
+      if balance(l, name)? != 0 { fail "funds" }
+      remove(mut l.balances, name)
+      remove(mut l.limits, name)
+    }
+    "deposit" => { put(mut l, name, amount(c.args[1])?)? }
+    "limit" => {
+      let n = amount(c.args[1])?
+      if balance(l, name)? > n { fail "limit" }
+      l.limits[name] = n
+    }
+    "transfer" => { transfer(mut l, name, c.args[1], amount(c.args[2])?)? }
+    _ => { fail "unknown" }
+  }
+  return "ok"
+}

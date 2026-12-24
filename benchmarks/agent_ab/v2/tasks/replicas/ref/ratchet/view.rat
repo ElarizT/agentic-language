@@ -1,0 +1,73 @@
+// Answers questions about the merged document.
+use "edit.rat"
+use "merge.rat"
+
+fn show(e: Edit) -> str {
+  return if e.gone { "deleted" } else { f"= {e.value}" }
+}
+
+// The merged document, made ready for questions. `order`: the answer to `recent` for all keys.
+struct Doc { histories: [History], places: {str: int}, order: [str] }
+
+fn last_time(h: History) -> int
+  pre len(h.versions) > 0
+{
+  return h.versions[0].time
+}
+
+fn key_of(h: History) -> str { return h.key }
+
+fn ready(histories: [History]) -> Doc {
+  var places: {str: int} = {}
+  var alive: [History] = []
+  for i in 0..len(histories) {
+    let h = histories[i]
+    if !contains(places, h.key) { places[h.key] = i }
+    if len(h.versions) > 0 && !h.versions[0].gone { push(mut alive, h) }
+  }
+  // The keys that changed last first, and at the same time in the order of the keys.
+  sort_by(mut alive, key_of)
+  reverse(mut alive)
+  sort_by(mut alive, last_time)
+  reverse(mut alive)
+  var order: [str] = []
+  for h in alive { push(mut order, f"{last_time(h)} {h.key}") }
+  return Doc { histories: histories, places: places, order: order }
+}
+
+fn versions(doc: Doc, key: str) -> [Edit] {
+  let i = get(doc.places, key) ?? -1
+  if i < 0 || i >= len(doc.histories) { return [] }
+  return doc.histories[i].versions
+}
+
+// The newest value of a key.
+fn newest(doc: Doc, key: str) -> str {
+  let found = versions(doc, key)
+  return if len(found) > 0 { show(found[0]) } else { "none" }
+}
+
+// The value that a key had at a time.
+fn value_at(doc: Doc, key: str, time: int) -> str {
+  let found = versions(doc, key)
+  for e in found { if e.time <= time { return show(e) } }
+  // There may have been older versions than those that are kept.
+  return if len(found) == KEEP { "forgotten" } else { "none" }
+}
+
+// `get KEY`, `at KEY TIME` or `recent N`.
+fn ask(doc: Doc, line: str) -> [str] fails
+  ex ask(ready([]), "get k") == ["none"]
+  ex ask(ready([]), "at k 5") == ["none"]
+  ex ask(ready([]), "recent 5") == ["."]
+  ex ask(ready([]), "get") fails
+{
+  let w = split(line, " ")
+  if w[0] == "get" && len(w) == 2 { return [newest(doc, w[1])] }
+  if w[0] == "at" && len(w) == 3 { return [value_at(doc, w[1], number(w[2])?)] }
+  if w[0] == "recent" && len(w) == 2 { 
+    let n = number(w[1])?
+    return slice(doc.order, 0, max(0, min(n, len(doc.order)))) + ["."]
+  }
+  fail "question"
+}

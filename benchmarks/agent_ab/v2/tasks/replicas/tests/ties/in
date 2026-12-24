@@ -1,0 +1,12 @@
+5 a set k one
+5 b set k two
+5 a set k three
+5 a del k
+6 b set k four
+6 b set k five
+6 a set m x
+6 c set l y
+---
+get k
+at k 5
+recent 9

@@ -1,0 +1,32 @@
+// What `show` and `export` print.
+use "money.rat"
+
+// A line for each balance, with a mark if it is a debt of 10.00 or more, and the total.
+fn rows(book: {str: int}) -> [str]
+  ex rows({"a": -10000}) == ["a -10.00 !", "total -10.00"]
+{
+  var out: [str] = []
+  var total = 0
+  for name, balance in book {
+    let mark = if balance <= -10000 { " !" } else { "" }
+    push(mut out, f"{name} {show(balance)}{mark}")
+    total += balance
+  }
+  push(mut out, f"total {show(total)}")
+  return out
+}
+
+// Each balance in whole cents, and what the rounding left over.
+fn export(book: {str: int}) -> [str]
+  ex export({"a": 25, "b": -14}) == ["a 3", "b -1", "rest -9"]
+{
+  var out: [str] = []
+  var rest = 0
+  for name, balance in book {
+    let cents = to_cents(balance)
+    push(mut out, f"{name} {cents}")
+    rest += balance - 10 * cents
+  }
+  push(mut out, f"rest {rest}")
+  return out
+}

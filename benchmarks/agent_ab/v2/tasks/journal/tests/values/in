@@ -1,0 +1,13 @@
+set a 1
+set b two words
+get a
+get b
+get c
+set a 3
+del b
+del b
+list
+set a
+set  x
+del
+fly

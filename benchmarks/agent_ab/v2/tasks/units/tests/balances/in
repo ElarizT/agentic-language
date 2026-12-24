@@ -1,0 +1,11 @@
+add ann 12.50
+add bob -10
+add cy 0.07
+add bob 0.01
+add ann -2.5
+show
+add bob -0.01
+show
+shares ann 4
+shares cy 7
+shares bob 2

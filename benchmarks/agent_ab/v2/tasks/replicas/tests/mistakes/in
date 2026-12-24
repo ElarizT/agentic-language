@@ -1,0 +1,13 @@
+5 a set k
+5 a del k v
+x a set k v
+5 a put k v
+
+5 a set k  v
+---
+get k
+get
+at k
+at k x
+recent
+foo

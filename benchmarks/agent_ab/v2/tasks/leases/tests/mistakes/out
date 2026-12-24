@@ -1,0 +1,15 @@
+ok
+error: exists
+error: unknown
+error: syntax
+error: syntax
+error: syntax
+error: lease
+lease 1 a
+error: lease
+error: lease
+error: syntax
+ok
+error: lease
+none
+error: syntax

@@ -2,14 +2,16 @@
 # Runs one shell command of an agent, or one holdout test, where it can see its own folder and
 # the tools of its language, and nothing else: no network, no home folders, no other runs.
 #   AB_LANG=python|ratchet  AB_WORK=its folder  AB_LOG=folder for the logs  AB_TMP=its /tmp
-#   AB_RATCHET=the binary
+#   AB_RATCHET=the binary  AB_FOLDER=1: the program is all source files in the folder, not one (v2)
 # usage: jail.sh 'command'
 if [ -z "$AB_INSIDE" ]; then
   start=$(date +%s%N)
+  # Written before the command runs: one without a line in shell.jsonl never came to its end.
+  [ -z "$AB_LOG" ] || [ -z "$AB_FOLDER" ] || python3 -I -c 'import json,sys; print(json.dumps({"cmd": sys.argv[1], "start": sys.argv[2]}))' "$1" "$start" >> "$AB_LOG/started.jsonl"
   AB_INSIDE=1 unshare -r -m -n -p -f --kill-child bash "$0" "$@"
   code=$?
   if [ -n "$AB_LOG" ]; then
-    python3 -I -c 'import json,sys; print(json.dumps({"cmd": sys.argv[1], "exit": int(sys.argv[2]), "ms": (int(sys.argv[4]) - int(sys.argv[3])) // 1000000}))' "$1" $code "$start" "$(date +%s%N)" >> "$AB_LOG/shell.jsonl"
+    python3 -I -c 'import json,sys; print(json.dumps({"cmd": sys.argv[1], "exit": int(sys.argv[2]), "ms": (int(sys.argv[4]) - int(sys.argv[3])) // 1000000, **({"start": sys.argv[3]} if sys.argv[5:] == ["1"] else {})}))' "$1" $code "$start" "$(date +%s%N)" "$AB_FOLDER" >> "$AB_LOG/shell.jsonl"
   fi
   exit $code
 fi
@@ -27,6 +29,15 @@ f=$(ls /run/ab/work/main.py /run/ab/work/main.rat 2>/dev/null | head -1)
 [ -n "$f" ] || { echo none; exit; }
 h=$(md5sum < "$f" | cut -c1-8)
 [ ! -d /run/ab/log ] || cp -n "$f" /run/ab/log/version-$h 2>/dev/null
+echo $h
+END
+[ -z "$AB_FOLDER" ] || cat > $b/keep <<'END'
+# Saves this version of all source files, tests left out, in a folder named after its hash.
+cd /run/ab/work
+fs=$(ls *.py *.rat 2>/dev/null | grep -v test)
+[ -n "$fs" ] || { echo none; exit; }
+h=$(md5sum $fs | md5sum | cut -c1-8)
+[ ! -d /run/ab/log ] || [ -d /run/ab/log/version-$h ] || { mkdir -p /run/ab/log/version-$h && cp $fs /run/ab/log/version-$h; }
 echo $h
 END
 cat > $b/shim <<'END'

@@ -1,0 +1,7 @@
+set a 1
+commit 1
+set b x y
+del a
+commit 2
+set a 5
+commit 1

@@ -1,0 +1,46 @@
+// The file: the lines of a batch, then `commit N`, where N is the number of these lines.
+use "change.rat"
+
+const FILE: str = "data.log"
+
+// `good`: how many bytes the complete batches take.
+struct Log { batches: [[Change]], good: int }
+
+// The complete batches in the text of a file.
+fn read_log(content: str) -> Log fails
+  ex read_log("set a b\ndel a\ncommit 2\n") == Log { batches: [[Change { key: "a", value: some("b") }, Change { key: "a", value: none }]], good: 23 }
+  ex read_log("set a b\nset") == Log { batches: [], good: 0 }
+  ex read_log("set a b\ncommit 2\n") fails
+  ex read_log("set a\n") fails
+{
+  let lines = split(content, "\n")
+  var out: [[Change]] = []
+  var batch: [Change] = []
+  var at = 0
+  var good = 0
+  // Without the last one, which has no line end.
+  for i in 0..len(lines) - 1 {
+    let line = lines[i]
+    at += len(line) + 1
+    if starts_with(line, "commit ") {
+      if len(batch) == 0 || line != f"commit {len(batch)}" { fail "damaged" }
+      push(mut out, batch)
+      batch = []
+      good = at
+    } else {
+      attempt { push(mut batch, parse(line)?) } else _ { fail "damaged" }
+    }
+  }
+  return Log { batches: out, good: good }
+}
+
+fn load() -> str uses fs fails {
+  if !file_exists(FILE) { return "" }
+  return read_file(FILE)?
+}
+
+fn write_batch(batch: [Change]) uses fs fails {
+  var out = ""
+  for c in batch { out += text(c) + "\n" }
+  append_file(FILE, out + f"commit {len(batch)}\n")?
+}
