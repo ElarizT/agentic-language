@@ -112,14 +112,16 @@ Read these with care:
 
 ## How far can a claim be trusted?
 
-Claims are tested, not proved, so I measured how often a false one gets through. `tests/mutants.py` plants one small bug at a time (`<` for `<=`, `+` for `-`, and so on) in the examples and the JSON library, and claims `@same`:
+Claims are tested, not proved, so I measured how often a false one gets through. The script below plants one small bug at a time (`<` for `<=`, `+` for `-`, and so on) in the three examples and the JSON library, and claims `@same`. It prints the same numbers on every run.
 
-| 240 planted bugs | |
-|---|---|
-| Refused | **230** |
-| Accepted | **10**: five need JSON nested past the depth limit, four sit on the edges of the surrogate-pair code, one skips a byte after an object's colon, which only shows when no space follows it |
+| What | Command | Result |
+|---|---|---|
+| Planted bugs that are refused | `python3 tests/mutants.py` | **307 of 319** |
+| Harmless rewrites that are accepted | `python3 tests/mutants.py --honest` | **90 of 90** |
 
-Of 81 edits that cannot change behaviour (`tests/mutants.py --honest`), all 81 were accepted. Expect worse results on functions that need long structured text and have no `ex` to start from; before the JSON library had an example for surrogate pairs, those edits were refused as untested.
+Of the 12 that got through, 11 are real misses and one changes nothing. All are in the JSON library: four need JSON nested about 500 deep, five sit on the exact edge of the surrogate range and two on the edge of a UTF-8 range. `--show` lists them, and ten times the `--effort` catches two more. The other files have no misses, but they are short. Three of the 307 were refused because no input reached the edited line, not because a counterexample was found.
+
+These are one-character bugs in small programs. The rate for the mistakes an agent really makes may differ. Expect worse on functions that need long structured text and have no `ex` to start from. [benchmarks/AUDIT.md](benchmarks/AUDIT.md) explains why earlier versions of this page gave other numbers, and lists what an adversarial audit of the checks found.
 
 ## Is it easier for agents?
 
@@ -133,7 +135,8 @@ There was no control group in another language, so this shows that the language 
 
 ## Limits
 
-- Claims are **tested, not proved**. A difference that needs a rare input can get through, as the table above shows. Ten times the `--effort` caught only one more of those ten.
+- Claims are **tested, not proved**. A difference that needs a rare input can get through, as the table above shows.
+- The check on outside text knows a fixed list of programs that run their arguments as code (54 names: shells, `python3`, `env`, `sed` and so on). It can't know what every program does with an argument. A fixed start is taken as your decision, so `"--to-command=" + x` for `tar` is allowed.
 - The check on outside text follows data, not decisions: `if line == "x" { cmd = "rm" }` is allowed, because your program wrote `rm`. It doesn't watch which files are *read*, what is printed, or what a command does with its standard input unless that command is an interpreter. `args()` is trusted.
 - `@same` can't judge real effects. Files, commands, time and randomness are simulated during checks.
 - Loops are split only when they are simple enough: no effects, no `return`, and only totals or `xs[i]` changed. Maps filled in a loop, float sums and `while` loops run on one core. A split loop needs more memory. Recursion that uses over 256 MB of stack inside a loop that updates `xs[i]` in place can stop with a `depth` trap that one core would have avoided.

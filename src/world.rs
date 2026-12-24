@@ -117,7 +117,8 @@ fn path(p: &[u8]) -> std::path::PathBuf {
 }
 
 fn why(op: &str, p: &[u8], e: std::io::Error) -> Res {
-    let m = e.to_string();
+    // Rust refuses names with a null byte before the system sees them.
+    let m = if e.kind() == std::io::ErrorKind::InvalidInput && e.raw_os_error().is_none() { "a null byte is not allowed here".into() } else { e.to_string() };
     let m = m.split(" (os error").next().unwrap();
     Res::Fail(format!("{} {}: {}", op, String::from_utf8_lossy(p), m))
 }

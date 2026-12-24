@@ -27,3 +27,13 @@ var j = Job { name: line, argv: ["ls"] }; run_cmd(j.argv, j.name)?
 var x = "ls"; attempt { x = line; fail "no" } else err { run_cmd([x], "")? }
 let kind = if starts_with(line, "x") { "ls" } else { "wc" }; run_cmd([kind], "")?
 assert !contains(line, "/"); write_file(line, "")?
+if contains(line, "/") { fail "no" }; write_file("out/" + line + ".txt", "")?
+if contains(line, "/") { fail "no" }; write_file(f"out/user-{line}/x", "")?
+if contains(line, "/") || line == ".." { fail "no" }; write_file("out/" + line + "/x", "")?
+if contains(line, "/") || starts_with(line, ".") { fail "no" }; write_file("out/." + line + "/x", "")?
+if contains(line, "/") || contains(line, "..") || line == "" { fail "no" }; write_file(line + "/x", "")?
+if contains(ALLOWED, line) { write_file(line + "/x", "")? }
+if contains(line, "/") { fail "no" }; var s = ""; for i in 0..len(line) { s += chr(byte(line, i)) }; write_file("out/" + s, "")?
+for f in list_dir("d")? { remove_file("d/" + f + "/x")? }
+run_cmd(["rm", "-rf", "--", line], "")?
+run_cmd(["ls", " " + line], "")?

@@ -37,3 +37,24 @@ var x = line; if x == "ls" { x = line; run_cmd([x], "")? }
 if safe(line) { let x = line + read_file("a")?; write_file(x, "")? }
 run_cmd(["ls", pick([Job { name: line, argv: ["a"] }])], "")?
 if parse_int(line) == none { run_cmd(["ls", line], "")? }
+if contains(line, "/") { fail "no" }; write_file("out/" + line + "/x", "")?
+if contains(line, "/") { fail "no" }; write_file(f"out/{line}/x", "")?
+if safe(line) { write_file(line + "/" + line + "/etc", "")? }
+if contains(line, "/") { fail "no" }; write_file(join(["out", line, "x"], "/"), "")?
+if contains(line, "/") { fail "no" }; write_file("out/" + replace(line, ":", "/"), "")?
+if contains(line, "/") { fail "no" }; var s = ""; for i in 0..len(line) { s += chr(byte(line, i) - 1) }; write_file("out/" + s, "")?
+if contains(line, "/") { fail "no" }; var s = "out/"; s += line; s += "/x"; write_file(s, "")?
+if contains(line, "/") || line == ".." { fail "no" }; write_file("out/." + line + "/x", "")?
+if contains(line, "/") || line == ".." { fail "no" }; write_file("out/" + line + line + "/x", "")?
+if contains(line, "/") || line == ".." { fail "no" }; write_file("out/" + slice(line, 1, 3) + "/x", "")?
+if contains(line, "/") { fail "no" }; let q = "a/" + line; if starts_with(q, ".") { fail "no" }; write_file(q + "/x", "")?
+if contains(line, "/") || contains(line, "..") { fail "no" }; write_file(line + "/x", "")?
+if starts_with(line, "../") { fail "no" }; write_file(line, "")?
+run_cmd(["rm", "-rf", line], "")?
+run_cmd(["rm", line, "--"], "")?
+run_cmd(["ls", " " + line, line], "")?
+if starts_with(line, "-") { fail "no" }; run_cmd(["ls", trim(line)], "")?
+if starts_with(line, "--") { fail "no" }; run_cmd(["ls", line], "")?
+if starts_with(line, "-") { fail "no" }; for w in split(line, " ") { run_cmd(["ls", w], "")? }
+run_cmd(["sed", "--", line, "f"], "")?
+run_cmd(["/usr/bin/python3.13", "--", line], "")?

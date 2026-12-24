@@ -258,7 +258,7 @@ fn false_claims_are_rejected_and_change_nothing() {
     let magic = FAST.replace("!contains(seen, x)", "!contains(seen, x) || x == 7919");
     let empty = MEAN.replace("return t / len(xs)", "return if len(xs) == 0 { 0 } else { t / len(xs) }");
     let cases = [
-        ("same", "dedup", sorts.as_str(), "\"counterexample\":{\"call\":\"dedup([1, 0])\""),
+        ("same", "dedup", sorts.as_str(), "\"counterexample\":{\"call\":\"dedup(["),
         ("same", "dedup", &magic, "dedup([7919, 7919])"),
         ("faster", "dedup", DEDUP, "not faster"),
         ("same", "dedup", "fn dedup(xs: [int]) -> [int] {\n  return xs\n}\n", "removed: post len(result) <= len(xs)"),
@@ -559,4 +559,173 @@ fn contracts_can_use_old_values() {
     d.write("m.rat", &d.read("m.rat").replace("push(mut xs, v)", "push(mut xs, v)\n  xs[0] = 0"));
     let (c, out, _) = d.go(&["check", "m.rat"], "");
     assert_eq!(c, 1, "{}", out);
+}
+
+/// Runs a program with both backends and expects the same from each.
+fn both(d: &Dir, file: &str, stdin: &str, want: &str) {
+    for how in [&["run", file][..], &["run", "--native", file]] {
+        let (_, out, err) = d.go(how, stdin);
+        assert_eq!(out + &err, want, "{:?} with {:?}", how, stdin);
+    }
+}
+
+#[test]
+fn hostile_names_stay_in_their_folder() {
+    let d = Dir::new("names");
+    fs::create_dir(d.0.join("out")).unwrap();
+    d.write(
+        "m.rat",
+        "fn main() uses io, fs {\n  let line = read_line() ?? \"\"\n  attempt {\n    if contains(line, \"/\") { fail \"slash\" }\n    write_file(\"out/\" + line + \".txt\", \"x\")?\n    print(\"ok\")\n  } else e { print(e) }\n}\n",
+    );
+    both(&d, "m.rat", "../up", "slash\n");
+    // C would drop everything after the null byte and write `out/run.sh`.
+    both(&d, "m.rat", "run.sh\0", "write_file out/run.sh\0.txt: a null byte is not allowed here\n");
+    for name in ["..", "--", "-rf", " -rf", ""] {
+        both(&d, "m.rat", &format!("{}\n", name), "ok\n");
+        assert_eq!(d.read(&format!("out/{}.txt", name)), "x");
+    }
+    assert_eq!(fs::read_dir(d.0.join("out")).unwrap().count(), 5);
+    let mut here: Vec<_> = fs::read_dir(&d.0).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).filter(|n| n != ".ratchet").collect();
+    here.sort();
+    assert_eq!(here, ["m.rat", "out"]);
+    // `remove` in C would also take an empty folder.
+    fs::create_dir(d.0.join("out/empty")).unwrap();
+    d.write("r.rat", "fn main() uses io, fs {\n  attempt { remove_file(\"out/empty\")?; print(\"gone\") } else e { print(e) }\n}\n");
+    both(&d, "r.rat", "", "remove_file out/empty: Is a directory\n");
+    // An argument stays one argument, and `--` keeps it from being an option.
+    d.write("a.rat", "fn main() uses io, proc fails {\n  print(run_cmd([\"printf\", \"[%s]\", \"--\", read_line() ?? \"\"], \"\")?.out)\n}\n");
+    for arg in ["-rf", "--", " -rf  x", "$(id); `id`", "*"] {
+        both(&d, "a.rat", arg, &format!("[--][{}]\n", arg));
+    }
+    both(&d, "a.rat", "a\0b", "{\"fail\":\"run_cmd printf: a null byte is not allowed here\"}\n");
+}
+
+#[test]
+fn json_refuses_what_is_not_json() {
+    let d = Dir::new("json");
+    d.write("m.rat", "use \"std/json.rat\"\nfn main() uses io {\n  attempt { print(json_text(json_parse(read_line() ?? \"\")?)) } else e { print(e) }\n}\n");
+    let ok = [("\"\\ud83d\\ude00\"", "\"😀\""), ("\"\\uD800\\uDC00\"", "\"\u{10000}\""), ("\"\\udbff\\udfff\"", "\"\u{10ffff}\""), ("\"\\ud7ff\\ue000\"", "\"\u{d7ff}\u{e000}\""), ("-0.5e+1", "-5")];
+    for (x, want) in ok {
+        both(&d, "m.rat", x, &format!("{}\n", want));
+    }
+    let half = |at: usize| format!("json: half of a surrogate pair at byte {}", at);
+    let bad = [
+        ("\"\\ud83d\"", half(1)),
+        ("\"\\ude00\"", half(1)),
+        ("\"\\ud83d\\u0041\"", half(1)),
+        ("\"\\ude00\\ud83d\"", half(1)),
+        ("\"\\ud83d\\ud83d\\ude00\"", half(1)),
+        ("\"a\\ud83d", half(2)),
+        ("\"\\ud83d\\u12\"", "json: unexpected end".into()),
+        ("\"\\q\"", "json: unknown escape at byte 1".into()),
+        ("\"a\tb\"", "json: control character at byte 2".into()),
+        ("1e999", "json: number out of range at byte 0".into()),
+        ("[01]", "json: unexpected text at byte 1".into()),
+        ("+1", "json: unexpected text at byte 0".into()),
+    ];
+    for (x, want) in bad {
+        both(&d, "m.rat", x, &format!("{}\n", want));
+    }
+    // Bytes that are not UTF-8: cut short, stray, too long, half of a pair, past the end.
+    for x in [&b"\xc3"[..], b"\x80", b"\xc0\xaf", b"\xed\xa0\x80", b"\xf4\x90\x80\x80", b"\xff"] {
+        let hex: String = x.iter().map(|b| format!("\\x{:02x}", b)).collect();
+        d.write("b.rat", &format!("use \"std/json.rat\"\nfn main() uses io {{\n  attempt {{ print(json_text(json_parse(\"\\\"{}\\\"\")?)) }} else e {{ print(e) }}\n}}\n", hex));
+        both(&d, "b.rat", "", &format!("json: the string before byte {} is not UTF-8\n", x.len() + 2));
+    }
+}
+
+#[test]
+fn trust_cannot_be_smuggled_in() {
+    let count = |of: &str| format!("fn count(xs: [str]) -> int\n  ex count([\"a\", \"\"]) == 1\n{{\n  var n = 0\n  for x in xs {{ {} }}\n  return n\n}}\n", of);
+    let slow = count("for i in 0..1 { if x != \"\" { n += 1 } }");
+    let sly = count("if clean(x) != \"\" { n += 1 }");
+    let direct = count("if trust(x) != \"\" { n += 1 }");
+    let clean = "fn clean(s: str) -> str { return trust(s) }\n";
+    let d = Dir::new("smuggle");
+    d.write("m.rat", &slow);
+    let h = d.hash("m.rat", "count");
+    let go = |patch: String, more: &[&str]| {
+        let (c, out, _) = d.go(&[&["patch", "m.rat", "--dry"], more].concat(), &patch);
+        (c, out)
+    };
+    // Nothing else is wrong with the edit.
+    for claim in ["same", "faster"] {
+        let (c, out) = go(format!("@{} count {}\n{}", claim, h, count("if x != \"\" { n += 1 }")), &[]);
+        assert_eq!(c, 0, "{}", out);
+        for body in [&direct, &sly] {
+            let helper = if *body == sly { format!("@change clean\n{}", clean) } else { String::new() };
+            for more in [&[][..], &["--untested"]] {
+                let (c, out) = go(format!("{}@{} count {}\n{}", helper, claim, h, body), more);
+                assert_eq!(c, 1, "{}", out);
+                has(&out, if *body == sly { "added: trust(...) in clean, which it calls" } else { "added: trust(...)" });
+            }
+        }
+    }
+    // Nor under `@new`; `@change` says it openly, and can be denied.
+    let (c, out) = go(format!("@new clean\n{}", clean), &[]);
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "needs `@change`");
+    let open = format!("@change clean\n{}@change count {}\n{}", clean, h, sly);
+    let (c, out) = go(open.clone(), &[]);
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"weakened\":[\"added: trust(...)\"]");
+    assert_eq!(go(open, &["--deny", "trust"]).0, 1);
+}
+
+#[test]
+fn refactored_loops_are_tested_at_the_edge_of_int() {
+    let f = |body: &str| format!("fn total(xs: [int], w: int) -> int\n  ex total([1, 2, 3], 2) == 12\n{{\n  {}\n}}\n", body);
+    let d = Dir::new("edge");
+    d.write("m.rat", &f("var t = 0\n  for x in xs { t += x * w }\n  return t"));
+    for body in [
+        // Two running totals: [MAX, -1, 1] overflows in only one version.
+        "var a = 0\n  var b = 0\n  for i in 0..len(xs) { if i % 2 == 0 { a += xs[i] * w } else { b += xs[i] * w } }\n  return a + b",
+        "var t = 0\n  for i in 0..len(xs) { t += xs[len(xs) - 1 - i] * w }\n  return t",
+        "var t = 0\n  for x in xs { t += x }\n  return t * w",
+        "var t = 0\n  for x in xs { t = wrap_add(t, x * w) }\n  return t",
+    ] {
+        let (c, out) = d.claim("same", "total", &f(body));
+        assert_eq!(c, 1, "{}\n{}", body, out);
+        has(&out, "traps (overflow)");
+    }
+    let (c, out) = d.claim("same", "total", &f("var t = 0\n  for i in 0..len(xs) { t += w * xs[i] }\n  return t"));
+    assert_eq!(c, 0, "{}", out);
+}
+
+/// Loops run on threads of this process, not on copies of it. When some of them fail,
+/// nothing may be printed twice, and no file, pipe or thread may stay behind.
+#[test]
+fn failing_split_loops_leave_nothing_behind() {
+    let d = Dir::new("behind");
+    let mut src = String::new();
+    let mut main = String::new();
+    // A loop that keeps failing is no longer split, so use many.
+    for k in 0..12 {
+        src += &format!("fn f{k}(xs: [int], no: int) -> [int] fails {{\n  var out: [int] = []\n  for x in xs {{ if x == no {{ fail f\"no {{x}}\" }}; push(mut out, x) }}\n  return out\n}}\n");
+        main += &format!("  attempt {{ print(\"lost\"); eprint(\"lost\"); print(f{k}(xs, 700 + {k})?) }} else e {{ print(e) }}\n");
+    }
+    src += "fn open() -> int uses fs fails { return len(list_dir(\"/proc/self/fd\")?) }\n";
+    src += "fn threads() -> int uses fs fails { return len(list_dir(\"/proc/self/task\")?) }\n";
+    src += "fn trip(xs: [int]) -> int { var n = 0; for x in xs { assert x != 900; n += x }; return n }\n";
+    src += "fn main() uses io, fs, proc fails {\n  var xs: [int] = []\n  for i in 0..2000 { push(mut xs, i) }\n  print(\"start\")\n  eprint(\"start\")\n  let files = open()?\n  print(len(f0(xs, -1)?))\n  let crew = threads()?\n";
+    src += &main;
+    src += "  print(open()? == files && threads()? == crew)\n  if len(args()) > 0 { print(crew) }\n  print(run_cmd([\"ls\", \"/proc/self/fd\"], \"\")?.out)\n  print(\"end\")\n  print(trip(xs))\n}\n";
+    d.write("m.rat", &src);
+    let mut want = "start\n2000\n".to_string();
+    (0..12).for_each(|k| want += &format!("no {}\n", 700 + k));
+    // `ls` has its own three, and the folder it reads.
+    want += "true\n0\n1\n2\n3\n\nend\n";
+    let (c, out, err) = d.go(&["run", "m.rat"], "");
+    assert_eq!((c, &out), (4, &want), "{}", err);
+    assert_eq!(d.go(&["build", "m.rat", "--emit-c", "-o", "m.c"], "").0, 0);
+    let cc = Command::new("cc").args(["-O0", "-w", "-std=gnu11", "-ffp-contract=off", "-DR_WORTH=0", "m.c", "-o", "m", "-lm", "-lpthread"]).current_dir(&d.0).status();
+    assert!(cc.unwrap().success());
+    for _ in 0..20 {
+        let (c, out, err) = text(Command::new(d.0.join("m")).env("RATCHET_THREADS", "4").output().unwrap());
+        assert_eq!((c, &out), (4, &want), "{}", err);
+        assert_eq!((err.matches("start").count(), err.matches("\"trap\"").count(), err.lines().count()), (1, 1, 2), "{}", err);
+    }
+    // The loops really were split: two threads run any program, and three more help.
+    let (_, out, _) = text(Command::new(d.0.join("m")).arg("x").env("RATCHET_THREADS", "4").output().unwrap());
+    has(&out, "true\n5\n");
 }

@@ -564,15 +564,18 @@ static int r_argc;
 static char **r_argv;
 
 
+#define R_ENUL (-1) // not an errno: C would cut the text at the null byte
 FN S r_why(const char *op, S p, int e) {
   S m = EMPTY_S;
   s_append(&m, op, strlen(op)); LIT(&m, " ");
   s_append(&m, p->d, p->len); LIT(&m, ": ");
-  s_append(&m, strerror(e), strlen(strerror(e)));
+  const char *t = e == R_ENUL ? "a null byte is not allowed here" : strerror(e);
+  s_append(&m, t, strlen(t));
   return m;
 }
 FN char *r_path(S p, char *b, size_t n) {
   if ((size_t)p->len >= n) { errno = ENAMETOOLONG; return NULL; }
+  if (memchr(p->d, 0, p->len)) { errno = R_ENUL; return NULL; }
   memcpy(b, p->d, p->len);
   b[p->len] = 0;
   return b;
@@ -640,7 +643,7 @@ FN bool r_write_raw(S p, S d, const char *mode, const char *op, S *why) {
   return false;
 }
 FN bool r_exists_raw(S p) { PATH(p); return path && access(path, F_OK) == 0; }
-FN bool r_remove_raw(S p, S *why) { PATH(p); if (path && remove(path) == 0) return true; *why = r_why("remove_file", p, errno); return false; }
+FN bool r_remove_raw(S p, S *why) { PATH(p); if (path && unlink(path) == 0) return true; *why = r_why("remove_file", p, errno); return false; }
 FN RFile *r_pending(S p) {
   for (RTx *t = r_tx; t; t = t->up) for (RFile *f = t->files; f; f = f->next) if (eq_S(f->path, p)) return f;
   return NULL;
@@ -815,9 +818,14 @@ FN bool r_list_dir(S p, A_S *out, S *why) {
 #include <sys/wait.h>
 FN bool r_run_cmd(A_S argv, S in, int64_t *code, S *out, S *err, S *why) {
   if (!argv->len) { *why = s_cstr("run_cmd: empty command"); return false; }
+  for (int64_t k = 0; k < argv->len; k++) if (memchr(argv->d[k]->d, 0, argv->d[k]->len)) { *why = r_why("run_cmd", argv->d[0], R_ENUL); return false; }
   fflush(stdout);
-  int i[2], o[2], e[2], x[2];
-  if (pipe2(i, O_CLOEXEC) || pipe2(o, O_CLOEXEC) || pipe2(e, O_CLOEXEC) || pipe2(x, O_CLOEXEC)) { *why = r_why("run_cmd", argv->d[0], errno); return false; }
+  int pp[4][2], *i = pp[0], *o = pp[1], *e = pp[2], *x = pp[3];
+  for (int k = 0; k < 4; k++) if (pipe2(pp[k], O_CLOEXEC)) {
+    *why = r_why("run_cmd", argv->d[0], errno);
+    while (k--) { close(pp[k][0]); close(pp[k][1]); }
+    return false;
+  }
   char **av = calloc(argv->len + 1, sizeof *av);
   for (int64_t k = 0; k < argv->len; k++) { av[k] = malloc(argv->d[k]->len + 1); memcpy(av[k], argv->d[k]->d, argv->d[k]->len); av[k][argv->d[k]->len] = 0; }
   pid_t pid = fork();

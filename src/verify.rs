@@ -155,6 +155,15 @@ impl Gen<'_> {
             Ty::Arr(e) => {
                 let n = if depth > 3 { 0 } else { self.r.range(0, if depth == 0 { size } else { size.min(6) }) };
                 let mut a: Vec<Val> = (0..n).map(|_| self.val(e, size, depth + 1)).collect();
+                if **e == Ty::Int && self.r.chance(16) {
+                    // Totals that go to the edge and back: the order of adding decides which overflow.
+                    a.truncate(8);
+                    a.iter_mut().for_each(|x| *x = Val::Int(self.r.range(-1, 1)));
+                    if !a.is_empty() {
+                        let i = self.r.below(a.len());
+                        a[i] = Val::Int([i64::MAX, i64::MIN][self.r.below(2)]);
+                    }
+                }
                 if matches!(**e, Ty::Int | Ty::Float | Ty::Str) && self.r.chance(4) {
                     a.sort_by(order);
                 }

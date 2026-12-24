@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How far can a `@same` claim be trusted? Two measurements.
 
-usage: tests/mutants.py [--bin target/release/ratchet] [--show] [--honest] FILE...
+usage: tests/mutants.py [--bin target/release/ratchet] [--show] [--honest] [FILE...]
 
 Plants one small bug at a time under `@same`:
   refuted   a counterexample was found, or the new version breaks its own checks
@@ -10,7 +10,7 @@ Plants one small bug at a time under `@same`:
 With --honest it makes edits that cannot change behaviour. Then `accepted` is right,
 `untested` is a refusal the author must answer with an example, and `refuted` is a bug here.
 """
-import argparse, concurrent.futures as cf, json, os, re, subprocess, tempfile
+import argparse, concurrent.futures as cf, glob, json, os, re, subprocess, tempfile
 
 SWAPS = [("<=", "<"), (">=", ">"), (" < ", " <= "), (" > ", " >= "), ("==", "!="), ("!=", "=="), (" + ", " - "), (" - ", " + "), ("+= 1", "+= 2"), ("&&", "||"), ("||", "&&"),
          (" * ", " + "), (" / ", " * "), (" % ", " / "), ("0..", "1.."), ("break", "continue"), ("true", "false"), ("false", "true"), (" 1)", " 2)"), (" 0", " 1"), ("starts_with", "ends_with")]
@@ -19,8 +19,10 @@ p.add_argument("--bin", default=os.path.join(os.path.dirname(os.path.dirname(os.
 p.add_argument("--show", action="store_true")
 p.add_argument("--honest", action="store_true")
 p.add_argument("--effort", default="1")
-p.add_argument("files", nargs="+")
+p.add_argument("files", nargs="*", help="default: the examples and the JSON library, which is what the README reports")
 a = p.parse_args()
+home = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+a.files = a.files or sorted(glob.glob(home + "/examples/*.rat")) + [home + "/std/json.rat"]
 
 def bodies(src):
     """(name, start, end) of each function body; formatted code ends one with a `}` in column 0."""
@@ -76,4 +78,9 @@ with cf.ThreadPoolExecutor(4) as ex:
         n[kind] = n.get(kind, 0) + 1
         if a.show and kind not in (("accepted", "invalid") if a.honest else ("refuted", "invalid")):
             print(what)
-print(n)
+got = lambda k: n.get(k, 0)
+all_ = got("accepted") + got("refuted") + got("untested")
+if a.honest:
+    print(f"harmless edits: {all_}, accepted {got('accepted')}, wrongly refuted {got('refuted')}, sent back as untested {got('untested')}")
+else:
+    print(f"planted bugs: {all_}, refused {got('refuted') + got('untested')} ({got('refuted')} by a counterexample, {got('untested')} as untested), accepted {got('accepted')}; not counted: {got('invalid')} that do not compile")

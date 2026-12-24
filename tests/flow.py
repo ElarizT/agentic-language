@@ -6,6 +6,10 @@ refuses are deleted; in what is left, such text must never
   E  reach a program that runs its arguments,
   O  put its `-` at the beginning of an argument of another program,
   P  bring a `/` into the name of a file that is written.
+Every second program is about folders instead: standard input is `..` and `.`, the program has
+slashes of its own, and outside text must never
+  D  make a step `..` of the path of a file that is written, before the last: `out/..` is
+     a folder, and writing to it fails.
 
 usage: tests/flow.py [--n 400] [--seed 0] [--bin target/release/ratchet]
 """
@@ -27,6 +31,7 @@ fn no() -> str? { return none }
 class Gen:
     def __init__(self, seed):
         self.r = random.Random(seed)
+        self.steps = seed % 2 == 1
         self.n = 0
         self.fns = []       # (name, [(type, mut)], ret, fails)
         self.out = []
@@ -66,6 +71,9 @@ class Gen:
             "bool": ["<str> == <str>", "contains(<[str]>, <str>)", '!contains(<str>, "/")', "len(<str>) > 2", "is_some(<str?>)", 'starts_with(<str>, "-")', "(<bool> && <bool>)", "(<bool> || <bool>)", "(1 < 2)", "(2 < 1)"],
         }[t])
         self.n += 1
+        if self.steps and r.random() < .3:
+            form = {"str": r.choice(['"/"', '(<str> + "/" + <str>)', 'join(<[str]>, "/")', 'replace(<str>, "k", "/")', "slice(<str>, 1, 2)", "chr((" + self.byte() + ") - 1)"]),
+                    "bool": r.choice(['<str> == ".."', '<str> != ".."', '!contains(<str>, "..")', 'starts_with(<str>, ".")', '<str> == ""', '!contains(<str>, ".")'])}.get(t, form)
         return re.sub(r"<([^<>]+)>", lambda m: self.e(m[1], d + 1), form)
 
     def inject(self):
@@ -93,6 +101,11 @@ class Gen:
         if not c:
             return
         v = self.r.choice(c)
+        if self.steps:
+            w = self.r.choice(c)
+            path = self.r.choice([f'"out/" + {v} + "/x"', f'"out/." + {v} + "/x"', f'f"out/{{{v}}}/x"', f'"out/" + {v}', f'"out/" + {v} + {w} + "/x"', f'"out/" + {v} + "./x"', f'"out/" + {v} + "/" + {w}'])
+            # Checked like any other, but never carried out: it could end up anywhere.
+            return o(f'if len(args()) > 0 {{ write_file({path}, "")? }}; print("D" + {path})')
         k = self.r.choice("EOP")
         if k == "P":
             return o(f'write_file("out/" + {v}, "")?; print("P" + {v} + "!")')
@@ -201,6 +214,9 @@ class Gen:
             self.fns.append((f"f{i}", ps, ret, fails))
         self.out.append('fn main() uses io, proc, fs fails {\n  var line = read_line() ?? "none"\n  let other = read_line() ?? "none"')
         self.scopes, self.loop = [{"line": ("str", True), "other": ("str", False)}], 0
+        if self.steps:
+            for v in ["line", "other"]:
+                self.out.append(f"""  if {r.choice(['', f'{v} == ".." || ', f'starts_with({v}, ".") || '])}contains({v}, "/") {{ fail "no" }}""")
         for _ in range(12):
             self.stmt(1, 0, None)
         for _ in range(8):
@@ -216,8 +232,10 @@ def one(seed, d):
     f = home + "/p.rat"
     while True:
         open(f, "w").write("\n".join(lines))
+        # Each check in turn has something to let through.
+        given = [b"..\n.\n", b".\n..\n", b".\n.\n", b"\n..\n"][seed // 2 % 4] if seed % 2 else b"-@/%@\n@-%/k\n"
         try:
-            r = subprocess.run([a.bin, "run", "p.rat"], cwd=home, input=b"-@/%@\n@-%/k\n", capture_output=True, timeout=3)
+            r = subprocess.run([a.bin, "run", "p.rat"], cwd=home, input=given, capture_output=True, timeout=3)
         except subprocess.TimeoutExpired:
             n["slow"] += 1
             return n, ""
@@ -234,7 +252,7 @@ def one(seed, d):
             lines[i] = ""
     n["accepted"] = sum(lines[i] != "" for i in uses)
     for l in r.stdout.decode("latin1").split("\n"):
-        if (l[:1] == "E" and set("@%-") & set(l)) or (l[:1] == "O" and l[1:2] == "-") or (l[:1] == "P" and "/" in l):
+        if (l[:1] == "E" and set("@%-") & set(l)) or (l[:1] == "O" and l[1:2] == "-") or (l[:1] == "P" and "/" in l) or (l[:1] == "D" and ".." in l[1:].split("/")[:-1]):
             n["broken"] += 1
             return n, f"OUTSIDE TEXT GOT THROUGH: {f}: {l[:200]}"
     if r.returncode not in (0, 4, 5):

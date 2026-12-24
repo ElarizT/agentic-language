@@ -47,7 +47,7 @@ pub fn parse_patch(text: &str) -> Result<Vec<Edit>, J> {
                 let list: Vec<String> = CLAIMS.iter().map(|c| format!("@{}: {}", c.0, c.1)).collect();
                 return Err(err("patch_syntax", format!("line {}: write for example `@same some_fn a1b2c3d4e5`. {}", i + 1, list.join("; "))));
             }
-            if claim != "new" && hash.is_none() {
+            if !matches!(claim.as_str(), "new" | "change") && hash.is_none() {
                 return Err(err("patch_syntax", format!("line {}: `@{} {}` needs the current hash; `ls` and `ctx` print it", i + 1, claim, name)));
             }
             out.push(Edit { claim, name, hash, body: String::new() });
@@ -181,6 +181,18 @@ pub fn weakened(a: &Loaded, f: &FnDef, b: &Loaded, g: &FnDef) -> Vec<String> {
     if trusted(y).len() > trusted(x).len() {
         out.push("added: trust(...)".into());
     }
+    // A `trust` in a helper counts for whoever starts to call it.
+    let far = |l: &Loaded, h: &str| -> Vec<(String, usize)> {
+        let p = &l.prog;
+        let r = p.reach(p.find(h).unwrap()).into_iter().map(|i| &p.fns[i]);
+        r.filter(|f| f.name != h).map(|f| (f.name.clone(), trusted(f).len())).filter(|f| f.1 > 0).collect()
+    };
+    let before = far(a, &x.name);
+    for (h, n) in far(b, &y.name) {
+        if !before.iter().any(|(k, m)| *k == h && *m >= n) {
+            out.push(format!("added: trust(...) in {}, which it calls", h));
+        }
+    }
     out
 }
 
@@ -270,10 +282,15 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
                 }
                 added += &format!("\n{}\n", body);
             }
+            // The one way to add a function that trusts outside text.
+            ("change", None) if e.hash.is_none() && names == [e.name.as_str()] => added += &format!("\n{}\n", body),
             (_, None) => return Err(err("missing", format!("`{}` does not exist; use `@new {}`", e.name, e.name))),
             (c, Some(sp)) => {
                 if is_std(&base.src.files[sp.file as usize].path) {
                     return Err(err("missing", format!("`{}` belongs to the standard library", e.name)));
+                }
+                if e.hash.is_none() {
+                    return Err(err("patch_syntax", format!("`@{} {}` needs the current hash; `ls` and `ctx` print it", c, e.name)));
                 }
                 let now = hash_text(base.src.text(sp));
                 if e.hash.as_deref() != Some(&now) {
@@ -414,7 +431,16 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
 }
 
 fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, old_ok: bool, edited: &[&str], j: &mut J) -> Result<(), String> {
-    if e.claim == "new" || e.claim == "delete" {
+    if e.claim == "delete" {
+        return Ok(());
+    }
+    if base.span(&e.name).is_none() {
+        if new.prog.find(&e.name).is_some_and(|f| !trusted(&new.prog.fns[f]).is_empty()) {
+            j.push("weakened", J::A(vec!["added: trust(...)".into()]));
+            if e.claim == "new" {
+                return Err("a new function that trusts outside text needs `@change`, without a hash".into());
+            }
+        }
         return Ok(());
     }
     let (Some(f), Some(g)) = (as_fn(base, &e.name), as_fn(new, &e.name)) else {

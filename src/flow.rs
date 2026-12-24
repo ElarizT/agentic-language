@@ -17,6 +17,17 @@ const HEAD: u8 = 2;
 const PATH: u8 = 4;
 /// Not known to begin with fixed text, so what is appended may come first.
 const LOOSE: u8 = 8;
+/// The rest is about paths: what comes after the last `/` may be ...
+/// ... nothing at all,
+const BARE: u8 = 16;
+/// ... only dots,
+const DOTS: u8 = 32;
+/// ... `..`, put there by text from outside.
+const UP: u8 = 64;
+/// A `/` of the program's own may be in it.
+const SLASH: u8 = 128;
+/// Text from outside that nothing is known about.
+const RAW: u8 = TEXT | HEAD | PATH | LOOSE | BARE | DOTS | UP;
 
 /// Where the text came from: a builtin and its line, or a parameter of this function.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -34,7 +45,7 @@ enum Sh {
     Rec(Vec<Sh>),
 }
 
-const OWN: Sh = Sh::Leaf(LOOSE, Who::Nobody);
+const OWN: Sh = Sh::Leaf(LOOSE | BARE | SLASH, Who::Nobody);
 const FIXED: Sh = Sh::Leaf(0, Who::Nobody);
 
 fn rec(v: Vec<Sh>) -> Sh {
@@ -87,7 +98,7 @@ impl Sh {
 
 fn leaf(x: u8, p: Who) -> Sh {
     if x & TEXT == 0 {
-        Sh::Leaf(x & LOOSE, Who::Nobody)
+        Sh::Leaf(x & (LOOSE | BARE | DOTS | SLASH), Who::Nobody)
     } else {
         Sh::Leaf(x, p)
     }
@@ -96,23 +107,70 @@ fn leaf(x: u8, p: Who) -> Sh {
 /// Text cut or put together in a way that loses track of how it begins.
 fn rough(s: (u8, Who)) -> Sh {
     if s.0 & TEXT != 0 {
-        Sh::Leaf(s.0 | HEAD | LOOSE, s.1)
+        Sh::Leaf(s.0 | HEAD | LOOSE | BARE | DOTS | UP, s.1)
     } else {
         OWN
     }
 }
 
-fn glue(parts: impl Iterator<Item = (u8, Who)>) -> Sh {
-    let (mut all, mut who, mut open) = (0, Who::Nobody, true);
-    for (x, p) in parts {
-        all |= x & (TEXT | PATH);
+/// Bytes made by calculating with bytes from outside can be anything.
+fn mixed(s: Sh) -> Sh {
+    s.map(&|x, p| leaf(if x & TEXT != 0 { x | PATH } else { x }, p))
+}
+
+fn lit(s: &[u8]) -> u8 {
+    let last = s.rsplit(|c| *c == b'/').next().unwrap_or(s);
+    let end = if last.is_empty() {
+        BARE
+    } else if last.iter().all(|c| *c == b'.') {
+        DOTS
+    } else {
+        0
+    };
+    end | if s.is_empty() { LOOSE } else { 0 } | if s.contains(&b'/') { SLASH } else { 0 }
+}
+
+/// A piece of text being put together: what is known of it, and what it says if it is a literal.
+type Part<'a> = (u8, Who, Option<&'a [u8]>);
+
+fn glue<'a>(parts: impl Iterator<Item = Part<'a>>) -> Sh {
+    let (mut all, mut who) = (LOOSE | BARE, Who::Nobody);
+    for (x, p, text) in parts {
         who = who.min(p);
-        if open {
-            all |= x & HEAD;
-            open = x & LOOSE != 0;
+        // Could `..` from outside, or dots completed by it, become a whole step of a path?
+        // Or could it be empty, so that the path starts with `/`?
+        let gone = all & (TEXT | LOOSE | BARE) == TEXT | LOOSE | BARE;
+        let climbs = match text {
+            Some(t) if t.contains(&b'/') => {
+                let first = t.split(|c| *c == b'/').next().unwrap();
+                first.is_empty() && gone || first.iter().all(|c| *c == b'.') && all & TEXT != 0 && all & (if first.is_empty() { UP } else { UP | DOTS }) != 0
+            }
+            Some(_) => false,
+            None => x & SLASH != 0 && (gone || all & UP != 0 || all & DOTS != 0 && x & TEXT != 0),
+        };
+        let mut end = x & (BARE | DOTS | UP);
+        if x & (SLASH | PATH) == 0 || text.is_none() {
+            // The last step may have begun before this part.
+            end = 0;
+            if all & (BARE | DOTS) != 0 {
+                end |= x & (DOTS | UP);
+            }
+            if x & BARE != 0 {
+                end |= all & (BARE | DOTS | UP);
+            } else if x & DOTS != 0 {
+                end |= all & UP;
+            }
+            if all & DOTS != 0 && x & DOTS != 0 && (all | x) & TEXT != 0 {
+                end |= UP;
+            }
+            if x & (SLASH | PATH) != 0 {
+                end |= x & (BARE | DOTS | UP);
+            }
         }
+        let head = if all & LOOSE != 0 { x & (HEAD | LOOSE) } else { 0 };
+        all = all & (TEXT | PATH | HEAD | SLASH) | x & (TEXT | PATH | SLASH) | head | end | if climbs { PATH } else { 0 };
     }
-    leaf(all | if open { LOOSE } else { 0 }, who)
+    leaf(all, who)
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -198,7 +256,8 @@ fn text_lit(a: &HExpr) -> Option<&[u8]> {
 /// Programs that run what they are given as code.
 const RUNNERS: &[&str] = &[
     "sh", "bash", "zsh", "dash", "ksh", "fish", "python", "python3", "node", "deno", "bun", "perl", "ruby", "php", "lua", "osascript", "powershell", "pwsh", "cmd", "eval", "env", "xargs",
-    "sudo", "ssh", "awk", "gawk", "psql", "sqlite3", "mysql", "docker", "kubectl", "nohup", "timeout", "nice", "watch",
+    "sudo", "ssh", "awk", "gawk", "psql", "sqlite3", "mysql", "docker", "kubectl", "nohup", "timeout", "nice", "watch", "sed", "gsed", "ed", "ex", "vi", "vim", "make", "gmake", "m4", "tclsh",
+    "expect", "busybox", "doas", "su", "setsid", "stdbuf", "strace", "parallel", "npx",
 ];
 
 impl<'p> Flow<'p> {
@@ -237,7 +296,7 @@ impl<'p> Flow<'p> {
         let mut key: Vec<Sh> = args.iter().enumerate().map(|(i, a)| label(i, a)).collect();
         if !self.index.contains_key(&(f, key.clone())) && self.ctxs.iter().filter(|c| c.f == f).count() > 60 {
             // Too many ways to call it: treat all outside text alike.
-            key = args.iter().enumerate().map(|(i, a)| if a.all().0 & TEXT != 0 { Sh::Leaf(TEXT | HEAD | PATH | LOOSE, Who::Param(i)) } else { OWN }).collect();
+            key = args.iter().enumerate().map(|(i, a)| if a.all().0 & TEXT != 0 { Sh::Leaf(RAW | SLASH, Who::Param(i)) } else { OWN }).collect();
         }
         let c = match self.index.get(&(f, key.clone())) {
             Some(&c) => c,
@@ -403,7 +462,8 @@ impl<'p> Flow<'p> {
                 let v = self.expr(a, e);
                 if *p.ty() == Ty::Str {
                     let old = self.read(a, p);
-                    let v = glue([old.all(), v.all()].into_iter());
+                    let (o, v) = (old.all(), v.all());
+                    let v = glue([(o.0, o.1, None), (v.0, v.1, text_lit(e))].into_iter());
                     self.assign(a, p, &v, false);
                 } else {
                     self.assign(a, p, &v, true);
@@ -411,6 +471,7 @@ impl<'p> Flow<'p> {
             }
             HS::OpAssign(p, _, e) => {
                 let v = self.expr(a, e);
+                let v = mixed(self.read(a, p).join(&v));
                 self.assign(a, p, &v, true);
             }
             HS::If(c, x, y, _) => {
@@ -518,6 +579,13 @@ impl<'p> Flow<'p> {
         }
     }
 
+    /// The whole text is not `..`, which says something about its last step only if it has one step.
+    fn no_dots(&mut self, a: &mut Act, x: &'p HExpr, f: u8) {
+        if self.expr(a, x).all().0 & SLASH == 0 {
+            self.clear(a, x, f);
+        }
+    }
+
     /// Learn from a condition that turned out true or false. Evaluates nothing.
     fn assume(&mut self, a: &mut Act, e: &'p HExpr, truth: bool) {
         if a.env.is_none() {
@@ -533,7 +601,16 @@ impl<'p> Flow<'p> {
                 self.assume(a, x, false);
                 self.assume(a, y, false);
             }
-            HK::Bin(op @ (BinOp::Eq | BinOp::Ne), x, y) if truth == (*op == BinOp::Eq) => {
+            HK::Bin(op @ (BinOp::Eq | BinOp::Ne), x, y) if truth != (*op == BinOp::Eq) => {
+                for (x, y) in [(x, y), (y, x)] {
+                    match text_lit(y) {
+                        Some(b"..") => self.no_dots(a, x, UP),
+                        Some(b"") => self.no_dots(a, x, LOOSE | BARE),
+                        _ => {}
+                    }
+                }
+            }
+            HK::Bin(BinOp::Eq | BinOp::Ne, x, y) => {
                 for (x, y) in [(x, y), (y, x)] {
                     if self.expr(a, y).all().0 & TEXT == 0 {
                         self.clear(a, x, TEXT);
@@ -545,8 +622,13 @@ impl<'p> Flow<'p> {
                 if truth && self.expr(a, x).all().0 & TEXT == 0 {
                     self.clear(a, y, TEXT);
                 }
-                if !truth && x.ty == Ty::Str && text_lit(y) == Some(b"/") {
-                    self.clear(a, x, PATH);
+                if !truth && x.ty == Ty::Str {
+                    match text_lit(y) {
+                        Some(b"/") => self.clear(a, x, PATH | SLASH),
+                        Some(b"..") => self.clear(a, x, UP),
+                        Some(b".") => self.clear(a, x, UP | DOTS),
+                        _ => {}
+                    }
                 }
             }
             HK::Builtin(B::StartsWith, v) => {
@@ -554,6 +636,9 @@ impl<'p> Flow<'p> {
                 let dash = |s: &[u8]| s.first() == Some(&b'-');
                 if text_lit(y).is_some_and(|s| (!truth && s == b"-") || (truth && !s.is_empty() && !dash(s))) {
                     self.clear(a, x, HEAD);
+                }
+                if !truth && text_lit(y) == Some(b".") {
+                    self.no_dots(a, x, UP | DOTS);
                 }
             }
             HK::Call(f, args) if self.p.fns[*f].ret == Ty::Bool => {
@@ -611,8 +696,9 @@ impl<'p> Flow<'p> {
         if first.0 & TEXT != 0 {
             return self.report(a, line, *first, "chooses the command that runs here", "pick the command from a fixed list: `if contains([\"ls\", \"wc\"], x) { ... }`");
         }
-        let name = text_lit(&xs[0]).map(|s| s.rsplit(|c| *c == b'/').next().unwrap_or(s));
-        let runner = name.is_some_and(|n| RUNNERS.iter().any(|r| r.as_bytes() == n));
+        let name = text_lit(&xs[0]).and_then(|s| std::str::from_utf8(s.rsplit(|c| *c == b'/').next().unwrap_or(s)).ok());
+        // `python3.13` and `perl5` are what they were without the number.
+        let runner = name.is_some_and(|n| RUNNERS.contains(&n) || RUNNERS.contains(&n.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.')));
         let mut open = true;
         for (x, v) in xs.iter().zip(&vs).skip(1) {
             open &= text_lit(x) != Some(b"--");
@@ -650,21 +736,25 @@ impl<'p> Flow<'p> {
             return FIXED;
         }
         match &e.k {
-            HK::Str(s) if s.is_empty() => OWN,
-            HK::Str(_) => FIXED,
+            HK::Str(s) => Sh::Leaf(lit(s), Who::Nobody),
             HK::Int(_) | HK::Float(_) | HK::Bool(_) | HK::NoneV | HK::Hole(_) => FIXED,
             HK::Local(s) => a.env.as_ref().unwrap()[*s].clone(),
-            HK::Some(x) | HK::Neg(x) | HK::BitNot(x) => self.expr(a, x),
+            HK::Some(x) => self.expr(a, x),
+            HK::Neg(x) | HK::BitNot(x) => mixed(self.expr(a, x)),
             HK::Not(x) => {
                 self.expr(a, x);
                 FIXED
             }
             HK::Bin(op, x, y) => {
+                let (l, r) = (text_lit(x), text_lit(y));
                 let (x, y) = (self.expr(a, x), self.expr(a, y));
                 if op.is_cmp() {
                     FIXED
                 } else if e.ty == Ty::Str {
-                    glue([x.all(), y.all()].into_iter())
+                    let (x, y) = (x.all(), y.all());
+                    glue([(x.0, x.1, l), (y.0, y.1, r)].into_iter())
+                } else if matches!(e.ty, Ty::Int | Ty::Float) {
+                    mixed(x.join(&y))
                 } else {
                     x.join(&y)
                 }
@@ -733,8 +823,8 @@ impl<'p> Flow<'p> {
                 vs.iter().fold(FIXED, |s, v| s.join(&Sh::Leaf(v.0, v.1)))
             }
             HK::Concat(xs) => {
-                let vs: Vec<(u8, Who)> = xs.iter().map(|x| self.shown(a, x)).collect();
-                glue(vs.into_iter())
+                let vs: Vec<Part> = xs.iter().map(|x| self.shown(a, x)).map(|v| (v.0, v.1, None)).collect();
+                glue(vs.into_iter().zip(xs).map(|(v, x)| (v.0, v.1, text_lit(x))))
             }
             HK::Call(f, args) => {
                 let vals = self.vals(a, args);
@@ -778,7 +868,6 @@ impl<'p> Flow<'p> {
 
     fn builtin(&mut self, a: &mut Act, e: &'p HExpr, b: B, args: &'p [HArg]) -> Sh {
         let src = |f: u8| Sh::Leaf(f, Who::Src(BUILTINS.iter().find(|x| x.b == b).map_or("?", |x| x.name), e.line));
-        const RAW: u8 = TEXT | HEAD | PATH | LOOSE;
         if b == B::RunCmd {
             if let [HArg::Val(argv), HArg::Val(input)] = args {
                 self.command(a, e.line, argv, input);
@@ -800,7 +889,7 @@ impl<'p> Flow<'p> {
                 }
                 if s.0 & (TEXT | PATH) == TEXT | PATH {
                     let msg = if b == B::RemoveFile { "chooses the file that is removed here" } else { "chooses the file that is written here" };
-                    self.report(a, e.line, s, msg, "rule out other directories: `if contains(x, \"/\") { fail \"...\" }`, or pick the name from a fixed list");
+                    self.report(a, e.line, s, msg, "rule out other directories: `if contains(x, \"/\") { fail \"...\" }`, and also `if x == \"\" || contains(x, \"..\") { fail \"...\" }` when a `/` follows it, or pick the name from a fixed list");
                 }
                 FIXED
             }
@@ -812,12 +901,24 @@ impl<'p> Flow<'p> {
                 self.add(a, args, &vs[2]);
                 FIXED
             }
-            B::Pop | B::RemoveAt | B::Unwrap | B::Upper | B::Lower | B::Abs => v(0),
+            B::Pop | B::RemoveAt | B::Unwrap | B::Upper | B::Lower => v(0),
+            B::Abs => mixed(v(0)),
             B::Slice if e.ty != Ty::Str => v(0),
             B::Slice | B::Trim | B::Split | B::Fixed => rough(v(0).all()),
             B::Chr => rough(v(0).all()),
-            B::Join => rough(v(0).join(&v(1)).all()),
-            B::Replace => rough(v(0).join(&v(2)).all()),
+            B::Join => {
+                let (x, s) = (v(0).all(), v(1).all());
+                let sep = match &args[1] {
+                    HArg::Val(e) => text_lit(e),
+                    _ => None,
+                };
+                rough(glue([(x.0, x.1, None), (s.0, s.1, sep), (x.0, x.1, None)].into_iter()).all())
+            }
+            B::Replace => {
+                let (x, y) = (v(0).all(), v(2).all());
+                let cut = if x.0 & TEXT != 0 && y.0 & SLASH != 0 { PATH } else { 0 };
+                rough((x.0 | y.0 | cut, x.1.min(y.1)))
+            }
             B::ToStr => {
                 let [HArg::Val(x)] = args else { return OWN };
                 let (f, w) = self.shown(a, x);
@@ -828,7 +929,7 @@ impl<'p> Flow<'p> {
             B::Keys => v(0).part(0),
             B::Values => v(0).part(1),
             B::Fill => v(1),
-            B::Min | B::Max | B::Pow | B::WrapAdd | B::WrapSub | B::WrapMul | B::CheckedAdd | B::CheckedSub | B::CheckedMul => v(0).join(&v(1)),
+            B::Min | B::Max | B::Pow | B::WrapAdd | B::WrapSub | B::WrapMul | B::CheckedAdd | B::CheckedSub | B::CheckedMul => mixed(v(0).join(&v(1))),
             // Lengths, positions, answers and parsed numbers are not text.
             _ if e.ty == Ty::Str => OWN,
             _ if b == B::Args => OWN,
