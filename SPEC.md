@@ -61,7 +61,7 @@ fn main() uses io, fs {
 
 **Effects** Declared after the return type: `uses io` (print, args, stdin), `fs`, `proc`, `time`, `rand`; `fails` comes last. Callers must declare them too. No `proc` inside `attempt`.
 
-**Outside text** What `read_line`, `read_file`, `list_dir` and `run_cmd` return may be written by someone else. The compiler follows it through variables and calls, and refuses (`E130`) to let it choose a command, reach a shell or interpreter as an argument, begin an argument (it could pass for an option), or bring a `/` into a path that is written or removed. Ordinary checks lift this: `if contains(["a", "b"], x)`, `x == "a"` or `match x` with literals, `if contains(x, "/") { fail "..." }`, `if starts_with(x, "-") { fail "..." }`, also inside a helper that returns `bool` or fails. So do `"--"` before the argument, a fixed start (`"--name=" + x`), and `parse_int`. Write the command as a list in the call. `trust(x)` lifts it for one value.
+**Outside text** Someone else may have written what `read_line`, `read_file`, `list_dir` and `run_cmd` return. The compiler follows it and refuses (`E130`) to let it choose a command, be an argument of a shell or interpreter, begin any argument (it might be an option), or bring a `/` into a path to write or remove. Ordinary checks lift this: `if contains(["a", "b"], x)`, `x == "a"`, `match x` with literals, `if contains(x, "/") { fail "..." }`, `if starts_with(x, "-") { fail "..." }`, also in a helper function. So do `"--"` before the argument, a fixed start (`"--name=" + x`) and `parse_int`. Write the command as a list in the call. `trust(x)` exempts one value.
 
 **Clauses** go between the header and the body, in any order: `pre e`, `post e` (`result`, `old(e)`), `cost e` (upper bound on steps, e.g. `cost 50 + 20 * len(xs)`), `ex call == value`, `ex call fails`, `ex { stmts; bool }`. Calls in `ex` may leave out the `?`.
 
@@ -83,6 +83,8 @@ fn main() uses io, fs {
 # Working on a program
 
 `ratchet check F` types it, runs every `ex`, and calls every function on generated inputs that satisfy `pre`, looking for traps and broken `post`. Fix a reported input in the code, or rule it out with `pre`. `"ok": true` can come with `warnings` (arithmetic that overflows on huge inputs) and `gaps` (branches no input reached). `ratchet run F ARGS` runs it, `run --native F ARGS` compiles first. `ratchet fix F` applies the mechanical corrections in compile errors. All output is JSON.
+
+Native code splits long `for` loops across cores by itself; results, failures and traps stay the same. The body must have no effects or `return`, and may change outside variables only by `push`, `+=`, `-=`, `x = max(x, v)`, `min`, `seen = true` or, in `for i in a..b`, `xs[i] = v`, without reading them elsewhere. Float `+=` doesn't qualify: push the parts, then add. `ratchet build F` lists the `splits`.
 
 Change existing code with a claim about what the edit does. The toolchain tests the claim against the old version and rejects the edit with a counterexample if it is false.
 

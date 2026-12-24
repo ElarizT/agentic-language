@@ -372,6 +372,56 @@ fn trusting_text_is_a_promise_taken_back() {
     has(&out, "it arrives through show at m.rat:4");
 }
 
+const LOOPS: &str = "fn mix(x: int) -> int { return (x * 48271 + 11) % 65537 }
+fn must(x: int, no: int) -> int fails { if x == no { fail f\"no {x}\" }; return x }
+fn bump(mut a: [int]) { for i in 0..len(a) { a[i] += 1 } }
+fn sum(a: [int]) -> int { var t = 0; for x in a { t += x }; return t }
+fn spin(n: int) -> int { var k = n; while k >= 0 { k = (k + 1) % 1000 }; return k }
+fn climb(n: int) -> int { return if n < 0 { 0 } else { climb(n + 1) } }
+";
+const LOOP: &str = "fn caseN(mut said: str) uses io fails {
+  var xs: [int] = []; for i in 0..100 { push(mut xs, i) }
+  var m: {int: int} = {}; for x in xs { m[x % 20] = x }
+  var out: [int] = []; var ys = fill(100, 3); var g = fill(100, [1, 2, 3]); var xs2 = xs
+  var s = \"\"; var n = 0; var lo = 1000000; var hi = -5; var top = 0.5; var fl = 0.0; var seen = false
+  BODY
+  said = f\"{out} {ys} {g} {xs2} {m} {s} {n} {lo} {hi} {top} {fl} {seen}\"
+}
+";
+
+#[test]
+fn split_loops_change_nothing() {
+    let d = Dir::new("par");
+    let cases: Vec<(&str, &str)> = include_str!("par/loops.txt").lines().filter(|l| !l.starts_with('#')).map(|l| l.split_once(' ').unwrap()).collect();
+    let mut src = LOOPS.to_string();
+    let mut main = String::from("fn main() uses io {\n  var said = \"\"; let k = args()[0]\n");
+    let mut lines = vec![];
+    for (k, (_, body)) in cases.iter().enumerate() {
+        src += &LOOP.replace("caseN", &format!("case{}", k)).replace("BODY", body);
+        lines.push(src.lines().count() - 2);
+        main += &format!("  if k == \"{0}\" {{ attempt {{ case{0}(mut said)? }} else e {{ said = e }} }}\n", k);
+    }
+    d.write("m.rat", &format!("{}{}  print(said)\n}}\n", src, main));
+    let (c, out, err) = d.go(&["build", "m.rat", "-o", "m"], "");
+    assert_eq!(c, 0, "{}{}", out, err);
+    for ((split, body), line) in cases.iter().zip(&lines) {
+        assert_eq!(out.contains(&format!("\"m.rat:{}\"", line)), *split == "yes", "{}", body);
+    }
+    // Split everything that may be, worth it or not.
+    assert_eq!(d.go(&["build", "m.rat", "--emit-c", "-o", "m.c"], "").0, 0);
+    let cc = Command::new("cc").args(["-O0", "-w", "-std=gnu11", "-ffp-contract=off", "-DR_WORTH=0", "m.c", "-o", "m", "-lm", "-lpthread"]).current_dir(&d.0).status();
+    assert!(cc.unwrap().success());
+    for (k, (_, body)) in cases.iter().enumerate() {
+        let k = k.to_string();
+        let (c, out, err) = d.go(&["run", "m.rat", &k], "");
+        for _ in 0..5 {
+            let (c2, out2, err2) = text(Command::new(d.0.join("m")).arg(&k).env("RATCHET_THREADS", "4").output().unwrap());
+            let trap = |s: &str| s.split(",\"fn\"").next().unwrap().trim_end_matches(['}', '\n']).to_string();
+            assert_eq!((c2, out2, trap(&err2)), (c, out.clone(), trap(&err)), "{}", body);
+        }
+    }
+}
+
 #[test]
 fn stale_and_denied_edits() {
     let d = module("stale");

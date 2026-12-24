@@ -5,6 +5,7 @@
 #include <errno.h>
 #include <math.h>
 #include <pthread.h>
+#include <setjmp.h>
 #include <signal.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -36,7 +37,20 @@ FN void r_json(FILE *f, const char *s, int64_t n) {
   }
   fputc('"', f);
 }
+#ifdef R_PAR // the program has loops that may run on several threads; see the end of this file
+#define R_TLS __thread
+enum { RS_OK, RS_BROKE, RS_FAILED, RS_TRAPPED, RS_DEEP, RS_QUIT };
+typedef struct { int state; uint32_t line; const char *kind, *msg; void *err; } RRes;
+static R_TLS RRes *r_in; // the piece of a loop this thread is running
+static R_TLS sigjmp_buf r_env;
+#else
+#define R_TLS
+#endif
 COLD static void r_trap(uint32_t line, const char *kind, const char *msg) {
+#ifdef R_PAR
+  // An earlier piece may still trap first, so only take a note.
+  if (r_in) { r_in->line = line; r_in->kind = kind; r_in->msg = strdup(msg); r_in->state = RS_TRAPPED; siglongjmp(r_env, 1); }
+#endif
   fflush(stdout);
   fprintf(stderr, "{\"trap\":\"%s\",\"msg\":", kind);
   r_json(stderr, msg, strlen(msg));
@@ -87,12 +101,66 @@ FN int64_t r_toint(double x, uint32_t l) {
 #define r_min(a, b) ({ __typeof__(a) a_ = (a), b_ = (b); b_ < a_ ? b_ : a_; })
 #define r_max(a, b) ({ __typeof__(a) a_ = (a), b_ = (b); b_ > a_ ? b_ : a_; })
 
+// ---- reference counts ----
+#ifdef R_PAR
+static int r_par; // set while a loop runs on several threads; only then are counts atomic
+IL void r_inc(int64_t *rc) {
+  if (LIKELY(!r_par)) ++*rc;
+  else if (__atomic_load_n(rc, __ATOMIC_RELAXED) < IMMORTAL / 2) __atomic_fetch_add(rc, 1, __ATOMIC_RELAXED);
+}
+// True when that was the last reference.
+IL bool r_dec(int64_t *rc) {
+  if (LIKELY(!r_par)) return --*rc == 0;
+  int64_t n = __atomic_load_n(rc, __ATOMIC_ACQUIRE);
+  return n == 1 || (n < IMMORTAL / 2 && __atomic_fetch_sub(rc, 1, __ATOMIC_ACQ_REL) == 1);
+}
+#define R_SOLE(x) (__atomic_load_n(&(x)->rc, __ATOMIC_ACQUIRE) == 1)
+#else
+#define r_inc(rc) ((void)++*(rc))
+#define r_dec(rc) (--*(rc) == 0)
+#define R_SOLE(x) ((x)->rc == 1)
+#endif
+
 // ---- memory: small blocks come from per-size free lists ----
 typedef void *__attribute__((may_alias)) RLink; // free-list links overlay dead objects
-static void *r_free_list[33];
-static char *r_bump, *r_bump_end;
+static R_TLS void *r_free_list[33];
+static R_TLS char *r_bump, *r_bump_end;
 COLD static void r_oom(void) { fputs("{\"trap\":\"memory\",\"msg\":\"out of memory\"}\n", stderr); exit(4); }
+#ifdef R_PAR
+// Blocks freed by one thread reach the others in batches. A batch is a free list whose
+// first block also points to the next batch. Each thread keeps some for itself.
+static R_TLS uint32_t r_freed[33], r_kept[33];
+static R_TLS void *r_keep[33];
+static void *r_batch[33];
+static pthread_mutex_t r_batch_lock = PTHREAD_MUTEX_INITIALIZER;
+__attribute__((noinline)) FN void r_give(size_t c) {
+  RLink *b = r_free_list[c];
+  r_free_list[c] = NULL;
+  r_freed[c] = 0;
+  if (r_kept[c] < 64) { r_kept[c]++; b[1] = r_keep[c]; r_keep[c] = b; return; }
+  pthread_mutex_lock(&r_batch_lock);
+  b[1] = r_batch[c];
+  __atomic_store_n(&r_batch[c], b, __ATOMIC_RELAXED);
+  pthread_mutex_unlock(&r_batch_lock);
+}
+#endif
 __attribute__((noinline)) static void *r_refill(size_t c) {
+#ifdef R_PAR
+  if (r_keep[c]) {
+    RLink *b = r_keep[c];
+    r_kept[c]--;
+    r_keep[c] = b[1];
+    r_free_list[c] = *b;
+    return b;
+  }
+  if (__atomic_load_n(&r_batch[c], __ATOMIC_RELAXED)) {
+    pthread_mutex_lock(&r_batch_lock);
+    RLink *b = r_batch[c];
+    if (b) __atomic_store_n(&r_batch[c], b[1], __ATOMIC_RELAXED);
+    pthread_mutex_unlock(&r_batch_lock);
+    if (b) { r_free_list[c] = *b; return b; }
+  }
+#endif
   size_t n = c * 16;
   if ((size_t)(r_bump_end - r_bump) < n) {
     r_bump = malloc(1 << 18);
@@ -120,8 +188,12 @@ IL void *r_alloc(size_t n) {
 }
 IL void r_free(void *p, size_t n) {
   size_t c = (n + 15) >> 4;
-  if (LIKELY(c <= 32)) { *(RLink *)p = r_free_list[c]; r_free_list[c] = p; }
-  else free(p);
+  if (UNLIKELY(c > 32)) { free(p); return; }
+  *(RLink *)p = r_free_list[c];
+  r_free_list[c] = p;
+#ifdef R_PAR
+  if (UNLIKELY(++r_freed[c] == 1024)) r_give(c);
+#endif
 }
 #endif
 FN void *r_grow(void *p, size_t used, size_t old, size_t want) {
@@ -141,8 +213,8 @@ typedef struct { int64_t rc, len, cap; char d[]; } RStr;
 typedef RStr *S;
 static struct { int64_t rc, len, cap; char d[1]; } r_empty_s = {IMMORTAL, 0, 0, {0}};
 #define EMPTY_S ((S)&r_empty_s)
-IL S ret_S(S s) { s->rc++; return s; }
-IL void rel_S(S s) { if (--s->rc == 0) r_free(s, sizeof(RStr) + s->cap); }
+IL S ret_S(S s) { r_inc(&s->rc); return s; }
+IL void rel_S(S s) { if (r_dec(&s->rc)) r_free(s, sizeof(RStr) + s->cap); }
 IL S s_new(int64_t n) { S s = r_alloc(sizeof(RStr) + n); s->rc = 1; s->len = n; s->cap = n; return s; }
 FN S s_make(const char *p, int64_t n) { if (!n) return EMPTY_S; S s = s_new(n); memcpy(s->d, p, n); return s; }
 FN S s_cstr(const char *p) { return s_make(p, strlen(p)); }
@@ -150,13 +222,15 @@ FN void s_append(S *a, const char *p, int64_t n) {
   if (!n) return;
   S s = *a;
   int64_t len = s->len + n;
-  if (s->rc != 1) {
+  if (!R_SOLE(s)) {
     S t = r_alloc(sizeof(RStr) + len + len / 2);
     t->rc = 1; t->cap = len + len / 2;
     memcpy(t->d, s->d, s->len);
-    t->len = s->len;
-    s->rc--;
-    *a = s = t;
+    memcpy(t->d + s->len, p, n); // `p` may point into `s`
+    t->len = len;
+    *a = t;
+    rel_S(s);
+    return;
   } else if (len > s->cap) {
     int64_t cap = len * 2 + 8;
     // Appending a string to itself: the source moves with the buffer.
@@ -358,24 +432,24 @@ typedef struct { int64_t rc, len, cap; } RHdr;
 static RHdr r_empty = {IMMORTAL, 0, 0};
 #define ARR_TYPE(N, T) struct N##_ { int64_t rc, len, cap; T d[]; };
 #define ARR(N, T, RET, REL) \
-  IL N ret_##N(N a) { a->rc++; return a; } \
+  IL N ret_##N(N a) { r_inc(&a->rc); return a; } \
   FN __attribute__((noinline)) void drop_##N(N a) { for (int64_t i = 0; i < a->len; i++) REL(a->d[i]); r_free(a, sizeof(*a) + a->cap * sizeof(T)); } \
-  IL void rel_##N(N a) { if (--a->rc == 0) drop_##N(a); } \
+  IL void rel_##N(N a) { if (r_dec(&a->rc)) drop_##N(a); } \
   FN N new_##N(int64_t cap) { \
     if (!cap) return (N)&r_empty; \
     if (UNLIKELY((uint64_t)cap > ((uint64_t)1 << 40) / sizeof(T))) r_oom(); \
     N a = r_alloc(sizeof(*a) + cap * sizeof(T)); a->rc = 1; a->len = 0; a->cap = cap; return a; } \
-  FN __attribute__((noinline)) void copy_##N(N *p, int64_t cap) { N a = *p, b = new_##N(cap); for (int64_t i = 0; i < a->len; i++) b->d[i] = RET(a->d[i]); b->len = cap ? a->len : 0; a->rc--; *p = b; } \
-  IL void uniq_##N(N *p) { if (UNLIKELY((*p)->rc != 1) && (*p)->len) copy_##N(p, (*p)->len); } \
+  FN __attribute__((noinline)) void copy_##N(N *p, int64_t cap) { N a = *p, b = new_##N(cap); for (int64_t i = 0; i < a->len; i++) b->d[i] = RET(a->d[i]); b->len = cap ? a->len : 0; *p = b; rel_##N(a); } \
+  IL void uniq_##N(N *p) { if (UNLIKELY(!R_SOLE(*p)) && (*p)->len) copy_##N(p, (*p)->len); } \
   FN void room_##N(N *p, int64_t n) { \
     N a = *p; \
     int64_t want = a->len + n; \
-    if (UNLIKELY(a->rc != 1)) { copy_##N(p, want < 4 ? 4 : want + want / 2); return; } \
+    if (UNLIKELY(!R_SOLE(a))) { copy_##N(p, want < 4 ? 4 : want + want / 2); return; } \
     if (LIKELY(want <= a->cap)) return; \
     int64_t cap = want * 2; \
     *p = a = r_grow(a, sizeof(*a) + a->len * sizeof(T), sizeof(*a) + a->cap * sizeof(T), sizeof(*a) + cap * sizeof(T)); \
     a->cap = cap; } \
-  IL void push_##N(N *p, T v) { N a = *p; if (UNLIKELY(a->rc != 1 || a->len == a->cap)) { room_##N(p, 1); a = *p; } a->d[a->len++] = v; } \
+  IL void push_##N(N *p, T v) { N a = *p; if (UNLIKELY(!R_SOLE(a) || a->len == a->cap)) { room_##N(p, 1); a = *p; } a->d[a->len++] = v; } \
   FN void insert_##N(N *p, int64_t i, T v, uint32_t l) { \
     if (UNLIKELY(i < 0 || i > (*p)->len)) r_oob(i, (*p)->len, l); \
     room_##N(p, 1); N a = *p; memmove(a->d + i + 1, a->d + i, (a->len - i) * sizeof(T)); a->d[i] = v; a->len++; } \
@@ -391,6 +465,11 @@ static RHdr r_empty = {IMMORTAL, 0, 0};
     int64_t n = b->len; if (!n) return; \
     ret_##N(b); if (b == *p) { copy_##N(p, n * 2); } else room_##N(p, n); \
     N a = *p; for (int64_t i = 0; i < n; i++) a->d[a->len + i] = RET(b->d[i]); a->len += n; rel_##N(b); } \
+  FN void join_##N(N *p, N b) { /* append_, but takes ownership of b */ \
+    int64_t n = b->len; \
+    if (!R_SOLE(b)) { append_##N(p, b); rel_##N(b); return; } \
+    if (!(*p)->len) { rel_##N(*p); *p = b; return; } \
+    room_##N(p, n); memcpy((*p)->d + (*p)->len, b->d, n * sizeof(T)); (*p)->len += n; r_free(b, sizeof(*b) + b->cap * sizeof(T)); } \
   FN N cat_##N(N a, N b) { N c = new_##N(a->len + b->len); append_##N(&c, a); append_##N(&c, b); return c; } \
   FN N fill_##N(int64_t n, T v, uint32_t l) { \
     if (n < 0 || n > (int64_t)1 << 31) TRAPF(l, "range", "fill with %lld elements", (long long)n); \
@@ -418,11 +497,11 @@ static RHdr r_empty = {IMMORTAL, 0, 0};
   struct N##_ { int64_t rc, len, used, cap, mask; N##_ent *e; uint64_t *ix; };
 static struct { int64_t rc, len, used, cap, mask; void *e; uint64_t *ix; } r_empty_m = {IMMORTAL, 0, 0, 0, -1, NULL, NULL};
 #define MAP(N, K, V, HASH, EQK, RETK, RELK, RETV, RELV) \
-  IL N ret_##N(N m) { m->rc++; return m; } \
+  IL N ret_##N(N m) { r_inc(&m->rc); return m; } \
   FN __attribute__((noinline)) void drop_##N(N m) { \
     for (int64_t i = 0; i < m->used; i++) if (m->e[i].live) { RELK(m->e[i].k); RELV(m->e[i].v); } \
     free(m->e); free(m->ix); r_free(m, sizeof(*m)); } \
-  IL void rel_##N(N m) { if (--m->rc == 0) drop_##N(m); } \
+  IL void rel_##N(N m) { if (r_dec(&m->rc)) drop_##N(m); } \
   FN N new_##N(void) { return (N)&r_empty_m; } \
   FN int64_t at_##N(N m, K k) { \
     if (!m->len) return -1; \
@@ -441,8 +520,8 @@ static struct { int64_t rc, len, used, cap, mask; void *e; uint64_t *ix; } r_emp
     N m = *p; int64_t cap = 8; while (cap < m->len + 1) cap *= 2; \
     N b = fresh_##N(cap); \
     for (int64_t i = 0; i < m->used; i++) if (m->e[i].live) { N##_ent *x = &b->e[b->used++]; x->k = RETK(m->e[i].k); x->v = RETV(m->e[i].v); x->live = true; } \
-    b->len = b->used; index_##N(b); m->rc--; *p = b; } \
-  IL void uniq_##N(N *p) { if (UNLIKELY((*p)->rc != 1)) uniq_slow_##N(p); } \
+    b->len = b->used; index_##N(b); *p = b; rel_##N(m); } \
+  IL void uniq_##N(N *p) { if (UNLIKELY(!R_SOLE(*p))) uniq_slow_##N(p); } \
   FN __attribute__((noinline)) void grow_##N(N m) { \
     int64_t j = 0; for (int64_t i = 0; i < m->used; i++) if (m->e[i].live) m->e[j++] = m->e[i]; \
     m->used = j; \
@@ -790,19 +869,22 @@ FN bool r_run_cmd(A_S argv, S in, int64_t *code, S *out, S *err, S *why) {
 #endif
 
 static void *r_main(void *);
-static char *r_stack_low; // bottom of the program's stack
+static R_TLS char *r_stack_low; // bottom of this thread's stack
 FN void r_segv(int sig, siginfo_t *i, void *u) {
   (void)sig; (void)u;
   static const char deep[] = "{\"trap\":\"depth\",\"msg\":\"recursion used up the stack\"}\n";
   static const char bug[] = "{\"error\":\"internal\",\"msg\":\"native code crashed; this is a bug in ratchet, not in the program. `ratchet run` without --native does not use it\"}\n";
   char *p = i->si_addr;
   bool d = p > r_stack_low - (1 << 20) && p < r_stack_low + (1 << 20);
+#ifdef R_PAR
+  if (d && r_in) { r_in->state = RS_DEEP; siglongjmp(r_env, 1); }
+#endif
   // Overflow happens in generated code, practically never inside stdio itself.
   if (d) fflush(stdout);
   if (write(2, d ? deep : bug, d ? sizeof deep - 1 : sizeof bug - 1)) {}
   _exit(d ? 4 : 70);
 }
-FN void *r_thread(void *a) {
+FN void r_guard(void) {
 #ifndef R_PLAIN_ALLOC // ASan installs its own
   stack_t ss = {.ss_sp = malloc(1 << 16), .ss_size = 1 << 16};
   sigaltstack(&ss, NULL);
@@ -814,8 +896,184 @@ FN void *r_thread(void *a) {
   struct sigaction sa = {.sa_sigaction = r_segv, .sa_flags = SA_ONSTACK | SA_SIGINFO};
   sigaction(SIGSEGV, &sa, NULL);
 #endif
-  return r_main(a);
 }
+FN void *r_thread(void *a) { r_guard(); return r_main(a); }
+
+#ifdef __clang__
+#define R_KNOW(x) __builtin_assume(x)
+#else
+#define R_KNOW(x) do { if (!(x)) __builtin_unreachable(); } while (0)
+#endif
+
+#ifdef R_PAR
+// ---- loops on several threads ----
+// The loop starts in place and times itself. If enough work is left, the rest is cut
+// into pieces that threads take in order. Each piece changes only its own results, and
+// the program's thread adds them up in order. When a piece traps, fails or breaks,
+// earlier ones still finish and later ones are dropped, so the first event wins, as if
+// the loop had run in order.
+#include <sched.h>
+#ifndef R_WORTH
+#define R_WORTH 200000 // nanoseconds of remaining work that justify waking the threads
+#endif
+#define R_STACK ((size_t)1 << 28)
+typedef int (*RFn)(void *ctx, int64_t at, int64_t end, void *res, S *err);
+typedef struct { int64_t wait, back, bad; double each; } RSite;
+typedef struct { int64_t from; int64_t t0; } RProbe;
+static struct {
+  pthread_mutex_t lock;
+  pthread_cond_t go, done;
+  int threads, busy; // how many there are besides the program's own, and how many are at work
+  bool open;
+  uint64_t gen;
+  RFn fn;
+  void *ctx;
+  char *res;
+  size_t size;
+  int64_t from, to, n, next;
+} r_job = {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, PTHREAD_COND_INITIALIZER, -1};
+static int r_stopping;    // a piece ended early
+static int64_t r_limit;   // the first one that did
+static R_TLS int64_t r_piece;
+
+IL int64_t r_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000000000 + t.tv_nsec; }
+FN int64_t r_cut(int64_t k) { return r_job.from + (int64_t)((__int128)(r_job.to - r_job.from) * k / r_job.n); }
+FN __attribute__((noinline)) void r_quit(void) {
+  if (r_in && r_piece > __atomic_load_n(&r_limit, __ATOMIC_RELAXED)) { r_in->state = RS_QUIT; siglongjmp(r_env, 1); }
+}
+// Lets a piece that no longer matters stop, even inside an endless loop.
+#define R_POLL() do { if (UNLIKELY(__atomic_load_n(&r_stopping, __ATOMIC_RELAXED))) r_quit(); } while (0)
+// Negative when the range has more than 2^63 steps; such loops just run in order.
+IL int64_t r_span(int64_t at, int64_t end) { return (int64_t)((uint64_t)end - (uint64_t)at); }
+// For at < end.
+IL int64_t r_strip(int64_t at, int64_t end) { R_POLL(); return (uint64_t)end - (uint64_t)at > 4096 ? at + 4096 : end; }
+FN __attribute__((noinline)) void r_one(RRes *r, int64_t at, int64_t end) {
+  r_in = r;
+  if (!sigsetjmp(r_env, 0)) r->state = r_job.fn(r_job.ctx, at, end, r, (S *)&r->err);
+  r_in = NULL;
+}
+FN void r_pieces(void) {
+  int64_t g, n = r_job.n, t = r_job.threads + 1;
+  // Pieces start in order, so the first unfinished one always has a thread. Test builds
+  // turn every group of `t` around, which keeps that true and brings out wrong orders.
+  int64_t top = R_WORTH ? n : (n + t - 1) / t * t;
+  while ((g = __atomic_fetch_add(&r_job.next, 1, __ATOMIC_RELAXED)) < top) {
+    int64_t k = R_WORTH ? g : g / t * t + t - 1 - g % t;
+    if (k >= n || k >= __atomic_load_n(&r_limit, __ATOMIC_RELAXED)) continue;
+    RRes *r = (RRes *)(r_job.res + k * r_job.size);
+    r_piece = k;
+    r_one(r, r_cut(k), r_cut(k + 1));
+    if (r->state != RS_OK) {
+      int64_t l = __atomic_load_n(&r_limit, __ATOMIC_RELAXED);
+      while (k < l && !__atomic_compare_exchange_n(&r_limit, &l, k, false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
+      __atomic_store_n(&r_stopping, 1, __ATOMIC_RELAXED);
+    }
+  }
+}
+FN void *r_worker(void *a) {
+  uint64_t seen = 0;
+  r_guard();
+  pthread_mutex_lock(&r_job.lock);
+  for (;;) {
+    while (!r_job.open || r_job.gen == seen) pthread_cond_wait(&r_job.go, &r_job.lock);
+    seen = r_job.gen;
+    r_job.busy++;
+    pthread_mutex_unlock(&r_job.lock);
+    r_pieces();
+    pthread_mutex_lock(&r_job.lock);
+    if (--r_job.busy == 0) pthread_cond_signal(&r_job.done);
+  }
+  return a;
+}
+// Threads to use, the program's own included. RATCHET_THREADS overrides the count.
+FN int r_threads(void) {
+  if (r_job.threads < 0) {
+    cpu_set_t c;
+    const char *e = getenv("RATCHET_THREADS");
+    int n = e ? atoi(e) : sched_getaffinity(0, sizeof c, &c) ? 1 : CPU_COUNT(&c);
+    // A container may be allowed less than it sees.
+    FILE *f = e ? NULL : fopen("/sys/fs/cgroup/cpu.max", "r");
+    long quota, period;
+    if (f && fscanf(f, "%ld %ld", &quota, &period) == 2 && period > 0 && quota / period < n) n = quota < period ? 1 : quota / period;
+    if (f) fclose(f);
+    r_job.threads = n < 1 ? 0 : n > 64 ? 63 : n - 1;
+    if (r_job.threads) {
+      pthread_attr_t at;
+      pthread_t th;
+      pthread_attr_init(&at);
+      pthread_attr_setstacksize(&at, R_STACK);
+      pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
+      int made = 0;
+      while (made < r_job.threads && !pthread_create(&th, &at, r_worker, NULL)) made++;
+      r_job.threads = made;
+    }
+  }
+  return r_job.threads + 1;
+}
+// Up to where the loop should run before asking again; `at` itself to split it now.
+FN __attribute__((noinline)) int64_t r_first_slow(RProbe *p, RSite *s, int64_t at, int64_t end) {
+  if (r_par) return r_strip(at, end);
+  p->from = at;
+  p->t0 = r_ns();
+  return s->each * (end - at) >= 2 * R_WORTH && s->each > 0 ? at : at + 1;
+}
+IL int64_t r_first(RProbe *p, RSite *s, int64_t at, int64_t end, int64_t min) {
+  if (LIKELY(r_span(at, end) < (R_WORTH ? min : 2))) return end;
+  if (LIKELY(s->wait > 0)) { s->wait--; return end; }
+  return r_first_slow(p, s, at, end);
+}
+FN __attribute__((noinline)) int64_t r_step(RProbe *p, RSite *s, int64_t at, int64_t end) {
+  if (r_par) return r_strip(at, end);
+  int64_t done = at - p->from, left = end - at;
+  if (left < 2) return end;
+  if (done) {
+    double t = r_ns() - p->t0;
+    s->each = t / done;
+    if (R_WORTH && s->each * left < R_WORTH) {
+      // Not worth it, and probably not next time either.
+      s->each = 0;
+      s->back = s->back < 4095 ? s->back * 2 + 1 : 4095;
+      s->wait = s->back;
+      return end;
+    }
+    if (R_WORTH && t < 10000 && done < left) return at + done;
+    s->back = 0;
+  }
+  if (r_threads() < 2) { s->wait = INT64_MAX; return end; }
+  return at;
+}
+// Runs at..end in `*n` pieces and returns their results, `size` bytes each.
+FN void *r_run(RFn fn, void *ctx, size_t size, int64_t at, int64_t end, int64_t *n) {
+  int64_t pieces = r_threads() * 8;
+  if (pieces > end - at) pieces = end - at;
+  char *res = aligned_alloc(64, size * pieces);
+  if (!res) r_oom();
+  memset(res, 0, size * pieces);
+  for (int64_t k = 0; k < pieces; k++) ((RRes *)(res + k * size))->state = RS_QUIT;
+  pthread_mutex_lock(&r_job.lock);
+  r_job.fn = fn; r_job.ctx = ctx; r_job.res = res; r_job.size = size;
+  r_job.from = at; r_job.to = end; r_job.n = pieces; r_job.next = 0;
+  r_limit = INT64_MAX;
+  r_job.gen++;
+  r_job.open = true;
+  r_par = 1;
+  pthread_cond_broadcast(&r_job.go);
+  pthread_mutex_unlock(&r_job.lock);
+  r_pieces();
+  pthread_mutex_lock(&r_job.lock);
+  r_job.open = false;
+  while (r_job.busy) pthread_cond_wait(&r_job.done, &r_job.lock);
+  r_par = r_stopping = 0;
+  pthread_mutex_unlock(&r_job.lock);
+  *n = pieces;
+  return res;
+}
+// The program's own thread meets the trap that ended piece `r`.
+COLD FN void r_replay(RRes *r) {
+  if (r->state == RS_DEEP) { fflush(stdout); fputs("{\"trap\":\"depth\",\"msg\":\"recursion used up the stack\"}\n", stderr); exit(4); }
+  r_trap(r->line, r->kind, r->msg);
+}
+#endif
 int main(int argc, char **argv) {
   r_argc = argc;
   r_argv = argv;

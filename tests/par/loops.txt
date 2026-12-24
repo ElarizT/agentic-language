@@ -1,0 +1,49 @@
+# One loop per line, run as the body of a function. `yes`: may be split. `no`: must not be.
+# Every line prints the same split and unsplit.
+yes for x in xs { push(mut out, mix(x)) }
+yes for x in xs { if x % 3 == 0 { continue }; push(mut out, x); push(mut out, x + 1) }
+yes for i in 0..len(xs) { ys[i] = mix(i) }
+yes for i in 0..len(xs) { ys[i] += mix(ys[i]) }
+yes for i in 0..len(xs) { g[i][1] += i; let k = len(g[i]); push(mut g[i], k) }
+yes for i in 0..len(xs) { bump(mut g[i]) }
+yes for x in xs { n += x }
+yes for x in xs { n = n + x; n -= 1 }
+yes for x in xs { hi = max(hi, mix(x)); lo = min(mix(x), lo) }
+yes for x in xs { s += f"{x}," }
+yes for x in xs { if mix(x) == 5 { seen = true } }
+yes for k, v in m { push(mut out, k * v) }
+yes for x in xs { out += [x, x] }
+yes for x in xs { top = max(top, to_float(mix(x))) }
+yes for x in xs { push(mut out, must(x, 90)?) }
+yes for x in xs { push(mut out, x); if x == 70 { break } }
+yes for x in xs { n += 9223372036854775807 / (71 - x) }
+yes n = 9223372036854775000; for x in xs { n += x }
+yes n = 9223372036854774000; for x in xs { n += x; n -= x }
+yes n = 9223372036854775800; for x in xs { n += x; push(mut out, must(x, 6)?) }
+yes for x in xs { attempt { push(mut out, must(x, 40)?) } else e { s += e } }
+yes for x in xs { attempt { n += x; push(mut out, must(x, 40)?) } else { n += 1000 } }
+yes for i in 0..len(xs) { ys[i] = i; if i == 60 { ys[i] = xs[i + 1000] } }
+yes for i in 0..len(xs) { if i == 60 { fail "stop" }; if i > 60 { ys[i] = spin(i) } }
+yes for i in 0..len(xs) { if i == 60 { break }; if i > 60 { push(mut out, spin(i)) } }
+yes for i in 0..len(xs) { if i == 60 { n += xs[-1] }; if i > 60 { push(mut out, climb(i)) } }
+yes for i in 0..len(xs) { if i == 60 { fail "stop" }; for j in 0..9223372036854775807 { if i <= 60 || i < 0 { break }; hi = max(hi, j) } }
+yes for i in -5..30 { push(mut out, i) }
+no for i in 0..5 { ys[i + 5 - i] = 1 }
+no for x in xs { print(x) }
+no for x in xs { fl += to_float(x) * 0.1 }
+no for x in xs { top = max(to_float(x), top) }
+no for x in xs { let k = len(out); push(mut out, k) }
+no for x in xs { n = n * 3 % 1000 }
+no for x in xs { n += x; if n > 500 { push(mut out, x) } }
+no for x in xs { hi = max(hi, x); hi += 1 }
+no for x in xs { if x % 2 == 0 { seen = true } else { seen = false } }
+no for x in xs { m[x] = x }
+no for x in xs { if x == 70 { return } ; push(mut out, x) }
+no for i in 0..len(xs) { ys[i] = i; if i == 60 { break } }
+no for i in 0..len(xs) - 1 { ys[i + 1] = i }
+no for i in 0..len(xs) - 1 { ys[i] = ys[i + 1] }
+no for i in 0..len(xs) { let k = sum(ys); ys[i] = k }
+no for i in 0..len(xs) { ys[i] += 1; n += ys[i] }
+no for i in 0..len(xs) { attempt { ys[i] = 5; hi = must(i, 40)? } else { lo = i } }
+no for i in 0..len(xs) { swap(mut ys, i, 0) }
+no for x in xs { push(mut xs2, x); xs2[0] = x }

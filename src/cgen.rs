@@ -4,6 +4,7 @@
 use crate::ast::BinOp;
 use crate::check::{visit, visit_e, V};
 use crate::hir::*;
+use crate::par::{self, Acc, Plan};
 use crate::lexer::Fnv;
 use crate::project::Loaded;
 use std::collections::{HashMap, HashSet};
@@ -268,8 +269,8 @@ impl<'p> Types<'p> {
             }
             Ty::Opt(x) if self.boxed(t) => {
                 let _ = writeln!(o, "FN {0} some_{0}({1} v) {{ {0} o = r_alloc(sizeof *o); o->rc = 1; o->v = v; return o; }}", n, self.c(x));
-                let _ = writeln!(o, "FN {0} ret_{0}({0} o) {{ if (o) o->rc++; return o; }}", n);
-                let _ = writeln!(o, "FN void rel_{0}({0} o) {{ if (o && --o->rc == 0) {{ {1}(o->v); r_free(o, sizeof *o); }} }}", n, self.rel(x));
+                let _ = writeln!(o, "FN {0} ret_{0}({0} o) {{ if (o) r_inc(&o->rc); return o; }}", n);
+                let _ = writeln!(o, "FN void rel_{0}({0} o) {{ if (o && r_dec(&o->rc)) {{ {1}(o->v); r_free(o, sizeof *o); }} }}", n, self.rel(x));
             }
             Ty::Opt(x) if self.rc(t) => {
                 let _ = writeln!(o, "IL {0} ret_{0}({0} o) {{ if (o.has) {1}(o.v); return o; }}", n, self.ret(x));
@@ -289,7 +290,7 @@ impl<'p> Types<'p> {
             }
             Ty::Enum(e) if !self.plain_enum(*e) => {
                 let _ = writeln!(o, "IL int32_t tag_{0}({0} x) {{ return ((uintptr_t)x & 1) ? (int32_t)((uintptr_t)x >> 1) : x->tag; }}", n);
-                let _ = writeln!(o, "IL {0} ret_{0}({0} x) {{ if (!((uintptr_t)x & 1)) x->rc++; return x; }}", n);
+                let _ = writeln!(o, "IL {0} ret_{0}({0} x) {{ if (!((uintptr_t)x & 1)) r_inc(&x->rc); return x; }}", n);
                 let _ = write!(o, "FN __attribute__((noinline)) void drop_{0}({0} x) {{ switch (x->tag) {{ ", n);
                 for (i, v) in self.p.enums[*e].variants.iter().enumerate().filter(|v| !v.1 .1.is_empty()) {
                     let _ = write!(o, "case {}: ", i);
@@ -299,7 +300,7 @@ impl<'p> Types<'p> {
                     let _ = write!(o, "r_free(x, offsetof(struct {0}_, u) + sizeof x->u.v{1}); break; ", n, i);
                 }
                 o.push_str("} }\n");
-                let _ = writeln!(o, "IL void rel_{0}({0} x) {{ if (!((uintptr_t)x & 1) && --x->rc == 0) drop_{0}(x); }}", n);
+                let _ = writeln!(o, "IL void rel_{0}({0} x) {{ if (!((uintptr_t)x & 1) && r_dec(&x->rc)) drop_{0}(x); }}", n);
                 for (i, v) in self.p.enums[*e].variants.iter().enumerate().filter(|v| !v.1 .1.is_empty()) {
                     let ps: Vec<String> = v.1.iter().enumerate().map(|(j, t)| format!("{} p{}", self.c(t), j)).collect();
                     let _ = write!(o, "IL {0} mk{1}_{0}({2}) {{ {0} x = r_alloc(offsetof(struct {0}_, u) + sizeof x->u.v{1}); x->rc = 1; x->tag = {1}; ", n, i, ps.join(", "));
@@ -414,10 +415,33 @@ struct Gen<'p> {
     /// Temporaries of enclosing expressions while one branch of them is generated.
     outer: Vec<Vec<(String, Ty)>>,
     n: usize,
-    /// Label after each enclosing loop, and whether a `break` needs it.
-    loops: Vec<(usize, bool)>,
+    /// Label after each enclosing loop, whether something jumps there, and whether
+    /// every `break` must because the C loop is nested in another.
+    loops: Vec<(usize, bool, bool)>,
     /// Arrays whose buffer is known not to move during the current loop.
     pins: HashMap<usize, (String, String)>,
+    /// Loops of the current function that may run on several threads.
+    plans: &'p HashMap<usize, Plan>,
+    /// Inside a piece of such a loop: its int sums.
+    piece: Option<Vec<usize>>,
+    /// The current function can be called from a piece, so its loops look for a stop.
+    polled: bool,
+    /// The pieces, as C functions.
+    pieces: String,
+}
+
+/// A `for` loop, reduced to counting.
+struct Count<'p> {
+    /// C name of the counter, and its range.
+    at: String,
+    lo: String,
+    hi: String,
+    /// Known to start at 0 or above. The C compiler needs this to drop bounds checks.
+    natural: bool,
+    /// The array or map gone through, when there is one.
+    over: Option<(String, Ty)>,
+    vars: Vec<usize>,
+    body: &'p [HStmt],
 }
 
 fn c_str(s: &[u8]) -> String {
@@ -693,6 +717,15 @@ impl<'p> Gen<'p> {
                 w!(self, "{}({});", self.t.rel(t), n);
             }
         }
+        if let Some(sums) = self.piece.clone() {
+            // A sum may have overflowed before this.
+            for s in sums {
+                let n = self.var(s);
+                w!(self, "r->{n}_lo = {n}_lo; r->{n}_hi = {n}_hi;");
+            }
+            w!(self, "*err_ = {}; return RS_FAILED;", msg);
+            return;
+        }
         w!(self, "*err_ = {}; return false;", msg);
     }
 
@@ -710,12 +743,259 @@ impl<'p> Gen<'p> {
     /// The body of a loop. Returns the label to put after it.
     fn loop_body(&mut self, b: &'p [HStmt]) -> String {
         self.n += 1;
-        self.loops.push((self.n, false));
+        self.loops.push((self.n, false, false));
         self.block(b, Kind::Loop);
+        self.after_loop()
+    }
+
+    fn after_loop(&mut self) -> String {
         match self.loops.pop() {
-            Some((k, true)) => format!("brk{}:;", k),
+            Some((k, true, _)) => format!("brk{}:;", k),
             _ => String::new(),
         }
+    }
+
+    /// The part of a counted loop between its braces.
+    fn turn(&mut self, l: &Count<'p>) {
+        self.push_scope(Kind::Block);
+        let names: Vec<String> = l.vars.iter().map(|v| self.name(*v)).collect();
+        if let Some((a, t)) = &l.over {
+            let i = &l.at;
+            if matches!(t, Ty::Map(..)) {
+                w!(self, "if (!{a}->e[{i}].live) continue;");
+                for (n, (v, f)) in names.iter().zip(l.vars.iter().zip(["k", "v"])) {
+                    w!(self, "{} {n} = {a}->e[{i}].{f};", self.t.c(&self.f.slots[*v].ty));
+                }
+            } else {
+                w!(self, "{} {} = {a}->d[{i}];", self.t.c(&self.f.slots[l.vars[0]].ty), names[0]);
+            }
+        }
+        self.block(l.body, Kind::Loop);
+        self.pop_scope(false);
+    }
+
+    fn counted(&mut self, s: &'p HStmt, l: Count<'p>) {
+        let (at, lo, hi) = (&l.at, &l.lo, &l.hi);
+        let plan = if self.piece.is_none() { self.plans.get(&(s as *const HStmt as usize)) } else { None };
+        let mut u = HashMap::new();
+        uses(l.body, &mut u);
+        w!(self, "{{");
+        let saved = self.pin(u);
+        self.n += 1;
+        let k = self.n;
+        let strips = (self.polled || self.piece.is_some()) && l.over.is_none();
+        self.loops.push((k, false, plan.is_some() || strips));
+        let known = if l.natural { format!("R_KNOW({at} >= 0);\n") } else { String::new() };
+        if let Some(plan) = plan {
+            self.features.insert("R_PAR");
+            self.outline(&l, plan, k);
+            // A small body gets a plain copy: short runs then cost what they always did.
+            let small = plan.min > 2;
+            if small {
+                w!(self, "if (LIKELY(r_span({lo}, {hi}) < {} && R_WORTH)) {{\nfor (int64_t {at} = {lo}, end{k} = {hi}; {at} < end{k}; {at}++) {{", plan.min);
+                self.turn(&l);
+                w!(self, "}}\n}} else {{");
+            }
+            w!(self, "static R_TLS RSite site{k}; RProbe pr{k}; int64_t {at} = {lo}; const int64_t end{k} = {hi}; int64_t lim{k} = r_first(&pr{k}, &site{k}, {at}, end{k}, {});", plan.min);
+            w!(self, "for (;;) {{\n{known}for (; {at} < lim{k}; {at}++) {{");
+            self.turn(&l);
+            w!(self, "}}\nif (LIKELY({at} >= end{k})) break;\nlim{k} = r_step(&pr{k}, &site{k}, {at}, end{k});\nif (lim{k} > {at}) continue;");
+            self.split(&l, plan, k);
+            w!(self, "lim{k} = end{k};\n}}{}", if small { "\n}" } else { "" });
+        } else if strips {
+            // The C compiler does best with a plain loop.
+            let light = par::light(l.body);
+            if light {
+                w!(self, "R_POLL();\nif (LIKELY({lo} >= {hi} || (uint64_t){hi} - (uint64_t){lo} <= 4096)) {{\nfor (int64_t {at} = {lo}, end{k} = {hi}; {at} < end{k}; {at}++) {{");
+                self.turn(&l);
+                w!(self, "}}\n}} else {{");
+            }
+            w!(self, "int64_t {at} = {lo}; const int64_t end{k} = {hi};\nwhile ({at} < end{k}) {{\n{known}for (int64_t lim{k} = r_strip({at}, end{k}); {at} < lim{k}; {at}++) {{");
+            self.turn(&l);
+            w!(self, "}}\n}}{}", if light { "\n}" } else { "" });
+        } else {
+            w!(self, "for (int64_t {at} = {lo}, end{k} = {hi}; {at} < end{k}; {at}++) {{");
+            self.turn(&l);
+            w!(self, "}}");
+        }
+        let after = self.after_loop();
+        w!(self, "{} }}", after);
+        self.pins = saved;
+    }
+
+    /// Declare an outside variable inside a piece under its usual name.
+    fn bring(&mut self, s: usize, from: &str) {
+        let (c, n) = (self.t.c(&self.f.slots[s].ty), self.var(s));
+        if self.is_mut_param(s) {
+            w!(self, "{c} {n}_in = {from}, *{n} = &{n}_in;");
+        } else {
+            w!(self, "{c} {n} = {from};");
+        }
+        self.scopes.last_mut().unwrap().slots.push(s);
+    }
+
+    /// The loop as a function that runs a range of it into results of its own.
+    fn outline(&mut self, l: &Count<'p>, plan: &Plan, k: usize) {
+        let code = std::mem::take(&mut self.o);
+        let scopes = std::mem::take(&mut self.scopes);
+        let tmps = std::mem::take(&mut self.tmps);
+        let outer = std::mem::take(&mut self.outer);
+        // Arrays written by index are reached through the buffer the loop already pinned.
+        let slots: Vec<usize> = plan.accs.iter().filter(|a| a.1 == Acc::Slots).map(|a| a.0).collect();
+        let kept = slots.iter().map(|s| (*s, self.pins[s].clone())).collect();
+        let pins = std::mem::replace(&mut self.pins, kept);
+        let loops = std::mem::replace(&mut self.loops, vec![(k, false, false)]);
+        self.piece = Some(plan.accs.iter().filter(|a| a.1 == Acc::Sum).map(|a| a.0).collect());
+
+        let field = |g: &Self, s: usize| (g.t.c(&g.f.slots[s].ty), g.var(s));
+        let shared: Vec<usize> = plan.reads.iter().chain(&slots).copied().collect();
+        let mut o = String::from("typedef struct { char none; ");
+        if let Some((a, t)) = &l.over {
+            let _ = write!(o, "{} {}; ", self.t.c(t), a);
+        }
+        for s in &shared {
+            let (c, n) = field(self, *s);
+            let _ = write!(o, "{c} {n}; ");
+        }
+        for s in &slots {
+            let ((d, n), Ty::Arr(e)) = (&self.pins[s], &self.f.slots[*s].ty) else { unreachable!() };
+            let _ = write!(o, "{} *{d}; int64_t {n}; ", self.t.c(e));
+        }
+        let _ = write!(o, "}} C{k};\ntypedef struct __attribute__((aligned(64))) {{ RRes h; ");
+        for (s, a) in &plan.accs {
+            let (c, n) = field(self, *s);
+            match a {
+                Acc::Slots => {}
+                Acc::Sum => {
+                    let _ = write!(o, "int64_t {n}, {n}_from, {n}_lo, {n}_hi; ");
+                }
+                _ => {
+                    let _ = write!(o, "{c} {n}; ");
+                }
+            }
+        }
+        let _ = writeln!(o, "}} R{k};");
+        self.o = o;
+
+        let at = &l.at;
+        w!(self, "static int piece{k}(void *c_, int64_t {at}, int64_t end{k}, void *r_, S *err_) {{\nC{k} *c = c_; R{k} *r = r_; int st_ = RS_OK;");
+        self.push_scope(Kind::Block);
+        if let Some((a, t)) = &l.over {
+            w!(self, "{} {a} = c->{a};", self.t.c(t));
+        }
+        for s in shared {
+            let n = self.var(s);
+            self.bring(s, &format!("c->{}", n));
+        }
+        for s in &slots {
+            let ((d, n), Ty::Arr(e)) = (self.pins[s].clone(), self.f.slots[*s].ty.clone()) else { unreachable!() };
+            w!(self, "{} *restrict {d} = c->{d}; const int64_t {n} = c->{n};", self.t.c(&e));
+        }
+        for (s, a) in &plan.accs {
+            let (ty, n) = (self.f.slots[*s].ty.clone(), self.var(*s));
+            let from = match a {
+                Acc::Slots => continue,
+                Acc::Push => format!("({})&r_empty", self.t.c(&ty)),
+                Acc::Text => "EMPTY_S".into(),
+                Acc::Sum => format!("r->{}_from", n),
+                Acc::Min => (if ty == Ty::Int { "INT64_MAX" } else { "INFINITY" }).into(),
+                Acc::Max => (if ty == Ty::Int { "INT64_MIN" } else { "-INFINITY" }).into(),
+                Acc::Flag(b) => (!b).to_string(),
+            };
+            self.bring(*s, &from);
+            let v = self.lvalue(*s);
+            self.hold(&v, &ty);
+            if *a == Acc::Sum {
+                w!(self, "int64_t {n}_lo = {v}, {n}_hi = {v};");
+            }
+        }
+        let mut u = HashMap::new();
+        uses(l.body, &mut u);
+        self.pin(u);
+        if l.natural {
+            w!(self, "R_KNOW({at} >= 0);");
+        }
+        w!(self, "for (; {at} < end{k}; {at}++) {{");
+        self.turn(l);
+        let after = self.after_loop();
+        w!(self, "}} {}", after);
+        for (s, a) in &plan.accs {
+            let (n, v) = (self.var(*s), self.lvalue(*s));
+            match a {
+                Acc::Slots => {}
+                Acc::Sum => w!(self, "r->{n} = {v}; r->{n}_lo = {n}_lo; r->{n}_hi = {n}_hi;"),
+                _ => w!(self, "r->{n} = {v};"),
+            }
+        }
+        w!(self, "return st_;\n}}");
+        // Later pieces are dropped when an earlier one ends the loop.
+        w!(self, "FN void drop{k}(R{k} *r, int64_t from, int64_t n) {{\nfor (int64_t i = from; i < n; i++) {{\nif (r[i].h.state == RS_FAILED) rel_S(r[i].h.err);\nif (r[i].h.state > RS_BROKE) continue;");
+        for (s, a) in &plan.accs {
+            if matches!(a, Acc::Push | Acc::Text) {
+                w!(self, "{}(r[i].{});", self.t.rel(&self.f.slots[*s].ty), self.var(*s));
+            }
+        }
+        w!(self, "}}\nfree(r);\n}}\n");
+
+        self.pieces += &std::mem::replace(&mut self.o, code);
+        self.piece = None;
+        self.scopes = scopes;
+        self.tmps = tmps;
+        self.outer = outer;
+        self.pins = pins;
+        self.loops = loops;
+    }
+
+    /// Run the rest of the loop in pieces and put their results together in order.
+    fn split(&mut self, l: &Count<'p>, plan: &Plan, k: usize) {
+        let at = &l.at;
+        let mut fields = vec!["0".to_string()];
+        fields.extend(l.over.iter().map(|o| o.0.clone()));
+        fields.extend(plan.reads.iter().map(|s| self.lvalue(*s)));
+        let slots: Vec<usize> = plan.accs.iter().filter(|a| a.1 == Acc::Slots).map(|a| a.0).collect();
+        fields.extend(slots.iter().map(|s| self.lvalue(*s)));
+        fields.extend(slots.iter().flat_map(|s| [self.pins[s].0.clone(), self.pins[s].1.clone()]));
+        w!(self, "C{k} c{k} = {{{}}}; int64_t n{k}; R{k} *r{k} = r_run(piece{k}, &c{k}, sizeof(R{k}), {at}, end{k}, &n{k});", fields.join(", "));
+        w!(self, "for (int64_t k = 0; k < n{k}; k++) {{\nR{k} *r = &r{k}[k]; const int64_t to = r_cut(k + 1); bool again = false;");
+        let mut bad = vec!["r->h.state > RS_FAILED".to_string()];
+        let mut starts = String::new();
+        let sums: Vec<usize> = plan.accs.iter().filter(|a| a.1 == Acc::Sum).map(|a| a.0).collect();
+        for s in &sums {
+            let (n, v) = (self.var(*s), self.lvalue(*s));
+            bad.push(format!("__builtin_add_overflow({v}, r->{n}_lo, &sum) || __builtin_add_overflow({v}, r->{n}_hi, &sum)"));
+            starts += &format!("r->{n}_from = {v}; ");
+        }
+        if !sums.is_empty() {
+            w!(self, "int64_t sum;");
+        }
+        // An overflow, or a trap that may be one: only the true starting value can tell.
+        w!(self, "if (UNLIKELY({})) {{", bad.join(" || "));
+        if plan.redo {
+            w!(self, "{starts}again = true; r->h.state = piece{k}(&c{k}, r_cut(k), to, r, (S *)&r->h.err);");
+        } else {
+            w!(self, "r_replay(&r->h);");
+        }
+        w!(self, "}}");
+        w!(self, "if (UNLIKELY(r->h.state != RS_OK) && ++site{k}.bad >= 3) site{k}.wait = INT64_MAX;");
+        if self.f.fails || self.scopes.iter().any(|s| matches!(s.kind, Kind::Attempt(..))) {
+            let m = self.tmp();
+            w!(self, "if (UNLIKELY(r->h.state == RS_FAILED)) {{ S {m} = r->h.err; drop{k}(r{k}, k + 1, n{k});");
+            self.fail(&m);
+            w!(self, "}}");
+        }
+        for (s, a) in &plan.accs {
+            let (ty, n, v) = (self.f.slots[*s].ty.clone(), self.var(*s), self.lvalue(*s));
+            match a {
+                Acc::Slots => {}
+                Acc::Push => w!(self, "join_{}(&{v}, r->{n});", self.t.n(&ty)),
+                Acc::Text => w!(self, "s_append(&{v}, r->{n}->d, r->{n}->len); rel_S(r->{n});"),
+                Acc::Sum => w!(self, "{v} = again ? r->{n} : {v} + r->{n};"),
+                Acc::Min => w!(self, "{v} = r_min({v}, r->{n});"),
+                Acc::Max => w!(self, "{v} = r_max({v}, r->{n});"),
+                Acc::Flag(b) => w!(self, "if (r->{n} == {b}) {v} = {b};"),
+            }
+        }
+        w!(self, "{at} = to;\nif (r->h.state == RS_BROKE) {at} = end{k};\nif (again || r->h.state == RS_BROKE) {{ drop{k}(r{k}, k + 1, n{k}); r{k} = NULL; break; }}\n}}\nfree(r{k});");
     }
 
     fn cond(&mut self, e: &'p HExpr) -> String {
@@ -784,6 +1064,7 @@ impl<'p> Gen<'p> {
                     let q = self.place(p, p.path.len());
                     w!(self, "{} = {};", q, v);
                 }
+                self.track(p);
                 self.end_stmt();
             }
             HS::Append(p, e) => {
@@ -839,6 +1120,7 @@ impl<'p> Gen<'p> {
                     let r = self.arith(*op, &ty, format!("*{}", ptr), v, s.line);
                     w!(self, "*{} = {};", ptr, r);
                 }
+                self.track(p);
                 self.end_stmt();
             }
             HS::If(c, a, b, _) => {
@@ -863,62 +1145,37 @@ impl<'p> Gen<'p> {
                 } else {
                     w!(self, "for (;;) {{\n{}if (!({})) break;", pre, v);
                 }
+                if self.polled || self.piece.is_some() {
+                    w!(self, "R_POLL();");
+                }
                 let l = self.loop_body(b);
                 w!(self, "}} {} }}", l);
                 self.pins = saved;
             }
             HS::ForRange(slot, l, h, b, _) => {
+                let natural = matches!(l.k, HK::Int(0..));
                 let l = self.ex(l);
                 let l = self.settle(&Ty::Int, l);
                 let h = self.ex(h);
                 let h = self.settle(&Ty::Int, h);
                 self.end_stmt();
-                let mut u = HashMap::new();
-                uses(b, &mut u);
-                w!(self, "{{");
-                let saved = self.pin(u);
-                let end = self.tmp();
                 self.push_scope(Kind::Block);
-                let n = self.name(*slot);
-                w!(self, "for (int64_t {n} = {l}, {end} = {h}; {n} < {end}; {n}++) {{");
-                let l = self.loop_body(b);
+                let at = self.name(*slot);
+                self.counted(s, Count { at, lo: l, hi: h, natural, over: None, vars: vec![*slot], body: b });
                 self.pop_scope(false);
-                w!(self, "}} {} }}", l);
-                self.pins = saved;
             }
-            HS::ForArr(slot, e, b, _) => {
+            HS::ForArr(_, e, b, _) | HS::ForMap(_, _, e, b, _) => {
                 w!(self, "{{");
                 self.push_scope(Kind::Block);
                 let a = self.borrow_for(e, b);
-                let mut u = HashMap::new();
-                uses(b, &mut u);
-                let saved = self.pin(u);
-                let i = self.tmp();
-                let et = self.f.slots[*slot].ty.clone();
-                w!(self, "for (int64_t {i} = 0, {i}n = {a}->len; {i} < {i}n; {i}++) {{");
-                self.push_scope(Kind::Block);
-                let n = self.name(*slot);
-                w!(self, "{} {} = {}->d[{}];", self.t.c(&et), n, a, i);
-                let l = self.loop_body(b);
-                self.pop_scope(false);
-                w!(self, "}} {}", l);
-                self.pins = saved;
-                self.pop_scope(true);
-                w!(self, "}}");
-            }
-            HS::ForMap(ks, vs, e, b, _) => {
-                w!(self, "{{");
-                self.push_scope(Kind::Block);
-                let a = self.borrow_for(e, b);
-                let i = self.tmp();
-                let (kt, vt) = (self.f.slots[*ks].ty.clone(), self.f.slots[*vs].ty.clone());
-                w!(self, "for (int64_t {i} = 0; {i} < {a}->used; {i}++) if ({a}->e[{i}].live) {{");
-                self.push_scope(Kind::Block);
-                let (kn, vn) = (self.name(*ks), self.name(*vs));
-                w!(self, "{} {} = {}->e[{}].k; {} {} = {}->e[{}].v;", self.t.c(&kt), kn, a, i, self.t.c(&vt), vn, a, i);
-                let l = self.loop_body(b);
-                self.pop_scope(false);
-                w!(self, "}} {}", l);
+                let at = self.tmp();
+                let (vars, len) = match &s.k {
+                    HS::ForMap(k, v, ..) => (vec![*k, *v], "used"),
+                    HS::ForArr(x, ..) => (vec![*x], "len"),
+                    _ => unreachable!(),
+                };
+                let hi = format!("{}->{}", a, len);
+                self.counted(s, Count { at, lo: "0".into(), hi, natural: true, over: Some((a, e.ty.clone())), vars, body: b });
                 self.pop_scope(true);
                 w!(self, "}}");
             }
@@ -979,9 +1236,13 @@ impl<'p> Gen<'p> {
             HS::Break | HS::Continue => {
                 let to = self.scopes.iter().rposition(|s| matches!(s.kind, Kind::Loop)).unwrap();
                 self.leave(to, None, None);
+                let nested = self.loops.last().unwrap().2;
+                if matches!(s.k, HS::Break) && self.piece.is_some() && self.loops.len() == 1 {
+                    w!(self, "st_ = RS_BROKE;");
+                }
                 if matches!(s.k, HS::Continue) {
                     w!(self, "continue;");
-                } else if self.scopes[to..].iter().any(|s| matches!(s.kind, Kind::Switch)) {
+                } else if nested || self.scopes[to..].iter().any(|s| matches!(s.kind, Kind::Switch)) {
                     let l = self.loops.last_mut().unwrap();
                     l.1 = true;
                     let k = l.0;
@@ -1055,6 +1316,14 @@ impl<'p> Gen<'p> {
                 self.pop_scope(true);
                 w!(self, "}}");
             }
+        }
+    }
+
+    /// In a piece, note how far a sum strays, to tell later whether it overflowed.
+    fn track(&mut self, p: &HPlace) {
+        if p.path.is_empty() && self.piece.as_ref().is_some_and(|s| s.contains(&p.root)) {
+            let (n, v) = (self.var(p.root), self.lvalue(p.root));
+            w!(self, "if ({v} < {n}_lo) {n}_lo = {v}; if ({v} > {n}_hi) {n}_hi = {v};");
         }
     }
 
@@ -1847,6 +2116,10 @@ impl<'p> Gen<'p> {
         }
         self.t.need(&h.ret);
         w!(self, "{} {{", self.proto(h));
+        // Endless recursion must notice a stop too.
+        if self.polled && h.calls.iter().any(|c| std::ptr::eq(&self.p.fns[*c], h) || self.p.reach(*c).iter().any(|r| std::ptr::eq(&self.p.fns[*r], h))) {
+            w!(self, "R_POLL();");
+        }
         for (e, t) in &h.pre {
             let c = self.cond(e);
             w!(self, "if (UNLIKELY(!({}))) r_trap({}, \"pre\", {});", c, h.line, c_str(format!("a call to {} breaks `pre {}`", h.name, t).as_bytes()));
@@ -1898,6 +2171,9 @@ pub fn generate(l: &Loaded, main: usize) -> Result<String, String> {
         }
         i += 1;
     }
+    let plans: HashMap<usize, HashMap<usize, Plan>> = fns_all.iter().map(|&f| (f, par::plans(p, &p.fns[f]))).collect();
+    let polled = par::reached(p, plans.iter().map(|(f, x)| (&p.fns[*f], x)));
+    let none = HashMap::new();
     let types = Types { p, all: vec![], eq: vec![], fmt: vec![], sort: vec![] };
     let mut g = Gen {
         p,
@@ -1913,11 +2189,17 @@ pub fn generate(l: &Loaded, main: usize) -> Result<String, String> {
         n: 0,
         loops: vec![],
         pins: HashMap::new(),
+        plans: &none,
+        piece: None,
+        polled: false,
+        pieces: String::new(),
     };
     let int_opt = Ty::Opt(std::rc::Rc::new(Ty::Int));
     g.t.need(&int_opt);
     let mut keys: Vec<(usize, Ty)> = vec![];
     for &f in &fns_all {
+        g.plans = &plans[&f];
+        g.polled = polled.contains(&f);
         g.func(&p.fns[f]);
         sort_keys(&p.fns[f].body, &mut keys);
     }
@@ -1950,6 +2232,7 @@ pub fn generate(l: &Loaded, main: usize) -> Result<String, String> {
         let _ = writeln!(o, "typedef struct {{ {kt} k; {et} v; }} by_{f}_{n}_e;\n#define by_{f}_{n}_lt(a, b) lt_{k}((a).k, (b).k)\nSORT(by_{f}_{n}_sort, by_{f}_{n}_e, by_{f}_{n}_lt)");
         let _ = writeln!(o, "FN void by_{f}_{n}({et} *d, int64_t n) {{ if (n < 2) return; by_{f}_{n}_e *t = malloc(n * sizeof *t); if (!t) r_oom(); for (int64_t i = 0; i < n; i++) {{ t[i].k = f_{}(d[i]); t[i].v = d[i]; }} by_{f}_{n}_sort(t, n); for (int64_t i = 0; i < n; i++) {{ d[i] = t[i].v; {rel}(t[i].k); }} free(t); }}", h.name);
     }
+    o.push_str(&g.pieces);
     o.push_str(&g.o);
     o.push_str("static void *r_main(void *a) {\n  (void)a;\n");
     if p.fns[main].fails {
@@ -2009,7 +2292,7 @@ pub fn build(l: &Loaded, main: usize, out: Option<&str>) -> Result<PathBuf, Stri
         std::fs::write(&c, &code).map_err(|e| e.to_string())?;
         let tmp = c.with_extension("out");
         let r = Command::new(&cc)
-            .args(["-O2", "-std=gnu11", "-w", "-fno-math-errno", "-ffp-contract=off", "-o"])
+            .args(["-O2", "-std=gnu11", "-w", "-fno-math-errno", "-ffp-contract=off", "-falign-functions=64", "-o"])
             .arg(&tmp)
             .arg(&c)
             .args(["-lm", "-lpthread"])

@@ -11,6 +11,7 @@ root = os.path.dirname(here)
 kernels = ["fib", "sieve", "nbody", "matmul", "trees", "maps", "words"]
 langs = {
     "ratchet": ("rat", [os.path.join(root, "target/release/ratchet"), "build", "{src}", "-o", "{exe}"]),
+    "ratchet, 1 thread": ("rat", [os.path.join(root, "target/release/ratchet"), "build", "{src}", "-o", "{exe}"]),
     "c": ("c", ["clang", "-O2", "-w", "{src}", "-o", "{exe}", "-lm"]),
     "rust": ("rs", ["rustc", "-O", "-C", "codegen-units=1", "-A", "warnings", "{src}", "-o", "{exe}"]),
     "go": ("go", ["go", "build", "-o", "{exe}", "{src}"]),
@@ -42,7 +43,7 @@ try:
             if lang == "python" and k == "nbody":
                 scale, args = 100, ["100000"]
             if cc:
-                exe = os.path.join(tmp, f"{k}-{lang}")
+                exe = os.path.join(tmp, f"{k}-{lang}".replace(" ", "_"))
                 subprocess.run([x.format(src=src, exe=exe) for x in cc], check=True, stdout=subprocess.DEVNULL, env={**os.environ, "GO111MODULE": "off"})
                 cmd = [exe]
             else:
@@ -50,7 +51,8 @@ try:
             best = None
             for _ in range(1 if lang == "python" else a.reps):
                 t = time.perf_counter()
-                out = subprocess.run(cmd, check=True, capture_output=True).stdout
+                env = {**os.environ, "RATCHET_THREADS": "1"} if "1 thread" in lang else None
+                out = subprocess.run(cmd, check=True, capture_output=True, env=env).stdout
                 t = (time.perf_counter() - t) * scale
                 best = t if best is None else min(best, t)
             if scale == 1:

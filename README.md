@@ -63,6 +63,8 @@ ratchet build examples/lru.rat -o lru    # native code; needs clang or gcc
 
 Ordinary checks are understood, including ones in helper functions, so `if contains(["ls", "wc"], cmd)` is all it takes. An edit that adds `trust(...)` counts as taking back a promise: it needs `@change`, and `--deny trust` forbids it.
 
+**Loops use every core, and nothing else changes.** There is no thread, lock or `async` to get wrong. Native code times a loop as it starts, and splits the rest across cores if enough work is left and its iterations can't affect each other. The result, the failure or the trap is the one the loop would have given in order, down to the message. Sums of floats stay in order, because splitting them changes the last digits. `ratchet build` lists the loops it can split.
+
 **Undo.** A failed `attempt` block takes back everything it did: variables, output and file writes. Effects that can't be undone are a compile error inside one.
 
 **No spooky action.** There is no aliasing, no garbage collector, no borrow checker, no shadowing and no null. A function's signature lists everything it can do to its caller and to the world, so `ratchet ctx f.rat name` can print all the context needed for one edit.
@@ -82,25 +84,28 @@ I compared Ratchet with the 75 agent-oriented languages in [this catalogue](http
 | Contracts, examples and effects can't be loosened without an explicit `@change` | Not found |
 | An edit is refused when it lets outside text reach further than before | Not found. Following untrusted text is well known ([CodeQL](https://codeql.github.com/) for ordinary code, [FIDES](https://commandline.microsoft.com/information-flow-control-moving-toward-secure-autonomous-agents/) and [Flowsh](https://arxiv.org/pdf/2611.41839) for agents), but not as something an edit must answer for |
 | A recorded run that continues live after the code is edited, and detects divergence | Deterministic replay is common; I didn't find it combined with holes this way |
+| Loops split across cores without annotations | **Not new**; [Futhark](https://futhark-lang.org) and auto-parallelizing C and Fortran compilers do more of it. Here the point is that an agent gets it without a way to introduce a race |
 | Contracts, effects, typed holes, counterexamples, JSON errors, content hashes, stale-edit checks, small-context views, rollback | **Not new.** Several languages have each of these |
 
 ## Speed
 
 Seconds for the whole process, best of 3 (Python: one run); lower is better. Ratchet checks every index and every integer operation. Reproduce with `bench/run.py`, which also checks that all versions print the same.
 
-| kernel | Ratchet | C (clang -O2) | Rust -O | Go | Node | CPython |
-|---|---|---|---|---|---|---|
-| n-body, 10M steps | 0.66 | 0.67 | **0.48** | 0.85 | 1.13 | ~52 (scaled) |
-| matrix product, 1000² | 0.41 | 0.42 | 0.41 | 0.55 | 1.74 | 41.8 |
-| prime sieve, 5 × 20M | 1.39 | 1.39 | 1.42 | **1.36** | 1.58 | 13.5 |
-| hash map, 5M updates | **0.33** | - | 0.48 | 0.53 | 1.36 | 3.2 |
-| word count, 2M words | 0.26 | - | **0.17** | 0.30 | 0.84 | 1.2 |
-| binary trees, depth 20 | **3.10** | 5.23 | 4.83 | 4.84 | 4.95 | 29.5 |
-| recursive fib(40) | 0.51 | **0.31** | 0.32 | 0.61 | 1.22 | 14.0 |
+| kernel | Ratchet, 4 cores | Ratchet, 1 core | C (clang -O2) | Rust -O | Go | Node | CPython |
+|---|---|---|---|---|---|---|---|
+| n-body, 10M steps | 0.67 | 0.66 | 0.65 | **0.48** | 0.86 | 1.16 | ~52 (scaled) |
+| matrix product, 1000² | **0.12** | 0.37 | 0.33 | 0.36 | 0.55 | 1.36 | 41.8 |
+| prime sieve, 5 × 20M | **0.75** | 1.34 | 1.29 | 1.24 | 1.21 | 1.47 | 13.5 |
+| hash map, 5M updates | **0.30** | 0.31 | - | 0.41 | 0.48 | 1.19 | 3.2 |
+| word count, 2M words | 0.26 | 0.26 | - | **0.17** | 0.40 | 0.81 | 1.2 |
+| binary trees, depth 20 | **1.01** | 2.68 | 4.46 | 5.50 | 4.49 | 4.63 | 29.5 |
+| recursive fib(40) | 0.48 | 0.48 | **0.29** | 0.31 | 0.59 | 1.18 | 14.0 |
 
 Read these with care:
 
-- The two wins come from library choices. Trees use per-size free lists, where the C and Rust versions call the system allocator; a C program with an arena would win. Rust's default hash function is slower because it resists hostile keys.
+- The first column uses four cores and the others one, though Go's collector runs beside the program. The source has nothing in it about threads. A C or Rust programmer could split the same three loops by hand; compare the one-core column for the quality of the code itself.
+- Four of the seven kernels have no loop that can be split, and gain nothing.
+- On one core, two wins come from library choices. Trees use per-size free lists, where the C and Rust versions call the system allocator; a C program with an arena would win. Rust's default hash function is slower because it resists hostile keys.
 - `fib` pays for overflow checks and `pre` on every call. `words` copies substrings where Rust borrows them.
 - `ratchet run` without `--native` is a tree-walking interpreter, about 4 times slower than CPython on `fib`. It exists for checking and sessions. Compiling a small program takes about 0.4 s.
 - One machine (4 cores, Xeon 2.6 GHz), and small kernels rather than applications.
@@ -131,7 +136,8 @@ There was no control group in another language, so this shows that the language 
 - Claims are **tested, not proved**. A difference that needs a rare input can get through, as the table above shows. Ten times the `--effort` caught only one more of those ten.
 - The check on outside text follows data, not decisions: `if line == "x" { cmd = "rm" }` is allowed, because your program wrote `rm`. It doesn't watch which files are *read*, what is printed, or what a command does with its standard input unless that command is an interpreter. `args()` is trusted.
 - `@same` can't judge real effects. Files, commands, time and randomness are simulated during checks.
-- No generics, closures, nested patterns, threads, sockets or package manager. The standard library is one JSON module, itself written in Ratchet.
+- Loops are split only when they are simple enough: no effects, no `return`, and only totals or `xs[i]` changed. Maps filled in a loop, float sums and `while` loops run on one core. A split loop needs more memory. Recursion that uses over 256 MB of stack inside a loop that updates `xs[i]` in place can stop with a `depth` trap that one core would have avoided.
+- No generics, closures, nested patterns, explicit threads, sockets or package manager. The standard library is one JSON module, itself written in Ratchet.
 - Native code has no locals in its trap reports, doesn't check `post` or `cost`, and doesn't work with `--session`.
 - Tested on Linux x86-64 only.
 
@@ -140,12 +146,12 @@ There was no control group in another language, so this shows that the language 
 In rough order of value to agents:
 
 1. **Proof where it's cheap.** Hand claims to an SMT solver and label each result proved or tested.
-2. **Automatic parallel loops.** Without aliasing, the compiler already knows which loops are safe.
-3. **Claims across a whole change**, for example "only these three functions behave differently".
+2. **Claims across a whole change**, for example "only these three functions behave differently".
+3. **More loops on more cores**: counting into maps, and searches that `return` early.
 4. Generics, nested patterns, an MCP server and a WebAssembly target.
 
 ## Layout
 
-`src/` holds the toolchain: `parser`, `check` (types and effects), `interp` (reference semantics), `verify` (input generation and comparison), `claims`, `flow` (where outside text goes), `cgen` (C output). `runtime/ratchet.h` is the native runtime and `std/` the library.
+`src/` holds the toolchain: `parser`, `check` (types and effects), `interp` (reference semantics), `verify` (input generation and comparison), `claims`, `flow` (where outside text goes), `par` (loops that can be split), `cgen` (C output). `runtime/ratchet.h` is the native runtime and `std/` the library.
 
-`cargo test` runs the end-to-end tests. `tests/fuzz.py` writes random programs and compares the interpreter, native code and native code under sanitizers. `tests/flow.py` does the same for the check on outside text: it writes programs that move marked text around, and looks for the mark in commands and paths. `tests/mutants.py` measures how many false claims get through.
+`cargo test` runs the end-to-end tests. `tests/fuzz.py` writes random programs and compares the interpreter, native code and native code under sanitizers. `tests/flow.py` does the same for the check on outside text: it writes programs that move marked text around, and looks for the mark in commands and paths. `tests/par.py` splits every loop it can, ready or not, and checks the outcome against the interpreter, with sanitizers for races and memory errors. `tests/mutants.py` measures how many false claims get through.

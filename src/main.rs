@@ -5,6 +5,7 @@ mod claims;
 mod ctx;
 mod diag;
 mod flow;
+mod par;
 mod hir;
 mod interp;
 mod json;
@@ -442,7 +443,12 @@ fn run(a: Vec<String>) -> Result<i32, String> {
             let t = std::time::Instant::now();
             cgen::build(&l, main, Some(&out))?;
             let size = std::fs::metadata(&out).map_or(0, |m| m.len());
-            say(&obj(vec![("ok", true.into()), ("exe", out.into()), ("bytes", size.into()), ("ms", (t.elapsed().as_millis() as i64).into())]));
+            let mut j = vec![("ok", true.into()), ("exe", out.into()), ("bytes", size.into()), ("ms", (t.elapsed().as_millis() as i64).into())];
+            let splits: Vec<J> = par::splits(&l.prog, main).into_iter().map(|n| l.prog.at(n).into()).collect();
+            if !splits.is_empty() {
+                j.push(("splits", J::A(splits)));
+            }
+            say(&obj(j));
             Ok(0)
         }
         "ls" => {
