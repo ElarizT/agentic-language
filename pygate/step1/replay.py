@@ -142,7 +142,7 @@ def many(name, runs, a, files=True, claimed=True):
             bad = [k for k in x["kinds"] if k["judge"] == "broken"]
             print(f"{x['run']} seed {x['seed']}: {x['verdict']}, {x['tried']} inputs, {len({k['id'] for k in x['kinds']})} kinds, broken: {len(bad)}" + (f" (first after {min(k['seconds'] for k in bad)} s)" if bad else "")
                   + f", wrong: {sum(k['judge'] == 'wrong' for k in x['kinds'])}, outside of the claims: {sum(k['claim'] is None for k in x['kinds'])}, gaps: {list(x['gaps'])}", flush=True)
-    write(name + ("-extra" if a.extra else ""), out)
+    write(a.name or name + ("-extra" if a.extra else ""), out)
 
 
 def stays(t, n=300):
@@ -231,6 +231,7 @@ if __name__ == "__main__":
     p.add_argument("--jobs", type=int, default=1)
     p.add_argument("--tasks", default=",".join(BASES), type=lambda s: s.split(","))
     p.add_argument("--extra", action="store_true")
+    p.add_argument("--name", help="write to results/NAME.json")
     a = p.parse_args()
     a.tasks = a.tasks.split(",") if isinstance(a.tasks, str) else a.tasks
     if a.what == "known":
