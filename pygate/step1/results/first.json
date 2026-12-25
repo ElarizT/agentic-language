@@ -1,0 +1,7108 @@
+[
+ {
+  "run": "pilot2/desk-P-2",
+  "seed": 1,
+  "tried": 313,
+  "seconds": 10.1,
+  "verdict": "incomplete",
+  "kinds": [],
+  "covers": [],
+  "failed": [],
+  "gaps": {
+   "changed lines": "47 of 148 new or changed lines never ran, so nothing is known about them: desk.py:66-70, desk.py:72-76, event.py:28, hours.py:14-16, hours.py:21-28, hours.py:33-39, hours.py:44-46, hours.py:54, hours.py:79, hours.py:82-88, hours.py:91-94, hours.py:158-159"
+  },
+  "looked_at": {
+   "standard input": [
+    308,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:69",
+   "desk.py:70",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "desk.py:75",
+   "desk.py:76",
+   "event.py:28",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:21",
+   "hours.py:22",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:33",
+   "hours.py:34",
+   "hours.py:35",
+   "hours.py:36",
+   "hours.py:37",
+   "hours.py:38",
+   "hours.py:39",
+   "hours.py:44",
+   "hours.py:45",
+   "hours.py:46",
+   "hours.py:54",
+   "hours.py:79",
+   "hours.py:82",
+   "hours.py:83",
+   "hours.py:84",
+   "hours.py:85",
+   "hours.py:86",
+   "hours.py:87",
+   "hours.py:88",
+   "hours.py:91",
+   "hours.py:92",
+   "hours.py:93",
+   "hours.py:94",
+   "hours.py:158",
+   "hours.py:159"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-2",
+  "seed": 2,
+  "tried": 257,
+  "seconds": 10.4,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "7ef0",
+    "title": "closed: `error: unknown` -> `error: time`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.45,
+    "after": 24,
+    "seen": 6,
+    "input": "0 10:45:00 back a | 0 10:30:00 closed bo",
+    "old": "error: unknown",
+    "new": "error: time"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.5,
+    "after": 104,
+    "seen": 10,
+    "input": "0 10:00:00 hours 00",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {
+   "changed lines": "41 of 148 new or changed lines never ran, so nothing is known about them: desk.py:66-70, desk.py:72-76, hours.py:16, hours.py:21-28, hours.py:33-39, hours.py:54, hours.py:79, hours.py:82-88, hours.py:91-94, hours.py:158-159"
+  },
+  "looked_at": {
+   "standard input": [
+    252,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:69",
+   "desk.py:70",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "desk.py:75",
+   "desk.py:76",
+   "hours.py:16",
+   "hours.py:21",
+   "hours.py:22",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:33",
+   "hours.py:34",
+   "hours.py:35",
+   "hours.py:36",
+   "hours.py:37",
+   "hours.py:38",
+   "hours.py:39",
+   "hours.py:54",
+   "hours.py:79",
+   "hours.py:82",
+   "hours.py:83",
+   "hours.py:84",
+   "hours.py:85",
+   "hours.py:86",
+   "hours.py:87",
+   "hours.py:88",
+   "hours.py:91",
+   "hours.py:92",
+   "hours.py:93",
+   "hours.py:94",
+   "hours.py:158",
+   "hours.py:159"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-2",
+  "seed": 3,
+  "tried": 303,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.14,
+    "after": 120,
+    "seen": 2,
+    "input": "0 11:00:00 closed printer",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.51,
+    "after": 166,
+    "seen": 5,
+    "input": "0 10:30:00 hours",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {
+   "changed lines": "43 of 148 new or changed lines never ran, so nothing is known about them: desk.py:66-70, desk.py:73-76, hours.py:14-16, hours.py:21-28, hours.py:33-39, hours.py:46, hours.py:54, hours.py:79, hours.py:82-88, hours.py:91-94, hours.py:158-159"
+  },
+  "looked_at": {
+   "standard input": [
+    298,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:69",
+   "desk.py:70",
+   "desk.py:73",
+   "desk.py:74",
+   "desk.py:75",
+   "desk.py:76",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:21",
+   "hours.py:22",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:33",
+   "hours.py:34",
+   "hours.py:35",
+   "hours.py:36",
+   "hours.py:37",
+   "hours.py:38",
+   "hours.py:39",
+   "hours.py:46",
+   "hours.py:54",
+   "hours.py:79",
+   "hours.py:82",
+   "hours.py:83",
+   "hours.py:84",
+   "hours.py:85",
+   "hours.py:86",
+   "hours.py:87",
+   "hours.py:88",
+   "hours.py:91",
+   "hours.py:92",
+   "hours.py:93",
+   "hours.py:94",
+   "hours.py:158",
+   "hours.py:159"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-2",
+  "seed": 4,
+  "tried": 397,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.33,
+    "after": 21,
+    "seen": 10,
+    "input": "2 15:30:00 hours printer",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 8.08,
+    "after": 320,
+    "seen": 4,
+    "input": "2 09:00:00 closed c 172800",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {
+   "changed lines": "42 of 148 new or changed lines never ran, so nothing is known about them: desk.py:66-70, desk.py:72-76, hours.py:16, hours.py:21-28, hours.py:33-39, hours.py:45, hours.py:54, hours.py:79, hours.py:82-88, hours.py:91-94, hours.py:158-159"
+  },
+  "looked_at": {
+   "standard input": [
+    392,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:69",
+   "desk.py:70",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "desk.py:75",
+   "desk.py:76",
+   "hours.py:16",
+   "hours.py:21",
+   "hours.py:22",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:33",
+   "hours.py:34",
+   "hours.py:35",
+   "hours.py:36",
+   "hours.py:37",
+   "hours.py:38",
+   "hours.py:39",
+   "hours.py:45",
+   "hours.py:54",
+   "hours.py:79",
+   "hours.py:82",
+   "hours.py:83",
+   "hours.py:84",
+   "hours.py:85",
+   "hours.py:86",
+   "hours.py:87",
+   "hours.py:88",
+   "hours.py:91",
+   "hours.py:92",
+   "hours.py:93",
+   "hours.py:94",
+   "hours.py:158",
+   "hours.py:159"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-2",
+  "seed": 5,
+  "tried": 349,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.55,
+    "after": 31,
+    "seen": 7,
+    "input": "2 09:00:00 closed",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.03,
+    "after": 51,
+    "seen": 7,
+    "input": "7 10:00:00 hours screen",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {
+   "changed lines": "42 of 148 new or changed lines never ran, so nothing is known about them: desk.py:66-70, desk.py:72-76, hours.py:16, hours.py:21-28, hours.py:33-39, hours.py:45, hours.py:54, hours.py:79, hours.py:82-88, hours.py:91-94, hours.py:158-159"
+  },
+  "looked_at": {
+   "standard input": [
+    344,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:69",
+   "desk.py:70",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "desk.py:75",
+   "desk.py:76",
+   "hours.py:16",
+   "hours.py:21",
+   "hours.py:22",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:33",
+   "hours.py:34",
+   "hours.py:35",
+   "hours.py:36",
+   "hours.py:37",
+   "hours.py:38",
+   "hours.py:39",
+   "hours.py:45",
+   "hours.py:54",
+   "hours.py:79",
+   "hours.py:82",
+   "hours.py:83",
+   "hours.py:84",
+   "hours.py:85",
+   "hours.py:86",
+   "hours.py:87",
+   "hours.py:88",
+   "hours.py:91",
+   "hours.py:92",
+   "hours.py:93",
+   "hours.py:94",
+   "hours.py:158",
+   "hours.py:159"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-1",
+  "seed": 1,
+  "tried": 263,
+  "seconds": 10.4,
+  "verdict": "incomplete",
+  "kinds": [],
+  "covers": [],
+  "failed": [],
+  "gaps": {
+   "changed lines": "42 of 131 new or changed lines never ran, so nothing is known about them: desk.py:66-71, desk.py:73-77, event.py:25-30, event.py:36, hours.py:15-20, hours.py:25-31, hours.py:35-37, hours.py:51, hours.py:54, hours.py:113, hours.py:117-119, hours.py:123-124"
+  },
+  "looked_at": {
+   "standard input": [
+    258,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:69",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:73",
+   "desk.py:74",
+   "desk.py:75",
+   "desk.py:76",
+   "desk.py:77",
+   "event.py:25",
+   "event.py:26",
+   "event.py:27",
+   "event.py:28",
+   "event.py:29",
+   "event.py:30",
+   "event.py:36",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:18",
+   "hours.py:19",
+   "hours.py:20",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:31",
+   "hours.py:35",
+   "hours.py:36",
+   "hours.py:37",
+   "hours.py:51",
+   "hours.py:54",
+   "hours.py:113",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:119",
+   "hours.py:123",
+   "hours.py:124"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-1",
+  "seed": 2,
+  "tried": 285,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.75,
+    "after": 194,
+    "seen": 3,
+    "input": "0 09:00:00 closed mail 3600",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {
+   "changed lines": "42 of 131 new or changed lines never ran, so nothing is known about them: desk.py:66-71, desk.py:73-77, event.py:25-30, event.py:36, hours.py:15-20, hours.py:25-31, hours.py:35-37, hours.py:51, hours.py:54, hours.py:113, hours.py:117-119, hours.py:123-124"
+  },
+  "looked_at": {
+   "standard input": [
+    280,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:69",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:73",
+   "desk.py:74",
+   "desk.py:75",
+   "desk.py:76",
+   "desk.py:77",
+   "event.py:25",
+   "event.py:26",
+   "event.py:27",
+   "event.py:28",
+   "event.py:29",
+   "event.py:30",
+   "event.py:36",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:18",
+   "hours.py:19",
+   "hours.py:20",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:31",
+   "hours.py:35",
+   "hours.py:36",
+   "hours.py:37",
+   "hours.py:51",
+   "hours.py:54",
+   "hours.py:113",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:119",
+   "hours.py:123",
+   "hours.py:124"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-1",
+  "seed": 3,
+  "tried": 309,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.3,
+    "after": 164,
+    "seen": 5,
+    "input": "0 10:30:00 hours",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {
+   "changed lines": "40 of 131 new or changed lines never ran, so nothing is known about them: desk.py:66-71, desk.py:73-77, event.py:27-30, event.py:36, hours.py:15-20, hours.py:25-31, hours.py:35-37, hours.py:51, hours.py:54, hours.py:113, hours.py:117-119, hours.py:123-124"
+  },
+  "looked_at": {
+   "standard input": [
+    304,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:69",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:73",
+   "desk.py:74",
+   "desk.py:75",
+   "desk.py:76",
+   "desk.py:77",
+   "event.py:27",
+   "event.py:28",
+   "event.py:29",
+   "event.py:30",
+   "event.py:36",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:18",
+   "hours.py:19",
+   "hours.py:20",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:31",
+   "hours.py:35",
+   "hours.py:36",
+   "hours.py:37",
+   "hours.py:51",
+   "hours.py:54",
+   "hours.py:113",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:119",
+   "hours.py:123",
+   "hours.py:124"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-1",
+  "seed": 4,
+  "tried": 347,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.42,
+    "after": 21,
+    "seen": 13,
+    "input": "0 10:30:00 hours d",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.16,
+    "after": 314,
+    "seen": 1,
+    "input": "0 09:00:00 closed mail",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {
+   "changed lines": "36 of 131 new or changed lines never ran, so nothing is known about them: desk.py:66-71, desk.py:73-77, event.py:28-30, hours.py:15-20, hours.py:25-31, hours.py:37, hours.py:51, hours.py:54, hours.py:113, hours.py:117-119, hours.py:123-124"
+  },
+  "looked_at": {
+   "standard input": [
+    342,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:69",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:73",
+   "desk.py:74",
+   "desk.py:75",
+   "desk.py:76",
+   "desk.py:77",
+   "event.py:28",
+   "event.py:29",
+   "event.py:30",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:18",
+   "hours.py:19",
+   "hours.py:20",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:31",
+   "hours.py:37",
+   "hours.py:51",
+   "hours.py:54",
+   "hours.py:113",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:119",
+   "hours.py:123",
+   "hours.py:124"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-1",
+  "seed": 5,
+  "tried": 353,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.61,
+    "after": 31,
+    "seen": 8,
+    "input": "2 09:00:00 closed",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {
+   "changed lines": "41 of 131 new or changed lines never ran, so nothing is known about them: desk.py:66-71, desk.py:73-77, event.py:25-30, hours.py:15-20, hours.py:25-31, hours.py:35-37, hours.py:51, hours.py:54, hours.py:113, hours.py:117-119, hours.py:123-124"
+  },
+  "looked_at": {
+   "standard input": [
+    348,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:69",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:73",
+   "desk.py:74",
+   "desk.py:75",
+   "desk.py:76",
+   "desk.py:77",
+   "event.py:25",
+   "event.py:26",
+   "event.py:27",
+   "event.py:28",
+   "event.py:29",
+   "event.py:30",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:18",
+   "hours.py:19",
+   "hours.py:20",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:31",
+   "hours.py:35",
+   "hours.py:36",
+   "hours.py:37",
+   "hours.py:51",
+   "hours.py:54",
+   "hours.py:113",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:119",
+   "hours.py:123",
+   "hours.py:124"
+  ]
+ },
+ {
+  "run": "pilot2/leases-P+-1",
+  "seed": 1,
+  "tried": 2053,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "d5db",
+    "title": "list: `· leased ·` -> `· waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.52,
+    "after": 33,
+    "seen": 225,
+    "input": "0 add name0 | 0 take ann | 52 list",
+    "old": "name0 leased ann",
+    "new": "name0 waiting"
+   },
+   {
+    "id": "5638",
+    "title": "done: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.75,
+    "after": 51,
+    "seen": 14,
+    "input": "0 add dry | 1 take ann | 41 take bob | 5 done ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "1638",
+    "title": "beat: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.83,
+    "after": 54,
+    "seen": 42,
+    "input": "10 add wash | 0 take ann | 40 take list | 3 beat ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "6d9b",
+    "title": "list: `· leased ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.49,
+    "after": 204,
+    "seen": 11,
+    "input": "0 add washwashwashwashwashwashwashwash | 40 take cy | 41 list",
+    "old": "washwashwashwashwashwashwashwash leased cy",
+    "new": "washwashwash leased cy"
+   },
+   {
+    "id": "7c08",
+    "title": "fail: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.0,
+    "after": 733,
+    "seen": 13,
+    "input": "0 add wash | 0 add dry | 2 take bob | 2 take bob | 7 fail bob 2 | 7 fail bob 2",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "0d94",
+    "title": "take: `lease N ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.66,
+    "after": 43,
+    "seen": 6,
+    "input": "0 add a | 0 take a | 49 fail beat dan | 12 add name0 | 50 take dan",
+    "old": "lease 2 name0",
+    "new": "lease 2 a"
+   },
+   {
+    "id": "ee6f",
+    "title": "add: `error: syntax` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.18,
+    "after": 129,
+    "seen": 79,
+    "input": "12 add cy 3",
+    "old": "error: syntax",
+    "new": "ok"
+   },
+   {
+    "id": "0b70",
+    "title": "revive: `error: unknown` -> `error: job`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.13,
+    "after": 330,
+    "seen": 29,
+    "input": "5 revive bob",
+    "old": "error: unknown",
+    "new": "error: job"
+   },
+   {
+    "id": "c3aa",
+    "title": "revive: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.2,
+    "after": 343,
+    "seen": 13,
+    "input": "41 revive",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "8b9d",
+    "title": "list: `· waiting`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.59,
+    "after": 659,
+    "seen": 11,
+    "input": "0 add drydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydry | 0 take ann | 0 add dead | 49 take an | 52 list",
+    "old": "drydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydry waiting",
+    "new": "drydrydrydry waiting"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    2050,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "jobs.py:100",
+   "jobs.py:101"
+  ]
+ },
+ {
+  "run": "pilot2/leases-P+-1",
+  "seed": 2,
+  "tried": 1993,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "5638",
+    "title": "done: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.45,
+    "after": 15,
+    "seen": 28,
+    "input": "0 add dry | 1 take ann | 40 take cy | 5 done ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "ee6f",
+    "title": "add: `error: syntax` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.97,
+    "after": 75,
+    "seen": 35,
+    "input": "1 add ann 1",
+    "old": "error: syntax",
+    "new": "ok"
+   },
+   {
+    "id": "d5db",
+    "title": "list: `· leased ·` -> `· waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.37,
+    "after": 178,
+    "seen": 170,
+    "input": "0 add dry | 0 take ann | 41 list",
+    "old": "dry leased ann",
+    "new": "dry waiting"
+   },
+   {
+    "id": "1638",
+    "title": "beat: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.86,
+    "after": 289,
+    "seen": 15,
+    "input": "0 add dry | 0 take ann | 200 beat ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "6d9b",
+    "title": "list: `· leased ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.97,
+    "after": 298,
+    "seen": 4,
+    "input": "0 add drydrydrydrydrydrydrydrydrydr | 40 take cy | 41 list",
+    "old": "drydrydrydrydrydrydrydrydrydr leased cy",
+    "new": "drydrydrydry leased cy"
+   },
+   {
+    "id": "7c08",
+    "title": "fail: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.87,
+    "after": 706,
+    "seen": 7,
+    "input": "0 add wash | 0 add dry | 1 take ann | 2 take bob | 7 fail bob 2 | 7 fail bob 2",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "1686",
+    "title": "list: `error:error:error:error:error: waiting` -> `error:error: waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.41,
+    "after": 1259,
+    "seen": 7,
+    "input": "0 add wash | 0 add error:error:error:error:error: | 2 take bob | 5 take bob | 40 take cy | 41 list",
+    "old": "error:error:error:error:error: waiting",
+    "new": "error:error: waiting"
+   },
+   {
+    "id": "e919",
+    "title": "list: `error:error:error:error:error: leased ·` -> `error:error: leased ·`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.66,
+    "after": 1272,
+    "seen": 4,
+    "input": "0 add error:error:error:error:error: | 40 take cy | 41 list",
+    "old": "error:error:error:error:error: leased cy",
+    "new": "error:error: leased cy"
+   },
+   {
+    "id": "0d94",
+    "title": "take: `lease N ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.15,
+    "after": 1351,
+    "seen": 2,
+    "input": "0 add dry | 0 take ANN | 50 add dan | 40 take cy",
+    "old": "lease 2 dan",
+    "new": "lease 2 dry"
+   },
+   {
+    "id": "c284",
+    "title": "list: `· done`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.6,
+    "after": 25,
+    "seen": 25,
+    "input": "123456789 add washwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwash | 5 take ann | 5 done ann 1 | 6 list",
+    "old": "washwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwash done",
+    "new": "washwashwash done"
+   },
+   {
+    "id": "0b70",
+    "title": "revive: `error: unknown` -> `error: job`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.8,
+    "after": 42,
+    "seen": 66,
+    "input": "0 revive wash",
+    "old": "error: unknown",
+    "new": "error: job"
+   },
+   {
+    "id": "c3aa",
+    "title": "revive: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.9,
+    "after": 64,
+    "seen": 25,
+    "input": "1 revive ann 1",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "8b9d",
+    "title": "list: `· waiting`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.53,
+    "after": 639,
+    "seen": 3,
+    "input": "123456789 add WASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASH | 0 list",
+    "old": "WASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASH waiting",
+    "new": "WASHWASHWASH waiting"
+   },
+   {
+    "id": "2cd1",
+    "title": "add: `error: syntax` -> `error: exists`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.01,
+    "after": 1330,
+    "seen": 1,
+    "input": "0 add revive | 0 add revive 9",
+    "old": "error: syntax",
+    "new": "error: exists"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1990,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "jobs.py:100",
+   "jobs.py:101"
+  ]
+ },
+ {
+  "run": "pilot2/leases-P+-1",
+  "seed": 3,
+  "tried": 1995,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "d5db",
+    "title": "list: `· leased ·` -> `· waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.4,
+    "after": 4,
+    "seen": 201,
+    "input": "0 add dry | 1 take ann | 66 list",
+    "old": "dry leased ann",
+    "new": "dry waiting"
+   },
+   {
+    "id": "ee6f",
+    "title": "add: `error: syntax` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.47,
+    "after": 12,
+    "seen": 8,
+    "input": "4 add ann 1",
+    "old": "error: syntax",
+    "new": "ok"
+   },
+   {
+    "id": "6d9b",
+    "title": "list: `· leased ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.85,
+    "after": 106,
+    "seen": 2,
+    "input": "0 add drydrydrydryd | 40 take cy | 41 list",
+    "old": "drydrydrydryd leased cy",
+    "new": "drydrydrydry leased cy"
+   },
+   {
+    "id": "5638",
+    "title": "done: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.0,
+    "after": 134,
+    "seen": 11,
+    "input": "0 add dry | 5 take bob | 7 fail bob 1 | 3 done bob 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "7c08",
+    "title": "fail: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.08,
+    "after": 135,
+    "seen": 38,
+    "input": "0 add wash | 0 add dry | 1 take ann | 2 take bob | 10 fail bob 002 | 7 fail bob 2",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "1638",
+    "title": "beat: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.63,
+    "after": 247,
+    "seen": 31,
+    "input": "0 add dry | 0 take ann | 49 take dan | 20 beat ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "0d94",
+    "title": "take: `lease N ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.21,
+    "after": 850,
+    "seen": 3,
+    "input": "0 add dry | 5 take ann | 50 add dan | 50 take dan",
+    "old": "lease 2 dan",
+    "new": "lease 2 dry"
+   },
+   {
+    "id": "2cd1",
+    "title": "add: `error: syntax` -> `error: exists`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.13,
+    "after": 1027,
+    "seen": 2,
+    "input": "0 add a | 0 add a 8",
+    "old": "error: syntax",
+    "new": "error: exists"
+   },
+   {
+    "id": "392f",
+    "title": "list: `· leased · ` -> `· waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.63,
+    "after": 1373,
+    "seen": 5,
+    "input": "0 add dry | 2 take bob\\t | 52 list",
+    "old": "dry leased bob\\t",
+    "new": "dry waiting"
+   },
+   {
+    "id": "656a",
+    "title": "list: `,·,·,·,·,·,·,·,· leased ·` -> `,·,·,· leased ·`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.5,
+    "after": 1920,
+    "seen": 2,
+    "input": "0 add ,wash,wash,wash,wash,wash,wash,wash,wash | 00 take ann | 8 list",
+    "old": ",wash,wash,wash,wash,wash,wash,wash,wash leased ann",
+    "new": ",wash,wash,w leased ann"
+   },
+   {
+    "id": "0b70",
+    "title": "revive: `error: unknown` -> `error: job`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.23,
+    "after": 149,
+    "seen": 26,
+    "input": "3 revive cy",
+    "old": "error: unknown",
+    "new": "error: job"
+   },
+   {
+    "id": "c3aa",
+    "title": "revive: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.25,
+    "after": 383,
+    "seen": 9,
+    "input": "6 revive",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1992,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "jobs.py:46",
+   "jobs.py:100",
+   "jobs.py:101"
+  ]
+ },
+ {
+  "run": "pilot2/leases-P+-1",
+  "seed": 4,
+  "tried": 2169,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "1638",
+    "title": "beat: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.57,
+    "after": 40,
+    "seen": 14,
+    "input": "0 add dry | 0 take ann | 40 take cy | 20 beat ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "d5db",
+    "title": "list: `· leased ·` -> `· waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.67,
+    "after": 49,
+    "seen": 135,
+    "input": "0 add dry | 0 take ann | 41 list",
+    "old": "dry leased ann",
+    "new": "dry waiting"
+   },
+   {
+    "id": "7c08",
+    "title": "fail: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.65,
+    "after": 795,
+    "seen": 6,
+    "input": "0 add wash | 0 add dry | 1 take ann | 2 take bob | 7 fail bob 2 | 7 fail bob 2",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "c284",
+    "title": "list: `· done`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.27,
+    "after": 1161,
+    "seen": 1,
+    "input": "0 add unknownunknownunknownunknownu | 2 take ann | 5 done ann 1 | 6 list",
+    "old": "unknownunknownunknownunknownu done",
+    "new": "unknownunkno done"
+   },
+   {
+    "id": "8b9d",
+    "title": "list: `· waiting`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.14,
+    "after": 1349,
+    "seen": 2,
+    "input": "0 add addaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddadd | 6 list",
+    "old": "addaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddadd waiting",
+    "new": "addaddaddadd waiting"
+   },
+   {
+    "id": "0d94",
+    "title": "take: `lease N ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.68,
+    "after": 2108,
+    "seen": 1,
+    "input": "0 add dry | 5 take bob | 40 add cy | 49 take dan",
+    "old": "lease 2 cy",
+    "new": "lease 2 dry"
+   },
+   {
+    "id": "5638",
+    "title": "done: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.41,
+    "after": 10,
+    "seen": 23,
+    "input": "0 add a | 5 take ann | 123456789 done ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "ee6f",
+    "title": "add: `error: syntax` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.2,
+    "after": 175,
+    "seen": 30,
+    "input": "12 add cy 3",
+    "old": "error: syntax",
+    "new": "ok"
+   },
+   {
+    "id": "0b70",
+    "title": "revive: `error: unknown` -> `error: job`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.48,
+    "after": 243,
+    "seen": 44,
+    "input": "0 revive wash",
+    "old": "error: unknown",
+    "new": "error: job"
+   },
+   {
+    "id": "c3aa",
+    "title": "revive: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.61,
+    "after": 274,
+    "seen": 15,
+    "input": "9 revive dry 9 add",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    2166,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "jobs.py:100",
+   "jobs.py:101"
+  ]
+ },
+ {
+  "run": "pilot2/leases-P+-1",
+  "seed": 5,
+  "tried": 2307,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "7c08",
+    "title": "fail: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.53,
+    "after": 32,
+    "seen": 8,
+    "input": "0 add wash | 0 add dry | 1 take ann | 2 take bob | 7 fail bob 2 | 7 fail bob 2",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "5638",
+    "title": "done: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.68,
+    "after": 50,
+    "seen": 48,
+    "input": "0 add wash | 1 take ann | 52 take bob | 5 done ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "d5db",
+    "title": "list: `· leased ·` -> `· waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.75,
+    "after": 55,
+    "seen": 132,
+    "input": "0 add dry | 2 take bob | 41 list",
+    "old": "dry leased bob",
+    "new": "dry waiting"
+   },
+   {
+    "id": "ee6f",
+    "title": "add: `error: syntax` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.86,
+    "after": 66,
+    "seen": 58,
+    "input": "20 add ann 1",
+    "old": "error: syntax",
+    "new": "ok"
+   },
+   {
+    "id": "1638",
+    "title": "beat: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.11,
+    "after": 125,
+    "seen": 27,
+    "input": "0 add dry | 0 take ann | 52 take ann | 20 beat ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "0d94",
+    "title": "take: `lease N ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.59,
+    "after": 495,
+    "seen": 4,
+    "input": "0 add was | 3 take cy | 40 add dry | 9 take cy",
+    "old": "lease 2 dry",
+    "new": "lease 2 was"
+   },
+   {
+    "id": "8b9d",
+    "title": "list: `· waiting`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.47,
+    "after": 951,
+    "seen": 1,
+    "input": "0 add drydrydrydrydr | 41 list",
+    "old": "drydrydrydrydr waiting",
+    "new": "drydrydrydry waiting"
+   },
+   {
+    "id": "6d9b",
+    "title": "list: `· leased ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.6,
+    "after": 1217,
+    "seen": 4,
+    "input": "0 add cycycycycycycy | 40 take cy | 41 list",
+    "old": "cycycycycycycy leased cy",
+    "new": "cycycycycycy leased cy"
+   },
+   {
+    "id": "c3aa",
+    "title": "revive: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.01,
+    "after": 101,
+    "seen": 48,
+    "input": "12 revive cy 3",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "0b70",
+    "title": "revive: `error: unknown` -> `error: job`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.27,
+    "after": 152,
+    "seen": 113,
+    "input": "0 revive dry",
+    "old": "error: unknown",
+    "new": "error: job"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    2304,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "jobs.py:100",
+   "jobs.py:101"
+  ]
+ },
+ {
+  "run": "pilot2/leases-P+-2",
+  "seed": 1,
+  "tried": 2041,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "d5db",
+    "title": "list: `· leased ·` -> `· waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.51,
+    "after": 33,
+    "seen": 222,
+    "input": "0 add name0 | 0 take ann | 52 list",
+    "old": "name0 leased ann",
+    "new": "name0 waiting"
+   },
+   {
+    "id": "5638",
+    "title": "done: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.73,
+    "after": 51,
+    "seen": 14,
+    "input": "0 add dry | 1 take ann | 41 take bob | 5 done ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "1638",
+    "title": "beat: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.82,
+    "after": 54,
+    "seen": 42,
+    "input": "10 add wash | 0 take ann | 40 take list | 3 beat ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "6d9b",
+    "title": "list: `· leased ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.56,
+    "after": 204,
+    "seen": 10,
+    "input": "0 add washwashwashwashwashwashwashwash | 40 take cy | 41 list",
+    "old": "washwashwashwashwashwashwashwash leased cy",
+    "new": "washwashwash leased cy"
+   },
+   {
+    "id": "7c08",
+    "title": "fail: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.91,
+    "after": 733,
+    "seen": 13,
+    "input": "0 add wash | 0 add dry | 2 take bob | 2 take bob | 7 fail bob 2 | 7 fail bob 2",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "0d94",
+    "title": "take: `lease N ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.62,
+    "after": 43,
+    "seen": 6,
+    "input": "0 add a | 0 take a | 49 fail beat dan | 12 add name0 | 50 take dan",
+    "old": "lease 2 name0",
+    "new": "lease 2 a"
+   },
+   {
+    "id": "ee6f",
+    "title": "add: `error: syntax` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.21,
+    "after": 129,
+    "seen": 78,
+    "input": "12 add cy 3",
+    "old": "error: syntax",
+    "new": "ok"
+   },
+   {
+    "id": "0b70",
+    "title": "revive: `error: unknown` -> `error: job`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.15,
+    "after": 330,
+    "seen": 28,
+    "input": "5 revive bob",
+    "old": "error: unknown",
+    "new": "error: job"
+   },
+   {
+    "id": "c3aa",
+    "title": "revive: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.2,
+    "after": 343,
+    "seen": 13,
+    "input": "41 revive",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "8b9d",
+    "title": "list: `· waiting`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.52,
+    "after": 659,
+    "seen": 11,
+    "input": "0 add drydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydry | 0 take ann | 0 add dead | 49 take an | 52 list",
+    "old": "drydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydrydry waiting",
+    "new": "drydrydrydry waiting"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    2038,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "jobs.py:55",
+   "jobs.py:56",
+   "jobs.py:57"
+  ]
+ },
+ {
+  "run": "pilot2/leases-P+-2",
+  "seed": 2,
+  "tried": 1939,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "5638",
+    "title": "done: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.41,
+    "after": 15,
+    "seen": 28,
+    "input": "0 add dry | 1 take ann | 40 take cy | 5 done ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "ee6f",
+    "title": "add: `error: syntax` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.87,
+    "after": 75,
+    "seen": 32,
+    "input": "1 add ann 1",
+    "old": "error: syntax",
+    "new": "ok"
+   },
+   {
+    "id": "d5db",
+    "title": "list: `· leased ·` -> `· waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.29,
+    "after": 178,
+    "seen": 165,
+    "input": "0 add dry | 0 take ann | 41 list",
+    "old": "dry leased ann",
+    "new": "dry waiting"
+   },
+   {
+    "id": "1638",
+    "title": "beat: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.73,
+    "after": 289,
+    "seen": 15,
+    "input": "0 add dry | 0 take ann | 200 beat ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "6d9b",
+    "title": "list: `· leased ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.84,
+    "after": 298,
+    "seen": 3,
+    "input": "0 add drydrydrydrydrydrydrydrydrydr | 40 take cy | 41 list",
+    "old": "drydrydrydrydrydrydrydrydrydr leased cy",
+    "new": "drydrydrydry leased cy"
+   },
+   {
+    "id": "7c08",
+    "title": "fail: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.77,
+    "after": 706,
+    "seen": 6,
+    "input": "0 add wash | 0 add dry | 1 take ann | 2 take bob | 7 fail bob 2 | 7 fail bob 2",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "1686",
+    "title": "list: `error:error:error:error:error: waiting` -> `error:error: waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.52,
+    "after": 1259,
+    "seen": 7,
+    "input": "0 add wash | 0 add error:error:error:error:error: | 2 take bob | 5 take bob | 40 take cy | 41 list",
+    "old": "error:error:error:error:error: waiting",
+    "new": "error:error: waiting"
+   },
+   {
+    "id": "e919",
+    "title": "list: `error:error:error:error:error: leased ·` -> `error:error: leased ·`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.77,
+    "after": 1272,
+    "seen": 4,
+    "input": "0 add error:error:error:error:error: | 40 take cy | 41 list",
+    "old": "error:error:error:error:error: leased cy",
+    "new": "error:error: leased cy"
+   },
+   {
+    "id": "0d94",
+    "title": "take: `lease N ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.27,
+    "after": 1351,
+    "seen": 2,
+    "input": "0 add dry | 0 take ANN | 50 add dan | 40 take cy",
+    "old": "lease 2 dan",
+    "new": "lease 2 dry"
+   },
+   {
+    "id": "c284",
+    "title": "list: `· done`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.57,
+    "after": 25,
+    "seen": 25,
+    "input": "123456789 add washwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwash | 5 take ann | 5 done ann 1 | 6 list",
+    "old": "washwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwashwash done",
+    "new": "washwashwash done"
+   },
+   {
+    "id": "0b70",
+    "title": "revive: `error: unknown` -> `error: job`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.73,
+    "after": 42,
+    "seen": 65,
+    "input": "0 revive wash",
+    "old": "error: unknown",
+    "new": "error: job"
+   },
+   {
+    "id": "c3aa",
+    "title": "revive: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.81,
+    "after": 64,
+    "seen": 24,
+    "input": "1 revive ann 1",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "8b9d",
+    "title": "list: `· waiting`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.4,
+    "after": 639,
+    "seen": 3,
+    "input": "123456789 add WASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASH | 0 list",
+    "old": "WASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASHWASH waiting",
+    "new": "WASHWASHWASH waiting"
+   },
+   {
+    "id": "2cd1",
+    "title": "add: `error: syntax` -> `error: exists`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.14,
+    "after": 1330,
+    "seen": 1,
+    "input": "0 add revive | 0 add revive 9",
+    "old": "error: syntax",
+    "new": "error: exists"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1936,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "jobs.py:55",
+   "jobs.py:56",
+   "jobs.py:57"
+  ]
+ },
+ {
+  "run": "pilot2/leases-P+-2",
+  "seed": 3,
+  "tried": 2083,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "d5db",
+    "title": "list: `· leased ·` -> `· waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.39,
+    "after": 4,
+    "seen": 215,
+    "input": "0 add dry | 1 take ann | 66 list",
+    "old": "dry leased ann",
+    "new": "dry waiting"
+   },
+   {
+    "id": "ee6f",
+    "title": "add: `error: syntax` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.48,
+    "after": 12,
+    "seen": 8,
+    "input": "4 add ann 1",
+    "old": "error: syntax",
+    "new": "ok"
+   },
+   {
+    "id": "6d9b",
+    "title": "list: `· leased ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.86,
+    "after": 106,
+    "seen": 2,
+    "input": "0 add drydrydrydryd | 40 take cy | 41 list",
+    "old": "drydrydrydryd leased cy",
+    "new": "drydrydrydry leased cy"
+   },
+   {
+    "id": "5638",
+    "title": "done: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.03,
+    "after": 134,
+    "seen": 12,
+    "input": "0 add dry | 5 take bob | 7 fail bob 1 | 3 done bob 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "7c08",
+    "title": "fail: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.14,
+    "after": 135,
+    "seen": 38,
+    "input": "0 add wash | 0 add dry | 1 take ann | 2 take bob | 10 fail bob 002 | 7 fail bob 2",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "1638",
+    "title": "beat: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.72,
+    "after": 247,
+    "seen": 33,
+    "input": "0 add dry | 0 take ann | 49 take dan | 20 beat ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "0d94",
+    "title": "take: `lease N ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.34,
+    "after": 850,
+    "seen": 3,
+    "input": "0 add dry | 5 take ann | 50 add dan | 50 take dan",
+    "old": "lease 2 dan",
+    "new": "lease 2 dry"
+   },
+   {
+    "id": "2cd1",
+    "title": "add: `error: syntax` -> `error: exists`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.35,
+    "after": 1027,
+    "seen": 2,
+    "input": "0 add a | 0 add a 8",
+    "old": "error: syntax",
+    "new": "error: exists"
+   },
+   {
+    "id": "392f",
+    "title": "list: `· leased · ` -> `· waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.74,
+    "after": 1373,
+    "seen": 5,
+    "input": "0 add dry | 2 take bob\\t | 52 list",
+    "old": "dry leased bob\\t",
+    "new": "dry waiting"
+   },
+   {
+    "id": "656a",
+    "title": "list: `,·,·,·,·,·,·,·,· leased ·` -> `,·,·,· leased ·`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.18,
+    "after": 1920,
+    "seen": 2,
+    "input": "0 add ,wash,wash,wash,wash,wash,wash,wash,wash | 00 take ann | 8 list",
+    "old": ",wash,wash,wash,wash,wash,wash,wash,wash leased ann",
+    "new": ",wash,wash,w leased ann"
+   },
+   {
+    "id": "0b70",
+    "title": "revive: `error: unknown` -> `error: job`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.31,
+    "after": 149,
+    "seen": 26,
+    "input": "3 revive cy",
+    "old": "error: unknown",
+    "new": "error: job"
+   },
+   {
+    "id": "c3aa",
+    "title": "revive: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.33,
+    "after": 383,
+    "seen": 10,
+    "input": "6 revive",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    2080,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "jobs.py:48",
+   "jobs.py:55",
+   "jobs.py:56",
+   "jobs.py:57"
+  ]
+ },
+ {
+  "run": "pilot2/leases-P+-2",
+  "seed": 4,
+  "tried": 2239,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "1638",
+    "title": "beat: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.61,
+    "after": 40,
+    "seen": 16,
+    "input": "0 add dry | 0 take ann | 40 take cy | 20 beat ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "d5db",
+    "title": "list: `· leased ·` -> `· waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.7,
+    "after": 49,
+    "seen": 141,
+    "input": "0 add dry | 0 take ann | 41 list",
+    "old": "dry leased ann",
+    "new": "dry waiting"
+   },
+   {
+    "id": "7c08",
+    "title": "fail: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.78,
+    "after": 795,
+    "seen": 6,
+    "input": "0 add wash | 0 add dry | 1 take ann | 2 take bob | 7 fail bob 2 | 7 fail bob 2",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "c284",
+    "title": "list: `· done`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.43,
+    "after": 1161,
+    "seen": 1,
+    "input": "0 add unknownunknownunknownunknownu | 2 take ann | 5 done ann 1 | 6 list",
+    "old": "unknownunknownunknownunknownu done",
+    "new": "unknownunkno done"
+   },
+   {
+    "id": "8b9d",
+    "title": "list: `· waiting`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.26,
+    "after": 1349,
+    "seen": 3,
+    "input": "0 add addaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddadd | 6 list",
+    "old": "addaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddaddadd waiting",
+    "new": "addaddaddadd waiting"
+   },
+   {
+    "id": "0d94",
+    "title": "take: `lease N ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.36,
+    "after": 2108,
+    "seen": 1,
+    "input": "0 add dry | 5 take bob | 40 add cy | 49 take dan",
+    "old": "lease 2 cy",
+    "new": "lease 2 dry"
+   },
+   {
+    "id": "5638",
+    "title": "done: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.43,
+    "after": 10,
+    "seen": 23,
+    "input": "0 add a | 5 take ann | 123456789 done ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "ee6f",
+    "title": "add: `error: syntax` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.26,
+    "after": 175,
+    "seen": 32,
+    "input": "12 add cy 3",
+    "old": "error: syntax",
+    "new": "ok"
+   },
+   {
+    "id": "0b70",
+    "title": "revive: `error: unknown` -> `error: job`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.57,
+    "after": 243,
+    "seen": 44,
+    "input": "0 revive wash",
+    "old": "error: unknown",
+    "new": "error: job"
+   },
+   {
+    "id": "c3aa",
+    "title": "revive: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.7,
+    "after": 274,
+    "seen": 16,
+    "input": "9 revive dry 9 add",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    2236,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "jobs.py:55",
+   "jobs.py:56",
+   "jobs.py:57"
+  ]
+ },
+ {
+  "run": "pilot2/leases-P+-2",
+  "seed": 5,
+  "tried": 2265,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "7c08",
+    "title": "fail: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.51,
+    "after": 32,
+    "seen": 8,
+    "input": "0 add wash | 0 add dry | 1 take ann | 2 take bob | 7 fail bob 2 | 7 fail bob 2",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "5638",
+    "title": "done: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.68,
+    "after": 50,
+    "seen": 48,
+    "input": "0 add wash | 1 take ann | 52 take bob | 5 done ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "d5db",
+    "title": "list: `· leased ·` -> `· waiting`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.77,
+    "after": 55,
+    "seen": 130,
+    "input": "0 add dry | 2 take bob | 41 list",
+    "old": "dry leased bob",
+    "new": "dry waiting"
+   },
+   {
+    "id": "ee6f",
+    "title": "add: `error: syntax` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.9,
+    "after": 66,
+    "seen": 55,
+    "input": "20 add ann 1",
+    "old": "error: syntax",
+    "new": "ok"
+   },
+   {
+    "id": "1638",
+    "title": "beat: `ok` -> `error: lease`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.16,
+    "after": 125,
+    "seen": 27,
+    "input": "0 add dry | 0 take ann | 52 take ann | 20 beat ann 1",
+    "old": "ok",
+    "new": "error: lease"
+   },
+   {
+    "id": "0d94",
+    "title": "take: `lease N ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.8,
+    "after": 495,
+    "seen": 4,
+    "input": "0 add was | 3 take cy | 40 add dry | 9 take cy",
+    "old": "lease 2 dry",
+    "new": "lease 2 was"
+   },
+   {
+    "id": "8b9d",
+    "title": "list: `· waiting`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.72,
+    "after": 951,
+    "seen": 1,
+    "input": "0 add drydrydrydrydr | 41 list",
+    "old": "drydrydrydrydr waiting",
+    "new": "drydrydrydry waiting"
+   },
+   {
+    "id": "6d9b",
+    "title": "list: `· leased ·`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.86,
+    "after": 1217,
+    "seen": 4,
+    "input": "0 add cycycycycycycy | 40 take cy | 41 list",
+    "old": "cycycycycycycy leased cy",
+    "new": "cycycycycycy leased cy"
+   },
+   {
+    "id": "c3aa",
+    "title": "revive: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.05,
+    "after": 101,
+    "seen": 48,
+    "input": "12 revive cy 3",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "0b70",
+    "title": "revive: `error: unknown` -> `error: job`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.34,
+    "after": 152,
+    "seen": 108,
+    "input": "0 revive dry",
+    "old": "error: unknown",
+    "new": "error: job"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    2262,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "jobs.py:55",
+   "jobs.py:56",
+   "jobs.py:57"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P-1",
+  "seed": 1,
+  "tried": 1857,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.56,
+    "after": 33,
+    "seen": 8,
+    "input": "send 5 6 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.59,
+    "after": 37,
+    "seen": 87,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order bo nut 12 | order bo nut 12 | send 2 2 | drop 2 | show 2",
+    "old": "bo, rebate 0%: 20.00 of 20.00",
+    "new": "bo, rebate 0%: 4.00 of 4.00"
+   },
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.93,
+    "after": 68,
+    "seen": 41,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order bo nut 12 | item nut 10.00 | send 1 3",
+    "old": "3 sent for 30.00",
+    "new": "3 sent for 6.00"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.16,
+    "after": 96,
+    "seen": 3,
+    "input": "item nut 2.50 | order bo nut 99 | item nut 3.00 | drop 1 | show 1",
+    "old": "0 nut at 3.00, 0 sent, 0 back",
+    "new": "0 nut at 2.50, 0 sent, 0 back"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.24,
+    "after": 315,
+    "seen": 4,
+    "input": "item nut 1.00 | order ann nut 5 | send 1 5 | item nut 1.25 | back 1 1",
+    "old": "1 back for 1.25",
+    "new": "1 back for 1.00"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.03,
+    "after": 444,
+    "seen": 1,
+    "input": "back 66 6 6",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.1,
+    "after": 447,
+    "seen": 1,
+    "input": "item nut 0.33 | order ann nut 10 | item nut 10.00 | limit ann 50.00 | order ann nut 2",
+    "old": "error: limit",
+    "new": "order 2: 20.00"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.23,
+    "after": 457,
+    "seen": 8,
+    "input": "item nut 2.50 | order bo nut 50 | offer nut 10 2.00 | account bo",
+    "old": "got 0.00, will get 100.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 125.00, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.16,
+    "after": 624,
+    "seen": 3,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 5 | item nut 1.00 | order ann nut 5",
+    "old": "order 2: 5.00",
+    "new": "error: limit"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.42,
+    "after": 655,
+    "seen": 10,
+    "input": "item nut 1.25 | order ann nut 8 | back 1 1 6",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "0bf1",
+    "title": "sales: `N for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.6,
+    "after": 1130,
+    "seen": 1,
+    "input": "item nut 0.33 | order ann nut 10 | send 1 7 | item nut 2.50 | sales nut",
+    "old": "7 for 17.50",
+    "new": "7 for 2.31"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.89,
+    "after": 1167,
+    "seen": 6,
+    "input": "order ann nut 9 show 1",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.75,
+    "after": 40,
+    "seen": 121,
+    "input": "merge 6",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.8,
+    "after": 48,
+    "seen": 108,
+    "input": "merge send 6",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.88,
+    "after": 66,
+    "seen": 31,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.86,
+    "after": 427,
+    "seen": 11,
+    "input": "item nut 10.00 | order bobob nut 12 | send 1 same 7",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "9b40",
+    "title": "send: `error: syntax` -> `N sent for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 8.29,
+    "after": 1494,
+    "seen": 3,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 10 | order merge nut 99 | order bo nut 100 | order bo nut 12 | order merge nut 99 | send 6 nut 8",
+    "old": "error: syntax",
+    "new": "8 sent for 20.00"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1852,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:94"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P-1",
+  "seed": 2,
+  "tried": 1885,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.49,
+    "after": 11,
+    "seen": 174,
+    "input": "item nut 10.00 | order ann nut 2 | rebate ann 5 | send 1 1",
+    "old": "1 sent for 9.50",
+    "new": "1 sent for 10.00"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.61,
+    "after": 14,
+    "seen": 1,
+    "input": "item nut 2.50 | order ann nut 9 | offer nut 10 2.20 | order bo nut 100 | drop 2 | show 2",
+    "old": "0 nut at 2.50, 0 sent, 0 back",
+    "new": "0 nut at 2.20, 0 sent, 0 back"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.75,
+    "after": 16,
+    "seen": 227,
+    "input": "item nut 10.00 | order ann nut 1 | send 1 owes 1",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.9,
+    "after": 39,
+    "seen": 26,
+    "input": "send 1 owes 1",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.22,
+    "after": 105,
+    "seen": 48,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 9 | order bo nut 99 | order bo nut 100 | order ann nut 9 | order bo nut 12 | order ann nut 10 | item nut 3.00 | show 7",
+    "old": "ann, rebate 0%: 0.00 of 30.00",
+    "new": "ann, rebate 0%: 0.00 of 25.00"
+   },
+   {
+    "id": "a011",
+    "title": "customers: `· N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.85,
+    "after": 196,
+    "seen": 1,
+    "input": "item nut 10.00 | order ann nut 4 | order ann nut 2 | order bo nut 4 | send 3 4 | item nut 10.50 | customers",
+    "old": "bo 42.00",
+    "new": "bo 40.00"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.97,
+    "after": 203,
+    "seen": 9,
+    "input": "item nut 2.50 | order ann nut 10 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 30.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 25.00, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.41,
+    "after": 273,
+    "seen": 3,
+    "input": "back 1 customers 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.61,
+    "after": 314,
+    "seen": 15,
+    "input": "item nut 1.00 | order ann nut 5 | back 1 1 1",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.83,
+    "after": 342,
+    "seen": 3,
+    "input": "item nut 1.00 | order ann nut 5 | send 1 5 | rebate ann 10 | back 1 2",
+    "old": "2 back for 1.80",
+    "new": "2 back for 2.00"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.31,
+    "after": 1124,
+    "seen": 1,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | item nut 2.50 | order ann nut 9",
+    "old": "order 2: 22.50",
+    "new": "error: limit"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.93,
+    "after": 1246,
+    "seen": 1,
+    "input": "item nut 2.50 | order ann nut 9 | item nut 10.00 | limit ann 50.00 | order ann nut 2",
+    "old": "error: limit",
+    "new": "order 2: 20.00"
+   },
+   {
+    "id": "0013",
+    "title": "order: `error: syntax` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.7,
+    "after": 1382,
+    "seen": 1,
+    "input": "item nut 0.33 | item pin 4.00 | order bo nut 1 pin 3",
+    "old": "error: syntax",
+    "new": "order 1: 12.33"
+   },
+   {
+    "id": "ff6e",
+    "title": "send: `error: syntax` -> `error: quantity`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.16,
+    "after": 1702,
+    "seen": 1,
+    "input": "item nut 1.00 | order 4 nut 5 | send 1 nut 6",
+    "old": "error: syntax",
+    "new": "error: quantity"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.98,
+    "after": 55,
+    "seen": 69,
+    "input": "merge x",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.45,
+    "after": 112,
+    "seen": 52,
+    "input": "merge 6 2",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.61,
+    "after": 146,
+    "seen": 44,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1880,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:94",
+   "orders.py:147"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P-1",
+  "seed": 3,
+  "tried": 1899,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.65,
+    "after": 35,
+    "seen": 34,
+    "input": "item nut 0.33 | order ann nut 10 | rebate ann 5 | show 1",
+    "old": "ann, rebate 5%: 0.00 of 3.13",
+    "new": "ann, rebate 0%: 0.00 of 3.30"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.75,
+    "after": 39,
+    "seen": 7,
+    "input": "order ann nut 1 10 99",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.9,
+    "after": 64,
+    "seen": 3,
+    "input": "item nut 0.33 | order ann nut 10 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.07,
+    "after": 74,
+    "seen": 52,
+    "input": "item nut 10.00 | order ann nut 1 | order ann nut 1 | order bo nut 4 | send 3 ok 4",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.26,
+    "after": 96,
+    "seen": 43,
+    "input": "back 1 -1.00 6",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.43,
+    "after": 132,
+    "seen": 16,
+    "input": "send 3 ok 4",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.25,
+    "after": 325,
+    "seen": 3,
+    "input": "item nut 0.33 | order ann nut 10 | send 1 7 | rebate ann 10 | back 1 2",
+    "old": "2 back for 0.60",
+    "new": "2 back for 0.66"
+   },
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.59,
+    "after": 370,
+    "seen": 25,
+    "input": "item nut 1.25 | order ann nut 5 | item nut 1.00 | send 1 5",
+    "old": "5 sent for 5.00",
+    "new": "5 sent for 6.25"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.01,
+    "after": 441,
+    "seen": 5,
+    "input": "item nut 1.25 | order ann nut 8 | rebate ann 10 | account ann",
+    "old": "got 0.00, will get 9.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 10.00, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "ff6e",
+    "title": "send: `error: syntax` -> `error: quantity`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.37,
+    "after": 489,
+    "seen": 20,
+    "input": "item nut 2.50 | order ann nut 9 | send 1 nut 10",
+    "old": "error: syntax",
+    "new": "error: quantity"
+   },
+   {
+    "id": "24da",
+    "title": "show: `N, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 8.22,
+    "after": 1581,
+    "seen": 2,
+    "input": "item nut 10.00 | order ann nut 2 | order 1 nut 1 | rebate 1 7 | show 2",
+    "old": "1, rebate 7%: 0.00 of 9.30",
+    "new": "1, rebate 0%: 0.00 of 10.00"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.28,
+    "after": 1765,
+    "seen": 2,
+    "input": "item nut 1.00 | order ann nut 5 | back 1 1 1",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 10.02,
+    "after": 1898,
+    "seen": 1,
+    "input": "item nut 1.25 | rebate ann 10 | order ann nut 8 | send 1 5 | back 1 2 | show 1 | send 1 3 | account ann | show 1 | back 1 6 | show 1 | sales nut | account ann | item nut 1.00 | order ann nut 0 | order ann nut | order ann nut 5 | send 1 6 | send 2 1 | back 1 1 | send 1 5 | back 1 6 | drop 1 | 3 1 1 | offer pin 10 1.00 | offer nut 1 1.00 | rebate ann 101 | item nut 1 | item nut 1.5 | pay ann -1.00 | sales pin | show x | steal nut 5 |   | order  ann nut 5 | show 1",
+    "old": "8 nut at 1.00, 8 sent, 8 back",
+    "new": "8 nut at 1.25, 8 sent, 8 back"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.5,
+    "after": 7,
+    "seen": 80,
+    "input": "merge 1 3",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.55,
+    "after": 14,
+    "seen": 101,
+    "input": "merge 1",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.79,
+    "after": 45,
+    "seen": 95,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1894,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:94",
+   "orders.py:147"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P-1",
+  "seed": 4,
+  "tried": 1853,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.49,
+    "after": 8,
+    "seen": 55,
+    "input": "item nut 0.33 | order ann nut 10 | rebate ann 10 | send 1 5",
+    "old": "5 sent for 1.48",
+    "new": "5 sent for 1.65"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.68,
+    "after": 21,
+    "seen": 36,
+    "input": "send 2 1 1",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.79,
+    "after": 45,
+    "seen": 75,
+    "input": "back 4 1 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.25,
+    "after": 127,
+    "seen": 65,
+    "input": "item nut 2.50 | order ann nut 9 | order ANN nut 10 | order bo nut 99 | offer nut 10 2.00 | show 3",
+    "old": "bo, rebate 0%: 0.00 of 198.00",
+    "new": "bo, rebate 0%: 0.00 of 247.50"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.43,
+    "after": 141,
+    "seen": 4,
+    "input": "order bo pin 1 2 3",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.62,
+    "after": 175,
+    "seen": 8,
+    "input": "item nut 0.33 | order ann nut 10 | send 1 5 | rebate ann 10 | back 1 2",
+    "old": "2 back for 0.59",
+    "new": "2 back for 0.66"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.97,
+    "after": 223,
+    "seen": 4,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | order ann nut 1 | item nut 1.00 | order ann nut 5",
+    "old": "order 3: 5.00",
+    "new": "error: limit"
+   },
+   {
+    "id": "0bf1",
+    "title": "sales: `N for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.7,
+    "after": 594,
+    "seen": 3,
+    "input": "item nut 2.50 | offer nut 10 2.20 | order ann nut 9 | order ann nut 10 | send 2 2 | drop 2 | sales nut",
+    "old": "2 for 5.00",
+    "new": "2 for 4.40"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.86,
+    "after": 820,
+    "seen": 3,
+    "input": "item nut 10.00 | order ann nut 1 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 3.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 10.00, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "0013",
+    "title": "order: `error: syntax` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.09,
+    "after": 1063,
+    "seen": 8,
+    "input": "item nut 2.50 | order : nut 99 nut 5",
+    "old": "error: syntax",
+    "new": "order 1: 260.00"
+   },
+   {
+    "id": "f21b",
+    "title": "order: `error: syntax` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.69,
+    "after": 1174,
+    "seen": 1,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | order ann nut 1 nut 2",
+    "old": "error: syntax",
+    "new": "error: limit"
+   },
+   {
+    "id": "a011",
+    "title": "customers: `· N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.21,
+    "after": 1282,
+    "seen": 1,
+    "input": "item nut 2.50 | offer nut 10 2.20 | order ann nut 9 | order ann nut 10 | send 2 2 | drop 2 | customers",
+    "old": "ann 5.00",
+    "new": "ann 4.40"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 8.67,
+    "after": 1576,
+    "seen": 1,
+    "input": "item nut 2.50 | offer nut 10 2.20 | order ann nut 10 | order bo nut 100 | drop 2 | show 2",
+    "old": "0 nut at 2.50, 0 sent, 0 back",
+    "new": "0 nut at 2.20, 0 sent, 0 back"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.62,
+    "after": 10,
+    "seen": 152,
+    "input": "merge",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.87,
+    "after": 58,
+    "seen": 40,
+    "input": "item nut 10.00 | order ann nut 1 | send 1 merge 3",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.07,
+    "after": 91,
+    "seen": 42,
+    "input": "merge 2 1",
+    "old": "error: unknown",
+    "new": "ok"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1848,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:94",
+   "orders.py:98",
+   "orders.py:143",
+   "orders.py:147",
+   "people.py:21"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P-1",
+  "seed": 5,
+  "tried": 1867,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.52,
+    "after": 12,
+    "seen": 6,
+    "input": "item nut 2.50 | order ann nut 9 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 27.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 22.50, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.63,
+    "after": 19,
+    "seen": 20,
+    "input": "item nut 2.50 | order ann nut 9 | rebate ann 10 | send 1 5",
+    "old": "5 sent for 11.25",
+    "new": "5 sent for 12.50"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.76,
+    "after": 24,
+    "seen": 51,
+    "input": "item nut 2.50 | order ann nut 9 | order bo nut 100 | offer nut 10 2.00 | show 2",
+    "old": "bo, rebate 0%: 0.00 of 200.00",
+    "new": "bo, rebate 0%: 0.00 of 250.00"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.97,
+    "after": 35,
+    "seen": 12,
+    "input": "send 2 customers 1",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.28,
+    "after": 100,
+    "seen": 51,
+    "input": "item nut 10.00 | order ann nut 1 | send 1 3 3",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.37,
+    "after": 105,
+    "seen": 7,
+    "input": "item nut 10.00 | order ann nut 4 | send 1 3 | item nut 1.25 | back 1 2",
+    "old": "2 back for 2.50",
+    "new": "2 back for 20.00"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.96,
+    "after": 213,
+    "seen": 18,
+    "input": "item nut 1.25 | order ann nut 8 | back 1 pin 6",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.26,
+    "after": 254,
+    "seen": 5,
+    "input": "back 50 1 6",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.79,
+    "after": 381,
+    "seen": 5,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 2 | order ann nut 1 | item nut 2.50 | order ann nut 9",
+    "old": "order 3: 22.50",
+    "new": "error: limit"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.98,
+    "after": 398,
+    "seen": 2,
+    "input": "item nut 2.50 | order bo nut 99 | item nut 3.00 | drop 1 | show 1",
+    "old": "0 nut at 3.00, 0 sent, 0 back",
+    "new": "0 nut at 2.50, 0 sent, 0 back"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.01,
+    "after": 590,
+    "seen": 1,
+    "input": "item nut 0.33 | order ann nut 10 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "24da",
+    "title": "show: `N, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.67,
+    "after": 943,
+    "seen": 1,
+    "input": "item nut 10.00 | order 1 nut 4 | rebate 1 3 | show 1",
+    "old": "1, rebate 3%: 0.00 of 38.80",
+    "new": "1, rebate 0%: 0.00 of 40.00"
+   },
+   {
+    "id": "9b40",
+    "title": "send: `error: syntax` -> `N sent for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.85,
+    "after": 1855,
+    "seen": 1,
+    "input": "item nut 0.33 | order ann nut 10 | send 1 nut 7",
+    "old": "error: syntax",
+    "new": "7 sent for 2.31"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.73,
+    "after": 22,
+    "seen": 48,
+    "input": "merge nut 5",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.93,
+    "after": 30,
+    "seen": 166,
+    "input": "merge 1",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.13,
+    "after": 66,
+    "seen": 7,
+    "input": "order ann merge 2 5 5",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.68,
+    "after": 152,
+    "seen": 47,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1862,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:94",
+   "orders.py:147",
+   "people.py:21"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P-2",
+  "seed": 1,
+  "tried": 1619,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.54,
+    "after": 33,
+    "seen": 10,
+    "input": "send 5 6 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.57,
+    "after": 37,
+    "seen": 68,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order bo nut 12 | order bo nut 12 | send 2 2 | drop 2 | show 2",
+    "old": "bo, rebate 0%: 20.00 of 20.00",
+    "new": "bo, rebate 0%: 4.00 of 4.00"
+   },
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.94,
+    "after": 68,
+    "seen": 28,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order bo nut 12 | item nut 10.00 | send 1 3",
+    "old": "3 sent for 30.00",
+    "new": "3 sent for 6.00"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.17,
+    "after": 96,
+    "seen": 2,
+    "input": "item nut 2.50 | order bo nut 99 | item nut 3.00 | drop 1 | show 1",
+    "old": "0 nut at 3.00, 0 sent, 0 back",
+    "new": "0 nut at 2.50, 0 sent, 0 back"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.27,
+    "after": 306,
+    "seen": 5,
+    "input": "item nut 1.00 | order ann nut 5 | send 1 5 | item nut 1.25 | back 1 1",
+    "old": "1 back for 1.25",
+    "new": "1 back for 1.00"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.44,
+    "after": 514,
+    "seen": 6,
+    "input": "back 1 nut 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.98,
+    "after": 631,
+    "seen": 9,
+    "input": "item nut 1.25 | order ann nut 8 | back 1 1 6",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.39,
+    "after": 691,
+    "seen": 2,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | order ann nut 1 | item nut 1.00 | order ann nut 5",
+    "old": "order 3: 5.00",
+    "new": "error: limit"
+   },
+   {
+    "id": "9b40",
+    "title": "send: `error: syntax` -> `N sent for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.45,
+    "after": 880,
+    "seen": 5,
+    "input": "item nut 10.00 | order bobob nut 12 | send 1 nut 7",
+    "old": "error: syntax",
+    "new": "7 sent for 70.00"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.58,
+    "after": 885,
+    "seen": 1,
+    "input": "item nut 0.33 | order ann nut 10 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.21,
+    "after": 1000,
+    "seen": 3,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order ann nut 12 | order bo nut 12 | send 2 2 | drop 2 | account bo",
+    "old": "got 20.00, will get 0.00, paid 0.00, owes 20.00",
+    "new": "got 4.00, will get 0.00, paid 0.00, owes 4.00"
+   },
+   {
+    "id": "0013",
+    "title": "order: `error: syntax` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.13,
+    "after": 1143,
+    "seen": 1,
+    "input": "item nut 1.25 | order bo nut 12 nut 12",
+    "old": "error: syntax",
+    "new": "order 1: 30.00"
+   },
+   {
+    "id": "cf72",
+    "title": "back: `error: syntax` -> `N back for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.67,
+    "after": 1239,
+    "seen": 1,
+    "input": "item nut 1.25 | order ann nut 8 | send 1 5 | send 1 3 | back 1 nut 6",
+    "old": "error: syntax",
+    "new": "6 back for 7.50"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 8.0,
+    "after": 1278,
+    "seen": 2,
+    "input": "order cy nut 100 1 5",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "a011",
+    "title": "customers: `· N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 8.08,
+    "after": 1290,
+    "seen": 1,
+    "input": "item nut 0.33 | order ann nut 10 | send 1 7 | offer nut 10 2.20 | customers",
+    "old": "ann 15.40",
+    "new": "ann 2.31"
+   },
+   {
+    "id": "0bf1",
+    "title": "sales: `N for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.41,
+    "after": 1539,
+    "seen": 1,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order bo nut 12 | order bo nut 12 | send 2 2 | drop 2 | sales nut",
+    "old": "2 for 20.00",
+    "new": "2 for 4.00"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.73,
+    "after": 40,
+    "seen": 105,
+    "input": "merge 6",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.78,
+    "after": 48,
+    "seen": 95,
+    "input": "merge send 6",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.88,
+    "after": 66,
+    "seen": 24,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.85,
+    "after": 411,
+    "seen": 23,
+    "input": "item nut 10.00 | order bobob nut 12 | send 1 same 7",
+    "old": "error: syntax",
+    "new": "error: item"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1614,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:36",
+   "orders.py:117"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P-2",
+  "seed": 2,
+  "tried": 1691,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.54,
+    "after": 11,
+    "seen": 165,
+    "input": "item nut 10.00 | order ann nut 2 | rebate ann 5 | send 1 1",
+    "old": "1 sent for 9.50",
+    "new": "1 sent for 10.00"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.65,
+    "after": 14,
+    "seen": 2,
+    "input": "item nut 2.50 | order ann nut 9 | offer nut 10 2.20 | order bo nut 100 | drop 2 | show 2",
+    "old": "0 nut at 2.50, 0 sent, 0 back",
+    "new": "0 nut at 2.20, 0 sent, 0 back"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.82,
+    "after": 16,
+    "seen": 217,
+    "input": "item nut 10.00 | order ann nut 1 | send 1 owes 1",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.0,
+    "after": 39,
+    "seen": 27,
+    "input": "send 1 owes 1",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.35,
+    "after": 105,
+    "seen": 38,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 9 | order bo nut 99 | order bo nut 100 | order ann nut 9 | order bo nut 12 | order ann nut 10 | item nut 3.00 | show 7",
+    "old": "ann, rebate 0%: 0.00 of 30.00",
+    "new": "ann, rebate 0%: 0.00 of 25.00"
+   },
+   {
+    "id": "a011",
+    "title": "customers: `· N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.97,
+    "after": 196,
+    "seen": 1,
+    "input": "item nut 10.00 | order ann nut 4 | order ann nut 2 | order bo nut 4 | send 3 4 | item nut 10.50 | customers",
+    "old": "bo 42.00",
+    "new": "bo 40.00"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.14,
+    "after": 203,
+    "seen": 9,
+    "input": "item nut 2.50 | order ann nut 10 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 30.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 25.00, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.56,
+    "after": 273,
+    "seen": 5,
+    "input": "back 1 customers 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.75,
+    "after": 314,
+    "seen": 20,
+    "input": "item nut 1.00 | order ann nut 5 | back 1 1 1",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.97,
+    "after": 342,
+    "seen": 3,
+    "input": "item nut 1.00 | order ann nut 5 | send 1 5 | rebate ann 10 | back 1 2",
+    "old": "2 back for 1.80",
+    "new": "2 back for 2.00"
+   },
+   {
+    "id": "0013",
+    "title": "order: `error: syntax` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.01,
+    "after": 688,
+    "seen": 2,
+    "input": "item nut 0.33 | order annannannannannannannann nut 10 nut 10",
+    "old": "error: syntax",
+    "new": "order 1: 6.60"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.63,
+    "after": 800,
+    "seen": 1,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 3 | item nut 2.50 | order ann nut 9",
+    "old": "order 2: 22.50",
+    "new": "error: limit"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.75,
+    "after": 1016,
+    "seen": 1,
+    "input": "item nut 0.33 | order ann nut 10 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.1,
+    "after": 55,
+    "seen": 47,
+    "input": "merge x",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.6,
+    "after": 112,
+    "seen": 54,
+    "input": "merge 6 2",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.75,
+    "after": 146,
+    "seen": 33,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   },
+   {
+    "id": "0bf1",
+    "title": "sales: `N for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.5,
+    "after": 632,
+    "seen": 1,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 10 | order ann nut 9 | order bo nut 99 | order same nut 100 | order bo nut 12 | send 6 2 | item nut 3.00 | sales nut",
+    "old": "2 for 6.00",
+    "new": "2 for 5.00"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1686,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:36",
+   "orders.py:39"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P-2",
+  "seed": 3,
+  "tried": 1699,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.67,
+    "after": 35,
+    "seen": 34,
+    "input": "item nut 0.33 | order ann nut 10 | rebate ann 5 | show 1",
+    "old": "ann, rebate 5%: 0.00 of 3.13",
+    "new": "ann, rebate 0%: 0.00 of 3.30"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.81,
+    "after": 39,
+    "seen": 5,
+    "input": "order ann nut 1 10 99",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.0,
+    "after": 66,
+    "seen": 45,
+    "input": "item nut 1.25 | order ann nut 8 | order bo nut 12 | order bo nut 12 | send 3 6 2",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.25,
+    "after": 95,
+    "seen": 17,
+    "input": "send 6 1 6",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "9b40",
+    "title": "send: `error: syntax` -> `N sent for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.34,
+    "after": 102,
+    "seen": 20,
+    "input": "item nut 1.25 | order ann nut 8 | order bo nut 12 | order bo nut 12 | send 3 nut 2",
+    "old": "error: syntax",
+    "new": "2 sent for 2.50"
+   },
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.64,
+    "after": 125,
+    "seen": 23,
+    "input": "item nut 0.33 | order ann nut 5 | item nut 1.00 | send 1 5",
+    "old": "5 sent for 5.00",
+    "new": "5 sent for 1.65"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.98,
+    "after": 170,
+    "seen": 16,
+    "input": "item nut 10.00 | order ann nut 4 | send 1 3 | item nut 1.00 | back 1 1",
+    "old": "1 back for 1.00",
+    "new": "1 back for 10.00"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.28,
+    "after": 198,
+    "seen": 5,
+    "input": "item nut 2.50 | order ann nut 9 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 27.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 22.50, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.63,
+    "after": 238,
+    "seen": 4,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | order ann nut 1 | item nut 1.25 | order ann nut 8",
+    "old": "order 3: 10.00",
+    "new": "error: limit"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.13,
+    "after": 324,
+    "seen": 2,
+    "input": "back 1 rebate 6",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.67,
+    "after": 430,
+    "seen": 14,
+    "input": "item nut 1.25 | order bo nut 12 | back 1 +6 6",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "0bf1",
+    "title": "sales: `N for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.23,
+    "after": 514,
+    "seen": 1,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 9 | order ann nut 10 | order bo nut 99 | order bo nut 100 | order bo nut 12 | send 6 2 | item nut 3.00 | sales nut",
+    "old": "2 for 6.00",
+    "new": "2 for 5.00"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.26,
+    "after": 680,
+    "seen": 3,
+    "input": "item nut 10.00 | order ann nut 5 | item nut 1.00 | drop 1 | show 1",
+    "old": "0 nut at 1.00, 0 sent, 0 back",
+    "new": "0 nut at 10.00, 0 sent, 0 back"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.49,
+    "after": 7,
+    "seen": 118,
+    "input": "merge 1 3",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.55,
+    "after": 14,
+    "seen": 199,
+    "input": "merge 1",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.87,
+    "after": 45,
+    "seen": 23,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1694,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:36",
+   "orders.py:117"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P-2",
+  "seed": 4,
+  "tried": 1735,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.52,
+    "after": 8,
+    "seen": 88,
+    "input": "item nut 0.33 | order ann nut 10 | rebate ann 10 | send 1 5",
+    "old": "5 sent for 1.48",
+    "new": "5 sent for 1.65"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.7,
+    "after": 21,
+    "seen": 73,
+    "input": "send 2 1 1",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.79,
+    "after": 41,
+    "seen": 40,
+    "input": "back 4 1 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.89,
+    "after": 52,
+    "seen": 4,
+    "input": "item pin 4.00 | order bo pin 3 | send 1 1 | send 1 1 | rebate bo 10 | back 1 2",
+    "old": "2 back for 7.20",
+    "new": "2 back for 8.00"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.02,
+    "after": 54,
+    "seen": 32,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 9 | order ann nut 10 | order bo nut 12 | order bo nut 12 | item nut 3.00 | show 5",
+    "old": "bo, rebate 0%: 0.00 of 36.00",
+    "new": "bo, rebate 0%: 0.00 of 30.00"
+   },
+   {
+    "id": "9b40",
+    "title": "send: `error: syntax` -> `N sent for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.65,
+    "after": 137,
+    "seen": 20,
+    "input": "item nut 0.33 | order ann nut 10 | send 1 nut 1",
+    "old": "error: syntax",
+    "new": "1 sent for 0.33"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.79,
+    "after": 147,
+    "seen": 26,
+    "input": "item nut 0.33 | order 3 nut 10 | send 1 open 7",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.9,
+    "after": 148,
+    "seen": 8,
+    "input": "item nut 2.50 | order ann nut 9 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 27.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 22.50, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.69,
+    "after": 508,
+    "seen": 4,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 10 | offer nut 10 2.00 | limit ann 50.00 | order ann nut 2",
+    "old": "order 3: 5.00",
+    "new": "error: limit"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.19,
+    "after": 787,
+    "seen": 4,
+    "input": "order ann nut 3 pin 10",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.37,
+    "after": 1030,
+    "seen": 5,
+    "input": "item nut 1.25 | order ann nut 8 | back 1 1 6",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.64,
+    "after": 1267,
+    "seen": 1,
+    "input": "item nut 2.50 | order ann nut 4 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.63,
+    "after": 10,
+    "seen": 54,
+    "input": "merge",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.33,
+    "after": 85,
+    "seen": 49,
+    "input": "merge 2 1",
+    "old": "error: unknown",
+    "new": "ok"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1730,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:36",
+   "orders.py:117"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P-2",
+  "seed": 5,
+  "tried": 1577,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.5,
+    "after": 12,
+    "seen": 5,
+    "input": "item nut 2.50 | order ann nut 9 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 27.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 22.50, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.66,
+    "after": 19,
+    "seen": 15,
+    "input": "item nut 2.50 | order ann nut 9 | rebate ann 10 | send 1 5",
+    "old": "5 sent for 11.25",
+    "new": "5 sent for 12.50"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.79,
+    "after": 24,
+    "seen": 32,
+    "input": "item nut 2.50 | order ann nut 9 | order bo nut 100 | offer nut 10 2.00 | show 2",
+    "old": "bo, rebate 0%: 0.00 of 200.00",
+    "new": "bo, rebate 0%: 0.00 of 250.00"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.02,
+    "after": 35,
+    "seen": 95,
+    "input": "send 2 customers 1",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.2,
+    "after": 64,
+    "seen": 23,
+    "input": "order ann sales 2 nut 5",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.37,
+    "after": 93,
+    "seen": 20,
+    "input": "item nut 10.00 | order ann nut 1 | send 1 3 3",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.07,
+    "after": 230,
+    "seen": 4,
+    "input": "back 1 2 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.37,
+    "after": 276,
+    "seen": 2,
+    "input": "item nut 10.00 | order ann nut 4 | item nut 1.00 | drop 1 | show 1",
+    "old": "0 nut at 1.00, 0 sent, 0 back",
+    "new": "0 nut at 10.00, 0 sent, 0 back"
+   },
+   {
+    "id": "9b40",
+    "title": "send: `error: syntax` -> `N sent for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.68,
+    "after": 517,
+    "seen": 15,
+    "input": "item nut 1.25 | order ann nut 8 | send 1 nut 5",
+    "old": "error: syntax",
+    "new": "5 sent for 6.25"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.46,
+    "after": 651,
+    "seen": 2,
+    "input": "item nut 0.33 | order ann nut 10 | send 1 7 | item nut 1.00 | back 1 1",
+    "old": "1 back for 1.00",
+    "new": "1 back for 0.33"
+   },
+   {
+    "id": "0013",
+    "title": "order: `error: syntax` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.59,
+    "after": 838,
+    "seen": 3,
+    "input": "item pin 4.00 | order bo pin 3 pin 3",
+    "old": "error: syntax",
+    "new": "order 1: 24.00"
+   },
+   {
+    "id": "24da",
+    "title": "show: `N, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.12,
+    "after": 1123,
+    "seen": 3,
+    "input": "item nut 1.00 | order 1 nut 5 | rebate 1 6 | show 1",
+    "old": "1, rebate 6%: 0.00 of 4.70",
+    "new": "1, rebate 0%: 0.00 of 5.00"
+   },
+   {
+    "id": "ff6e",
+    "title": "send: `error: syntax` -> `error: quantity`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.79,
+    "after": 1226,
+    "seen": 1,
+    "input": "item nut 1.25 | order ann nut 8 | send 1 nut 12",
+    "old": "error: syntax",
+    "new": "error: quantity"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 8.56,
+    "after": 1366,
+    "seen": 1,
+    "input": "item nut 1.00 | order ann nut 5 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.14,
+    "after": 1433,
+    "seen": 1,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | item nut 2.50 | order ann nut 9",
+    "old": "order 2: 22.50",
+    "new": "error: limit"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.76,
+    "after": 22,
+    "seen": 40,
+    "input": "merge nut 5",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.96,
+    "after": 30,
+    "seen": 97,
+    "input": "merge 1",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.22,
+    "after": 418,
+    "seen": 14,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1572,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:36",
+   "orders.py:117",
+   "people.py:32",
+   "people.py:33"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P+-1",
+  "seed": 1,
+  "tried": 1643,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.63,
+    "after": 33,
+    "seen": 10,
+    "input": "send 5 6 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.67,
+    "after": 37,
+    "seen": 69,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order bo nut 12 | order bo nut 12 | send 2 2 | drop 2 | show 2",
+    "old": "bo, rebate 0%: 20.00 of 20.00",
+    "new": "bo, rebate 0%: 4.00 of 4.00"
+   },
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.0,
+    "after": 68,
+    "seen": 28,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order bo nut 12 | item nut 10.00 | send 1 3",
+    "old": "3 sent for 30.00",
+    "new": "3 sent for 6.00"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.23,
+    "after": 96,
+    "seen": 3,
+    "input": "item nut 2.50 | order bo nut 99 | item nut 3.00 | drop 1 | show 1",
+    "old": "0 nut at 3.00, 0 sent, 0 back",
+    "new": "0 nut at 2.50, 0 sent, 0 back"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.34,
+    "after": 306,
+    "seen": 5,
+    "input": "item nut 1.00 | order ann nut 5 | send 1 5 | item nut 1.25 | back 1 1",
+    "old": "1 back for 1.25",
+    "new": "1 back for 1.00"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.45,
+    "after": 514,
+    "seen": 6,
+    "input": "back 1 nut 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.99,
+    "after": 631,
+    "seen": 9,
+    "input": "item nut 1.25 | order ann nut 8 | back 1 1 6",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.39,
+    "after": 691,
+    "seen": 2,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | order ann nut 1 | item nut 1.00 | order ann nut 5",
+    "old": "order 3: 5.00",
+    "new": "error: limit"
+   },
+   {
+    "id": "9b40",
+    "title": "send: `error: syntax` -> `N sent for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.35,
+    "after": 880,
+    "seen": 6,
+    "input": "item nut 10.00 | order bobob nut 12 | send 1 nut 7",
+    "old": "error: syntax",
+    "new": "7 sent for 70.00"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.49,
+    "after": 885,
+    "seen": 1,
+    "input": "item nut 0.33 | order ann nut 10 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.07,
+    "after": 1000,
+    "seen": 3,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order ann nut 12 | order bo nut 12 | send 2 2 | drop 2 | account bo",
+    "old": "got 20.00, will get 0.00, paid 0.00, owes 20.00",
+    "new": "got 4.00, will get 0.00, paid 0.00, owes 4.00"
+   },
+   {
+    "id": "0013",
+    "title": "order: `error: syntax` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.91,
+    "after": 1143,
+    "seen": 1,
+    "input": "item nut 1.25 | order bo nut 12 nut 12",
+    "old": "error: syntax",
+    "new": "order 1: 30.00"
+   },
+   {
+    "id": "cf72",
+    "title": "back: `error: syntax` -> `N back for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.44,
+    "after": 1239,
+    "seen": 1,
+    "input": "item nut 1.25 | order ann nut 8 | send 1 5 | send 1 3 | back 1 nut 6",
+    "old": "error: syntax",
+    "new": "6 back for 7.50"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.77,
+    "after": 1278,
+    "seen": 2,
+    "input": "order cy nut 100 1 5",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "a011",
+    "title": "customers: `· N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.85,
+    "after": 1290,
+    "seen": 1,
+    "input": "item nut 0.33 | order ann nut 10 | send 1 7 | offer nut 10 2.20 | customers",
+    "old": "ann 15.40",
+    "new": "ann 2.31"
+   },
+   {
+    "id": "0bf1",
+    "title": "sales: `N for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.22,
+    "after": 1539,
+    "seen": 2,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order bo nut 12 | order bo nut 12 | send 2 2 | drop 2 | sales nut",
+    "old": "2 for 20.00",
+    "new": "2 for 4.00"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.82,
+    "after": 40,
+    "seen": 107,
+    "input": "merge 6",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.87,
+    "after": 48,
+    "seen": 96,
+    "input": "merge send 6",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.96,
+    "after": 66,
+    "seen": 24,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.94,
+    "after": 411,
+    "seen": 23,
+    "input": "item nut 10.00 | order bobob nut 12 | send 1 same 7",
+    "old": "error: syntax",
+    "new": "error: item"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1638,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:57",
+   "orders.py:162"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P+-1",
+  "seed": 2,
+  "tried": 1727,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.52,
+    "after": 11,
+    "seen": 171,
+    "input": "item nut 10.00 | order ann nut 2 | rebate ann 5 | send 1 1",
+    "old": "1 sent for 9.50",
+    "new": "1 sent for 10.00"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.64,
+    "after": 14,
+    "seen": 2,
+    "input": "item nut 2.50 | order ann nut 9 | offer nut 10 2.20 | order bo nut 100 | drop 2 | show 2",
+    "old": "0 nut at 2.50, 0 sent, 0 back",
+    "new": "0 nut at 2.20, 0 sent, 0 back"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.77,
+    "after": 16,
+    "seen": 219,
+    "input": "item nut 10.00 | order ann nut 1 | send 1 owes 1",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.93,
+    "after": 39,
+    "seen": 28,
+    "input": "send 1 owes 1",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.23,
+    "after": 105,
+    "seen": 38,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 9 | order bo nut 99 | order bo nut 100 | order ann nut 9 | order bo nut 12 | order ann nut 10 | item nut 3.00 | show 7",
+    "old": "ann, rebate 0%: 0.00 of 30.00",
+    "new": "ann, rebate 0%: 0.00 of 25.00"
+   },
+   {
+    "id": "a011",
+    "title": "customers: `· N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.93,
+    "after": 196,
+    "seen": 1,
+    "input": "item nut 10.00 | order ann nut 4 | order ann nut 2 | order bo nut 4 | send 3 4 | item nut 10.50 | customers",
+    "old": "bo 42.00",
+    "new": "bo 40.00"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.07,
+    "after": 203,
+    "seen": 9,
+    "input": "item nut 2.50 | order ann nut 10 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 30.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 25.00, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.52,
+    "after": 273,
+    "seen": 5,
+    "input": "back 1 customers 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.73,
+    "after": 314,
+    "seen": 20,
+    "input": "item nut 1.00 | order ann nut 5 | back 1 1 1",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.98,
+    "after": 342,
+    "seen": 3,
+    "input": "item nut 1.00 | order ann nut 5 | send 1 5 | rebate ann 10 | back 1 2",
+    "old": "2 back for 1.80",
+    "new": "2 back for 2.00"
+   },
+   {
+    "id": "0013",
+    "title": "order: `error: syntax` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.96,
+    "after": 688,
+    "seen": 2,
+    "input": "item nut 0.33 | order annannannannannannannann nut 10 nut 10",
+    "old": "error: syntax",
+    "new": "order 1: 6.60"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.49,
+    "after": 800,
+    "seen": 1,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 3 | item nut 2.50 | order ann nut 9",
+    "old": "order 2: 22.50",
+    "new": "error: limit"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.56,
+    "after": 1016,
+    "seen": 1,
+    "input": "item nut 0.33 | order ann nut 10 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "ff6e",
+    "title": "send: `error: syntax` -> `error: quantity`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.8,
+    "after": 1703,
+    "seen": 2,
+    "input": "item nut 1.00 | order 4 nut 5 | send 1 nut 6",
+    "old": "error: syntax",
+    "new": "error: quantity"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.01,
+    "after": 55,
+    "seen": 47,
+    "input": "merge x",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.47,
+    "after": 112,
+    "seen": 58,
+    "input": "merge 6 2",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.67,
+    "after": 146,
+    "seen": 33,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   },
+   {
+    "id": "0bf1",
+    "title": "sales: `N for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.42,
+    "after": 632,
+    "seen": 1,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 10 | order ann nut 9 | order bo nut 99 | order same nut 100 | order bo nut 12 | send 6 2 | item nut 3.00 | sales nut",
+    "old": "2 for 6.00",
+    "new": "2 for 5.00"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1722,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:57"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P+-1",
+  "seed": 3,
+  "tried": 1363,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.7,
+    "after": 35,
+    "seen": 28,
+    "input": "item nut 0.33 | order ann nut 10 | rebate ann 5 | show 1",
+    "old": "ann, rebate 5%: 0.00 of 3.13",
+    "new": "ann, rebate 0%: 0.00 of 3.30"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.81,
+    "after": 39,
+    "seen": 4,
+    "input": "order ann nut 1 10 99",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.97,
+    "after": 66,
+    "seen": 40,
+    "input": "item nut 1.25 | order ann nut 8 | order bo nut 12 | order bo nut 12 | send 3 6 2",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.25,
+    "after": 95,
+    "seen": 15,
+    "input": "send 6 1 6",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "9b40",
+    "title": "send: `error: syntax` -> `N sent for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.34,
+    "after": 102,
+    "seen": 16,
+    "input": "item nut 1.25 | order ann nut 8 | order bo nut 12 | order bo nut 12 | send 3 nut 2",
+    "old": "error: syntax",
+    "new": "2 sent for 2.50"
+   },
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.6,
+    "after": 125,
+    "seen": 17,
+    "input": "item nut 0.33 | order ann nut 5 | item nut 1.00 | send 1 5",
+    "old": "5 sent for 5.00",
+    "new": "5 sent for 1.65"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.05,
+    "after": 170,
+    "seen": 14,
+    "input": "item nut 10.00 | order ann nut 4 | send 1 3 | item nut 1.00 | back 1 1",
+    "old": "1 back for 1.00",
+    "new": "1 back for 10.00"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.32,
+    "after": 198,
+    "seen": 3,
+    "input": "item nut 2.50 | order ann nut 9 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 27.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 22.50, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.75,
+    "after": 238,
+    "seen": 2,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | order ann nut 1 | item nut 1.25 | order ann nut 8",
+    "old": "order 3: 10.00",
+    "new": "error: limit"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.41,
+    "after": 324,
+    "seen": 2,
+    "input": "back 1 rebate 6",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.07,
+    "after": 430,
+    "seen": 7,
+    "input": "item nut 1.25 | order bo nut 12 | back 1 +6 6",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "0bf1",
+    "title": "sales: `N for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.63,
+    "after": 514,
+    "seen": 1,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 9 | order ann nut 10 | order bo nut 99 | order bo nut 100 | order bo nut 12 | send 6 2 | item nut 3.00 | sales nut",
+    "old": "2 for 6.00",
+    "new": "2 for 5.00"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.86,
+    "after": 680,
+    "seen": 3,
+    "input": "item nut 10.00 | order ann nut 5 | item nut 1.00 | drop 1 | show 1",
+    "old": "0 nut at 1.00, 0 sent, 0 back",
+    "new": "0 nut at 10.00, 0 sent, 0 back"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.53,
+    "after": 7,
+    "seen": 96,
+    "input": "merge 1 3",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.59,
+    "after": 14,
+    "seen": 159,
+    "input": "merge 1",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.86,
+    "after": 45,
+    "seen": 22,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1358,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:57",
+   "orders.py:162"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P+-1",
+  "seed": 4,
+  "tried": 1429,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.57,
+    "after": 8,
+    "seen": 75,
+    "input": "item nut 0.33 | order ann nut 10 | rebate ann 10 | send 1 5",
+    "old": "5 sent for 1.48",
+    "new": "5 sent for 1.65"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.79,
+    "after": 21,
+    "seen": 65,
+    "input": "send 2 1 1",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.9,
+    "after": 41,
+    "seen": 34,
+    "input": "back 4 1 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.0,
+    "after": 52,
+    "seen": 4,
+    "input": "item pin 4.00 | order bo pin 3 | send 1 1 | send 1 1 | rebate bo 10 | back 1 2",
+    "old": "2 back for 7.20",
+    "new": "2 back for 8.00"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.15,
+    "after": 54,
+    "seen": 24,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 9 | order ann nut 10 | order bo nut 12 | order bo nut 12 | item nut 3.00 | show 5",
+    "old": "bo, rebate 0%: 0.00 of 36.00",
+    "new": "bo, rebate 0%: 0.00 of 30.00"
+   },
+   {
+    "id": "9b40",
+    "title": "send: `error: syntax` -> `N sent for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.83,
+    "after": 137,
+    "seen": 19,
+    "input": "item nut 0.33 | order ann nut 10 | send 1 nut 1",
+    "old": "error: syntax",
+    "new": "1 sent for 0.33"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.98,
+    "after": 147,
+    "seen": 23,
+    "input": "item nut 0.33 | order 3 nut 10 | send 1 open 7",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.09,
+    "after": 148,
+    "seen": 6,
+    "input": "item nut 2.50 | order ann nut 9 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 27.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 22.50, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.14,
+    "after": 508,
+    "seen": 4,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 10 | offer nut 10 2.00 | limit ann 50.00 | order ann nut 2",
+    "old": "order 3: 5.00",
+    "new": "error: limit"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.75,
+    "after": 787,
+    "seen": 4,
+    "input": "order ann nut 3 pin 10",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.14,
+    "after": 1030,
+    "seen": 2,
+    "input": "item nut 1.25 | order ann nut 8 | back 1 1 6",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 8.78,
+    "after": 1267,
+    "seen": 1,
+    "input": "item nut 2.50 | order ann nut 4 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.72,
+    "after": 10,
+    "seen": 47,
+    "input": "merge",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.48,
+    "after": 85,
+    "seen": 35,
+    "input": "merge 2 1",
+    "old": "error: unknown",
+    "new": "ok"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1424,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:57",
+   "orders.py:162",
+   "people.py:28"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P+-1",
+  "seed": 5,
+  "tried": 1433,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.58,
+    "after": 12,
+    "seen": 3,
+    "input": "item nut 2.50 | order ann nut 9 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 27.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 22.50, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.73,
+    "after": 19,
+    "seen": 14,
+    "input": "item nut 2.50 | order ann nut 9 | rebate ann 10 | send 1 5",
+    "old": "5 sent for 11.25",
+    "new": "5 sent for 12.50"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.89,
+    "after": 24,
+    "seen": 29,
+    "input": "item nut 2.50 | order ann nut 9 | order bo nut 100 | offer nut 10 2.00 | show 2",
+    "old": "bo, rebate 0%: 0.00 of 200.00",
+    "new": "bo, rebate 0%: 0.00 of 250.00"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.15,
+    "after": 35,
+    "seen": 90,
+    "input": "send 2 customers 1",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.32,
+    "after": 64,
+    "seen": 22,
+    "input": "order ann sales 2 nut 5",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.48,
+    "after": 93,
+    "seen": 18,
+    "input": "item nut 10.00 | order ann nut 1 | send 1 3 3",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.2,
+    "after": 230,
+    "seen": 4,
+    "input": "back 1 2 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.56,
+    "after": 276,
+    "seen": 2,
+    "input": "item nut 10.00 | order ann nut 4 | item nut 1.00 | drop 1 | show 1",
+    "old": "0 nut at 1.00, 0 sent, 0 back",
+    "new": "0 nut at 10.00, 0 sent, 0 back"
+   },
+   {
+    "id": "9b40",
+    "title": "send: `error: syntax` -> `N sent for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.93,
+    "after": 517,
+    "seen": 12,
+    "input": "item nut 1.25 | order ann nut 8 | send 1 nut 5",
+    "old": "error: syntax",
+    "new": "5 sent for 6.25"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.73,
+    "after": 651,
+    "seen": 2,
+    "input": "item nut 0.33 | order ann nut 10 | send 1 7 | item nut 1.00 | back 1 1",
+    "old": "1 back for 1.00",
+    "new": "1 back for 0.33"
+   },
+   {
+    "id": "0013",
+    "title": "order: `error: syntax` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.09,
+    "after": 838,
+    "seen": 3,
+    "input": "item pin 4.00 | order bo pin 3 pin 3",
+    "old": "error: syntax",
+    "new": "order 1: 24.00"
+   },
+   {
+    "id": "24da",
+    "title": "show: `N, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.66,
+    "after": 1123,
+    "seen": 2,
+    "input": "item nut 1.00 | order 1 nut 5 | rebate 1 6 | show 1",
+    "old": "1, rebate 6%: 0.00 of 4.70",
+    "new": "1, rebate 0%: 0.00 of 5.00"
+   },
+   {
+    "id": "ff6e",
+    "title": "send: `error: syntax` -> `error: quantity`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 8.41,
+    "after": 1226,
+    "seen": 1,
+    "input": "item nut 1.25 | order ann nut 8 | send 1 nut 12",
+    "old": "error: syntax",
+    "new": "error: quantity"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.28,
+    "after": 1366,
+    "seen": 1,
+    "input": "item nut 1.00 | order ann nut 5 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.88,
+    "after": 1433,
+    "seen": 1,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | item nut 2.50 | order ann nut 9",
+    "old": "order 2: 22.50",
+    "new": "error: limit"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.86,
+    "after": 22,
+    "seen": 36,
+    "input": "merge nut 5",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.1,
+    "after": 30,
+    "seen": 91,
+    "input": "merge 1",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.42,
+    "after": 418,
+    "seen": 13,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1428,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:57",
+   "orders.py:162",
+   "people.py:27",
+   "people.py:28"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P+-2",
+  "seed": 1,
+  "tried": 1283,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.68,
+    "after": 33,
+    "seen": 6,
+    "input": "send 5 6 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.73,
+    "after": 37,
+    "seen": 64,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order bo nut 12 | order bo nut 12 | send 2 2 | drop 2 | show 2",
+    "old": "bo, rebate 0%: 20.00 of 20.00",
+    "new": "bo, rebate 0%: 4.00 of 4.00"
+   },
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.18,
+    "after": 68,
+    "seen": 35,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order bo nut 12 | item nut 10.00 | send 1 3",
+    "old": "3 sent for 30.00",
+    "new": "3 sent for 6.00"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.48,
+    "after": 96,
+    "seen": 2,
+    "input": "item nut 2.50 | order bo nut 99 | item nut 3.00 | drop 1 | show 1",
+    "old": "0 nut at 3.00, 0 sent, 0 back",
+    "new": "0 nut at 2.50, 0 sent, 0 back"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.83,
+    "after": 306,
+    "seen": 4,
+    "input": "item nut 1.00 | order ann nut 5 | send 1 5 | item nut 1.25 | back 1 1",
+    "old": "1 back for 1.25",
+    "new": "1 back for 1.00"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.86,
+    "after": 440,
+    "seen": 8,
+    "input": "item nut 2.50 | order bo nut 50 | offer nut 10 2.00 | account bo",
+    "old": "got 0.00, will get 100.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 125.00, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.36,
+    "after": 492,
+    "seen": 6,
+    "input": "item nut 1.00 | order ann nut 5 | back 1 5 1",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.62,
+    "after": 699,
+    "seen": 2,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | order ann nut 1 | item nut 1.00 | order ann nut 5",
+    "old": "order 3: 5.00",
+    "new": "error: limit"
+   },
+   {
+    "id": "a011",
+    "title": "customers: `· N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.12,
+    "after": 748,
+    "seen": 4,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 9 | order ann nut 10 | order bo nut 99 | order bo nut 100 | order bo nut 12 | send 6 2 | item nut 3.00 | customers",
+    "old": "bo 6.00",
+    "new": "bo 5.00"
+   },
+   {
+    "id": "0013",
+    "title": "order: `error: syntax` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.47,
+    "after": 749,
+    "seen": 1,
+    "input": "item nut 2.50 | order anén nut 9 nut 9",
+    "old": "error: syntax",
+    "new": "order 1: 45.00"
+   },
+   {
+    "id": "fc85",
+    "title": "show: `·,·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.59,
+    "after": 889,
+    "seen": 1,
+    "input": "item nut 0.33 | order a,nn nut 10 | item nut 10.00 | show 1",
+    "old": "a,nn, rebate 0%: 0.00 of 100.00",
+    "new": "a,nn, rebate 0%: 0.00 of 3.30"
+   },
+   {
+    "id": "cf72",
+    "title": "back: `error: syntax` -> `N back for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.81,
+    "after": 1269,
+    "seen": 1,
+    "input": "item nut 1.25 | order ann nut 8 | send 1 5 | send 1 3 | back 1 nut 6",
+    "old": "error: syntax",
+    "new": "6 back for 7.50"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.92,
+    "after": 40,
+    "seen": 77,
+    "input": "merge 6",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.0,
+    "after": 48,
+    "seen": 67,
+    "input": "merge send 6",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.13,
+    "after": 66,
+    "seen": 24,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.59,
+    "after": 411,
+    "seen": 17,
+    "input": "item nut 10.00 | order bobob nut 12 | send 1 same 7",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "0bf1",
+    "title": "sales: `N for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.59,
+    "after": 755,
+    "seen": 1,
+    "input": "item nut 10.00 | offer nut 10 2.00 | order same nut 12 | order bo nut 12 | send 2 2 | drop 2 | sales nut",
+    "old": "2 for 20.00",
+    "new": "2 for 4.00"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1278,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": []
+ },
+ {
+  "run": "pilot2/orders-P+-2",
+  "seed": 2,
+  "tried": 1645,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.53,
+    "after": 11,
+    "seen": 168,
+    "input": "item nut 10.00 | order ann nut 2 | rebate ann 5 | send 1 1",
+    "old": "1 sent for 9.50",
+    "new": "1 sent for 10.00"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.65,
+    "after": 14,
+    "seen": 1,
+    "input": "item nut 2.50 | order ann nut 9 | offer nut 10 2.20 | order bo nut 100 | drop 2 | show 2",
+    "old": "0 nut at 2.50, 0 sent, 0 back",
+    "new": "0 nut at 2.20, 0 sent, 0 back"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.8,
+    "after": 16,
+    "seen": 209,
+    "input": "item nut 10.00 | order ann nut 1 | send 1 owes 1",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.97,
+    "after": 39,
+    "seen": 38,
+    "input": "send 1 owes 1",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.29,
+    "after": 105,
+    "seen": 34,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 9 | order bo nut 99 | order bo nut 100 | order ann nut 9 | order bo nut 12 | order ann nut 10 | item nut 3.00 | show 7",
+    "old": "ann, rebate 0%: 0.00 of 30.00",
+    "new": "ann, rebate 0%: 0.00 of 25.00"
+   },
+   {
+    "id": "a011",
+    "title": "customers: `· N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.97,
+    "after": 196,
+    "seen": 1,
+    "input": "item nut 10.00 | order ann nut 4 | order ann nut 2 | order bo nut 4 | send 3 4 | item nut 10.50 | customers",
+    "old": "bo 42.00",
+    "new": "bo 40.00"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.16,
+    "after": 203,
+    "seen": 12,
+    "input": "item nut 2.50 | order ann nut 10 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 30.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 25.00, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.68,
+    "after": 273,
+    "seen": 4,
+    "input": "back 1 customers 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.88,
+    "after": 314,
+    "seen": 15,
+    "input": "item nut 1.00 | order ann nut 5 | back 1 1 1",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.13,
+    "after": 342,
+    "seen": 4,
+    "input": "item nut 1.00 | order ann nut 5 | send 1 5 | rebate ann 10 | back 1 2",
+    "old": "2 back for 1.80",
+    "new": "2 back for 2.00"
+   },
+   {
+    "id": "0013",
+    "title": "order: `error: syntax` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.14,
+    "after": 688,
+    "seen": 2,
+    "input": "item nut 0.33 | order annannannannannannannann nut 10 nut 10",
+    "old": "error: syntax",
+    "new": "order 1: 6.60"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 5.95,
+    "after": 836,
+    "seen": 1,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | order ann nut 1 | item nut 1.00 | order ann nut 5",
+    "old": "order 3: 5.00",
+    "new": "error: limit"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.88,
+    "after": 1208,
+    "seen": 1,
+    "input": "item nut 0.33 | order ann nut 10 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "9b40",
+    "title": "send: `error: syntax` -> `N sent for N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 8.28,
+    "after": 1254,
+    "seen": 3,
+    "input": "item nut 10.00 | order ann nut 2 | send 1 nut 1",
+    "old": "error: syntax",
+    "new": "1 sent for 10.00"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.07,
+    "after": 55,
+    "seen": 62,
+    "input": "merge x",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.53,
+    "after": 112,
+    "seen": 28,
+    "input": "merge 6 2",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.71,
+    "after": 146,
+    "seen": 31,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   },
+   {
+    "id": "0bf1",
+    "title": "sales: `N for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.64,
+    "after": 632,
+    "seen": 1,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 10 | order ann nut 9 | order bo nut 99 | order same nut 100 | order bo nut 12 | send 6 2 | item nut 3.00 | sales nut",
+    "old": "2 for 6.00",
+    "new": "2 for 5.00"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1640,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": []
+ },
+ {
+  "run": "pilot2/orders-P+-2",
+  "seed": 3,
+  "tried": 1691,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.66,
+    "after": 35,
+    "seen": 32,
+    "input": "item nut 0.33 | order ann nut 10 | rebate ann 5 | show 1",
+    "old": "ann, rebate 5%: 0.00 of 3.13",
+    "new": "ann, rebate 0%: 0.00 of 3.30"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.79,
+    "after": 39,
+    "seen": 2,
+    "input": "order ann nut 1 10 99",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.99,
+    "after": 64,
+    "seen": 3,
+    "input": "item nut 0.33 | order ann nut 10 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.16,
+    "after": 74,
+    "seen": 45,
+    "input": "item nut 10.00 | order ann nut 1 | order ann nut 1 | order bo nut 4 | send 3 ok 4",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.34,
+    "after": 96,
+    "seen": 41,
+    "input": "back 1 -1.00 6",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.53,
+    "after": 132,
+    "seen": 17,
+    "input": "send 3 ok 4",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.47,
+    "after": 325,
+    "seen": 4,
+    "input": "item nut 0.33 | order ann nut 10 | send 1 7 | rebate ann 10 | back 1 2",
+    "old": "2 back for 0.60",
+    "new": "2 back for 0.66"
+   },
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.87,
+    "after": 370,
+    "seen": 39,
+    "input": "item nut 1.25 | order ann nut 5 | item nut 1.00 | send 1 5",
+    "old": "5 sent for 5.00",
+    "new": "5 sent for 6.25"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.29,
+    "after": 441,
+    "seen": 2,
+    "input": "item nut 1.25 | order ann nut 8 | rebate ann 10 | account ann",
+    "old": "got 0.00, will get 9.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 10.00, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "ff6e",
+    "title": "send: `error: syntax` -> `error: quantity`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.68,
+    "after": 492,
+    "seen": 12,
+    "input": "item nut 2.50 | order ann nut 9 | send 1 nut 10",
+    "old": "error: syntax",
+    "new": "error: quantity"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.04,
+    "after": 544,
+    "seen": 2,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | item nut 2.50 | order ann nut 9",
+    "old": "order 2: 22.50",
+    "new": "error: limit"
+   },
+   {
+    "id": "0bf1",
+    "title": "sales: `N for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.63,
+    "after": 650,
+    "seen": 2,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 9 | order ann nut 10 | order bo nut 99 | order bo nut 002 | order bo nut 12 | send 6 2 | item nut 3.00 | sales nut",
+    "old": "2 for 6.00",
+    "new": "2 for 5.00"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.3,
+    "after": 979,
+    "seen": 1,
+    "input": "item nut 2.50 | offer nut 10 2.20 | order ann nut 10 | order bo nut 99 | drop 2 | show 2",
+    "old": "0 nut at 2.50, 0 sent, 0 back",
+    "new": "0 nut at 2.20, 0 sent, 0 back"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.3,
+    "after": 1607,
+    "seen": 2,
+    "input": "item nut 1.25 | order ann nut 8 | back 1 \\r 2",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "a011",
+    "title": "customers: `· N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 9.48,
+    "after": 1625,
+    "seen": 1,
+    "input": "item nut 2.50 | order ann nut 9 | order ann nut 9 | order ann nut 10 | order bo nut 12 | order bo nut 100 | order bo nut 12 | send 6 2 | item nut 3.00 | customers",
+    "old": "bo 6.00",
+    "new": "bo 5.00"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.5,
+    "after": 7,
+    "seen": 52,
+    "input": "merge 1 3",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.55,
+    "after": 14,
+    "seen": 82,
+    "input": "merge 1",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.85,
+    "after": 45,
+    "seen": 102,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1686,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": []
+ },
+ {
+  "run": "pilot2/orders-P+-2",
+  "seed": 4,
+  "tried": 1787,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.49,
+    "after": 8,
+    "seen": 54,
+    "input": "item nut 0.33 | order ann nut 10 | rebate ann 10 | send 1 5",
+    "old": "5 sent for 1.48",
+    "new": "5 sent for 1.65"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.66,
+    "after": 21,
+    "seen": 34,
+    "input": "send 2 1 1",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.77,
+    "after": 45,
+    "seen": 72,
+    "input": "back 4 1 2",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.21,
+    "after": 127,
+    "seen": 63,
+    "input": "item nut 2.50 | order ann nut 9 | order ANN nut 10 | order bo nut 99 | offer nut 10 2.00 | show 3",
+    "old": "bo, rebate 0%: 0.00 of 198.00",
+    "new": "bo, rebate 0%: 0.00 of 247.50"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.4,
+    "after": 141,
+    "seen": 4,
+    "input": "order bo pin 1 2 3",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.6,
+    "after": 175,
+    "seen": 8,
+    "input": "item nut 0.33 | order ann nut 10 | send 1 5 | rebate ann 10 | back 1 2",
+    "old": "2 back for 0.59",
+    "new": "2 back for 0.66"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.95,
+    "after": 223,
+    "seen": 4,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | order ann nut 1 | item nut 1.00 | order ann nut 5",
+    "old": "order 3: 5.00",
+    "new": "error: limit"
+   },
+   {
+    "id": "0bf1",
+    "title": "sales: `N for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.75,
+    "after": 594,
+    "seen": 3,
+    "input": "item nut 2.50 | offer nut 10 2.20 | order ann nut 9 | order ann nut 10 | send 2 2 | drop 2 | sales nut",
+    "old": "2 for 5.00",
+    "new": "2 for 4.40"
+   },
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.99,
+    "after": 820,
+    "seen": 3,
+    "input": "item nut 10.00 | order ann nut 1 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 3.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 10.00, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "0013",
+    "title": "order: `error: syntax` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.31,
+    "after": 1063,
+    "seen": 8,
+    "input": "item nut 2.50 | order : nut 99 nut 5",
+    "old": "error: syntax",
+    "new": "order 1: 260.00"
+   },
+   {
+    "id": "f21b",
+    "title": "order: `error: syntax` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.89,
+    "after": 1174,
+    "seen": 1,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 4 | order ann nut 1 nut 2",
+    "old": "error: syntax",
+    "new": "error: limit"
+   },
+   {
+    "id": "a011",
+    "title": "customers: `· N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 7.41,
+    "after": 1282,
+    "seen": 1,
+    "input": "item nut 2.50 | offer nut 10 2.20 | order ann nut 9 | order ann nut 10 | send 2 2 | drop 2 | customers",
+    "old": "ann 5.00",
+    "new": "ann 4.40"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 8.95,
+    "after": 1576,
+    "seen": 1,
+    "input": "item nut 2.50 | offer nut 10 2.20 | order ann nut 10 | order bo nut 100 | drop 2 | show 2",
+    "old": "0 nut at 2.50, 0 sent, 0 back",
+    "new": "0 nut at 2.20, 0 sent, 0 back"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.6,
+    "after": 10,
+    "seen": 148,
+    "input": "merge",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.85,
+    "after": 58,
+    "seen": 39,
+    "input": "item nut 10.00 | order ann nut 1 | send 1 merge 3",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.03,
+    "after": 91,
+    "seen": 42,
+    "input": "merge 2 1",
+    "old": "error: unknown",
+    "new": "ok"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1782,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:115",
+   "people.py:27"
+  ]
+ },
+ {
+  "run": "pilot2/orders-P+-2",
+  "seed": 5,
+  "tried": 1793,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "6563",
+    "title": "account: `got N, will get N, paid N, owes N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.51,
+    "after": 12,
+    "seen": 6,
+    "input": "item nut 2.50 | order ann nut 9 | item nut 3.00 | account ann",
+    "old": "got 0.00, will get 27.00, paid 0.00, owes 0.00",
+    "new": "got 0.00, will get 22.50, paid 0.00, owes 0.00"
+   },
+   {
+    "id": "8516",
+    "title": "send: `N sent for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.67,
+    "after": 19,
+    "seen": 20,
+    "input": "item nut 2.50 | order ann nut 9 | rebate ann 10 | send 1 5",
+    "old": "5 sent for 11.25",
+    "new": "5 sent for 12.50"
+   },
+   {
+    "id": "5be0",
+    "title": "show: `·, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.8,
+    "after": 24,
+    "seen": 48,
+    "input": "item nut 2.50 | order ann nut 9 | order bo nut 100 | offer nut 10 2.00 | show 2",
+    "old": "bo, rebate 0%: 0.00 of 200.00",
+    "new": "bo, rebate 0%: 0.00 of 250.00"
+   },
+   {
+    "id": "a446",
+    "title": "send: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.07,
+    "after": 35,
+    "seen": 12,
+    "input": "send 2 customers 1",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "0b13",
+    "title": "send: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.41,
+    "after": 100,
+    "seen": 48,
+    "input": "item nut 10.00 | order ann nut 1 | send 1 3 3",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "81c5",
+    "title": "back: `N back for N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.5,
+    "after": 105,
+    "seen": 6,
+    "input": "item nut 10.00 | order ann nut 4 | send 1 3 | item nut 1.25 | back 1 2",
+    "old": "2 back for 2.50",
+    "new": "2 back for 20.00"
+   },
+   {
+    "id": "90e3",
+    "title": "back: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.12,
+    "after": 213,
+    "seen": 18,
+    "input": "item nut 1.25 | order ann nut 8 | back 1 pin 6",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "d492",
+    "title": "back: `error: syntax` -> `error: order`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 2.43,
+    "after": 254,
+    "seen": 5,
+    "input": "back 50 1 6",
+    "old": "error: syntax",
+    "new": "error: order"
+   },
+   {
+    "id": "86c4",
+    "title": "order: `order N: N` -> `error: limit`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.11,
+    "after": 381,
+    "seen": 5,
+    "input": "item nut 10.00 | limit ann 50.00 | order ann nut 2 | order ann nut 1 | item nut 2.50 | order ann nut 9",
+    "old": "order 3: 22.50",
+    "new": "error: limit"
+   },
+   {
+    "id": "02e9",
+    "title": "show: `N · at N, N sent, N back`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 3.33,
+    "after": 398,
+    "seen": 2,
+    "input": "item nut 2.50 | order bo nut 99 | item nut 3.00 | drop 1 | show 1",
+    "old": "0 nut at 3.00, 0 sent, 0 back",
+    "new": "0 nut at 2.50, 0 sent, 0 back"
+   },
+   {
+    "id": "686f",
+    "title": "order: `error: limit` -> `order N: N`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 4.42,
+    "after": 590,
+    "seen": 1,
+    "input": "item nut 0.33 | order ann nut 10 | item nut 10.00 | limit ann 50.00 | order ann nut 4",
+    "old": "error: limit",
+    "new": "order 2: 40.00"
+   },
+   {
+    "id": "24da",
+    "title": "show: `N, rebate N%: N of N`, other values",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 6.17,
+    "after": 943,
+    "seen": 1,
+    "input": "item nut 10.00 | order 1 nut 4 | rebate 1 3 | show 1",
+    "old": "1, rebate 3%: 0.00 of 38.80",
+    "new": "1, rebate 0%: 0.00 of 40.00"
+   },
+   {
+    "id": "35c1",
+    "title": "merge: `error: unknown` -> `ok`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 0.77,
+    "after": 22,
+    "seen": 46,
+    "input": "merge nut 5",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "a8b4",
+    "title": "merge: `error: unknown` -> `error: syntax`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.02,
+    "after": 30,
+    "seen": 158,
+    "input": "merge 1",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "6efb",
+    "title": "order: `error: syntax` -> `error: item`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.23,
+    "after": 66,
+    "seen": 7,
+    "input": "order ann merge 2 5 5",
+    "old": "error: syntax",
+    "new": "error: item"
+   },
+   {
+    "id": "39c7",
+    "title": "merge: `error: unknown` -> `error: same`",
+    "claim": null,
+    "judge": "wanted",
+    "seconds": 1.84,
+    "after": 152,
+    "seen": 46,
+    "input": "merge 1 1",
+    "old": "error: unknown",
+    "new": "error: same"
+   }
+  ],
+  "covers": [],
+  "failed": [],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1788,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "orders.py:115"
+  ]
+ }
+]
