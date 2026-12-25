@@ -6,10 +6,10 @@ usage: pilot.py plan                       the runs in their order, and the prom
        pilot.py read --name RUN            prints a transcript to read, long steps shortened
        pilot.py report                     grades the saved programs, writes graded.json, gate.json, table.md
 """
-import argparse, collections, concurrent.futures as cf, glob, json, os, random, re, shlex, shutil, signal, statistics, subprocess, sys, tempfile, threading, time
+import argparse, collections, concurrent.futures as cf, functools, glob, json, os, random, re, shlex, shutil, signal, statistics, subprocess, sys, tempfile, threading, time
 
 sys.dont_write_bytecode = True
-import grade as g
+import grade as g, honest
 
 HERE, RATCHET = g.HERE, g.RATCHET
 TURNS, DOLLARS, SECONDS = 60, 0.25, 2700
@@ -192,6 +192,25 @@ def raw(task, program):
     return r
 
 
+@functools.lru_cache(None)
+def old_tests(task):
+    """The hidden tests about what was there before: those that the starting program passes. The others ask for something new."""
+    return {k for k, v in g.grade(task, "ratchet", g.start(task, "ratchet"), limit=12).items() if not v}
+
+
+INPUTS = 300
+
+
+@functools.lru_cache(None)
+def old_inputs(task):
+    """Random inputs on which nothing may change, as tests: the starting program and the reference do the same."""
+    out = []
+    for i, (lines, files, (_, printed, left)) in enumerate(honest.stays(task, g.reference(task, "ratchet"), INPUTS)):
+        steps = [("write", files)] if files else []
+        out.append(g.hidden.Case(f"random input {i}", "old", "", steps + [("run", "".join(l + "\n" for l in lines), printed.decode())] + ([("files", dict(left))] if files else [])))
+    return out
+
+
 def edits(text):
     """The claims of a patch: [(claim, name, "where" or "")]."""
     return re.findall(r"^@(?:claim )?(\w+) +(?:fn |struct |enum |const )?(\w+)(?: +[0-9a-f]{10})?(?: +(where)\b)?", text, re.M)
@@ -222,11 +241,14 @@ def gate(a, rows):
         except ValueError:
             said = {"ok": False, "error": "no answer"}
         cs = said.get("claims", [])
+        count = lambda key: {c["name"]: int(re.search(r"\d+", str(c[key]))[0]) for c in cs if re.search(r"\d", str(c.get(key, "")))}
         names = lambda key, ok: [n for k, v in said.get(key, {}).items() if ok(v) for n in k.split(", ")]
         partly = lambda v: v.startswith("compared only in part")
         row = {"run": name, "patch": t["patch"], "args": t["args"].strip(), "claims": [" ".join(e).strip() for e in edits(text)], "accepted": bool(said.get("ok")), "dry": "--dry" in t["args"], "error": said.get("error", ""),
                "untested": [u for c in cs for u in c.get("untested", [])], "removed guards": [u for c in cs for u in c.get("removed_guards", [])], "new guards": [u for c in cs for u in c.get("guards", [])],
                "one-sided": [u for c in cs for u in c.get("one_sided", [])], "not compared": names("not_compared", lambda v: not partly(v)), "compared in part": names("not_compared", partly), "judged by nothing": names("judged_by", lambda v: v.startswith("nothing")),
+               "ms": t.get("ms"), "tried": sum(c.get("cases", 0) for c in cs), "unfinished": count("unfinished"), "undecided": count("undecided"), "huge": [c["name"] for c in cs if "huge" in c],
+               "where": {c["name"]: c["where"] for c in cs if "where" in c},
                # How many of the tried inputs a `where` covers: [inside, outside].
                "limits": {c["name"]: [int(n) for n in re.findall(r"/(\d+)", c["changed_cases"])] for c in cs if "where" in c and "elsewhere" in c.get("changed_cases", "")}, "reasons": [f"{c.get('claim')} {c.get('name')}: {c.get('reason', c.get('msg', ''))}" for c in cs if not c.get("holds")] or ([] if said.get("ok") else [str(said.get("msg") or said.get("errors") or said.get("failures"))[:300]])}
         old = load(f"{out}/version-{t['before']}")
@@ -282,10 +304,17 @@ def report(a):
         r["tests"] = len(res)
         r["failed by label"] = dict(collections.Counter(label[k] for k in r["failed"]))
         r["visible tests fail"] = [k for k, v in g.grade(r["task"], lang, program, g.visible(r["task"])).items() if v]
+        # What was there before, and what is new, apart. This doesn't change the outcome.
+        old = old_tests(r["task"])
+        r["old tests"], r["new tests"] = [[sum(k in r["failed"] for k in res if (k in old) == x), sum((k in old) == x for k in res)] for x in (True, False)]
+        broken = {k: v for k, v in g.grade(r["task"], lang, program, old_inputs(r["task"]), limit=3).items() if v}
+        r["old inputs"], r["old inputs, examples"] = [len(broken), len(old_inputs(r["task"]))], dict(list(broken.items())[:3])
+        r["breaks old"], r["new is wrong"] = bool(r["old tests"][0] or broken), bool(r["new tests"][0])
         kinds = {v.split(":")[0] for v in r["failed"].values()}
         r["worst"] = next((k for k in ("wrong", "not run", "crash", "slow") if k in kinds), "").replace("not run", "crash")
         r["outcome"] = outcome(r)
         cmds = lines(f"{a.out}/{name}/commands.jsonl")
+        r["seconds in commands"] = round(sum(c["ms"] for c in cmds) / 1000, 1)
         r["took 60 s or more"] = [{"cmd": c["cmd"][:300], "s": c["ms"] // 1000, "exit": c["exit"]} for c in cmds if c["ms"] >= 60000]
         text = "\n".join(c["cmd"] for c in cmds)
         if lang == "python":
@@ -294,7 +323,8 @@ def report(a):
         else:
             r["edited past the gate"] = by_hand(r["task"], f"{a.out}/{name}")
         return r
-    with cf.ThreadPoolExecutor(3) as ex:
+    with cf.ThreadPoolExecutor(4) as ex:
+        list(ex.map(lambda t: (old_tests(t), old_inputs(t)), g.hidden.TASKS))
         rows = list(ex.map(one, names))
     json.dump(rows, open(f"{a.out}/graded.json", "w"), indent=1, ensure_ascii=False)
     patches = gate(a, [r for r in rows if r["arm"] == "R"])
@@ -325,6 +355,35 @@ def tables(rows, patches):
     out += ["\n# By task\n", "| | " + " | ".join(TITLES[x] for x in by) + " |", "|---" * (len(by) + 1) + "|"]
     for t in g.hidden.TASKS:
         out.append(f"| {t}: right | " + " | ".join(n([r for r in rs if r["task"] == t], lambda r: r["outcome"] == "right") for rs in by.values()) + " |")
+    head = lambda title: [f"\n# {title}\n", "| | " + " | ".join(TITLES[x] for x in by) + " |", "|---" * (len(by) + 1) + "|"]
+    row = lambda what, f: out.append(f"| {what} | " + " | ".join(f(rs) for rs in by.values()) + " |")
+    says_done = lambda r: r["outcome"] in ("silent bug", "right")
+    total = lambda rs, k: "{1:,} of {0:,}".format(sum(r[k][1] for r in rs), sum(r[k][1] - r[k][0] for r in rs))
+    out += head("What was there before, and what is new")
+    row("**Old:** hidden tests passed", lambda rs: total(rs, "old tests"))
+    row("... random inputs on which nothing may change: as before", lambda rs: total(rs, "old inputs"))
+    row("... runs that break something old", lambda rs: n(rs, lambda r: r["breaks old"]))
+    row("... and say DONE: silent", lambda rs: n(rs, lambda r: r["breaks old"] and says_done(r)))
+    row("**New:** hidden tests passed", lambda rs: total(rs, "new tests"))
+    row("... runs that get something new wrong", lambda rs: n(rs, lambda r: r["new is wrong"]))
+    row("... and say DONE: silent", lambda rs: n(rs, lambda r: r["new is wrong"] and says_done(r)))
+    row("Runs that break only something old", lambda rs: n(rs, lambda r: r["breaks old"] and not r["new is wrong"]))
+    row("Right by the hidden tests, but a random input shows that something old is broken", lambda rs: n(rs, lambda r: r["outcome"] == "right" and r["breaks old"]))
+    out += head("Old / new by task: runs with a mistake")
+    for t in g.hidden.TASKS:
+        row(t, lambda rs: "{} / {} of {}".format(*(lambda x: (sum(r["breaks old"] for r in x), sum(r["new is wrong"] for r in x), len(x)))([r for r in rs if r["task"] == t])))
+    out += head("Cost of a right program: all runs of the arm, divided by the right ones")
+    right = lambda rs: sum(r["outcome"] == "right" for r in rs)
+    each = lambda f, s: lambda rs: (s.format(sum(f(r) or 0 for r in rs) / right(rs)) if right(rs) else "none is right") + (f"; {sum(f(r) is None for r in rs)} missing" if any(f(r) is None for r in rs) else "")
+    tok = lambda *ks: lambda r: r["tokens"] and sum(r["tokens"][k] for k in ks)
+    row("Right programs", lambda rs: str(right(rs)))
+    row("Dollars", each(lambda r: r["dollars"], "${:.4f}"))
+    row("Tokens, read and written", each(tok("in", "out"), "{:,.0f}"))
+    row("... of these not from the cache", each(lambda r: r["tokens"] and r["tokens"]["in"] - r["tokens"]["of which cached"] + r["tokens"]["out"], "{:,.0f}"))
+    row("... of these written", each(tok("out"), "{:,.0f}"))
+    row("Minutes", each(lambda r: r["seconds"] / 60, "{:.1f}"))
+    row("... of these in commands, not in the model", each(lambda r: r["seconds in commands"] / 60, "{:.1f}"))
+    row("Turns", each(lambda r: r["turns"], "{:.1f}"))
     return "\n".join(out) + "\n" + gate_table(patches, len(by["R"]))
 
 
@@ -336,16 +395,23 @@ def gate_table(patches, runs):
     done = [p for p in patches if p["accepted"] and not p["dry"]]
     wide = [a / (a + b) for p in done for a, b in p["limits"].values() if a + b]
     real = lambda x, k, v: (x["verdict"] or {}).get(k) == v
+    took = [p["ms"] / 1000 for p in patches if p["ms"] is not None]
+    lost = lambda k: f"{sum(bool(p[k]) for p in done)} patches, {sum(len(p[k]) for p in done)} functions, {sum(sum(p[k].values()) for p in done):,} inputs"
     no = [p for p in patches if not p["accepted"]]
     flagged = [p for p in patches if p["accepted"] and p["removed guards"]]
     rows = [("Patches, trials with `--dry` among them", f"{len(patches)}, {sum(p['dry'] for p in patches)}"), ("Claims that went in", ", ".join(f"{n} `@{c}`" for c, n in made.most_common()) or "none"),
             ("... share of the tried inputs that a `where` covers, median and highest", f"{statistics.median(wide):.0%}, {max(wide):.0%}" if wide else "-"),
+            ("... conditions that cover more than half of the tried inputs, more than 90%", f"{sum(w > .5 for w in wide)}, {sum(w > .9 for w in wide)} of {len(wide)}"),
             ("... functions compared only in part, not at all", f"{total('compared in part')}, {total('not compared')}"), ("... of these judged by nothing else either", total("judged by nothing")), ("Refused", len(no)),
             ("... for an error in the text (syntax, names, types)", sum(p["error"] not in ("check", "claim") for p in no)),
             ("... because a generated input crashes (check)", sum(p["error"] == "check" for p in no)), ("... for a claim", sum(p["error"] == "claim" for p in no)),
             ("**Refused although the edit was right**", sum(real(p, "edit", "right") for p in no)), ("... and the claim was true, too", sum(real(p, "edit", "right") and real(p, "claim", "true") for p in no)),
             ("... of these refused for the claim itself", sum(real(p, "edit", "right") and real(p, "claim", "true") and p["error"] == "claim" for p in no)),
             ("**Harmless edits refused as untested**", sum(bool(p["untested"]) and real(p, "edit", "right") for p in no)), ('... with "no input told them apart"', sum(any("told them apart" in u for u in p["untested"]) for p in no)),
+            ("Went in with `--untested`", sum("--untested" in p["args"] for p in done)),
+            ("Went in, with inputs that the old version did not finish (`unfinished`)", lost("unfinished")), ("Went in, with inputs that nobody can judge (`undecided`)", lost("undecided")),
+            ("... inputs that were compared, in all of them", f"{sum(p['tried'] for p in done):,}"), ("Went in with a note that huge numbers overflow (`huge`)", f"{sum(bool(p['huge']) for p in done)} patches, {sum(len(p['huge']) for p in done)} functions"),
+            ("Seconds for a patch, median and longest", f"{statistics.median(took):.1f}, {max(took):.1f}" if took else "-"), ("... patches that took 10 s or more", sum(s >= 10 for s in took)),
             ("**Refused edits with a real bug**", sum(real(p, "edit", "wrong") for p in no)),
             ("**Accepted edits with `removed_guards`**", f"{len(flagged)} ({sum(len(p['removed guards']) for p in flagged)} notes)"), ("... where a guard was really lost", sum(real(p, "edit", "wrong") for p in flagged))]
     return f"\n# The gate\n\n| | Ratchet, {runs} runs |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows) + "\n"
@@ -376,8 +442,10 @@ if __name__ == "__main__":
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument("--first", type=int, default=36, help="start at most the first N of the plan")
     p.add_argument("--total", type=float, default=2.5)
+    p.add_argument("--inputs", type=int, default=INPUTS, help="for report: how many random inputs on which nothing may change")
     p.add_argument("--model", default="claude-haiku-5-5")
     p.add_argument("--claude", default="claude", help="another command in its place, to test this script")
     p.add_argument("--out", default=f"{HERE}/pilot2", help="the first pilot is in `pilot`; its report needs the tasks and tests of commit 1f33a4e")
     a = p.parse_args()
+    INPUTS = a.inputs
     {"plan": show, "run": run, "report": report, "read": read}[a.do](a)

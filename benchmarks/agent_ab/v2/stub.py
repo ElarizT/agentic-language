@@ -103,7 +103,7 @@ def check():
         print(p.stderr)
         again = do("run", "--total", "50")
         rows = {f"{r['task']}-{r['arm']}": r for r in (json.load(open(f"{d}/out/{n}/run.json")) for n in os.listdir(d + "/out") if os.path.isdir(f"{d}/out/{n}"))}
-        r = do("report")
+        r = do("report", "--inputs", "40")
         print(r.stderr)
         rows = {f"{r['task']}-{r['arm']}": r for r in json.load(open(d + "/out/graded.json"))}
         gate = json.load(open(d + "/out/gate.json"))
@@ -125,6 +125,8 @@ def check():
             "a change needs a limit": "not allowed here without a limit" in gate[2]["reasons"][0] and gate[4]["claims"] == ["change count where"] and "1 `@same`, 1 `@change where`" in r.stdout and min(gate[4]["limits"]["count"]) > 0,
             "the false claim changes what the program prints, the true one doesn't": gate[0]["changes the output of"] != [] and gate[1]["breaks"] == gate[1]["mends"] == gate[1]["changes the output of"] == [],
             "an edit past the gate is seen": rows["stock-R"]["edited past the gate"] == ["value"] and "table" in rows["holds-R"]["edited past the gate"] and rows["leases-R"]["edited past the gate"] == [],
+            "old and new are told apart": all(not rows[f"holds-{a}"]["breaks old"] and not rows[f"holds-{a}"]["new is wrong"] and not rows[f"leases-{a}"]["breaks old"] and rows[f"leases-{a}"]["new is wrong"] for a in ("P", "P+", "R")) and rows["stock-R"]["breaks old"] and rows["stock-R"]["old inputs"][0] > 0,
+            "each patch has its time": all(p["ms"] is not None and 0 < p["ms"] < 60000 for p in gate) and "Seconds for a patch" in r.stdout,
             "no folder of this machine is in what is kept": "ab-run-" not in kept and "/tmp/" not in kept,
             "the repository is hidden": "No such file" in told and "hidden.py" not in told and "pilot" not in told.replace("agent_ab/v2", ""),
             "a total stops new runs": "NOT STARTED" in subprocess.run([sys.executable, f"{HERE}/pilot.py", "run", "--out", d + "/two", "--claude", os.path.abspath(__file__), "--reps", "1", "--total", "0.4"], capture_output=True, text=True).stdout,

@@ -55,7 +55,7 @@ keep() {
   echo "$look" > /run/ab/look
   echo $h > /run/ab/hash
 }
-keep; before=$h id=
+keep; before=$h id= from=${EPOCHREALTIME/./}
 if [ "$name $1" = "ratchet patch" ]; then
   id=${EPOCHREALTIME/./}000
   p=/run/ab/log/patch-$id flags=$(< /run/ab/flags)
@@ -69,9 +69,10 @@ if [ "$name $1" = "ratchet patch" ]; then
 else
   "$real" "$@"; code=$?
 fi
+ms=$(( (${EPOCHREALTIME/./} - from) / 1000 ))
 args="$* "; args=${args:0:200}; args=${args//[\\\"]/}; args=${args//[^[:print:]]/ }
 [ $name != ratchet ] || keep
-printf '{"tool": "%s", "args": "%s", "before": "%s", "after": "%s", "exit": %d, "patch": "%s"}\n' "$name" "$args" "$before" "$h" $code "$id" >> /run/ab/log/tools.jsonl
+printf '{"tool": "%s", "args": "%s", "before": "%s", "after": "%s", "exit": %d, "ms": %d, "patch": "%s"}\n' "$name" "$args" "$before" "$h" $code $ms "$id" >> /run/ab/log/tools.jsonl
 exit $code
 END
 shim() { printf '#!/bin/bash\nname=%s real=%s\n. /run/ab/shim\n' "$1" "$2" > $b/bin/$1; chmod +x $b/bin/$1; }
