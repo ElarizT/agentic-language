@@ -217,7 +217,7 @@ impl Walk<'_> {
             let vars = match &e.k {
                 ExprKind::Index(..) => names(e),
                 ExprKind::Bin(BinOp::Div | BinOp::Rem, _, d) => names(d),
-                ExprKind::Call(n, _, _) if matches!(n.as_str(), "byte" | "slice" | "unwrap" | "remove_at" | "insert" | "swap" | "chr" | "fill") => names(e),
+                ExprKind::Call(n, _, _) if matches!(n.as_str(), "code" | "byte_at" | "slice" | "byte_slice" | "unwrap" | "remove_at" | "insert" | "swap" | "chr" | "fill") => names(e),
                 _ => return,
             };
             let key = self.norm(e.span);

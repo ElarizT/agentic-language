@@ -3,6 +3,7 @@ use crate::ast::*;
 use crate::diag::{Diag, Sources, Span};
 use crate::hir::*;
 use crate::lexer::{hash_text, Fnv};
+use crate::value::Text;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
@@ -559,7 +560,7 @@ impl<'a> Checker<'a> {
                                     Ty::Arr(_) => "for an index, loop over `0..len(xs)`",
                                     Ty::Map(..) => "loop with `for k, v in m {`",
                                     Ty::Int => "loop over a range: `for i in 0..n {`",
-                                    Ty::Str => "loop over bytes: `for i in 0..len(s) { let c = byte(s, i) ...`",
+                                    Ty::Str => "loop over positions: `for i in 0..len(s) { let c = code(s, i) ...`, or over `split(s, \"\")`",
                                     _ => "arrays, maps and ranges can be looped over",
                                 };
                                 if t != Ty::Err {
@@ -766,7 +767,7 @@ impl<'a> Checker<'a> {
         match (&p.k, t) {
             (PatKind::Wild, _) => HPat::Wild,
             (PatKind::Int(i), Ty::Int) => HPat::Int(*i),
-            (PatKind::Str(i), Ty::Str) => HPat::Str(Rc::new(i.clone())),
+            (PatKind::Str(i), Ty::Str) => HPat::Str(Rc::new(Text::from(i.clone()))),
             (PatKind::Bool(i), Ty::Bool) => HPat::Bool(*i),
             (PatKind::Name(n, None), Ty::Opt(_)) if n == "none" => HPat::None,
             (PatKind::Name(n, Some(b)), Ty::Opt(t)) if n == "some" && b.len() == 1 => {
@@ -964,7 +965,7 @@ impl<'a> Checker<'a> {
             (Ty::Opt(i), x) if **i == *x => d.fix(e.span, wrap("some")),
             (x, Ty::Opt(i)) if **i == *x => d.hint("handle `none`: `x ?? default`, `match`, or `unwrap(x)`"),
             (Ty::Bool, Ty::Int) => d.hint("conditions are bool; compare explicitly, e.g. `x != 0`"),
-            (Ty::Int, Ty::Str) => d.hint("parse_int(s) returns int?; 'x' is the byte value of a character"),
+            (Ty::Int, Ty::Str) => d.hint("parse_int(s) returns int?; 'x' is the code of a character"),
             _ => d,
         };
         self.diag(d);
@@ -992,12 +993,12 @@ impl<'a> Checker<'a> {
             }
             ExprKind::Float(i) => mk(HK::Float(*i), Ty::Float),
             ExprKind::Bool(i) => mk(HK::Bool(*i), Ty::Bool),
-            ExprKind::Str(i) => mk(HK::Str(Rc::new(i.clone())), Ty::Str),
+            ExprKind::Str(i) => mk(HK::Str(Rc::new(Text::from(i.clone()))), Ty::Str),
             ExprKind::FStr(ps) => {
                 let mut out = vec![];
                 for p in ps {
                     out.push(match p {
-                        FPart::Lit(l) => mk(HK::Str(Rc::new(l.clone())), Ty::Str),
+                        FPart::Lit(l) => mk(HK::Str(Rc::new(Text::from(l.clone()))), Ty::Str),
                         FPart::Expr(e) => self.expr(e, None),
                     });
                 }
@@ -1095,11 +1096,11 @@ impl<'a> Checker<'a> {
                     }
                     Ty::Str => {
                         let (s, t) = (self.src.text(b.span), self.src.text(i.span));
-                        let new = format!("byte({}, {})", s, t);
-                        let d = Diag::new("E101", e.span, "strings are indexed with byte(s, i) -> int, or slice(s, i, i + 1) -> str");
+                        let new = format!("code({}, {})", s, t);
+                        let d = Diag::new("E101", e.span, "strings are indexed with code(s, i) -> int, or slice(s, i, i + 1) -> str");
                         self.diag(d.fix(e.span, new));
                         let i = self.want(i, &Ty::Int);
-                        mk(HK::Builtin(B::Byte, vec![HArg::Val(h), HArg::Val(i)]), Ty::Int)
+                        mk(HK::Builtin(B::Code, vec![HArg::Val(h), HArg::Val(i)]), Ty::Int)
                     }
                     Ty::Err => {
                         self.expr(i, None);
@@ -1438,6 +1439,10 @@ impl<'a> Checker<'a> {
         }
         let Some(bi) = BUILTINS.iter().find(|b| b.name == n) else {
             let mut d = Diag::new("E100", *ns, format!("unknown function `{}`", n));
+            if n == "byte" {
+                // Its old name. Positions were bytes then, those of `len` and `slice` as well.
+                d = d.fix(*ns, "code").hint("code(s, i) goes with `len` and `slice`, which count characters; byte_at(s, i) goes with `byte_len` and `byte_slice`");
+            }
             let pool = self.fns.keys().map(|s| s.as_str()).chain(BUILTINS.iter().map(|b| b.name));
             let mut pool: Vec<&str> = pool.collect();
             pool.sort();
@@ -1445,7 +1450,7 @@ impl<'a> Checker<'a> {
                 "input" | "readline" => Some("read_line() -> str?"),
                 "open" => Some("read_file(path)? and write_file(path, text)?"),
                 "map" | "filter" | "reduce" | "sum" | "any" | "all" => Some("write a loop; there are no closures"),
-                "ord" | "char_at" | "charAt" => Some("byte(s, i) -> int; a literal byte is 'x'"),
+                "ord" | "char_at" | "charAt" | "charCodeAt" | "codePointAt" => Some("code(s, i) -> int is the character at position i; 'x' is the code of a literal one"),
                 "format" => Some("use an f-string: f\"x = {x}\""),
                 "range" => Some("for i in lo..hi {"),
                 "panic" | "exit" | "error" => Some("`fail \"reason\"` for recoverable errors, `assert cond` for bugs"),
@@ -1555,7 +1560,9 @@ impl<'a> Checker<'a> {
             B::StartsWith | B::EndsWith => Some((&[Str, Str], Bool)),
             B::ParseInt => Some((&[Str], opt(Int))),
             B::ParseFloat => Some((&[Str], opt(Float))),
-            B::Byte => Some((&[Str, Int], Int)),
+            B::Code | B::ByteAt => Some((&[Str, Int], Int)),
+            B::ByteLen => Some((&[Str], Int)),
+            B::ByteSlice => Some((&[Str, Int, Int], Str)),
             B::Chr => Some((&[Int], Str)),
             B::Fixed => Some((&[Float, Int], Str)),
             B::Sqrt | B::Floor | B::Ceil | B::Round | B::Sin | B::Cos | B::Exp | B::Ln => Some((&[Float], Float)),
@@ -1798,6 +1805,8 @@ pub fn has_break(b: &[HStmt]) -> bool {
 }
 
 pub enum V<'a> {
+    Stmt(&'a HStmt),
+    Expr(&'a HExpr),
     /// A statement starts on this line.
     Line(u32),
     /// `trust(...)` on this line.
@@ -1809,13 +1818,14 @@ pub enum V<'a> {
     Builtin(B),
     Int(i64),
     Float(f64),
-    Str(&'a Rc<Vec<u8>>),
+    Str(&'a Rc<Text>),
 }
 
 /// Walk every statement and expression, reporting mutated roots and calls.
 pub fn visit<'a>(b: &'a [HStmt], f: &mut dyn FnMut(V<'a>)) {
     for s in b {
         f(V::Line(s.line));
+        f(V::Stmt(s));
         match &s.k {
             HS::Let(_, e) | HS::Fail(e) | HS::Assert(e, _) | HS::Expr(e) | HS::Return(Some(e)) => visit_e(e, f),
             HS::Assign(p, e) | HS::Append(p, e) | HS::OpAssign(p, _, e) => {
@@ -1884,6 +1894,7 @@ pub fn visit_e<'a>(e: &'a HExpr, f: &mut dyn FnMut(V<'a>)) {
             }
         }
     }
+    f(V::Expr(e));
     if e.trust {
         f(V::Trust(e.line));
     }

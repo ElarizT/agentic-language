@@ -23,14 +23,12 @@ fn customer(text: str) -> str fails
   return text
 }
 
-// 1 to 30 characters. Bytes that go on with a character don't count.
+// 1 to 30 characters.
 fn item(text: str) -> str fails
   ex item("éééééééééééééééééééééééééééééé") == "éééééééééééééééééééééééééééééé"
   ex item("1234567890123456789012345678901") fails
 {
-  var n = 0
-  for i in 0..len(text) { if (byte(text, i) & 192) != 128 { n += 1 } }
-  if text == "" || n > 30 { fail "item" }
+  if text == "" || len(text) > 30 { fail "item" }
   return text
 }
 

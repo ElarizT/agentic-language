@@ -113,7 +113,7 @@ fn rough(s: (u8, Who)) -> Sh {
     }
 }
 
-/// Bytes made by calculating with bytes from outside can be anything.
+/// Characters made by calculating with some from outside can be anything.
 fn mixed(s: Sh) -> Sh {
     s.map(&|x, p| leaf(if x & TEXT != 0 { x | PATH } else { x }, p))
 }
@@ -904,7 +904,7 @@ impl<'p> Flow<'p> {
             B::Pop | B::RemoveAt | B::Unwrap | B::Upper | B::Lower => v(0),
             B::Abs => mixed(v(0)),
             B::Slice if e.ty != Ty::Str => v(0),
-            B::Slice | B::Trim | B::Split | B::Fixed => rough(v(0).all()),
+            B::Slice | B::ByteSlice | B::Trim | B::Split | B::Fixed => rough(v(0).all()),
             B::Chr => rough(v(0).all()),
             B::Join => {
                 let (x, s) = (v(0).all(), v(1).all());
@@ -924,7 +924,7 @@ impl<'p> Flow<'p> {
                 let (f, w) = self.shown(a, x);
                 Sh::Leaf(f, w)
             }
-            B::Byte => rough(v(0).all()),
+            B::Code | B::ByteAt => rough(v(0).all()),
             B::Get => v(0).part(1),
             B::Keys => v(0).part(0),
             B::Values => v(0).part(1),
@@ -1006,7 +1006,7 @@ pub fn check(src: &Sources, p: &Prog) -> Vec<Diag> {
     out
 }
 
-fn line_span(src: &Sources, line: u32) -> Span {
+pub fn line_span(src: &Sources, line: u32) -> Span {
     let (file, n) = (line >> LINE_BITS, (line & ((1 << LINE_BITS) - 1)) as usize);
     let t = &src.files[file as usize].text;
     let lo: usize = t.split_inclusive('\n').take(n - 1).map(|l| l.len()).sum();

@@ -13,22 +13,22 @@ fn fields(line: str) -> [str] fails
   var i = 0
   while true {
     var field = ""
-    if i < len(line) && byte(line, i) == '"' {
+    if i < len(line) && code(line, i) == '"' {
       i += 1
       while true {
         if i >= len(line) { fail "quote" }
-        if byte(line, i) == '"' {
-          if i + 1 >= len(line) || byte(line, i + 1) != '"' { break }
+        if code(line, i) == '"' {
+          if i + 1 >= len(line) || code(line, i + 1) != '"' { break }
           i += 1
         }
         field += slice(line, i, i + 1)
         i += 1
       }
       i += 1
-      if i < len(line) && byte(line, i) != ',' { fail "quote" }
+      if i < len(line) && code(line, i) != ',' { fail "quote" }
     } else {
-      while i < len(line) && byte(line, i) != ',' {
-        if byte(line, i) == '"' { fail "quote" }
+      while i < len(line) && code(line, i) != ',' {
+        if code(line, i) == '"' { fail "quote" }
         field += slice(line, i, i + 1)
         i += 1
       }

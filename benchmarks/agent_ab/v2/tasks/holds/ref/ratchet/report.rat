@@ -7,22 +7,13 @@ fn balances(l: Ledger) -> [str] {
   return out
 }
 
-// The length in characters: bytes that go on with a character don't count.
-fn chars(s: str) -> int
-  ex chars("né") == 2
-{
-  var n = 0
-  for i in 0..len(s) { if (byte(s, i) & 192) != 128 { n += 1 } }
-  return n
-}
-
 fn table(l: Ledger) -> [str] {
   var wide = 0
-  for name, _ in l.balances { wide = max(wide, chars(name)) }
+  for name, _ in l.balances { wide = max(wide, len(name)) }
   var out: [str] = []
   for name, n in l.balances {
     var row = name
-    for _ in chars(name)..wide { row += " " }
+    for _ in len(name)..wide { row += " " }
     attempt { push(mut out, f"{row} {n} {free(l, name)?}") } else e { push(mut out, e) }
   }
   return out

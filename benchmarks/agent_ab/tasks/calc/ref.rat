@@ -11,16 +11,16 @@ fn tokens(line: str) -> [Tok] fails
   var out: [Tok] = []
   var at = 0
   while at < len(line) {
-    let c = byte(line, at)
+    let c = code(line, at)
     if c == '#' { return out }
     let from = at
     at += 1
     if c == ' ' || c == '\t' { continue }
     if digit(c) {
-      while at < len(line) && digit(byte(line, at)) { at += 1 }
+      while at < len(line) && digit(code(line, at)) { at += 1 }
       push(mut out, TInt(slice(line, from, at)))
     } else if letter(c) {
-      while at < len(line) && (letter(byte(line, at)) || digit(byte(line, at))) { at += 1 }
+      while at < len(line) && (letter(code(line, at)) || digit(code(line, at))) { at += 1 }
       push(mut out, TName(slice(line, from, at)))
     } else if contains("-+*/%^()=", chr(c)) {
       push(mut out, TOp(c))

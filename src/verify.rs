@@ -6,7 +6,7 @@ use crate::interp::{order, Rival, Stop, Trap, Vm};
 use crate::json::{obj, J};
 use crate::prove::Dead;
 use crate::project::{analyze, Loaded};
-use crate::value::{lit, Key, OMap, Val};
+use crate::value::{chars, encode, lit, Key, OMap, Val};
 use crate::world::{Req, Virtual};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -41,8 +41,8 @@ pub struct Pool {
     ints: Vec<i64>,
     floats: Vec<f64>,
     strs: Vec<Vec<u8>>,
-    /// Bytes the code compares with, and their neighbours.
-    bytes: Vec<u8>,
+    /// Characters the code compares with, and their neighbours.
+    chars: Vec<Vec<u8>>,
 }
 
 impl Pool {
@@ -64,13 +64,13 @@ impl Pool {
                 }
             }
         }
-        let near = self.ints.iter().flat_map(|&i| [i.wrapping_sub(1), i, i.wrapping_add(1)]).filter_map(|i| u8::try_from(i).ok());
-        self.bytes = near.chain(self.strs.iter().flatten().copied()).collect();
-        self.bytes.sort();
-        self.bytes.dedup();
+        let near = self.ints.iter().flat_map(|&i| [i.wrapping_sub(1), i, i.wrapping_add(1)]).filter(|i| *i < 0x3000).filter_map(encode);
+        self.chars = near.chain(self.strs.iter().flat_map(|s| chars(s)).map(|c| c.to_vec())).collect();
+        self.chars.sort();
+        self.chars.dedup();
     }
     fn texts(&self) -> Rc<Vec<Vec<u8>>> {
-        let mut t: Vec<Vec<u8>> = ["", "1\n2\n3\n", "a,b\n1,2\n", "hello world\nfoo bar foo\n", "{\"a\": [1, 2.5, null]}", "k=v\nx = 10\n", "no newline"]
+        let mut t: Vec<Vec<u8>> = ["", "1\n2\n3\n", "a,b\n1,2\n", "hello world\nfoo bar foo\n", "zoé 1\nümit 22\n", "{\"a\": [1, 2.5, null]}", "k=v\nx = 10\n", "no newline"]
             .iter()
             .map(|s| s.as_bytes().to_vec())
             .collect();
@@ -101,11 +101,11 @@ impl Gen<'_> {
             _ => [i64::MAX, i64::MIN, 1 << 31, -(1 << 31), 255, 256, 1 << 53][self.r.below(7)],
         }
     }
-    fn byte(&mut self) -> u8 {
-        if self.pool.bytes.is_empty() {
-            return self.r.range(32, 126) as u8;
+    fn char(&mut self) -> Vec<u8> {
+        if self.pool.chars.is_empty() {
+            return vec![self.r.range(32, 126) as u8];
         }
-        self.pool.bytes[self.r.below(self.pool.bytes.len())]
+        self.pool.chars[self.r.below(self.pool.chars.len())].clone()
     }
     /// A count that a number in the code may be the limit of.
     fn count(&mut self, most: i64) -> Option<usize> {
@@ -123,12 +123,12 @@ impl Gen<'_> {
                 let mut o = vec![];
                 for _ in 0..1 + self.r.below(3) {
                     let n = if self.r.chance(3) { None } else { self.count(300) }.unwrap_or(n);
-                    let c = if self.r.chance(2) { b'a' } else { self.byte() };
-                    o.extend(std::iter::repeat_n(c, n));
+                    let c = if self.r.chance(2) { b"a".to_vec() } else { self.char() };
+                    o.extend(c.repeat(n));
                 }
                 o
             }
-            12..=14 if !self.pool.bytes.is_empty() => (0..n).map(|_| self.byte()).collect(),
+            12..=14 if !self.pool.chars.is_empty() => (0..n).flat_map(|_| self.char()).collect(),
             0..=2 if !self.pool.strs.is_empty() => {
                 let i = self.r.below(self.pool.strs.len());
                 self.pool.strs[i].clone()
@@ -148,7 +148,14 @@ impl Gen<'_> {
             4 => self.int(size).to_string().into_bytes(),
             5 => (0..n).map(|_| b" ,.-_=:;/\n\t()[]{}\"'#"[self.r.below(20)]).collect(),
             6 => (0..n).map(|_| self.r.range(32, 126) as u8).collect(),
-            7 => "é→x".as_bytes()[..self.r.below(7)].to_vec(),
+            // Characters of one to four bytes, at times cut in the middle.
+            7 => {
+                let mut o: Vec<u8> = (0..n).flat_map(|_| ["a", "z", "0", "é", "ü", "ñ", "→", "😀"][self.r.below(8)].bytes()).collect();
+                if self.r.chance(4) {
+                    o.pop();
+                }
+                o
+            }
             8..=9 => (0..n).map(|_| b"ab "[self.r.below(3)]).collect(),
             _ => (0..n).map(|_| b"abcXYZ019"[self.r.below(9)]).collect(),
         }
@@ -251,7 +258,7 @@ impl Gen<'_> {
                 for i in 0..n {
                     let k = match **k {
                         Ty::Int => Key::I(i),
-                        Ty::Str => Key::S(Rc::new(format!("k{}", i).into_bytes())),
+                        Ty::Str => Key::S(Rc::new(format!("k{}", i).into_bytes().into())),
                         _ => Key::B(i % 2 == 0),
                     };
                     m.insert(k, self.val(v, 8, 1));
@@ -274,26 +281,21 @@ impl Gen<'_> {
                 _ => self.int(size),
             }),
             (Ty::Str, Val::Str(s)) => {
-                let mut s = s.to_vec();
+                let mut s: Vec<Vec<u8>> = chars(s).map(|c| c.to_vec()).collect();
                 let i = self.r.below(s.len().max(1));
                 match self.r.below(5) {
                     0 if !s.is_empty() => {
                         s.remove(i);
                     }
-                    1 if !s.is_empty() => s[i] = self.byte(),
-                    2 => {
-                        let x = self.str(4);
-                        let i = i.min(s.len());
-                        s.splice(i..i, x);
-                    }
+                    1 if !s.is_empty() => s[i] = self.char(),
+                    2 => s.insert(i, self.str(4)),
                     3 if !s.is_empty() => s.truncate(i),
                     _ => {
-                        let c = s.clone();
-                        s.extend(c);
+                        s.extend(s.clone());
                         s.truncate(400);
                     }
                 }
-                Val::str(s)
+                Val::str(s.concat())
             }
             (Ty::Arr(e), Val::Arr(a)) => {
                 let mut a = a.to_vec();
@@ -366,24 +368,35 @@ fn smaller(p: &Prog, t: &Ty, v: &Val, out: &mut Vec<Val>) {
         }
         (Ty::Bool, Val::Bool(true)) => out.push(Val::Bool(false)),
         (Ty::Str, Val::Str(s)) if !s.is_empty() => {
+            let s: Vec<&[u8]> = chars(s).collect();
             let n = s.len();
-            out.push(Val::str(&s[..n / 2]));
-            out.push(Val::str(&s[n / 2..]));
-            for i in 0..n.min(40) {
-                out.push(Val::str([&s[..i], &s[i + 1..]].concat()));
+            out.push(Val::str(s[..n / 2].concat()));
+            if n > 1 {
+                out.push(Val::str(s[n / 2..].concat()));
             }
             for i in 0..n.min(40) {
-                if !matches!(s[i], b'a' | b'0' | b' ' | b'\n') {
-                    let mut c = s.to_vec();
-                    c[i] = if s[i].is_ascii_digit() { b'0' } else { b'a' };
-                    out.push(Val::str(c));
+                out.push(Val::str([&s[..i], &s[i + 1..]].concat().concat()));
+            }
+            for i in 0..n.min(40) {
+                // One of several bytes may be what matters: `é` before `a`.
+                let to: &[&[u8]] = match s[i] {
+                    b"a" | b"0" | b" " | b"\n" => &[],
+                    [c] => if c.is_ascii_digit() { &[b"0"] } else { &[b"a"] },
+                    _ => &[b"a", "é".as_bytes()],
+                };
+                for to in to.iter().filter(|t| **t != s[i]) {
+                    let mut c = s.clone();
+                    c[i] = to;
+                    out.push(Val::str(c.concat()));
                 }
             }
         }
         (Ty::Arr(e), Val::Arr(a)) if !a.is_empty() => {
             let n = a.len();
             out.push(Val::arr(a[..n / 2].to_vec()));
-            out.push(Val::arr(a[n / 2..].to_vec()));
+            if n > 1 {
+                out.push(Val::arr(a[n / 2..].to_vec()));
+            }
             for i in 0..n.min(40) {
                 out.push(Val::arr([&a[..i], &a[i + 1..]].concat()));
             }

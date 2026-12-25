@@ -11,6 +11,7 @@ Needs the `claude` command, root or user namespaces (for jail.sh), pytest, mypy,
 """
 import argparse, concurrent.futures as cf, glob, hashlib, json, os, re, shlex, shutil, statistics, subprocess, sys, tempfile, time
 from holdout import CASES, HERE, LOG
+from translate import today
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 RATCHET = f"{ROOT}/target/release/ratchet"
@@ -286,7 +287,13 @@ def replay(a):
         p, name = f[:-4], os.path.basename(os.path.dirname(f))
         then = json.load(open(f))
         # One patch named a file that isn't there, so there is nothing to submit it to.
-        todo.append((name, p, then, open(p).read(), open(p + ".before").read() if os.path.exists(p + ".before") else None))
+        text, before = open(p).read(), None
+        if os.path.exists(p + ".before"):
+            with tempfile.TemporaryDirectory(prefix="ab-today-") as d:
+                shutil.copy(p + ".before", f"{d}/main.rat")
+                text = today(RATCHET, d, text)
+                before = open(f"{d}/main.rat").read()
+        todo.append((name, p, then, text, before))
     def one(x):
         name, p, then, text, before = x
         now = then

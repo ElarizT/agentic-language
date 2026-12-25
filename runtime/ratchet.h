@@ -208,40 +208,184 @@ FN void *r_grow(void *p, size_t used, size_t old, size_t want) {
   return q;
 }
 
-// ---- strings: immutable bytes; appended in place when unshared ----
-typedef struct { int64_t rc, len, cap; char d[]; } RStr;
+// ---- strings: immutable text; appended in place when unshared ----
+// Positions count characters, that is Unicode code points. A byte that is not part of UTF-8
+// is a character of its own. `x` is the room for text << 2, | 1 once all of it is known to be
+// ASCII. Or it is the address of marks | 2: positions were asked for in a long text that isn't.
+typedef struct { int64_t rc, len; uint64_t x; char d[]; } RStr;
 typedef RStr *S;
-static struct { int64_t rc, len, cap; char d[1]; } r_empty_s = {IMMORTAL, 0, 0, {0}};
+static struct { int64_t rc, len; uint64_t x; char d[1]; } r_empty_s = {IMMORTAL, 0, 1, {0}};
 #define EMPTY_S ((S)&r_empty_s)
+#define R_STEP 64
+typedef struct {
+  int64_t room, n, end, cap; // room for text, characters and bytes looked at, room for marks
+  uint64_t last;             // the last place that was asked for: position << 32 | offset
+  int64_t at[];              // the offset of every 64th character
+} RMarks;
+#define MARKS(x) ((RMarks *)((x) - 2))
+__attribute__((noinline)) FN int64_t s_unmark(uint64_t x) { int64_t n = MARKS(x)->room; free(MARKS(x)); return n; }
 IL S ret_S(S s) { r_inc(&s->rc); return s; }
-IL void rel_S(S s) { if (r_dec(&s->rc)) r_free(s, sizeof(RStr) + s->cap); }
-IL S s_new(int64_t n) { S s = r_alloc(sizeof(RStr) + n); s->rc = 1; s->len = n; s->cap = n; return s; }
+IL void rel_S(S s) {
+  if (r_dec(&s->rc)) r_free(s, sizeof(RStr) + (LIKELY(!(s->x & 2)) ? (int64_t)(s->x >> 2) : s_unmark(s->x)));
+}
+IL S s_new(int64_t n) { S s = r_alloc(sizeof(RStr) + n); s->rc = 1; s->len = n; s->x = (uint64_t)n << 2; return s; }
 FN S s_make(const char *p, int64_t n) { if (!n) return EMPTY_S; S s = s_new(n); memcpy(s->d, p, n); return s; }
 FN S s_cstr(const char *p) { return s_make(p, strlen(p)); }
+
+#ifdef R_PAR // several threads may look at one string for the first time
+#define R_SEE(x) __atomic_load_n(&(x), __ATOMIC_ACQUIRE)
+#define R_NOTE(x, old, new) __atomic_compare_exchange_n(&(x), &(old), new, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)
+#else
+#define R_SEE(x) (x)
+#define R_NOTE(x, old, new) ((x) = (new), true)
+#endif
+// The code of the character that begins here; returns how many bytes it takes.
+FN int s_decode(const char *p, int64_t n, uint32_t *c) {
+  const unsigned char *b = (const unsigned char *)p;
+  uint32_t x = *b, y;
+  *c = x;
+  if (x < 0x80) return 1;
+  *c = 0xdc00 + x;
+  int w = x < 0xc2 ? 1 : x < 0xe0 ? 2 : x < 0xf0 ? 3 : x < 0xf5 ? 4 : 1;
+  if (w == 1 || w > n) return 1;
+  y = x & (0xff >> (w + 1));
+  for (int i = 1; i < w; i++) {
+    if ((b[i] & 0xc0) != 0x80) return 1;
+    y = y << 6 | (b[i] & 0x3f);
+  }
+  // Longer than needed, half of a surrogate pair, or past the last character.
+  if (y < (w == 2 ? 0x80 : w == 3 ? 0x800 : 0x10000) || (y >= 0xd800 && y < 0xe000) || y > 0x10ffff) return 1;
+  *c = y;
+  return w;
+}
+FN bool s_plain(const char *p, int64_t n) {
+  uint64_t w;
+  for (; n >= 8; n -= 8, p += 8) { memcpy(&w, p, 8); if (w & 0x8080808080808080u) return false; }
+  for (; n; n--) if (*p++ & 0x80) return false;
+  return true;
+}
+FN bool s_scan(S s) {
+  uint64_t x = R_SEE(s->x);
+  if (x & 3) return x & 1;
+  if (!s_plain(s->d, s->len)) return false;
+  (void)R_NOTE(s->x, x, x | 1);
+  return true;
+}
+IL bool s_ascii(S s) { return LIKELY(R_SEE(s->x) & 1) || s_scan(s); }
+FN RMarks *s_cover(RMarks *m, S s) {
+  uint32_t c;
+  while (m->end < s->len) {
+    int64_t i = m->n / R_STEP;
+    if (i >= m->cap) {
+      m->cap = i * 2;
+      m = realloc(m, sizeof(RMarks) + m->cap * sizeof(int64_t));
+      if (!m) r_oom();
+    }
+    if (m->n % R_STEP == 0) m->at[i] = m->end;
+    for (i = (i + 1) * R_STEP; m->n < i && m->end < s->len; m->n++) m->end += s_decode(s->d + m->end, s->len - m->end, &c);
+  }
+  return m;
+}
+FN RMarks *s_marks(S s) {
+  uint64_t x = R_SEE(s->x);
+  if (x & 2) return MARKS(x);
+  int64_t cap = s->len / R_STEP + 1;
+  RMarks *m = malloc(sizeof(RMarks) + cap * sizeof(int64_t));
+  if (!m) r_oom();
+  *m = (RMarks){.room = x >> 2, .cap = cap};
+  m = s_cover(m, s);
+  if (!R_NOTE(s->x, x, (uint64_t)m | 2)) { free(m); return MARKS(x); } // another thread was faster
+  return m;
+}
+// Goes on from character `*k` at offset `at`: to position `to`, or to the character that holds the byte at `by`.
+FN int64_t s_walk(S s, int64_t *k, int64_t at, int64_t to, int64_t by) {
+  uint32_t c;
+  while (*k < to && at < s->len) {
+    int w = s_decode(s->d + at, s->len - at, &c);
+    if (at + w > by) break;
+    at += w;
+    ++*k;
+  }
+  return at;
+}
+FN int64_t s_many(S s) {
+  if (s_ascii(s)) return s->len;
+  if (s->len > R_STEP) return s_marks(s)->n;
+  int64_t k = 0;
+  s_walk(s, &k, 0, INT64_MAX, INT64_MAX);
+  return k;
+}
+IL int64_t s_count(S s) { return LIKELY(R_SEE(s->x) & 1) ? s->len : s_many(s); }
+FN int64_t s_seek(S s, int64_t *pos, int64_t to, int64_t by) {
+  RMarks *m = NULL;
+  int64_t k = 0, at = 0;
+  if (s->len > R_STEP) {
+    m = s_marks(s);
+    int64_t lo = 0, hi = (m->n + R_STEP - 1) / R_STEP;
+    if (by == INT64_MAX) lo = to / R_STEP < hi ? to / R_STEP : hi - 1;
+    else while (hi - lo > 1) { int64_t mid = (lo + hi) / 2; if (m->at[mid] <= by) lo = mid; else hi = mid; }
+    k = lo * R_STEP;
+    at = m->at[lo];
+    uint64_t l = R_SEE(m->last);
+    int64_t lk = l >> 32, la = (uint32_t)l;
+    if (lk > k && lk <= to && la <= by) { k = lk; at = la; }
+  }
+  at = s_walk(s, &k, at, to, by);
+  if (m && at <= UINT32_MAX) {
+#ifdef R_PAR
+    __atomic_store_n(&m->last, (uint64_t)k << 32 | at, __ATOMIC_RELAXED);
+#else
+    m->last = (uint64_t)k << 32 | at;
+#endif
+  }
+  *pos = k;
+  return at;
+}
+// Where the character at position `i` begins, and the position of the character that holds the byte at `at`.
+FN int64_t s_off(S s, int64_t i) { int64_t k; return s_ascii(s) ? i : s_seek(s, &k, i, INT64_MAX); }
+FN int64_t s_pos(S s, int64_t at) { int64_t k; if (at < 0 || s_ascii(s)) return at; s_seek(s, &k, INT64_MAX, at); return k; }
+__attribute__((noinline)) FN void s_more(S s, int64_t n) {
+  int64_t old = s->len - n;
+  if (s->x & 1) { if (!s_plain(s->d + old, n)) s->x ^= 1; return; }
+  RMarks *m = MARKS(s->x);
+  if ((s->d[old] & 0xc0) == 0x80) {
+    // It may complete the last bytes, three at most, that were not a character yet.
+    int64_t i = m->n > 4 ? (m->n - 4) / R_STEP : 0;
+    m->n = i * R_STEP;
+    m->end = m->at[i];
+    m->last = 0;
+  }
+  s->x = (uint64_t)s_cover(m, s) | 2;
+}
 FN void s_append(S *a, const char *p, int64_t n) {
   if (!n) return;
   S s = *a;
   int64_t len = s->len + n;
+  uint64_t x = R_SEE(s->x);
   if (!R_SOLE(s)) {
-    S t = r_alloc(sizeof(RStr) + len + len / 2);
-    t->rc = 1; t->cap = len + len / 2;
+    int64_t room = len + len / 2;
+    S t = r_alloc(sizeof(RStr) + room);
+    t->rc = 1; t->x = (uint64_t)room << 2 | ((x & 1) && s->len && s_plain(p, n));
     memcpy(t->d, s->d, s->len);
     memcpy(t->d + s->len, p, n); // `p` may point into `s`
     t->len = len;
     *a = t;
     rel_S(s);
     return;
-  } else if (len > s->cap) {
-    int64_t cap = len * 2 + 8;
+  }
+  int64_t room = UNLIKELY(x & 2) ? MARKS(x)->room : (int64_t)(x >> 2);
+  if (len > room) {
+    int64_t more = len * 2 + 8;
     // Appending a string to itself: the source moves with the buffer.
     bool self = p >= s->d && p < s->d + s->len;
     int64_t off = self ? p - s->d : 0;
-    *a = s = r_grow(s, sizeof(RStr) + s->len, sizeof(RStr) + s->cap, sizeof(RStr) + cap);
-    s->cap = cap;
+    *a = s = r_grow(s, sizeof(RStr) + s->len, sizeof(RStr) + room, sizeof(RStr) + more);
+    if (UNLIKELY(x & 2)) MARKS(x)->room = more; else s->x = (uint64_t)more << 2 | (x & 1);
     if (self) p = s->d + off;
   }
   memcpy(s->d + s->len, p, n);
   s->len = len;
+  if (UNLIKELY(x & 3)) s_more(s, n);
 }
 IL bool eq_S(S a, S b) { return a == b || (a->len == b->len && memcmp(a->d, b->d, a->len) == 0); }
 FN int cmp_S(S a, S b) {
@@ -265,14 +409,42 @@ FN int64_t s_find(S s, S n, int64_t from) {
   return -1;
 }
 FN S s_slice(S s, int64_t a, int64_t b, uint32_t l) {
+  int64_t n = s_count(s);
+  if (UNLIKELY(a < 0 || b < a || b > n)) r_oos(a, b, n, l);
+  if (a == b) return EMPTY_S;
+  bool plain = s_ascii(s);
+  int64_t x = plain ? a : s_off(s, a);
+  S t = s_make(s->d + x, (plain ? b : s_off(s, b)) - x);
+  if (plain) t->x |= 1;
+  return t;
+}
+FN S s_bslice(S s, int64_t a, int64_t b, uint32_t l) {
   if (UNLIKELY(a < 0 || b < a || b > s->len)) r_oos(a, b, s->len, l);
   return s_make(s->d + a, b - a);
 }
 IL int64_t s_byte(S s, int64_t i, uint32_t l) { return (unsigned char)s->d[r_idx(i, s->len, l)]; }
+FN int64_t s_char(S s, int64_t i, uint32_t l) {
+  uint32_t c;
+  int64_t at = s_off(s, r_idx(i, s_count(s), l));
+  s_decode(s->d + at, s->len - at, &c);
+  return c;
+}
+IL int64_t s_code(S s, int64_t i, uint32_t l) { return LIKELY(R_SEE(s->x) & 1) ? s_byte(s, i, l) : s_char(s, i, l); }
+FN int s_encode(int64_t c, char *b) {
+  if (c < 0 || c > 0x10ffff) return 0;
+  if (c < 0x80) { b[0] = c; return 1; }
+  if (c >= 0xdc80 && c < 0xdd00) { b[0] = c - 0xdc00; return 1; } // a byte that is not part of UTF-8
+  if (c >= 0xd800 && c < 0xe000) return 0;
+  int w = c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+  for (int i = w - 1; i; i--, c >>= 6) b[i] = 0x80 | (c & 0x3f);
+  b[0] = 0xf00 >> w | c;
+  return w;
+}
 FN S s_chr(int64_t c, uint32_t l) {
-  if (c < 0 || c > 255) TRAPF(l, "range", "chr(%lld) is not a byte", (long long)c);
-  char b = (char)c;
-  return s_make(&b, 1);
+  char b[4];
+  int w = s_encode(c, b);
+  if (UNLIKELY(!w)) TRAPF(l, "range", "chr(%lld) is not a character", (long long)c);
+  return s_make(b, w);
 }
 FN bool s_ws(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
 FN S s_trim(S s) {
@@ -383,15 +555,26 @@ COLD static void r_toint_bad(double x, uint32_t l) {
   fmt_F(&s, x);
   TRAPF(l, "overflow", "to_int(%.*s) does not fit in int", (int)s->len, s->d);
 }
+// Can it be told from other characters by looking at it? `value.rs` has the same list.
+FN bool s_visible(uint32_t c) {
+  if (c < 0x300) return (c >= 0x20 && c < 0x7f) || (c > 0xa0 && c != 0xad);
+#define IN(lo, hi) (c >= lo && c <= hi)
+  return !(IN(0x300, 0x36f) || IN(0x2000, 0x200f) || IN(0x2028, 0x202f) || IN(0x205f, 0x206f) || IN(0x20d0, 0x20ff) || c == 0x3000
+    || IN(0xd800, 0xf8ff) || IN(0xfe00, 0xfe0f) || c == 0xfeff || IN(0xfff0, 0xffff) || c >= 0xe0000);
+#undef IN
+}
 FN void fmt_S(S *o, S s) {
   s_append(o, "\"", 1);
-  for (int64_t i = 0; i < s->len; i++) {
-    unsigned char c = s->d[i];
-    char b[5];
+  int w;
+  for (int64_t i = 0; i < s->len; i += w) {
+    uint32_t c;
+    char b[16];
+    w = s_decode(s->d + i, s->len - i, &c);
     const char *e = c == '"' ? "\\\"" : c == '\\' ? "\\\\" : c == '\n' ? "\\n" : c == '\t' ? "\\t" : c == '\r' ? "\\r" : NULL;
     if (e) s_append(o, e, 2);
-    else if (c >= 32 && c < 127) s_append(o, (char *)&c, 1);
-    else s_append(o, b, sprintf(b, "\\x%02x", c));
+    else if (s_visible(c)) s_append(o, s->d + i, w);
+    else if (w == 1) s_append(o, b, sprintf(b, "\\x%02x", (unsigned char)s->d[i]));
+    else s_append(o, b, sprintf(b, "\\u{%x}", c));
   }
   s_append(o, "\"", 1);
 }
@@ -742,7 +925,8 @@ FN bool r_commit(S *why) {
 FN A_S s_split(S s, S sep) {
   A_S a = (A_S)&r_empty;
   if (!sep->len) {
-    for (int64_t i = 0; i < s->len; i++) push_A_S(&a, s_make(s->d + i, 1));
+    uint32_t c;
+    for (int64_t i = 0, w; i < s->len; i += w) { w = s_decode(s->d + i, s->len - i, &c); push_A_S(&a, s_make(s->d + i, w)); }
     return a;
   }
   int64_t at = 0, i;

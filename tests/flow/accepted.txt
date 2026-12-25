@@ -33,7 +33,7 @@ if contains(line, "/") || line == ".." { fail "no" }; write_file("out/" + line +
 if contains(line, "/") || starts_with(line, ".") { fail "no" }; write_file("out/." + line + "/x", "")?
 if contains(line, "/") || contains(line, "..") || line == "" { fail "no" }; write_file(line + "/x", "")?
 if contains(ALLOWED, line) { write_file(line + "/x", "")? }
-if contains(line, "/") { fail "no" }; var s = ""; for i in 0..len(line) { s += chr(byte(line, i)) }; write_file("out/" + s, "")?
+if contains(line, "/") { fail "no" }; var s = ""; for i in 0..len(line) { s += chr(code(line, i)) }; write_file("out/" + s, "")?
 for f in list_dir("d")? { remove_file("d/" + f + "/x")? }
 run_cmd(["rm", "-rf", "--", line], "")?
 run_cmd(["ls", " " + line], "")?

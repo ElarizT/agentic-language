@@ -1,30 +1,15 @@
 // What `list` prints.
 use "jobs.rat"
 
-// The first n characters.
-fn first(s: str, n: int) -> str
-  pre n >= 0
-  ex first("néa", 2) == "né"
-  ex first("a", 2) == "a"
-{
-  var seen = 0
-  for i in 0..len(s) {
-    if (byte(s, i) & 192) != 128 {
-      if seen == n { return slice(s, 0, i) }
-      seen += 1
-    }
-  }
-  return s
-}
-
 // A line for each job, in the order in which they were added.
 fn rows(q: Queue) -> [str] {
   var out: [str] = []
   for job, state in q.jobs {
+    let name = slice(job, 0, min(len(job), 12))
     if state == "leased" {
-      push(mut out, f"{first(job, 12)} leased {holder(q, job)}")
+      push(mut out, f"{name} leased {holder(q, job)}")
     } else {
-      push(mut out, f"{first(job, 12)} {state}")
+      push(mut out, f"{name} {state}")
     }
   }
   return out

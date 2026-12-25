@@ -22,7 +22,7 @@ pub struct Trap {
 #[derive(Debug)]
 pub enum Stop {
     Trap(Trap),
-    Fail(Rc<Vec<u8>>),
+    Fail(Rc<Text>),
     Hole(usize, Vec<(String, String)>),
     /// Step limit reached.
     Limit,
@@ -389,7 +389,7 @@ impl<'p> Vm<'p> {
                 let t = self.walk(p, &ix)?;
                 let n = match (t, v) {
                     (Val::Str(a), Val::Str(b)) => {
-                        Rc::make_mut(a).extend_from_slice(&b);
+                        Rc::make_mut(a).append(&b);
                         b.len() / 8
                     }
                     (Val::Arr(a), Val::Arr(b)) => {
@@ -481,7 +481,7 @@ impl<'p> Vm<'p> {
             HS::Continue => return Ok(Flow::Continue),
             HS::Fail(e) => {
                 let v = self.eval(e)?;
-                return Err(Box::new(Stop::Fail(v.bytes().clone())));
+                return Err(Box::new(Stop::Fail(v.text().clone())));
             }
             HS::Assert(e, t) => {
                 if !self.eval(e)?.bool() {
@@ -497,7 +497,7 @@ impl<'p> Vm<'p> {
                 let r = match r {
                     Ok(f) => match self.commit()? {
                         None => return Ok(f),
-                        Some(m) => Rc::new(m.into_bytes()),
+                        Some(m) => Rc::new(Text::from(m.into_bytes())),
                     },
                     Err(e) => match *e {
                         Stop::Fail(m) => {
@@ -969,14 +969,15 @@ impl<'p> Vm<'p> {
         let f1 = |f: fn(f64) -> f64| Ok(Val::Float(f(a0.float())));
         Ok(match b {
             Len => Val::Int(match a0 {
-                Val::Str(s) => s.len(),
+                Val::Str(s) => s.count(),
                 Val::Arr(s) => s.len(),
                 Val::Map(m) => m.len(),
                 _ => unreachable!(),
             } as i64),
-            Slice => {
+            Slice | ByteSlice => {
                 let (lo, hi) = (a1.int(), a2.int());
                 let n = match a0 {
+                    Val::Str(s) if b == Slice => s.count(),
                     Val::Str(s) => s.len(),
                     _ => a0.items().len(),
                 };
@@ -986,8 +987,9 @@ impl<'p> Vm<'p> {
                 let (lo, hi) = (lo as usize, hi as usize);
                 match a0 {
                     Val::Str(s) => {
-                        self.tick((hi - lo) as u64 / 8)?;
-                        Val::str(&s[lo..hi])
+                        let r = if b == Slice { s.part(lo, hi) } else { Text::from(s[lo..hi].to_vec()) };
+                        self.tick(r.len() as u64 / 8)?;
+                        Val::Str(Rc::new(r))
                     }
                     _ => {
                         self.tick((hi - lo) as u64 / 2)?;
@@ -999,7 +1001,7 @@ impl<'p> Vm<'p> {
                 Val::Map(m) => Val::Bool(m.get(&Key::of(a1)).is_some()),
                 Val::Str(s) => {
                     self.tick(s.len() as u64 / 4)?;
-                    Val::Bool(find(s, a1.bytes(), 0).is_some())
+                    Val::Bool(find(s, a1.text(), 0).is_some())
                 }
                 _ => {
                     self.tick(a0.items().len() as u64)?;
@@ -1009,7 +1011,7 @@ impl<'p> Vm<'p> {
             IndexOf => match a0 {
                 Val::Str(s) => {
                     self.tick(s.len() as u64 / 4)?;
-                    Val::opt(find(s, a1.bytes(), 0).map(|i| Val::Int(i as i64)))
+                    Val::opt(find(s, a1.text(), 0).map(|i| Val::Int(s.position(i) as i64)))
                 }
                 _ => {
                     self.tick(a0.items().len() as u64)?;
@@ -1034,11 +1036,11 @@ impl<'p> Vm<'p> {
                 Val::arr(if b == Keys { m.iter().map(|x| x.0.val()).collect() } else { m.iter().map(|x| x.1.clone()).collect() })
             }
             Split => {
-                let (s, sep) = (a0.bytes(), a1.bytes());
+                let (s, sep) = (a0.text(), a1.text());
                 self.tick(s.len() as u64 / 2)?;
                 let mut out = vec![];
                 if sep.is_empty() {
-                    out.extend(s.iter().map(|c| Val::str(vec![*c])));
+                    out.extend((0..s.count()).map(|i| Val::Str(Rc::new(s.part(i, i + 1)))));
                 } else {
                     let mut at = 0;
                     while let Some(i) = find(s, sep, at) {
@@ -1053,24 +1055,24 @@ impl<'p> Vm<'p> {
                 let mut o = vec![];
                 for (i, x) in a0.items().iter().enumerate() {
                     if i > 0 {
-                        o.extend_from_slice(a1.bytes());
+                        o.extend_from_slice(a1.text());
                     }
-                    o.extend_from_slice(x.bytes());
+                    o.extend_from_slice(x.text());
                 }
                 self.tick(a0.items().len() as u64 + o.len() as u64 / 8)?;
                 Val::str(o)
             }
-            Trim => Val::str(trim(a0.bytes())),
+            Trim => Val::str(trim(a0.text())),
             Upper => {
-                self.tick(a0.bytes().len() as u64 / 4)?;
-                Val::str(a0.bytes().to_ascii_uppercase())
+                self.tick(a0.text().len() as u64 / 4)?;
+                Val::str(a0.text().to_ascii_uppercase())
             }
             Lower => {
-                self.tick(a0.bytes().len() as u64 / 4)?;
-                Val::str(a0.bytes().to_ascii_lowercase())
+                self.tick(a0.text().len() as u64 / 4)?;
+                Val::str(a0.text().to_ascii_lowercase())
             }
             Replace => {
-                let (s, from, to) = (a0.bytes(), a1.bytes(), a2.bytes());
+                let (s, from, to) = (a0.text(), a1.text(), a2.text());
                 self.tick(s.len() as u64 / 2)?;
                 if from.is_empty() {
                     return Ok(a0.clone());
@@ -1085,8 +1087,8 @@ impl<'p> Vm<'p> {
                 o.extend_from_slice(&s[at..]);
                 Val::str(o)
             }
-            StartsWith => Val::Bool(a0.bytes().starts_with(a1.bytes())),
-            EndsWith => Val::Bool(a0.bytes().ends_with(a1.bytes())),
+            StartsWith => Val::Bool(a0.text().starts_with(a1.text())),
+            EndsWith => Val::Bool(a0.text().ends_with(a1.text())),
             ToStr => {
                 let mut o = vec![];
                 let HArg::Val(x) = &args[0] else { unreachable!() };
@@ -1094,22 +1096,21 @@ impl<'p> Vm<'p> {
                 self.tick(o.len() as u64 / 8)?;
                 Val::str(o)
             }
-            ParseInt => Val::opt(parse_int(a0.bytes()).map(Val::Int)),
-            ParseFloat => Val::opt(parse_float(a0.bytes()).map(Val::Float)),
-            Byte => {
-                let (s, i) = (a0.bytes(), a1.int());
-                match s.get(i as usize) {
-                    Some(c) if i >= 0 => Val::Int(*c as i64),
-                    _ => trap!(self, "index", line, "index {}, length {}", i, s.len()),
+            ParseInt => Val::opt(parse_int(a0.text()).map(Val::Int)),
+            ParseFloat => Val::opt(parse_float(a0.text()).map(Val::Float)),
+            Code | ByteAt => {
+                let (s, i) = (a0.text(), a1.int());
+                let n = if b == Code { s.count() } else { s.len() };
+                if i < 0 || i as usize >= n {
+                    trap!(self, "index", line, "index {}, length {}", i, n);
                 }
+                Val::Int(if b == Code { s.code(i as usize) as i64 } else { s[i as usize] as i64 })
             }
-            Chr => {
-                let c = a0.int();
-                if !(0..256).contains(&c) {
-                    trap!(self, "range", line, "chr({}) is not a byte", c);
-                }
-                Val::str(vec![c as u8])
-            }
+            ByteLen => Val::Int(a0.text().len() as i64),
+            Chr => match encode(a0.int()) {
+                Some(s) => Val::str(s),
+                None => trap!(self, "range", line, "chr({}) is not a character", a0.int()),
+            },
             Fixed => {
                 let (x, d) = (a0.float(), a1.int());
                 if !(0..=100).contains(&d) {
@@ -1181,7 +1182,7 @@ impl<'p> Vm<'p> {
 
     fn effect(&mut self, b: B, a: &[Val; 3], ty: Option<&Ty>, line: u32) -> R<Val> {
         self.tick(10)?;
-        let by = |v: &Val| v.bytes().to_vec();
+        let by = |v: &Val| v.text().to_vec();
         let req = match b {
             B::Print | B::Eprint => {
                 let mut o = vec![];
@@ -1219,7 +1220,7 @@ impl<'p> Vm<'p> {
             Res::Int(b) => Val::Int(b),
             Res::Strs(s) => Val::arr(s.into_iter().map(Val::str).collect()),
             Res::Cmd(c, o, e) => Val::Struct(Rc::new(vec![Val::Int(c), Val::str(o), Val::str(e)])),
-            Res::Fail(m) => return Err(Box::new(Stop::Fail(Rc::new(m.into_bytes())))),
+            Res::Fail(m) => return Err(Box::new(Stop::Fail(Rc::new(Text::from(m.into_bytes()))))),
         })
     }
 

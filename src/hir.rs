@@ -2,6 +2,7 @@
 //! so there is one definition of what a program means.
 use crate::ast::BinOp;
 use crate::diag::Span;
+use crate::value::Text;
 use std::rc::Rc;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -25,7 +26,8 @@ pub enum Ty {
 pub enum B {
     Len, Push, Pop, Insert, RemoveAt, Swap, Slice, Contains, IndexOf, Sort, SortBy, Reverse, Fill,
     Get, Remove, Keys, Values,
-    Split, Join, Trim, Upper, Lower, Replace, StartsWith, EndsWith, ToStr, ParseInt, ParseFloat, Byte, Chr, Fixed,
+    Split, Join, Trim, Upper, Lower, Replace, StartsWith, EndsWith, ToStr, ParseInt, ParseFloat, Code, Chr, Fixed,
+    ByteLen, ByteAt, ByteSlice,
     Abs, Min, Max, Pow, Sqrt, Floor, Ceil, Round, ToFloat, ToInt, Sin, Cos, Exp, Ln, Atan2,
     WrapAdd, WrapSub, WrapMul, CheckedAdd, CheckedSub, CheckedMul, Unwrap, IsSome, Trust,
     Print, Eprint, ReadLine, Args, ReadFile, WriteFile, AppendFile, FileExists, ListDir, RemoveFile, RunCmd, NowMs, RandInt,
@@ -87,8 +89,11 @@ pub const BUILTINS: &[Bi] = &[
     bi("to_str", B::ToStr, "to_str(x: any) -> str"),
     bi("parse_int", B::ParseInt, "parse_int(s: str) -> int?"),
     bi("parse_float", B::ParseFloat, "parse_float(s: str) -> float?"),
-    bi("byte", B::Byte, "byte(s: str, i: int) -> int"),
-    bi("chr", B::Chr, "chr(b: int) -> str"),
+    bi("code", B::Code, "code(s: str, i: int) -> int"),
+    bi("chr", B::Chr, "chr(code: int) -> str"),
+    bi("byte_len", B::ByteLen, "byte_len(s: str) -> int"),
+    bi("byte_at", B::ByteAt, "byte_at(s: str, i: int) -> int"),
+    bi("byte_slice", B::ByteSlice, "byte_slice(s: str, lo: int, hi: int) -> str"),
     bi("fixed", B::Fixed, "fixed(x: float, digits: int) -> str"),
     bi("abs", B::Abs, "abs(x: int|float) -> same"),
     bi("min", B::Min, "min(a: int|float, b: same) -> same"),
@@ -147,7 +152,7 @@ pub enum HK {
     Int(i64),
     Float(f64),
     Bool(bool),
-    Str(Rc<Vec<u8>>),
+    Str(Rc<Text>),
     NoneV,
     Some(BE),
     Local(usize),
@@ -209,7 +214,7 @@ pub enum HPat {
     Some(Option<usize>),
     None,
     Int(i64),
-    Str(Rc<Vec<u8>>),
+    Str(Rc<Text>),
     Bool(bool),
 }
 

@@ -60,19 +60,19 @@ class Gen:
         n = self.n
         form = r.choice({
             "str": ['"lit"', '""', "trim(<str>)", "(<str> + <str>)", 'f"+{<str>}"', "(<S>).a", "(<S>).b", "(<str?> ?? <str>)", 'join(<[str]>, "")', "slice(<str>, 0, 1)", 'replace(<str>, "k", <str>)',
-                    "to_str(<int>)", "to_str(<[str]>)", "to_str(<S>)", "to_str(<E>)", "to_str(<str>)", "(if <bool> { <str> } else { <str> })", f"chr({self.byte()})",
+                    "to_str(<int>)", "to_str(<[str]>)", "to_str(<S>)", "to_str(<E>)", "to_str(<str>)", "(if <bool> { <str> } else { <str> })", f"chr({self.code()})",
                     f"match <E> {{ A(x{n}) => x{n}, B(_, y{n}) => y{n}, C => <str> }}"],
             "[str]": ["[<str>, <str>]", "keys(<{str: str}>)", "values(<{str: str}>)", 'split(<str>, "z")', "(<S>).xs", "(<[str]> + <[str]>)", "slice(<[str]>, 0, 0)", "fill(2, <str>)"],
             "S": ["S { a: <str>, b: <str>, xs: <[str]>, next: none }", "S { a: <str>, b: <str>, xs: <[str]>, next: some(<S>) }", "((<S>).next ?? <S>)"],
             "E": ["A(<str>)", "B(<int>, <str>)", "C"],
             "{str: str}": ["{<str>: <str>}"],
             "str?": ["some(<str>)", "get(<{str: str}>, <str>)", "no()"],
-            "int": ["0", "107", "len(<str>)", "(parse_int(<str>) ?? 5)", "(if len(<str>) > 3 { 1 } else { 2 })", self.byte()],
+            "int": ["0", "107", "len(<str>)", "(parse_int(<str>) ?? 5)", "(if len(<str>) > 3 { 1 } else { 2 })", self.code()],
             "bool": ["<str> == <str>", "contains(<[str]>, <str>)", '!contains(<str>, "/")', "len(<str>) > 2", "is_some(<str?>)", 'starts_with(<str>, "-")', "(<bool> && <bool>)", "(<bool> || <bool>)", "(1 < 2)", "(2 < 1)"],
         }[t])
         self.n += 1
         if self.steps and r.random() < .3:
-            form = {"str": r.choice(['"/"', '(<str> + "/" + <str>)', 'join(<[str]>, "/")', 'replace(<str>, "k", "/")', "slice(<str>, 1, 2)", "chr((" + self.byte() + ") - 1)"]),
+            form = {"str": r.choice(['"/"', '(<str> + "/" + <str>)', 'join(<[str]>, "/")', 'replace(<str>, "k", "/")', "slice(<str>, 1, 2)", "chr((" + self.code() + ") - 1)"]),
                     "bool": r.choice(['<str> == ".."', '<str> != ".."', '!contains(<str>, "..")', 'starts_with(<str>, ".")', '<str> == ""', '!contains(<str>, ".")'])}.get(t, form)
         return re.sub(r"<([^<>]+)>", lambda m: self.e(m[1], d + 1), form)
 
@@ -90,9 +90,9 @@ class Gen:
             "{str: str}": [f'{v}[{x}] = "k"', f'{v}["k"] = {x}'],
         }[t])
 
-    def byte(self):
+    def code(self):
         v = self.pick("str")
-        return f"(if len({v}) > 0 {{ byte({v}, 0) }} else {{ 107 }})" if v else "107"
+        return f"(if len({v}) > 0 {{ code({v}, 0) }} else {{ 107 }})" if v else "107"
 
     def sink(self, o):
         """Use one plain variable."""

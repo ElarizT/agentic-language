@@ -1,7 +1,7 @@
 # Ratchet: the whole language
 
 ```ratchet
-use "std/json.rat"                        // flat namespace; relative paths work too
+use "std/json.rat"                        // flat namespace; relative paths too
 
 const LIMIT: int = 100
 struct Item { name: str, qty: int, tags: [str] }
@@ -10,7 +10,7 @@ enum Shape { Circle(float), Rect(float, float), Empty }
 fn area(s: Shape) -> float
   ex area(Rect(2.0, 3.0)) == 6.0          // example: always checked
 {
-  match s {                               // must cover every variant
+  match s {                               // must cover all variants
     Circle(r) => return 3.14159 * r * r
     Rect(w, h) => { return w * h }
     Empty => return 0.0
@@ -47,21 +47,23 @@ fn main() uses io, fs {
 }
 ```
 
-**Types** `int` (64-bit; overflow traps), `float`, `bool`, `str` (bytes), `[T]`, `{K: V}` (keeps insertion order; keys int, str or bool), `T?`, structs, enums (may contain themselves, as in `Add(Expr, Expr)`; variant names are global). No `->`, no result. No generics, closures, tuples, methods, globals, null or implicit conversion: use `to_float(i)`, `to_int(x)`, `to_str(x)`, f-strings. Everything prints and compares with `==`; `<` takes int, float or str.
+**Types** `int` (64-bit; overflow traps), `float`, `bool`, `str`, `[T]`, `{K: V}` (in insertion order; keys int, str or bool), `T?`, structs, enums (may contain themselves, as in `Add(Expr, Expr)`; variant names are global). No `->`, no result. No generics, closures, tuples, methods, globals, null or implicit conversion: use `to_float(i)`, `to_int(x)`, `to_str(x)`, f-strings. Everything prints and compares with `==`; `<` takes int, float or str.
+
+**Text** `len`, `slice`, `index_of`, `code(s, i)` and `split(s, "")` count characters: `len("zoé")` is 3. Only `byte_len` (4 here), `byte_at` and `byte_slice` count bytes. `E131` refuses a position of the other kind.
 
 **Values** Assigning and passing never alias; copies are lazy, so cheap. `let` is fixed, `var` can change. A function changes a caller's variable only through a `mut` parameter, marked in the call too: `push(mut xs, 1)`. That variable can't appear elsewhere in the statement. A loop runs over a copy. Shadowing, unused values and unreachable code are errors.
 
-**Expressions** `if c { a } else { b }` and `match x { P => a, _ => b }` give values. `&&` `||` `!`. Mixing `&&` with `||`, `??` with other operators, or bit operators (`& | ^ ~ << >>`) with arithmetic needs parentheses. `/` and `%` on int round toward zero: `-7 / 2` is -3, `-7 % 3` is -1. `'a'` is the byte 97. Escapes: `\n \t \r \0 \\ \" \xNN`. f-strings hold any expression; `{{` is a brace.
+**Expressions** `if c { a } else { b }` and `match x { P => a, _ => b }` give values. `&&` `||` `!`. Mixing `&&` with `||`, `??` with other operators, or bit operators (`& | ^ ~ << >>`) with arithmetic needs parentheses. `/` and `%` on int round toward zero: `-7 / 2` is -3, `-7 % 3` is -1. `'a'` is its code, 97. Escapes: `\n \t \r \0 \\ \" \xNN \u{e9}`. f-strings hold any expression; `{{` is a brace.
 
 **Statements** `= += -= *= /= %=`, `if`/`else if`/`else`, `while c {}`, `for i in a..b {}`, `for x in xs {}`, `for k, v in m {}`, `match`, `break`, `continue`, `return`, `assert c`. One per line. Patterns, one level deep: `Variant(a, _)`, `some(x)`, `none`, literals, `A | B`, `_`.
 
 **Optionals** `none`, `some(x)`, `o ?? default`, `is_some(o)`, `unwrap(o)`, or `match`.
 
-**Failure** Expected: `fail "msg"` in a function marked `fails`, called as `f(x)?` inside another `fails` function or `attempt { } else err { }` (`err` is the message). A failed `attempt` undoes its variables, prints and file writes. Bugs trap, which stops the program: overflow, `pre`, `assert`, `unwrap(none)`, a missing `m[k]`, and any index, slice or argument out of range, negative ones included.
+**Failure** Expected: `fail "msg"` in a function marked `fails`, called as `f(x)?` inside another `fails` function or `attempt { } else err { }` (`err` is the message). A failed `attempt` undoes its variables, prints and file writes. Bugs trap, which stops the program: overflow, `pre`, `assert`, `unwrap(none)`, a missing `m[k]`, any index, slice or argument out of range or negative.
 
 **Effects** After the return type: `uses io` (print, args, stdin), `fs`, `proc`, `time`, `rand`; `fails` comes last. Callers declare them too. No `proc` inside `attempt`.
 
-**Outside text** What `read_line`, `read_file`, `list_dir` and `run_cmd` return may be hostile. `E130` refuses to let it choose a command, be an argument of a program that runs code (shells, `python3`, `env`, `sed`...), begin an argument (it might be an option), or steer a path that is written or removed: no `/`, and no `..` or empty step before a `/`. Checks lift this, also in a helper: `if contains(["a", "b"], x)`, `x == "a"`, `match x` with literals, `if contains(x, "/") || contains(x, "..") || x == "" { fail "..." }`, `if starts_with(x, "-") { fail "..." }`. So do `"--"` before the argument, a fixed start (`"--name=" + x`) and `parse_int`. Write the command as a list in the call. `trust(x)` exempts one value.
+**Outside text** What `read_line`, `read_file`, `list_dir` and `run_cmd` return may be hostile. `E130` refuses to let it choose a command, be an argument of a program that runs code (shells, `python3`, `sed`...), begin an argument (it might be an option), or put a `/`, or a `..` before a `/`, into a path that is written or removed. Checks lift this, also in a helper: `if contains(["a", "b"], x)`, `x == "a"`, `match x` with literals, `if contains(x, "/") || contains(x, "..") || x == "" { fail "" }`, `if starts_with(x, "-") { fail "" }`. So do `"--"` before the argument, a fixed start (`"--name=" + x`) and `parse_int`. Write commands as a list in the call. `trust(x)` exempts one value.
 
 **Clauses** (between header and body) `pre e`, `post e` (`result`, `old(e)`), `cost e` (upper bound on steps, e.g. `cost 50 + 20 * len(xs)`), `ex call == value`, `ex call fails`, `ex { stmts; bool }`. Calls in `ex` may omit `?`.
 
@@ -69,11 +71,11 @@ fn main() uses io, fs {
 
 **Built in** (write `mut` where shown; `T` is any type)
 - any: `print(x)` `eprint(x)` `to_str(x) -> str` `len(x) -> int` (str, array, map) `trust(x)`
-- array: `push(mut xs, v)` `pop(mut xs) -> T?` `insert(mut xs, i, v)` `remove_at(mut xs, i) -> T` `swap(mut xs, i, j)` `reverse(mut xs)` `sort(mut xs)` `sort_by(mut xs, key_fn)` (stable; key_fn names a function returning int, float or str) `fill(n, v) -> [T]`; `xs + ys` joins
+- array: `push(mut xs, v)` `pop(mut xs) -> T?` `insert(mut xs, i, v)` `remove_at(mut xs, i) -> T` `swap(mut xs, i, j)` `reverse(mut xs)` `sort(mut xs)` `sort_by(mut xs, key_fn)` (stable; key_fn: a function giving int, float or str) `fill(n, v) -> [T]`; `xs + ys` joins
 - str or array: `slice(x, lo, hi)` `contains(x, v) -> bool` `index_of(x, v) -> int?`
 - map: `m[k] = v` `get(m, k) -> V?` `contains(m, k)` `remove(mut m, k)` `keys(m)` `values(m)`
-- str: `split(s, sep) -> [str]` `join(xs, sep)` `trim` `upper` `lower` (ASCII) `replace(s, from, to)` `starts_with(s, p)` `ends_with(s, p)` `parse_int(s) -> int?` `parse_float(s) -> float?` `byte(s, i) -> int` `chr(b) -> str` `fixed(x, digits) -> str`
-- number: `abs min max pow` (int or float) `sqrt floor ceil round sin cos exp ln atan2` (float) `wrap_add wrap_sub wrap_mul` (int, wrap around) `checked_add checked_sub checked_mul` (`-> int?`, none on overflow)
+- str: `split(s, sep) -> [str]` `join(xs, sep)` `trim` `upper` `lower` (ASCII) `replace(s, from, to)` `starts_with(s, p)` `ends_with(s, p)` `parse_int(s) -> int?` `parse_float(s) -> float?` `code(s, i) -> int` `chr(code) -> str` `byte_len(s)` `byte_at(s, i) -> int` `byte_slice(s, lo, hi)` `fixed(x, digits) -> str`
+- number: `abs min max pow` (int or float) `sqrt floor ceil round sin cos exp ln atan2` (float) `wrap_add wrap_sub wrap_mul` (wrap around) `checked_add checked_sub checked_mul` (`-> int?`, none on overflow)
 - io: `read_line() -> str?` `args() -> [str]`; time: `now_ms()`; rand: `rand_int(lo, hi)` (hi excluded)
 - fs, all but file_exists called with `?`: `read_file(p) -> str` `write_file(p, s)` `append_file(p, s)` `remove_file(p)` `list_dir(p) -> [str]` `file_exists(p) -> bool`
 - proc: `run_cmd(["ls", "-l"], stdin)? -> CmdResult { code: int, out: str, err: str }`
@@ -81,11 +83,9 @@ fn main() uses io, fs {
 
 # Working on a program
 
-`ratchet check F` types it, runs every `ex`, and calls every function on generated inputs that satisfy `pre`, looking for traps and broken `post`. Fix the code, or rule the input out with `pre`. `"ok": true` can come with `warnings` (overflow on huge inputs) and `gaps` (branches no input reached). `ratchet run F ARGS` runs it; `run --native F ARGS` compiles first, and skips `post` and `cost`. `ratchet fix F` applies the mechanical corrections in compile errors. Output is JSON. Exit codes: 1 check or claim failed, 2 doesn't compile, 3 hole, 4 trap, 5 uncaught `fail`.
+`ratchet check F` types it, runs every `ex`, and tries every function on generated inputs that satisfy `pre`, looking for traps and broken `post`. Fix the code, or rule the input out with `pre`. `"ok": true` can come with `warnings` (overflow on huge inputs) and `gaps` (branches no input reached). `ratchet run F ARGS` runs it; `run --native F ARGS` compiles first, and skips `post` and `cost`. `ratchet fix F` applies the mechanical corrections in compile errors. Output is JSON. Exit codes: 1 check or claim failed, 2 doesn't compile, 3 hole, 4 trap, 5 uncaught `fail`.
 
-Native code runs long, effect-free `for` loops on several cores by itself, with the same results.
-
-Change existing code with a claim about the edit. It is tested against the old version; if it is false, you get a counterexample and nothing changes.
+Change existing code with a claim about the edit. It is tested against the old version; if false, you get a counterexample and nothing changes.
 
 ```
 ratchet ls F              # hash and signature of every definition

@@ -1908,7 +1908,10 @@ impl<'p> Gen<'p> {
         let own = |g: &mut Self, s: String| g.owned(&e.ty, s);
         let int0 = t0 == Ty::Int;
         match b {
+            Len if t0 == Ty::Str => format!("s_count({})", a[0]),
             Len => format!("{}->len", a[0]),
+            ByteLen => format!("{}->len", a[0]),
+            ByteSlice => own(self, format!("s_bslice({}, {}, {}, {})", a[0], a[1], a[2], l)),
             Slice => {
                 let f = if t0 == Ty::Str { "s_slice".into() } else { format!("slice_{}", n0) };
                 own(self, format!("{}({}, {}, {}, {})", f, a[0], a[1], a[2], l))
@@ -1923,7 +1926,8 @@ impl<'p> Gen<'p> {
             },
             IndexOf => {
                 let f = if t0 == Ty::Str {
-                    format!("s_find({}, {}, 0)", a[0], a[1])
+                    let s = self.settle(&t0, a[0].clone());
+                    format!("s_pos({}, s_find({}, {}, 0))", s, s, a[1])
                 } else {
                     self.t.need_eq(&t0);
                     format!("find_{}({}, {})", n0, a[0], a[1])
@@ -1974,9 +1978,9 @@ impl<'p> Gen<'p> {
                 w!(self, "{} {} = {{0}}; {}.has = s_parse_{}({}, &{}.v);", self.t.n(&e.ty), o, o, if b == ParseInt { "int" } else { "float" }, a[0], o);
                 o
             }
-            Byte => {
+            Code | ByteAt => {
                 let s = self.settle(&t0, a[0].clone());
-                format!("s_byte({}, {}, {})", s, a[1], l)
+                format!("{}({}, {}, {})", if b == Code { "s_code" } else { "s_byte" }, s, a[1], l)
             }
             Chr => own(self, format!("s_chr({}, {})", a[0], l)),
             Fixed => own(self, format!("s_fixed({}, {}, {})", a[0], a[1], l)),
@@ -2216,7 +2220,7 @@ pub fn generate(l: &Loaded, main: usize) -> Result<String, String> {
     }
     o.push_str("0};\n");
     for (i, s) in g.lits.iter().enumerate() {
-        let _ = writeln!(o, "static struct {{ int64_t rc, len, cap; char d[{}]; }} s_{} = {{IMMORTAL, {}, 0, {}}};", s.len() + 1, i, s.len(), c_str(s));
+        let _ = writeln!(o, "static struct {{ int64_t rc, len; uint64_t x; char d[{}]; }} s_{} = {{IMMORTAL, {}, {}, {}}};", s.len() + 1, i, s.len(), s.is_ascii() as u8, c_str(s));
     }
     g.t.emit(&mut o);
     for &f in &fns_all {

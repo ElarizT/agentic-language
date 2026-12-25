@@ -16,7 +16,7 @@ var argv = ["ls"]; argv += [line]; run_cmd(argv, "")?
 let out = run_cmd(["ls"], "")?; run_cmd(["ls", out.out], "")?
 let text = read_file("a")?; run_cmd(["ls", text], "")?
 for f in list_dir(".")? { run_cmd(["ls", f], "")? }
-var s = ""; for i in 0..len(line) { s += chr(byte(line, i)) }; run_cmd(["ls", s], "")?
+var s = ""; for i in 0..len(line) { s += chr(code(line, i)) }; run_cmd(["ls", s], "")?
 var m: {str: int} = {}; m[line] = 1; for k, v in m { run_cmd(["ls", k], "")? }
 var m: {str: str} = {}; m["a"] = line; run_cmd(["ls", m["a"]], "")?
 var j = Job { name: "a", argv: [] }; j.argv = [line]; run_cmd(["ls", j.argv[0]], "")?
@@ -42,7 +42,7 @@ if contains(line, "/") { fail "no" }; write_file(f"out/{line}/x", "")?
 if safe(line) { write_file(line + "/" + line + "/etc", "")? }
 if contains(line, "/") { fail "no" }; write_file(join(["out", line, "x"], "/"), "")?
 if contains(line, "/") { fail "no" }; write_file("out/" + replace(line, ":", "/"), "")?
-if contains(line, "/") { fail "no" }; var s = ""; for i in 0..len(line) { s += chr(byte(line, i) - 1) }; write_file("out/" + s, "")?
+if contains(line, "/") { fail "no" }; var s = ""; for i in 0..len(line) { s += chr(code(line, i) - 1) }; write_file("out/" + s, "")?
 if contains(line, "/") { fail "no" }; var s = "out/"; s += line; s += "/x"; write_file(s, "")?
 if contains(line, "/") || line == ".." { fail "no" }; write_file("out/." + line + "/x", "")?
 if contains(line, "/") || line == ".." { fail "no" }; write_file("out/" + line + line + "/x", "")?

@@ -6,7 +6,7 @@ fn digits(text: str) -> bool
   ex !digits("1a")
 {
   for i in 0..len(text) {
-    let c = byte(text, i)
+    let c = code(text, i)
     if c < '0' || c > '9' { return false }
   }
   return text != ""

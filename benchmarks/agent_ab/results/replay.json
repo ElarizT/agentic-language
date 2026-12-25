@@ -180,7 +180,7 @@
    "now": {
     "accepted": false,
     "why": [
-     "@faster busiest: not faster: 1.081 times the steps of the old version, and 0.95 or less is needed"
+     "@faster busiest: not faster: 1.08 times the steps of the old version, and 0.95 or less is needed"
     ],
     "claim is true": false,
     "notes": {}

@@ -52,9 +52,18 @@ class Gen:
                 f = r.choice(fs)
                 return f"{f[0]}({', '.join(self.e(env, u, d - 1, can) for u, _ in f[1])})" + ("?" if f[3] else "")
         E = lambda t: self.e(env, t, d - 1, can)
+        texts = self.vars(env, STR)
+        if d > 0 and texts and t in (INT, STR) and r.random() < 0.15:
+            # Positions in text, always in range.
+            s = r.choice(texts)
+            at = f"abs({E(INT)} % (len({s}) + 1))"
+            return {
+                INT: self.pick(f"(if {s} == \"\" {{ {E(INT)} }} else {{ code({s}, abs({E(INT)} % len({s}))) }})", f"byte_len({s})", f"(index_of({s}, {E(STR)}) ?? {E(INT)})", at),
+                STR: self.pick(f"slice({s}, {at}, len({s}))", f"slice({s}, 0, {at})", f"chr(if {s} == \"\" {{ 233 }} else {{ code({s}, 0) }})", f"to_str([{s}])", f"byte_slice({s}, 0, byte_len({s}) / 2)"),
+            }[t]
         if d <= 0:
             return {
-                INT: str(r.randint(-3, 9)), STR: self.pick('""', '"a"', '"bc"', '"xyz"'), BOOL: self.pick("true", "false"),
+                INT: str(r.randint(-3, 9)), STR: self.pick('""', '"a"', '"bc"', '"xyz"', '"é"', '"→b\\xc3"', '"\\xa9z"'), BOOL: self.pick("true", "false"),
                 "[int]": self.pick("[1, 2]", "[3]", "fill(3, 7)"), "[str]": self.pick('["q", "r"]', '["s"]'), "[[int]]": self.pick("[[1], [2, 3]]", "[[4]]"),
                 "{str: int}": self.pick('{"k": 1}', '{"a": 2, "b": 3}'), "{int: [str]}": self.pick('{1: ["o"]}', '{2: ["t", "u"], 3: ["w"]}'),
                 "P": f'P {{ a: {r.randint(0, 9)}, s: "p{r.randint(0, 9)}", xs: [{r.randint(0, 9)}] }}', "[P]": '[P { a: 1, s: "z", xs: [1] }]',
@@ -139,7 +148,7 @@ class Gen:
                     [f"if len({n}) > 0 {{", f"  {pos}", f"  {r.choice(inside)}", "}"],
                 ])
             return r.choice({
-                INT: [[f"{n} = {E(INT)}"], [f"{n} = {n} % 1000"]], STR: [[f"{n} += {E(STR)}"], [f"{n} = {E(STR)}"], [f'{n} += f"{{{E(INT)}}}" + {E(STR)}'], [f"if len({n}) > 60 {{ {n} = slice({n}, 0, 9) }}"]],
+                INT: [[f"{n} = {E(INT)}"], [f"{n} = {n} % 1000"]], STR: [[f"{n} += {E(STR)}"], [f"{n} = {E(STR)}"], [f'{n} += f"{{{E(INT)}}}" + {E(STR)}'], [f"if len({n}) > 150 {{ {n} = slice({n}, 0, 9) }}"]],
                 BOOL: [[f"{n} = {E(BOOL)}"]],
                 "{str: int}": [[f"{n}[{E(STR, 1)}] = {E(INT, 1)}"], [f"remove(mut {n}, {W(STR)})"], self.count(env, n)],
                 "{int: [str]}": [[f"{n}[{E(INT, 1)}] = {E('[str]', 1)}"], [f"remove(mut {n}, {W(INT)})"]],

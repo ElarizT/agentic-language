@@ -137,7 +137,7 @@ fn backends_agree_on_traps() {
         ("unwrap", "let o: int? = none\nprint(unwrap(o))"),
         ("range", "print(slice(\"abc\", 2, 1))"),
         ("range", "print(1 << 64)"),
-        ("range", "print(chr(256))"),
+        ("range", "print(chr(55296))"),
         ("range", "print(fill(-1, 0))"),
         ("key", "let m = {\"a\": 1}\nprint(m[\"b\"])"),
         ("pre", "print(positive(0))"),
@@ -343,7 +343,7 @@ fn the_planted_bug_of_the_benchmark_is_refused() {
 fn every_clause_of_a_condition_must_be_seen_both_ways() {
     let d = Dir::new("clauses");
     // No generated text has 2900 equal characters, so the tests can only say that they don't know.
-    let old = "fn run_at(s: str, at: int) -> int\n  pre at >= 0 && at < len(s)\n{\n  let c = byte(s, at)\n  var n = 1\n  while at + n < len(s) && n < 2900 && byte(s, at + n) == c { n += 1 }\n  return n\n}\n";
+    let old = "fn run_at(s: str, at: int) -> int\n  pre at >= 0 && at < len(s)\n{\n  let c = code(s, at)\n  var n = 1\n  while at + n < len(s) && n < 2900 && code(s, at + n) == c { n += 1 }\n  return n\n}\n";
     let limit = |to: &str| old.replace("n < 2900", to);
     d.write("m.rat", old);
     for (new, why) in [
@@ -488,8 +488,17 @@ fn the_recorded_patches_of_the_benchmark() {
             // Without `.before`, the patch named a file that isn't there.
             let Some(patch) = f.to_str().unwrap().strip_suffix(".before") else { continue };
             let d = Dir::new(&format!("replay{}", submitted));
-            d.write("main.rat", &fs::read_to_string(&f).unwrap());
-            let (_, out, _) = d.go(&["patch", "main.rat"], &fs::read_to_string(patch).unwrap());
+            // `byte` has a new name since then, so some hashes differ too. See translate.py.
+            let (old, mut text) = (fs::read_to_string(&f).unwrap(), fs::read_to_string(patch).unwrap().replace("byte(", "code("));
+            let hashes = |program: &str| {
+                d.write("main.rat", program);
+                let (_, out, _) = d.go(&["ls", "main.rat"], "");
+                out.lines().map(|l| l[..10].to_string()).collect::<Vec<_>>()
+            };
+            for (was, is) in hashes(&old).iter().zip(&hashes(&old.replace("byte(", "code("))) {
+                text = text.replace(was, is);
+            }
+            let (_, out, _) = d.go(&["patch", "main.rat"], &text);
             submitted += 1;
             if !out.contains("\"applied\":true") {
                 let why = ["not faster", "differs on an input the old version handled", "\"error\":\"check\"", "patch_syntax"];
@@ -729,6 +738,88 @@ fn foreign_idioms_are_fixed() {
     assert_eq!(c, 0, "{}\n{}", out, d.read("m.rat"));
     let (c, out, _) = d.go(&["check", "m.rat"], "");
     assert_eq!(c, 0, "{}", out);
+}
+
+/// In the pilot of benchmarks/agent_ab/v2, all four wrong Ratchet programs had measured text in bytes: a
+/// column that no longer lined up under `zoé`, and names cut inside a character.
+#[test]
+fn text_is_measured_in_characters() {
+    let d = Dir::new("text");
+    let src = r#"fn pad(name: str, width: int) -> str
+  pre width < 100
+  post len(result) >= width && starts_with(result, name)
+  ex pad("bob", 5) + "|" == "bob  |"
+  ex pad("zoé", 5) + "|" == "zoé  |"
+{
+  return name + join(fill(max(width - len(name), 0), " "), "")
+}
+
+fn short(job: str) -> str
+  post len(result) <= 12
+  ex short("Straßenbahnfahrer") == "Straßenbahnf"
+{
+  return slice(job, 0, min(len(job), 12))
+}
+
+fn main() uses io {
+  while true {
+    match read_line() {
+      none => return
+      some(l) => {
+        print(f"{pad(l, 6)}|{short(l + l + l)}|{len(l)} {byte_len(l)} {split(l, "")}")
+        for i in 0..len(l) { if code(l, i) == 'é' { print(f"é at {i}, {index_of(l, "é")}") } }
+      }
+    }
+  }
+}
+"#;
+    d.write("m.rat", src);
+    let (c, out, _) = d.go(&["check", "m.rat"], "");
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"ok\":true");
+    both(
+        &d,
+        "m.rat",
+        "zoé\nbob\n字\u{1f600}\ne\u{301}\n",
+        "zoé   |zoézoézoé|3 4 [\"z\", \"o\", \"é\"]\né at 2, some(2)\nbob   |bobbobbob|3 3 [\"b\", \"o\", \"b\"]\n字\u{1f600}    |字\u{1f600}字\u{1f600}字\u{1f600}|2 7 [\"字\", \"\u{1f600}\"]\ne\u{301}    |e\u{301}e\u{301}e\u{301}|2 3 [\"e\", \"\\u{301}\"]\n",
+    );
+    // The pilot's mistake is still possible, but only by name, and then the tests of the gate know such names.
+    let (c, out) = d.claim("same", "short", "fn short(job: str) -> str\n  post len(result) <= 12\n  ex short(\"Straßenbahnfahrer\") == \"Straßenbahnf\"\n{\n  return byte_slice(job, 0, min(byte_len(job), 12))\n}\n");
+    assert_eq!(c, 1, "{}", out);
+    let bytes = "fn pad(name: str, width: int) -> str\n  pre width < 100\n  post starts_with(result, name)\n{\n  return name + join(fill(max(width - byte_len(name), 0), \" \"), \"\")\n}\n";
+    d.write("m.rat", &bytes.replace("byte_len", "len"));
+    let (c, out) = d.claim("same", "pad", bytes);
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "\"call\":\"pad(\\\"é\\\", 2)\",\"old\":\"\\\"é \\\"\",\"new\":\"\\\"é\\\"\"");
+}
+
+#[test]
+fn positions_in_bytes_and_in_characters_do_not_mix() {
+    let d = Dir::new("units");
+    // The function's old name counted bytes.
+    d.write("m.rat", "fn f(s: str) -> int {\n  var n = 0\n  for i in 0..len(s) { n = max(n, byte(s, i)) }\n  return n\n}\n");
+    let (c, out, _) = d.go(&["check", "m.rat"], "");
+    assert_eq!(c, 2);
+    has(&out, "byte_at(s, i) goes with `byte_len`");
+    let (c, out, _) = d.go(&["fix", "m.rat"], "");
+    assert_eq!(c, 0, "{}", out);
+    has(&d.read("m.rat"), "max(n, code(s, i))");
+    for (code, ok) in [
+        ("for i in 0..len(s) { n = max(n, byte_at(s, i)) }", false),
+        ("var i = 0\n  while i < len(s) { n = max(n, byte_at(s, i)); i += 1 }", false),
+        ("n = len(byte_slice(s, 0, index_of(s, \"x\") ?? 0))", false),
+        ("n = len(slice(s, 0, byte_len(s) / 2))", false),
+        ("match index_of(s, \"x\") {\n    some(i) => n = byte_at(s, i)\n    none => {}\n  }", false),
+        ("for i in 0..byte_len(s) { n = max(n, byte_at(s, i)) }", true),
+        ("let more = byte_len(s) - len(s)\n  if more <= len(s) { n = len(slice(s, 0, more)) }", true),
+    ] {
+        d.write("m.rat", &format!("fn f(s: str) -> int {{\n  var n = 0\n  {}\n  return n\n}}\n", code));
+        let (c, out, _) = d.go(&["check", "m.rat"], "");
+        assert_eq!((c, out.contains("E131")), if ok { (0, false) } else { (2, true) }, "{}\n{}", code, out);
+    }
+    // Text can hold bytes that are not UTF-8, and gives them back.
+    d.write("m.rat", "fn main() uses io {\n  let s = \"\\xffé\\u{e9}\\u00e9\\xc3\"\n  print(f\"{len(s)} {byte_len(s)} {[s]} {code(s, 0)}\")\n  print(chr(code(s, 0)) == \"\\xff\" && chr('é') == \"\\xc3\\xa9\" && chr(0x1f600) == \"\u{1f600}\")\n}\n");
+    both(&d, "m.rat", "", "5 8 [\"\\xffééé\\xc3\"] 56575\ntrue\n");
 }
 
 #[test]

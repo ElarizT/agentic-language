@@ -1,6 +1,7 @@
 //! Lexer. Foreign spellings that are unambiguous (`===`, `#` comments, ...) are
 //! accepted here with a diagnostic that carries the fix, so one pass reports everything.
 use crate::diag::{Diag, Span};
+use crate::value::{encode, single};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Tok {
@@ -164,10 +165,10 @@ pub fn lex(src: &str, file: u32, lo: usize, hi: usize, diags: &mut Vec<Diag>) ->
             i += 1;
             let mut s = vec![];
             let closed = string_body(src, file, &mut i, hi, b'\'', &mut s, diags);
-            if closed && s.len() == 1 {
-                push(Tok::Int(s[0] as i64), st, i, &mut nl);
+            if let Some(c) = single(&s).filter(|_| closed) {
+                push(Tok::Int(c as i64), st, i, &mut nl);
             } else {
-                let mut d = Diag::new("E010", sp(st, i), "strings use double quotes; 'x' is the byte value of one character");
+                let mut d = Diag::new("E010", sp(st, i), "strings use double quotes; 'x' is the code of one character");
                 if closed && !s.contains(&b'"') {
                     d = d.fix(sp(st, st + 1), "\"").fix(sp(i - 1, i), "\"");
                 }
@@ -220,8 +221,23 @@ fn escape(src: &str, file: u32, i: &mut usize, hi: usize, out: &mut Vec<u8>, dia
             *i += 2;
         }
         _ => {
+            // \u{e9}, or \u00e9 as in JSON
+            let rest = src.get(*i..hi).filter(|_| e == b'u').unwrap_or("");
+            let (hex, n) = match rest.strip_prefix('{') {
+                Some(r) => r.find('}').map_or(("", 0), |n| (&r[..n], n + 2)),
+                None => (rest.get(..4).unwrap_or(""), 4),
+            };
+            let code = Some(hex).filter(|h| h.bytes().all(|c| c.is_ascii_hexdigit())).and_then(|h| i64::from_str_radix(h, 16).ok());
+            if let Some(c) = code.and_then(encode) {
+                out.extend(c);
+                *i += n;
+                return;
+            }
+            while !src.is_char_boundary(*i) {
+                *i += 1;
+            }
             let sp = Span { file, lo: st as u32, hi: *i as u32 };
-            diags.push(Diag::new("E001", sp, "unknown escape; use \\n \\t \\r \\0 \\\\ \\\" \\xNN"));
+            diags.push(Diag::new("E001", sp, "unknown escape; use \\n \\t \\r \\0 \\\\ \\\" \\xNN \\u{NNNN}"));
         }
     }
 }

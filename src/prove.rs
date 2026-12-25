@@ -4,6 +4,7 @@
 use crate::ast::BinOp;
 use crate::check::{diverges, has_break, visit, visit_e, V};
 use crate::hir::*;
+use crate::value::Text;
 use std::rc::Rc;
 
 #[derive(Clone, Default)]
@@ -25,7 +26,7 @@ enum Atom {
 enum Key {
     Var(usize),
     Int(i64),
-    Str(Rc<Vec<u8>>),
+    Str(Rc<Text>),
 }
 
 /// What holds at one point of the function.

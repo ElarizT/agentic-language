@@ -35,7 +35,7 @@ fn amount(text: str) -> int fails
   if len(text) < 1 || len(text) > 12 { fail "syntax" }
   var n = 0
   for i in 0..len(text) {
-    let c = byte(text, i)
+    let c = code(text, i)
     if c < '0' || c > '9' { fail "syntax" }
     n = n * 10 + c - '0'
   }

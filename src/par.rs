@@ -310,7 +310,7 @@ impl Walk<'_> {
             }
             HK::Builtin(b, a) => {
                 use B::*;
-                self.heavy |= matches!(b, Contains | IndexOf | Slice | Sort | SortBy | Reverse | Fill | Keys | Values | Split | Join | Replace | Upper | Lower);
+                self.heavy |= matches!(b, Contains | IndexOf | Slice | ByteSlice | Sort | SortBy | Reverse | Fill | Keys | Values | Split | Join | Replace | Upper | Lower);
                 self.work += 5;
                 self.args(a);
             }

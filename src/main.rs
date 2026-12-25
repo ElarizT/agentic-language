@@ -14,6 +14,7 @@ mod lexer;
 mod parser;
 mod project;
 mod prove;
+mod units;
 mod value;
 mod verify;
 mod world;
