@@ -1021,6 +1021,38 @@ fn a_failed_attempt_takes_back_what_changed_in_a_map() {
 }
 
 #[test]
+fn an_argument_that_fails_loses_no_variable() {
+    let d = Dir::new("undo-args");
+    // The call of `add` never happens when `number` fails. What it was to change is still there.
+    d.write(
+        "a.rat",
+        r#"struct Book { sums: {str: int}, log: [str] }
+fn number(text: str) -> int fails {
+  match parse_int(text) { some(n) => return n, none => { fail "syntax" } }
+}
+fn add(mut b: Book, mut left: [int], n: int) -> str fails {
+  b.sums["a"] = (get(b.sums, "a") ?? 0) + n
+  push(mut b.log, to_str(n))
+  push(mut left, n)
+  if n > 9 { fail "too much" }
+  return "ok"
+}
+fn main() uses io {
+  var books = [Book { sums: {}, log: [] }]
+  var left: [int] = []
+  for w in ["x", "1", "y", "10", "z", "3"] {
+    attempt { print(add(mut books[0], mut left, number(w)?)?) } else e { print(e) }
+  }
+  print(books)
+  print(left)
+}
+"#,
+    );
+    let want = "syntax\nok\nsyntax\ntoo much\nsyntax\nok\n[Book { sums: {\"a\": 4}, log: [\"1\", \"3\"] }]\n[1, 3]\n";
+    assert_eq!(agree(d.0.join("a.rat").to_str().unwrap(), &[], "", None), want);
+}
+
+#[test]
 fn changing_maps_in_attempts_copies_nothing() {
     let d = Dir::new("undo-maps-fast");
     // One map has many entries. The other gets short: unless its gaps are closed, every walk

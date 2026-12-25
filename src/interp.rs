@@ -959,6 +959,15 @@ impl<'p> Vm<'p> {
             match v {
                 Ok(v) => self.stack.push(v),
                 Err(e) => {
+                    // The call doesn't happen: what was moved out for it goes back.
+                    let mut places = places.into_iter();
+                    for (i, a) in (nb..self.stack.len()).zip(args) {
+                        if let HArg::Mut(_) = a {
+                            let v = std::mem::take(&mut self.stack[i]);
+                            let (p, ix) = places.next().unwrap();
+                            *self.walk(p, &ix)? = v;
+                        }
+                    }
                     self.stack.truncate(nb);
                     return Err(e);
                 }

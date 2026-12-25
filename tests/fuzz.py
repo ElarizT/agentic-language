@@ -272,6 +272,15 @@ fn rnd(mut r: int, n: int) -> int {
   r = (r * 48271) % 2147483647
   return r % n
 }
+
+fn odd(i: int) -> int fails {
+  if i % 3 == 1 { fail f"odd {i}" }
+  return i
+}
+
+fn put(mut m: {int: int}, i: int, n: int) { m[i] = n }
+
+fn into(n: int, mut s: S, i: int) { s.m[i] = n }
 """
 
     def __init__(self, seed):
@@ -283,8 +292,10 @@ fn rnd(mut r: int, n: int) -> int {
         return f"v{self.n}"
 
     # Statements that change a map from int to int, a Q, or an S; `i` is a number that differs from time to time.
-    def ints(self, m, i):
+    def ints(self, m, i, fails=False):
         r, j, k, v, many = self.r, self.name(), self.name(), self.name(), self.r.choice([3, 9, 40, 70])
+        if fails and r.random() < 0.2:
+            return r.choice([[f"put(mut {m}, {i}, odd({i})?)"], [f"put(mut {m}, odd({i} + 1)?, 7)"], [f"{m}[odd({i})?] = 8"], [f"{m}[{i}] = odd({i} + 2)?"], [f"remove(mut {m}, odd({i})?)"]])
         return r.choice([
             [f"{m}[{i}] = {i} * {r.randint(2, 9)}"], [f"{m}[{i}] = (get({m}, {i}) ?? 0) + 1"], [f"remove(mut {m}, {i})"], [f"if contains({m}, {i}) {{ {m}[{i}] += 3 }}"],
             [f"for {j} in 0..{many} {{ {m}[{j} * {r.randint(1, 3)} + {r.randint(0, 9)}] = {j} }}"], [f"for {j} in 0..{many} {{ remove(mut {m}, {j}) }}"], [f"for {j} in {i}..{i} + {r.choice([10, 13, 18, 22])} {{ remove(mut {m}, {j}) }}"],
@@ -293,18 +304,20 @@ fn rnd(mut r: int, n: int) -> int {
             [f"var {k} = {m}", f"remove(mut {k}, {i})", f"{m} = {k}"], [f"{m} = {{{i}: 1}}"] if r.random() < 0.2 else [f"{m}[{i} + 1] = 0"],
         ])
 
-    def item(self, q, i):
+    def item(self, q, i, fails=False):
         r = self.r
+        if fails and r.random() < 0.2:
+            return r.choice([[f"push(mut {q}.xs, odd({i})?)"], [f"{q}.n += odd({i})?"], [f"{q}.k[\"a\"] = odd({i} + 1)?"]])
         return r.choice([[f"push(mut {q}.xs, {i})"], [f"{q}.k[f\"{{{i} % 5}}\"] = {i}"], [f"remove(mut {q}.k, f\"{{{i} % 5}}\")"], [f"{q}.n += {i}"], [f"{q}.k = {{}}"], [f"if len({q}.xs) > 0 {{ {q}.xs[0] = {i} }}"]])
 
     def state(self, s, i, calls):
         r, k = self.r, self.name()
         has = lambda b: [f"if contains({s}.q, {i}) {{", *("  " + l for l in b), "}"]
-        ways = [self.ints(f"{s}.m", i), self.ints(f"{s}.m", i), [f"{s}.q[{i}] = Q {{ xs: [{i}], k: {{\"a\": {i}}}, n: 0 }}"], has(self.item(f"{s}.q[{i}]", i)), has(self.item(f"{s}.q[{i}]", i)),
+        ways = [self.ints(f"{s}.m", i, calls), self.ints(f"{s}.m", i, calls), [f"{s}.q[{i}] = Q {{ xs: [{i}], k: {{\"a\": {i}}}, n: 0 }}"], has(self.item(f"{s}.q[{i}]", i, calls)), has(self.item(f"{s}.q[{i}]", i, calls)),
                 has([f"{s}.q[{i} + 1] = {s}.q[{i}]"]), [f"remove(mut {s}.q, {i})"], [f"let {k} = f\"t{{{i} % 7}}\"", f"if contains({s}.t, {k}) {{ push(mut {s}.t[{k}], {i}) }} else {{ {s}.t[{k}] = [{i}] }}"],
                 [f"remove(mut {s}.t, f\"t{{{i} % 7}}\")"], [f"{s}.n += {i}", f"{s}.w += \"x\""], [f"var {k} = {s}", f"{k}.m[{i}] = 5", f"{s}.n = len({k}.m)"], [f"var {k} = {s}", f"{k}.m[{i}] = 6", f"{s} = {k}"]]
         if calls:
-            ways += [[f"g(mut {s}.m, mut r)?"], has([f"h(mut {s}.q[{i}], mut r)?"]), [f"if d > 0 {{ f(mut {s}, mut r, d - 1)? }}"]]
+            ways += [[f"into({i}, mut {s}, odd({i})?)"], [f"put(mut {s}.m, {i}, odd({i} + 1)?)"], [f"g(mut {s}.m, mut r)?"], has([f"h(mut {s}.q[{i}], mut r)?"]), [f"if d > 0 {{ f(mut {s}, mut r, d - 1)? }}"]]
         return r.choice(ways)
 
     def block(self, one, d, fails, n, inside=True):
@@ -327,8 +340,8 @@ fn rnd(mut r: int, n: int) -> int {
         r = self.r
         put = lambda b: "\n".join("  " + l for l in b)
         f = self.block(lambda i, c: self.state("s", i, c), 2, True, 6)
-        g = self.block(lambda i, c: self.ints("m", i), 1, True, 4)
-        h = self.block(lambda i, c: self.item("q", i), 1, True, 4)
+        g = self.block(lambda i, c: self.ints("m", i, c), 1, True, 4)
+        h = self.block(lambda i, c: self.item("q", i, c), 1, True, 4)
         main = self.block(lambda i, c: self.state("s", i, c), 3, True, 7, False)
         return self.TYPES + f"""
 fn g(mut m: {{int: int}}, mut r: int) uses io fails {{
