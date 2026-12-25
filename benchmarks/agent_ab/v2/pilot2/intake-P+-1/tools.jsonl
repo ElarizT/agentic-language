@@ -1,0 +1,30 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "-c import sys,locale;print(sys.stdin.encoding, locale.getpreferredencoding()) ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 21, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "7f61936d", "after": "7f61936d", "exit": 0, "ms": 20, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py fields.py order.py store.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 1011, "patch": ""}
+{"tool": "python3", "args": "gen.py 1 20000 ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 284, "patch": ""}
+{"tool": "python3", "args": "-I run.py /run/old ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 72, "patch": ""}
+{"tool": "python3", "args": "-I run.py /work ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 89, "patch": ""}
+{"tool": "python3", "args": "gen2.py 7 30000 ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 236, "patch": ""}
+{"tool": "python3", "args": "-I run.py /run/old ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 71, "patch": ""}
+{"tool": "python3", "args": "-I run.py /work ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 98, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 27, "patch": ""}
+{"tool": "python3", "args": "-I quotecheck.py 1 300000 ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 1613, "patch": ""}
+{"tool": "python3", "args": "-I -c  import sys; sys.path.insert(0,'/work') from fields import split for s in ['', 'a', 'a', 'a,b,c', 'ann,tea,2,', 'ann ,x', 'abc', 'ab,c', 'ab', '', ',', '", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py fields.py order.py store.py ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 121, "patch": ""}
+{"tool": "python3", "args": "-I quotecheck.py 2 100000 ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 549, "patch": ""}
+{"tool": "python3", "args": "-I -c print('ok') ", "before": "77cef4c5", "after": "77cef4c5", "exit": 0, "ms": 13, "patch": ""}

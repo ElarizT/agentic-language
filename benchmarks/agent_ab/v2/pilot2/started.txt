@@ -1,0 +1,6 @@
+stock-P+-1
+leases-R-1
+intake-P+-1
+stock-P-1
+intake-R-1
+holds-P-1
