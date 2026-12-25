@@ -485,9 +485,12 @@ fn patch_inner(base: &Loaded, old: &Loaded, edits: &[Edit], o: &Opts) -> Result<
         }
     }
 
+    acquaint(&old.prog, &new.prog);
     let mut claims = vec![];
     // What could not be compared with the old version, or not in full, and why.
     let mut blind: Vec<(String, J)> = vec![];
+    // Who judged them instead.
+    let mut judged: Vec<(String, J)> = vec![];
     // Those among them that must not simply change.
     let mut open: Vec<Open> = vec![];
     let mut verdicts = vec![];
@@ -497,11 +500,11 @@ fn patch_inner(base: &Loaded, old: &Loaded, edits: &[Edit], o: &Opts) -> Result<
             j.push("where", w.clone().into());
         }
         let r = claim(old, &new, e, o, &mut j).and_then(|why| match why {
-            Some(why) if old.ok() && o.forbids(&e.name) && as_fn(old, &e.name).is_some() && j.get("smallest_change").is_none() => {
+            Some((why, true)) if old.ok() && o.forbids(&e.name) && e.scope.is_none() && as_fn(old, &e.name).is_some() => {
                 open.push(Open::new(old, &new, &e.name, why));
                 Ok(None)
             }
-            why => allowed(old, &new, e, o, &mut j).map(|_| why),
+            why => allowed(old, &new, e, o, &mut j).map(|_| why.map(|w| w.0)),
         });
         claims.push(j);
         verdicts.push(r);
@@ -510,7 +513,10 @@ fn patch_inner(base: &Loaded, old: &Loaded, edits: &[Edit], o: &Opts) -> Result<
         for (x, r) in open.iter().zip(vouch(old, &new, edits, &open, o)) {
             let i = edits.iter().position(|e| e.name == x.name).unwrap();
             match r {
-                Ok(by) => blind.push((x.name.clone(), format!("{}; judged by {}, which uses it", x.why, by).into())),
+                Ok(by) => {
+                    blind.push((x.name.clone(), x.why.clone().into()));
+                    judged.push((x.name.clone(), by.into()));
+                }
                 Err((why, case)) => {
                     if let Some(d) = case {
                         claims[i].push("counterexample", d);
@@ -530,6 +536,12 @@ fn patch_inner(base: &Loaded, old: &Loaded, edits: &[Edit], o: &Opts) -> Result<
         }
     }
     if !all_ok {
+        // What speaks for the others is told when all hold.
+        for j in claims.iter_mut().filter(|j| j.get("holds") == Some(&true.into())) {
+            if let J::O(o) = j {
+                o.retain(|x| matches!(x.0.as_str(), "claim" | "name" | "holds"));
+            }
+        }
         return Err(obj(vec![("ok", false.into()), ("applied", false.into()), ("error", "claim".into()), ("claims", J::A(claims))]));
     }
     let others = others(old, &new, edits, &open, o);
@@ -572,7 +584,43 @@ fn patch_inner(base: &Loaded, old: &Loaded, edits: &[Edit], o: &Opts) -> Result<
         j.push("failures", J::A(c.failures.into_iter().take(10).collect()));
     }
     if !blind.is_empty() {
-        j.push("not_compared", J::O(blind));
+        claims.iter_mut().for_each(|c| drop(c.take("not_compared")));
+        for (k, of) in [("not_compared", blind), ("judged_by", judged)] {
+            let mut all: Vec<(String, J)> = vec![];
+            for (name, why) in of {
+                match all.iter_mut().find(|x| x.1 == why) {
+                    Some(x) => x.0 += &format!(", {}", name),
+                    None => all.push((name, why)),
+                }
+            }
+            if !all.is_empty() {
+                j.push(k, J::O(all));
+            }
+        }
+    }
+    // What several claims took for granted is said once.
+    for k in ["with", "renamed"] {
+        let all: Vec<J> = claims.iter().filter_map(|c| c.get(k).cloned()).collect();
+        if all.len() > 1 && all.windows(2).all(|w| w[0] == w[1]) {
+            claims.iter_mut().for_each(|c| drop(c.take(k)));
+            j.push(k, all[0].clone());
+        } else if let ("with", true) = (k, all.len() > 1) {
+            let of = |j: &J| if let J::O(o) = j { o.clone() } else { vec![] };
+            let every: Vec<(String, J)> = all.iter().flat_map(of).collect();
+            let usual = |x: &(String, J)| every.iter().filter(|y| *y == x).count() > 1 && every.iter().all(|y| y.0 != x.0 || y.1 == x.1);
+            let mut most: Vec<(String, J)> = vec![];
+            every.iter().filter(|x| usual(x)).for_each(|x| if !most.contains(x) { most.push(x.clone()) });
+            for c in &mut claims {
+                let Some(J::O(mut o)) = c.take(k) else { continue };
+                o.retain(|x| !most.contains(x));
+                if !o.is_empty() {
+                    c.push(k, J::O(o));
+                }
+            }
+            if !most.is_empty() {
+                j.push(k, J::O(most));
+            }
+        }
     }
     if !others.changed.is_empty() {
         j.push("callers_changed", J::A(others.changed));
@@ -644,7 +692,8 @@ fn with_scope(l: &Loaded, g: &FnDef, cond: &str) -> Result<Loaded, String> {
 
 /// Decides about one edit and adds the evidence to the report. If the claim holds but nothing could
 /// be compared with the old version, the result says why.
-fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, j: &mut J) -> Result<Option<String>, String> {
+/// `Ok(Some(..))`: what could not be compared, and whether what could be does nothing worse than before.
+fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, j: &mut J) -> Result<Option<(String, bool)>, String> {
     if e.claim == "delete" {
         return Ok(None);
     }
@@ -671,6 +720,7 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, j: &mut J) -> Result<O
     let new = match &e.scope {
         Some(w) => {
             limited = with_scope(new, &g, w)?;
+            hand_on(&new.prog, &limited.prog);
             &limited
         }
         None => new,
@@ -684,11 +734,15 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, j: &mut J) -> Result<O
         if let Some(b) = bridge.as_ref().filter(|b| !b.wider()) {
             return Err(format!("{}, so the old version can't be compared in full; that needs `@change`", b.lost[0]));
         }
-        // Old examples may not fit the new types, but their inputs are compared. And a `pre` about
-        // something new takes nothing back: whether old inputs still pass is tried out.
+        // Old examples may not fit the new types, but their inputs are compared. A `pre` about
+        // something new, or in place of another, may take nothing back: whether old inputs still
+        // pass is tried out.
         let names: Vec<&str> = bridge.iter().flat_map(|b| &b.added).filter_map(|a| a.1.rsplit('.').next()).collect();
         let about = |w: &str| lex(w, 0, 0, w.len(), &mut vec![]).iter().any(|k| matches!(&k.t, Tok::Id(n) if names.contains(&n.as_str())));
-        weak.retain(|w| !(e.claim == "faster" && w.starts_with("changed: cost") || bridge.is_some() && w.starts_with("removed: ex") || e.claim == "extend" && w.starts_with("added: pre") && about(w)));
+        let pres = |l: &Loaded, f: &FnDef| -> Vec<String> { f.pre.iter().map(|e| norm(&l.src, e.span)).collect() };
+        let kept = pres(new, &g);
+        let replaced = pres(base, &f).iter().any(|w| !kept.contains(w));
+        weak.retain(|w| !(e.claim == "faster" && w.starts_with("changed: cost") || bridge.is_some() && w.starts_with("removed: ex") || e.claim == "extend" && w.starts_with("added: pre") && (replaced || about(w))));
         if !weak.is_empty() {
             j.push("weakened", J::A(weak.into_iter().map(|w| w.into()).collect()));
             return Err("the edit takes back promises; that needs `@change`".into());
@@ -698,7 +752,7 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, j: &mut J) -> Result<O
     }
     let blind = if !base.ok() { Some("the previous version of the program does not compile".to_string()) } else { bridge.as_ref().and_then(|b| b.blind.clone()) };
     if let Some(why) = blind {
-        return if free { Ok(Some(why)) } else { Err(format!("{}, so there is nothing to compare with; that needs `@change` without a limit", why)) };
+        return if free { Ok(Some((why, true))) } else { Err(format!("{}, so there is nothing to compare with; that needs `@change` without a limit", why)) };
     }
     let plain = matches!(e.claim.as_str(), "same" | "faster");
     let strict = plain || e.claim == "extend";
@@ -717,6 +771,7 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, j: &mut J) -> Result<O
         edited: if free { Default::default() } else { edited },
         free: plain || named,
         keep: plain,
+        part: !strict,
         scope: e.scope.as_ref().and_then(|_| new.prog.find(SCOPE)),
     };
     let c = compare(&base.prog, fi, &new.prog, gi, how);
@@ -786,7 +841,29 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, j: &mut J) -> Result<O
             }
         }
     }
-    Ok((!c.lost.is_empty()).then(|| format!("compared only in part: {}", c.lost.join("; "))))
+    Ok((!c.lost.is_empty()).then(|| (in_part(&c), c.differing == c.rescued)))
+}
+
+/// Says what of a comparison is missing.
+fn in_part(c: &Comparison) -> String {
+    // Those of a kind together.
+    let mut gone: Vec<&str> = vec![];
+    let mut said = vec![];
+    for l in &c.lost {
+        match l.strip_suffix(" is gone").filter(|l| l.starts_with('`') && !l.contains(' ')) {
+            Some(l) => gone.push(l),
+            None => said.push(l.clone()),
+        }
+    }
+    if !gone.is_empty() {
+        said.insert(0, format!("{} {} gone", gone.join(", "), if gone.len() == 1 { "is" } else { "are" }));
+    }
+    let (how, most) = match c.open {
+        n if n > 0 && c.cases == 0 => ("not compared", ", and all cases need it"),
+        n if n > c.cases => ("compared only in part", ", and most cases need it"),
+        _ => ("compared only in part", ""),
+    };
+    format!("{}: {}{}", how, said.join("; "), most)
 }
 
 /// The new examples of a `@fix` must fail in the old version.
@@ -874,6 +951,9 @@ fn vouch(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) -
     let p = &new.prog;
     let ids: Vec<usize> = open.iter().map(|x| p.find(&x.name).unwrap()).collect();
     let mut left: Vec<Vec<u32>> = open.iter().map(|x| x.edited.lines.clone()).collect();
+    // Lines that ran only where the one that uses them may differ itself, and which one that is.
+    let mut excused: Vec<Vec<u32>> = vec![vec![]; open.len()];
+    let mut judges: Vec<String> = vec![String::new(); open.len()];
     let mut by: Vec<Vec<String>> = vec![vec![]; open.len()];
     let mut free: Vec<Vec<String>> = vec![vec![]; open.len()];
     let mut bad: Vec<Option<(String, J)>> = vec![None; open.len()];
@@ -887,7 +967,7 @@ fn vouch(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) -
     for u in users {
         let name = &p.fns[u].name;
         let reach = p.reach(u);
-        let mine: Vec<usize> = (0..open.len()).filter(|&i| !left[i].is_empty() && reach.contains(&ids[i])).collect();
+        let mine: Vec<usize> = (0..open.len()).filter(|&i| !(left[i].is_empty() && excused[i].is_empty()) && reach.contains(&ids[i])).collect();
         let Some(was) = base.prog.find(name).filter(|_| !mine.is_empty()) else { continue };
         let loose = |e: &Edit| matches!(e.claim.as_str(), "change" | "fix") && !open.iter().any(|x| x.name == e.name);
         let own = edits.iter().find(|e| e.name == *name);
@@ -899,10 +979,13 @@ fn vouch(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) -
             continue;
         }
         let limited = own.and_then(|e| with_scope(new, &as_fn(new, name)?, e.scope.as_ref()?).ok());
+        if let Some(l) = &limited {
+            hand_on(&new.prog, &l.prog);
+        }
         let q = &limited.as_ref().unwrap_or(new).prog;
         let mut edited = Edited::default();
         for &i in &mine {
-            edited.lines.extend(&left[i]);
+            edited.lines.extend(left[i].iter().chain(&excused[i]));
             edited.dead.lines.extend(&open[i].edited.dead.lines);
             edited.dead.ways.extend(&open[i].edited.dead.ways);
         }
@@ -915,6 +998,7 @@ fn vouch(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) -
             stop: true,
             free: matches!(claim, "same" | "faster"),
             keep: false,
+            part: false,
             scope: limited.as_ref().and_then(|l| l.prog.find(SCOPE)),
             edited: (Edited::default(), edited),
         };
@@ -931,10 +1015,16 @@ fn vouch(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) -
             break;
         }
         for i in mine {
-            let n = left[i].len();
+            let n = left[i].len() + excused[i].len();
+            excused[i].retain(|l| c.untested.1.contains(l) || c.excused.contains(l));
+            excused[i].extend(left[i].iter().filter(|l| c.excused.contains(l)));
+            let had = left[i].len();
             left[i].retain(|l| c.untested.1.contains(l));
-            if left[i].len() < n {
+            if left[i].len() < had || left[i].len() + excused[i].len() < n {
                 by[i].push(format!("`{}`", name));
+            }
+            if !c.excused.is_empty() {
+                judges[i] = format!("`{}`", name);
             }
         }
     }
@@ -957,7 +1047,13 @@ fn vouch(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) -
             let l: Vec<String> = left[i].iter().take(4).map(line).collect();
             return Err((format!("no input of {}, which uses it, ran {}. If that is right as it is, pass --untested", by[i].join(", "), l.join(", ")), None));
         }
-        Ok(by[i].join(", "))
+        let sure: Vec<&u32> = open[i].edited.lines.iter().filter(|l| !excused[i].contains(l) && !left[i].contains(l)).collect();
+        let l: Vec<String> = excused[i].iter().filter(|l| line(l).len() > 3).map(line).collect();
+        Ok(match (sure.is_empty(), l.len()) {
+            (true, _) => format!("nothing: {} ran it only where its own `where` holds. Test it yourself", judges[i]),
+            (_, 0) => by[i].join(", "),
+            (_, n) => format!("{}, but {}{} ran only where its own `where` holds. Test that yourself", by[i].join(", "), l[..n.min(2)].join(", "), if n > 2 { format!(" and {} more line{}", n - 2, if n > 3 { "s" } else { "" }) } else { String::new() }),
+        })
     };
     (0..open.len()).map(verdict).collect()
 }
@@ -993,8 +1089,12 @@ fn others(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) 
                 continue;
             }
         }
-        let how = How { mode: Mode::Strict, tol: o.tol, effort: 1, growth: false, stop: true, edited: Default::default(), free: false, keep: false, scope: None };
-        if let Some(d) = compare(&base.prog, k, &new.prog, m, how).differs {
+        let how = How { mode: Mode::Strict, tol: o.tol, effort: 1, growth: false, stop: true, edited: Default::default(), free: false, keep: false, part: true, scope: None };
+        let c = compare(&base.prog, k, &new.prog, m, how);
+        if !c.lost.is_empty() {
+            out.blind.push((f.name.clone(), in_part(&c).into()));
+        }
+        if let Some(d) = c.differs {
             let d = case_json(&d);
             // What had to be judged by others is no excuse for them.
             let known = |i: usize| edits.iter().any(|e| !quiet(e) && e.name == new.prog.fns[i].name && !open.iter().any(|x| x.name == e.name));
@@ -1012,6 +1112,7 @@ fn others(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) 
 
 /// Compare two versions of a program, definition by definition.
 pub fn diff(a: &Loaded, b: &Loaded, o: &Opts) -> (J, bool) {
+    acquaint(&a.prog, &b.prog);
     let mut out = vec![];
     let mut clean = true;
     let mut unchanged = 0usize;
@@ -1059,7 +1160,7 @@ pub fn diff(a: &Loaded, b: &Loaded, o: &Opts) -> (J, bool) {
         } else {
             clean &= bridge.is_none();
             let (versions, edited) = touched(a, f, b, g);
-            let how = How { mode: Mode::Strict, tol: o.tol, effort: o.effort, growth: false, stop: false, edited, free: false, keep: false, scope: None };
+            let how = How { mode: Mode::Strict, tol: o.tol, effort: o.effort, growth: false, stop: false, edited, free: false, keep: false, part: true, scope: None };
             let c = compare(&a.prog, fi, &b.prog, gi, how);
             match &c.differs {
                 Some(d) => {
@@ -1070,7 +1171,7 @@ pub fn diff(a: &Loaded, b: &Loaded, o: &Opts) -> (J, bool) {
                     clean = false;
                 }
                 None => {
-                    if text_same {
+                    if text_same && c.lost.is_empty() {
                         unchanged += 1;
                         continue;
                     }

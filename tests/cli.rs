@@ -285,7 +285,7 @@ fn a_refactor_that_moves_rounding_is_caught() {
     let new = old.replace("sum += p }", "sum += p * (100 - discount) / 100 }").replace("return sum * (100 - discount) / 100", "return sum");
     let (c, out) = d.claim("same", "total", &new);
     assert_eq!(c, 1);
-    has(&out, "\"call\":\"total([-1, -1], 1)\",\"old\":\"-1\",\"new\":\"0\"");
+    has(&out, "\"call\":\"total([1, 1], 1)\",\"old\":\"1\",\"new\":\"0\"");
 }
 
 #[test]
@@ -1302,7 +1302,7 @@ fn a_new_field_does_not_end_the_comparison() {
     let (c, out) = dry("change", "  var t = 0\n  for n in values(s.items) { if n != 1 { t += n } }\n  return t\n");
     assert_eq!(c, 0, "{}", out);
     has(&out, "\"changed_cases\":\"");
-    has(&out, "\"smallest_change\":{\"call\":\"total(Stock { items: {\\\"\\\": 1}, log: [], held: {} })\",\"old\":\"1\",\"new\":\"0\"}");
+    has(&out, "\"smallest_change\":{\"call\":\"total(Stock { items: {\\\"a\\\": 1}, log: [], held: {} })\",\"old\":\"1\",\"new\":\"0\"}");
     // Functions that the patch does not mention are compared too, across the new type.
     let bad = edit("same", "  var t = 0\n  for n in values(s.items) { t += n }\n  return t\n") + &format!("@change add {}\nfn add(mut s: Stock, name: str, n: int) -> bool {{\n  if name == \"\" || n <= 0 || n >= LIMIT {{ return false }}\n  s.items[name] = (get(s.items, name) ?? 0) % 1000 + n\n  push(mut s.log, name)\n  return true\n}}\n", d.hash("stock.rat", "add"));
     let (c, out) = d.patch("main.rat", &["--dry"], &bad);
@@ -1353,7 +1353,7 @@ fn what_cannot_be_compared_is_said_loudly() {
     let less = format!("@change docs {}\nfn docs() -> [Doc] {{ return [] }}\n@change main {}\nfn main() uses io {{ print(newest(docs())) }}\n", d.hash("m.rat", "docs"), d.hash("m.rat", "main"));
     let (c, out) = d.patch("m.rat", &["--dry"], &less);
     assert_eq!(c, 0, "{}", out);
-    has(&out, "\"not_compared\":{\"docs\":\"compared only in part: parameter `line` is gone\"}");
+    has(&out, "\"not_compared\":{\"docs\":\"not compared: parameter `line` is gone, and all cases need it\"}");
 }
 
 #[test]
@@ -1364,8 +1364,8 @@ fn what_cannot_be_compared_is_judged_by_what_uses_it() {
     // Another way to keep things inside is no change if the program does the same.
     let (c, out) = go(&[], &edit("change", good));
     assert_eq!(c, 0, "{}", out);
-    has(&out, "\"docs\":\"the result went from `[Doc]` to `Shelf`; judged by `main`, which uses it\"");
-    has(&out, "\"newest\":\"parameter `ds` is gone; judged by `main`, which uses it\"");
+    has(&out, "\"docs\":\"the result went from `[Doc]` to `Shelf`\",\"newest\":\"parameter `ds` is gone\"");
+    has(&out, "\"judged_by\":{\"docs, newest\":\"`main`\"}");
     let (c, out) = go(&[], &edit("change", "s.top = len(w)"));
     assert_eq!(c, 1, "{}", out);
     has(&out, "and `main`, which uses it, behaves differently");
@@ -1386,6 +1386,10 @@ fn what_cannot_be_compared_is_judged_by_what_uses_it() {
     assert_eq!(c, 0, "{}", out);
     let (c, out) = go(&[], &(edit("change", good) + &main(" where contains(stdin, \"help\")", " + 1")));
     assert_eq!(c, 1, "{}", out);
+    // Where it may differ it proves nothing, and if that is wherever it uses the others, the reply says so.
+    let (c, out) = go(&[], &(edit("change", good) + &main(" where stdin != \"\"", " + 1")));
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"judged_by\":{\"docs, newest\":\"nothing: `main` ran it only where its own `where` holds. Test it yourself\"}");
 }
 
 #[test]
@@ -1539,4 +1543,184 @@ fn a_default_that_cannot_be_reached_needs_no_test() {
     let long = date("  let m = parse_int(p[1]) ?? 0\n  if m < 1 || m > 12 { return none }\n  return some(parse_int(p[0]) ?? 7)\n").replace("len(p[0]) != 4", "len(p[0]) < 4");
     let (c, out) = d.claim("extend", "date", &long);
     assert_eq!(c, 1, "{}", out);
+}
+
+/// A counter that gives out numbers. Only the program itself makes a state in which all parts fit.
+fn desk(name: &str) -> Dir {
+    let d = Dir::new(name);
+    d.write(
+        "m.rat",
+        "struct Desk { of: {str: int}, by: {int: str}, last: int }\n\
+         fn enter(mut d: Desk, name: str) -> str fails {\n  if contains(d.of, name) { fail \"exists\" }\n  d.last += 1\n  d.of[name] = d.last\n  d.by[d.last] = name\n  return f\"{name} has {d.last}\"\n}\n\
+         fn leave(mut d: Desk, name: str) -> str fails {\n  let n = get(d.of, name) ?? 0\n  if n == 0 || n > d.last || get(d.by, n) != some(name) || len(d.of) != len(d.by) { fail \"unknown\" }\n  remove(mut d.of, name)\n  remove(mut d.by, n)\n  return f\"{name} left, {len(d.of)} remain\"\n}\n\
+         fn answer(mut d: Desk, line: str) -> str fails {\n  let w = split(line, \" \")\n  if w[0] == \"list\" { return join(keys(d.of), \" \") }\n  if len(w) < 2 { fail \"syntax\" }\n  match w[0] {\n    \"enter\" => return enter(mut d, w[1])?\n    \"leave\" => return leave(mut d, w[1])?\n    _ => { fail \"command\" }\n  }\n}\n\
+         fn main() uses io {\n  var d = Desk { of: {}, by: {}, last: 0 }\n  while true {\n    match read_line() {\n      none => return\n      some(l) => { attempt { print(answer(mut d, l)?) } else e { print(\"error: \" + e) } }\n    }\n  }\n}\n",
+    );
+    d
+}
+
+#[test]
+fn states_that_the_program_builds_are_tried() {
+    let d = desk("states");
+    let src = d.read("m.rat");
+    let leave = |by: &str| {
+        let f = &src[src.find("fn leave").unwrap()..src.find("fn answer").unwrap()];
+        d.claim("same", "leave", &f.replace("  remove(mut d.of, name)\n  remove(mut d.by, n)\n", by))
+    };
+    // Whoever leaves must have entered: these lines run only in a state in which both maps agree.
+    let (c, out) = leave("  remove(mut d.by, n)\n  if len(d.by) != 1 { remove(mut d.of, name) }\n");
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "the two versions behave differently");
+    let (c, out) = leave("  remove(mut d.by, n)\n  remove(mut d.of, name)\n");
+    assert_eq!(c, 0, "{}", out);
+}
+
+#[test]
+fn a_new_command_is_no_silent_change() {
+    let d = desk("words");
+    let src = d.read("m.rat");
+    let f = &src[src.find("fn answer").unwrap()..src.find("fn main").unwrap()];
+    let new = f.replace("    _ =>", "    \"rename\" => return enter(mut d, w[1])?\n    _ =>");
+    // `main` is not edited, but its input decides whether the new line runs.
+    let edit = |limit: &str| format!("@change answer {}{}\n{}", d.hash("m.rat", "answer"), limit, new);
+    let (c, out) = d.patch("m.rat", &["--dry"], &edit(""));
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"callers_changed\":[{\"call\":\"main() with stdin \\\"rename");
+    let (c, out) = d.patch("m.rat", &["--dry", "--forbid-change"], &edit(" where contains(line, \"rename\")"));
+    assert_eq!(c, 0, "{}", out);
+    let (c, out) = d.patch("m.rat", &["--dry", "--forbid-change"], &edit(" where contains(line, \"names\")"));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "answer(Desk { of: {}, by: {}, last: 0 }, \\\"rename ");
+}
+
+#[test]
+fn inputs_of_the_tests_show_what_a_program_reads() {
+    let d = Dir::new("samples");
+    let f = |more: &str| format!("fn seal(line: str) -> int {{\n  let p = split(line, \"/\")\n  if len(p) != 4 || len(p[0]) != 7 || !ends_with(p[1], \"-x\") || p[2] != reverse_words(p[3]) {{ return 0 }}\n{}  return len(p[1])\n}}\n", more);
+    let words = "fn reverse_words(s: str) -> str {\n  var w = split(s, \" \")\n  reverse(mut w)\n  return join(w, \" \")\n}\n";
+    d.write("m.rat", &(f("") + words + "fn main() uses io {\n  while true {\n    match read_line() {\n      none => return\n      some(l) => print(seal(l))\n    }\n  }\n}\n"));
+    let edit = format!("@same seal {}\n{}", d.hash("m.rat", "seal"), f("  if p[2] == \"seven at nine\" { print_nothing() }\n"));
+    let edit = edit.replace("{ print_nothing() }", "{ return len(p[1]) }");
+    let (c, out) = d.patch("m.rat", &["--dry"], &edit);
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "no input tested these parts of the edit");
+    // With such a line in the input of a test it is known.
+    fs::create_dir_all(d.0.join("tests/first")).unwrap();
+    d.write("tests/first/in", "hello\nabcdefg/12-x/seven at nine/nine at seven\n");
+    let (c, out) = d.patch("m.rat", &["--dry"], &edit);
+    assert_eq!(c, 0, "{}", out);
+}
+
+#[test]
+fn an_extension_may_not_trap_where_the_old_version_failed() {
+    let d = Dir::new("traps");
+    let f = |pre: &str, test: &str| format!("fn pick(xs: [int], i: int) -> int fails\n  pre {}\n{{\n{}  return xs[i]\n}}\n", pre, test);
+    d.write("m.rat", &(f("len(xs) < 3", "  if i < 0 || i >= len(xs) { fail \"range\" }\n") + "fn main() uses io { print(pick([1], 0)?) }\n").replace("fn main() uses io {", "fn main() uses io fails {"));
+    let go = |pre: &str, test: &str| d.patch("m.rat", &["--dry"], &format!("@extend pick {}\n{}", d.hash("m.rat", "pick"), f(pre, test)));
+    let (c, out) = go("len(xs) < 3", "  if i < 0 || i > len(xs) { fail \"range\" }\n");
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "\"old\":\"fails \\\"range\\\"\",\"new\":\"traps (index)");
+    // Another `pre` in place of the old one is right if it lets the same inputs pass, and more.
+    let (c, out) = go("len(xs) < 4", "  if i < 0 || i >= len(xs) { fail \"range\" }\n");
+    assert_eq!(c, 0, "{}", out);
+    let (c, out) = go("len(xs) < 2", "  if i < 0 || i >= len(xs) { fail \"range\" }\n");
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "breaks `pre len(xs) < 2`");
+}
+
+#[test]
+fn a_new_parameter_gets_a_value_that_makes_sense() {
+    let d = Dir::new("sense");
+    d.write("m.rat", "fn next(t: int) -> int\n  pre t >= 0 && t < 1000000\n{\n  var d = t + 1\n  while d % 7 > 4 { d += 1 }\n  return d\n}\nfn main() uses io { print(next(parse_int(read_line() ?? \"\") ?? 0)) }\n");
+    let edit = |days: &str| {
+        format!(
+            "@new Week\nstruct Week {{ days: [int] }}\n@new new_week\nfn new_week() -> Week {{ return Week {{ days: [{}] }} }}\n\
+             @extend next {}\nfn next(w: Week, t: int) -> int\n  pre t >= 0 && t < 1000000\n{{\n  var d = t + 1\n  while !contains(w.days, d % 7) {{ d += 1 }}\n  return d\n}}\n\
+             @same main {}\nfn main() uses io {{ print(next(new_week(), parse_int(read_line() ?? \"\") ?? 0)) }}\n",
+            days,
+            d.hash("m.rat", "next"),
+            d.hash("m.rat", "main")
+        )
+    };
+    // Without a single day the loop never ends. The program itself says what a week is.
+    let (c, out) = d.patch("m.rat", &["--dry"], &edit("0, 1, 2, 3, 4"));
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"with\":{\"w\":\"Week { days: [0, 1, 2, 3, 4] }\"}");
+    let (c, out) = d.patch("m.rat", &["--dry"], &edit("0, 1, 2, 3, 5"));
+    assert_eq!(c, 1, "{}", out);
+}
+
+/// Orders with one item, and an edit that lets them have several, each with a rebate.
+#[test]
+fn what_depends_on_something_that_is_gone_is_not_called_a_difference() {
+    let d = Dir::new("gone");
+    let show = |none: &str, some: &str| format!("fn show(b: Book, n: int) -> str fails {{\n  match get(b.orders, n) {{\n    none => {{ fail \"{}\" }}\n    some(o) => {}\n  }}\n}}\n", none, some);
+    let main = |order: &str| format!("fn main() uses io {{\n  var b = Book {{ orders: {{}} }}\n  while true {{\n    let w = split(read_line() ?? \"quit\", \" \")\n    if w[0] == \"quit\" {{ return }}\n    if w[0] == \"order\" && len(w) == 3 {{ b.orders[count(b) + 1] = {} }}\n    attempt {{ print(show(b, len(w))?) }} else e {{ print(\"error: \" + e) }}\n  }}\n}}\n", order);
+    let old = "struct Order { item: str, pieces: int, back: int }\nstruct Book { orders: {int: Order} }\nfn count(b: Book) -> int { return len(b.orders) }\n";
+    d.write("m.rat", &(old.to_string() + &show("order", "return f\"{o.pieces - o.back} {o.item}\"") + &main("Order { item: w[1], pieces: len(w[2]), back: 0 }")));
+    let edit = |none: &str, some: &str| {
+        format!(
+            "@change Order {}\nstruct Order {{ rebate: int, lines: {{str: int}} }}\n@change show {}\n{}@same main {}\n{}",
+            d.hash("m.rat", "Order"),
+            d.hash("m.rat", "show"),
+            show(none, some),
+            d.hash("m.rat", "main"),
+            main("Order { rebate: 0, lines: {w[1]: len(w[2])} }")
+        )
+    };
+    let all = "{\n      var out: [str] = []\n      for i, k in o.lines { push(mut out, f\"{k} {i}\") }\n      return join(out, \", \")\n    }";
+    let (c, out) = d.patch("m.rat", &["--dry"], &edit("order", all));
+    assert_eq!(c, 0, "{}", out);
+    // The count of pieces is not taken for the rebate, although both are numbers.
+    assert!(!out.contains("renamed"), "{}", out);
+    has(&out, "`Order.item`, `Order.pieces`, `Order.back` are gone");
+    // Functions that the patch does not mention are no exception.
+    has(&out, "count\":\"compared only in part");
+    // `main` is compared in full, and it uses the others.
+    let (c, out) = d.patch("m.rat", &["--dry", "--forbid-change"], &edit("order", all));
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"judged_by\":{\"show\":\"`main`\"}");
+    // A difference that has nothing to do with it is one.
+    let (c, out) = d.patch("m.rat", &["--dry", "--forbid-change"], &edit("none", all));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "\"old\":\"[\\\"print\\\",\\\"error: order\\\"]\"");
+}
+
+#[test]
+fn warnings_about_overflow_are_about_numbers_that_occur() {
+    let d = Dir::new("absurd");
+    d.write("m.rat", "fn add(a: int, b: int) -> int { return a + b }\nfn mix(s: str) -> int {\n  var h = 7\n  for i in 0..len(s) { h = h * 1000003 + code(s, i) }\n  return h\n}\nfn main() uses io { print(add(mix(\"a\"), 1)) }\n");
+    let (c, out, _) = d.go(&["check", "m.rat"], "");
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"fn\":\"mix\",\"kind\":\"overflow\"");
+    assert!(!out.contains("\"fn\":\"add\",\"kind\":\"overflow\""), "{}", out);
+}
+
+#[test]
+fn numbers_that_a_program_never_has_are_only_mentioned() {
+    let d = Dir::new("huge");
+    let sell = |body: &str| format!("fn sell(mut s: Shop, name: str, n: int) -> int fails {{\n{}  s.of[name] = s.of[name] - n\n  return s.of[name]\n}}\n", body);
+    let (old, new) = ("  if get(s.of, name) == none { fail \"item\" }\n  s.entries += 1\n", "  s.entries += 1\n  if get(s.of, name) == none { fail \"item\" }\n");
+    let main = "fn main() uses io {\n  var s = Shop { entries: 0, of: {\"nut\": 5, \"bolt\": 7} }\n  while true {\n    let w = split(read_line() ?? \"\", \" \")\n    if w[0] == \"\" { return }\n    let n = if len(w) > 1 && len(w[1]) < 4 { parse_int(w[1]) ?? 0 } else { 1 }\n    attempt { print(sell(mut s, w[0], n)?) } else e { print(e) }\n  }\n}\n";
+    let shop = "struct Shop { entries: int, of: {str: int} }\n";
+    d.write("m.rat", &(shop.to_string() + &sell(old) + main));
+    // Only after 9223372036854775807 entries does the order of the two lines matter.
+    let (c, out) = d.claim("same", "sell", &sell(new));
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"huge\":\"the new version overflows on numbers like ");
+    // One on smaller numbers counts, even if `main` never passes them.
+    let (c, out) = d.claim("same", "sell", &sell(new).replace("name] - n", "name] - max(n, -900)"));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "\"counterexample\"");
+    // Nor does it matter how large they are if the code itself speaks of such numbers.
+    let near = |by: &str| sell(old).replace("  s.entries += 1\n", &format!("  if s.entries {} 9223372036854775807 {{ s.entries += 1 }}\n", by));
+    d.write("m.rat", &(shop.to_string() + &near("<") + main));
+    let (c, out) = d.claim("same", "sell", &near("<="));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "traps (overflow)");
+    // If nothing calls the function, no number is known to be too large.
+    d.write("m.rat", &(shop.to_string() + &sell(old) + "fn main() uses io { print(1) }\n"));
+    let (c, out) = d.claim("same", "sell", &sell(new));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "traps (overflow)");
 }

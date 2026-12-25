@@ -324,6 +324,14 @@ pub struct Prog {
     pub fns: Vec<HFn>,
     pub holes: Vec<HoleInfo>,
     pub branches: Vec<Way>,
+    /// What happens when the program runs, once somebody asked.
+    pub met: std::cell::OnceCell<crate::verify::Met>,
+    /// Find that out with fewer runs.
+    pub brief: std::cell::Cell<bool>,
+    /// What sets it apart from the version that it is compared with.
+    pub fresh: std::cell::OnceCell<crate::verify::Fresh>,
+    /// Input that the project has for its tests, as lines.
+    pub samples: std::cell::OnceCell<Vec<Vec<Vec<u8>>>>,
 }
 
 /// One way that running code can go, for coverage.

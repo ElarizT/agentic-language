@@ -369,7 +369,7 @@ fn cmd_run(c: &Cli, file: &str) -> Result<i32, String> {
                 eprint_json(&j);
                 Ok(6)
             }
-            Stop::Limit => unreachable!(),
+            Stop::Limit | Stop::Gone => unreachable!(),
         },
     }
 }

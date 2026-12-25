@@ -4,13 +4,15 @@ use crate::adapt::{Bridge, Fit};
 use crate::ast::BinOp;
 use crate::check::{visit, visit_e, V};
 use crate::hir::*;
-use crate::interp::{order, Rival, Stop, Trap, Vm};
+use crate::interp::{order, Note, Notes, Rival, Stop, Trap, Vm};
 use crate::json::{obj, J};
 use crate::prove::Dead;
 use crate::project::{analyze, Loaded};
-use crate::value::{chars, encode, lit, Key, OMap, Val};
+use crate::value::{chars, encode, lit, FastHash, Key, OMap, Val};
 use crate::world::{Named, Req, Story, Virtual};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::hash::Hasher;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 pub struct Rng(u64);
@@ -49,15 +51,90 @@ pub struct Pool {
     words: Vec<Vec<u8>>,
     lines: Vec<Vec<u8>>,
     seps: Vec<Vec<u8>>,
+    fresh: Fresh,
+}
+
+/// Numbers, texts and words that only one of two versions has: what an edit is about.
+#[derive(Clone, Debug, Default)]
+pub struct Fresh {
+    ints: Vec<i64>,
+    strs: Vec<Vec<u8>>,
+    words: Vec<Vec<u8>>,
+    lines: Vec<Vec<u8>>,
+    /// Ways through functions that are new or do something else.
+    ways: Vec<usize>,
+}
+
+impl Fresh {
+    fn new(a: &Pool, b: &Pool) -> Fresh {
+        fn apart<T: PartialEq + Clone>(a: &[T], b: &[T]) -> Vec<T> {
+            a.iter().filter(|x| !b.contains(x)).chain(b.iter().filter(|x| !a.contains(x))).cloned().collect()
+        }
+        Fresh { ints: apart(&a.ints, &b.ints), strs: apart(&a.strs, &b.strs), words: apart(&a.words, &b.words), lines: apart(&a.lines, &b.lines), ways: vec![] }
+    }
+}
+
+/// Tell two versions of a program what sets them apart, before either of them is tried out.
+pub fn acquaint(p: &Prog, q: &Prog) {
+    let all = |p: &Prog| {
+        let mut a = Pool::default();
+        a.mine_in(p, &(0..p.fns.len()).collect::<Vec<_>>(), None);
+        a
+    };
+    let new = Fresh::new(&all(p), &all(q));
+    let ways = |p: &Prog, q: &Prog| -> Vec<usize> {
+        let new = p.fns.iter().filter(|f| q.find(&f.name).is_none_or(|g| q.fns[g].deep != f.deep));
+        new.flat_map(|f| f.br.0 as usize..f.br.1 as usize).collect()
+    };
+    let _ = p.fresh.set(Fresh { ways: ways(p, q), ..new.clone() });
+    let _ = q.fresh.set(Fresh { ways: ways(q, p), ..new });
+}
+
+/// For a program that has only one more function than another: what was found out about that one.
+pub fn hand_on(from: &Prog, to: &Prog) {
+    let known = met(from);
+    let calls: Vec<Calls> = to.fns.iter().map(|h| from.find(&h.name).map_or_else(Calls::default, |i| known.calls[i].clone())).collect();
+    let _ = to.met.set(Met { typical: typical(&calls), calls, inputs: known.inputs.clone() });
 }
 
 fn wordy(c: &u8) -> bool {
     c.is_ascii_alphanumeric() || *c >= 128 || *c == b'_'
 }
 
+/// The files `in` and `*.in` in the folder `tests` beside the program, and in folders in it.
+fn samples(p: &Prog) -> &Vec<Vec<Vec<u8>>> {
+    fn find(dir: &Path, deep: u32, out: &mut Vec<PathBuf>) {
+        let mut all: Vec<PathBuf> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).collect();
+        all.sort();
+        for f in all {
+            if deep > 0 && f.is_dir() {
+                find(&f, deep - 1, out);
+            } else if out.len() < 200 && f.is_file() && (f.ends_with("in") || f.extension().is_some_and(|x| x == "in")) {
+                out.push(f);
+            }
+        }
+    }
+    p.samples.get_or_init(|| {
+        let mut files = vec![];
+        if let Some(d) = p.files.first().and_then(|f| Path::new(f).parent()) {
+            find(&d.join("tests"), 2, &mut files);
+        }
+        let lines = |t: Vec<u8>| t.split(|c| *c == b'\n').take(200).map(|l| l[..l.len().min(400)].to_vec()).collect::<Vec<_>>();
+        let mut all: Vec<Vec<Vec<u8>>> = files.iter().filter_map(|f| std::fs::read(f).ok()).map(lines).collect();
+        all.iter_mut().filter(|l| l.last().is_some_and(|l| l.is_empty())).for_each(|l| l.truncate(l.len() - 1));
+        all.retain(|l| !l.is_empty());
+        all
+    })
+}
+
 impl Pool {
     pub fn mine(&mut self, p: &Prog, f: usize) {
-        for g in p.reach(f) {
+        self.mine_in(p, &p.reach(f), Some(f));
+    }
+    /// The constants in these functions, and in the examples of `f`.
+    fn mine_in(&mut self, p: &Prog, all: &[usize], f: Option<usize>) {
+        self.lines.extend(samples(p).iter().flatten().take(1000).filter(|l| l.len() < 200).cloned());
+        for &g in all {
             let h = &p.fns[g];
             let mut see = |v: V| match v {
                 V::Int(i) if !self.ints.contains(&i) => self.ints.push(i),
@@ -82,7 +159,7 @@ impl Pool {
             };
             visit(&h.body, &mut both);
             h.pre.iter().chain(&h.post).for_each(|e| visit_e(&e.0, &mut both));
-            if g == f {
+            if Some(g) == f {
                 for x in &h.ex {
                     visit(&x.setup, &mut see);
                     visit_e(&x.cond, &mut see);
@@ -105,6 +182,16 @@ impl Pool {
         self.chars = near.chain(self.strs.iter().flat_map(|s| chars(s)).map(|c| c.to_vec())).collect();
         self.chars.sort();
         self.chars.dedup();
+    }
+    /// The constants of two versions of a function.
+    fn both(p: &Prog, f: usize, q: &Prog, g: usize) -> Pool {
+        let (mut a, mut b) = (Pool::default(), Pool::default());
+        a.mine(p, f);
+        b.mine(q, g);
+        let fresh = Fresh::new(&a, &b);
+        a.mine(q, g);
+        a.fresh = fresh;
+        a
     }
     fn texts(&self) -> Rc<Vec<Vec<u8>>> {
         let mut t: Vec<Vec<u8>> = ["", "1\n2\n3\n", "a,b\n1,2\n", "hello world\nfoo bar foo\n", "zoé 1\nümit 22\n", "{\"a\": [1, 2.5, null]}", "k=v\nx = 10\n", "no newline"]
@@ -135,6 +222,10 @@ fn folded(e: &HExpr) -> Option<i64> {
     }
 }
 
+fn one<T: Clone>(r: &mut Rng, of: &[T]) -> Option<T> {
+    of.get(r.below(of.len())).cloned()
+}
+
 struct Gen<'a> {
     p: &'a Prog,
     r: Rng,
@@ -145,6 +236,9 @@ struct Gen<'a> {
 
 impl Gen<'_> {
     fn int(&mut self, size: i64) -> i64 {
+        if let (Some(i), true) = (one(&mut self.r, &self.pool.fresh.ints), self.r.chance(8)) {
+            return i.wrapping_add(self.r.range(-1, 1));
+        }
         match self.r.below(40) {
             0..=7 if !self.pool.ints.is_empty() => {
                 let i = self.r.below(self.pool.ints.len());
@@ -172,6 +266,12 @@ impl Gen<'_> {
         Some((near[self.r.below(near.len())] + self.r.range(-1, 2)) as usize)
     }
     fn str(&mut self, size: i64) -> Vec<u8> {
+        if let (Some(s), true) = (one(&mut self.r, &self.pool.fresh.strs), self.r.chance(12)) {
+            return s;
+        }
+        if !self.pool.words.is_empty() && self.r.chance(16) {
+            return self.word();
+        }
         let n = self.r.range(0, size) as usize;
         match self.r.below(21) {
             // Texts of the form that examples have.
@@ -221,6 +321,9 @@ impl Gen<'_> {
     /// One word of a line on stdin: from the code, a name that is likely to come again, or a number.
     fn word(&mut self) -> Vec<u8> {
         let pool = self.pool;
+        if let (Some(w), true) = (one(&mut self.r, &pool.fresh.words), self.r.chance(4)) {
+            return w;
+        }
         match self.r.below(20) {
             0..=7 if !pool.words.is_empty() => pool.words[self.r.below(pool.words.len())].clone(),
             0..=12 => ["a", "b", "c", "zoé"][self.r.below(4)].into(),
@@ -234,21 +337,53 @@ impl Gen<'_> {
             0 => return self.str(12).into_iter().filter(|c| *c != b'\n').collect(),
             1..=5 if !pool.lines.is_empty() => {
                 let l = pool.lines[self.r.below(pool.lines.len())].clone();
-                return if self.r.chance(3) { l } else { self.reword(&l) };
+                return if self.r.chance(3) { l } else { self.reword(&l, &[]) };
             }
             _ => {}
         }
         let sep = if pool.seps.is_empty() || !self.r.chance(3) { b" ".to_vec() } else { pool.seps[self.r.below(pool.seps.len())].clone() };
         (0..1 + self.r.below(5)).map(|_| self.word()).collect::<Vec<_>>().join(&sep[..])
     }
-    /// The same line with one word changed; a number often only a little.
-    fn reword(&mut self, l: &[u8]) -> Vec<u8> {
-        let starts: Vec<usize> = (0..l.len()).filter(|&i| wordy(&l[i]) && (i == 0 || !wordy(&l[i - 1]))).collect();
-        if starts.is_empty() {
+    /// The same line with one word changed, a number often only a little, or with one more or less.
+    /// Words of the lines around it come again: names are what connects them.
+    fn reword(&mut self, l: &[u8], around: &[Vec<u8>]) -> Vec<u8> {
+        if self.r.chance(3) {
+            let l = self.reword_once(l, around);
+            return self.reword_once(&l, around);
+        }
+        self.reword_once(l, around)
+    }
+    fn reword_once(&mut self, l: &[u8], around: &[Vec<u8>]) -> Vec<u8> {
+        let all: Vec<usize> = (0..l.len()).filter(|&i| wordy(&l[i]) && (i == 0 || !wordy(&l[i - 1]))).collect();
+        if all.is_empty() {
             return self.line();
         }
-        let i = starts[self.r.below(starts.len())];
+        let pool = self.pool;
+        let i = all[self.r.below(all.len())];
         let n = l[i..].iter().take_while(|c| wordy(c)).count();
+        match self.r.below(12) {
+            0 => return [l, b" ", &self.word()].concat(),
+            1 if i > 0 => return [&l[..i - 1], &l[i + n..]].concat(),
+            // A field, such as a date, from another line. A field is what one kind of separator leaves whole.
+            2..=5 if !(around.is_empty() && pool.lines.is_empty()) => {
+                let k = self.r.below(around.len() + pool.lines.len());
+                let from = match one(&mut self.r, &pool.fresh.lines) {
+                    Some(l) if self.r.chance(3) => l,
+                    _ if k < around.len() => around[k].clone(),
+                    _ => pool.lines[k - around.len()].clone(),
+                };
+                let mut seps: Vec<u8> = l.iter().copied().filter(|c| !wordy(c)).collect();
+                seps.sort();
+                seps.dedup();
+                let sep = if seps.is_empty() { b' ' } else { seps[self.r.below(seps.len())] };
+                let mut new: Vec<&[u8]> = l.split(|c| *c == sep).collect();
+                let old: Vec<&[u8]> = from.split(|c| *c == sep).collect();
+                let i = self.r.below(new.len());
+                new[i] = old[self.r.below(old.len())];
+                return new.join(&sep);
+            }
+            _ => {}
+        }
         let old = std::str::from_utf8(&l[i..i + n]).ok().and_then(|s| s.parse::<i64>().ok());
         let new = match (old, self.r.below(4)) {
             (Some(k), 0) => format!("{:0n$}", k.saturating_add(1)).into(),
@@ -262,11 +397,27 @@ impl Gen<'_> {
     fn input(&mut self) -> Vec<Vec<u8>> {
         (0..self.r.below(10)).map(|_| self.line()).collect()
     }
-    fn mutate_input(&mut self, v: &[Vec<u8>]) -> Vec<Vec<u8>> {
+    /// `other`: lines of another input that reached new code.
+    fn mutate_input(&mut self, v: &[Vec<u8>], other: &[Vec<u8>]) -> Vec<Vec<u8>> {
         let mut v = v.to_vec();
+        if v.len() > 3 && self.r.chance(2) {
+            // The start alone: it takes less time, and what is added comes soon.
+            v.truncate(2 + self.r.below(v.len() - 2));
+        }
         for _ in 0..1 + self.r.below(3) {
             let i = self.r.below(v.len());
-            match self.r.below(8) {
+            match self.r.below(12) {
+                8..=11 if !other.is_empty() => {
+                    let a = self.r.below(other.len());
+                    let n = if self.r.chance(2) { 1 } else { 1 + self.r.below(other.len() - a) };
+                    let at = if self.r.chance(2) { v.len() } else { self.r.below(v.len() + 1) };
+                    let mut new = other[a..a + n].to_vec();
+                    if self.r.chance(2) {
+                        let k = self.r.below(n);
+                        new[k] = self.reword(&new[k].clone(), &v);
+                    }
+                    v.splice(at..at, new);
+                }
                 0 if v.len() > 1 => {
                     v.remove(i);
                 }
@@ -278,7 +429,7 @@ impl Gen<'_> {
                     let l = v[self.r.below(v.len())].clone();
                     v.insert(i, l);
                 }
-                3..=5 if !v.is_empty() => v[i] = self.reword(&v[i].clone()),
+                3..=7 if !v.is_empty() => v[i] = self.reword(&v[i].clone(), &v),
                 _ => {
                     let l = self.line();
                     v.insert(self.r.below(v.len() + 1), l);
@@ -287,6 +438,52 @@ impl Gen<'_> {
         }
         v.truncate(40);
         v
+    }
+    /// Where the program compared a part of the input with something else, that takes its place.
+    fn steer(&mut self, all: &Val, notes: &[Note]) -> Option<Val> {
+        let text = |v: &Val| match v {
+            Val::Int(i) => i.to_string().into_bytes(),
+            v => v.text().to_vec(),
+        };
+        for _ in 0..16 {
+            let Note { is: a, other: b, .. } = &notes[self.r.below(notes.len())];
+            // Which of the two is the input?
+            for (from, to) in [(a, b), (b, a)] {
+                let to = match to {
+                    Val::Int(i) => Val::Int(i.wrapping_add([0, 0, 1, -1][self.r.below(4)])),
+                    v => v.clone(),
+                };
+                let (old, new) = (text(from), text(&to));
+                let count = |v: &Val| match v {
+                    Val::Str(s) => places(s, &old).len(),
+                    v => v.same(from) as usize,
+                };
+                let mut n = 0;
+                altered(all, &mut |v| {
+                    n += count(v);
+                    None
+                });
+                if n == 0 {
+                    continue;
+                }
+                // One of the places.
+                let mut k = self.r.below(n);
+                return Some(altered(all, &mut |v| {
+                    let here = count(v);
+                    let hit = k < here;
+                    let r = hit.then(|| match v {
+                        Val::Str(s) => {
+                            let i = places(s, &old)[k];
+                            Val::str([&s[..i], &new, &s[i + old.len()..]].concat())
+                        }
+                        _ => to.clone(),
+                    });
+                    k = if hit { usize::MAX } else { k.saturating_sub(here) };
+                    r
+                }));
+            }
+        }
+        None
     }
     fn val(&mut self, t: &Ty, size: i64, depth: u32) -> Val {
         if self.r.chance(6) {
@@ -412,7 +609,7 @@ impl Gen<'_> {
                 let mut s: Vec<Vec<u8>> = chars(s).map(|c| c.to_vec()).collect();
                 let i = self.r.below(s.len().max(1));
                 match self.r.below(8) {
-                    5 | 6 => s = vec![self.reword(&s.concat())],
+                    5 | 6 => s = vec![self.reword(&s.concat(), &[])],
                     // A part falls out: `{"a": 1}` becomes `{}`.
                     7 if !s.is_empty() => {
                         let n = 1 + self.r.below(s.len() - i);
@@ -626,22 +823,57 @@ fn atoms(v: &Val, out: &mut Vec<Val>) {
     }
 }
 
-/// The same value with one text or number replaced everywhere.
-fn renamed(v: &Val, from: &Val, to: &Val) -> Val {
-    let all = |x: &Vec<Val>| Rc::new(x.iter().map(|x| renamed(x, from, to)).collect::<Vec<_>>());
+/// How many entries each list and map in a value has: none, one, two or more. Those inside of
+/// another list or map count together.
+fn fill(v: &Val, at: u64, out: &mut Vec<(u64, u8)>) {
+    let below = |i: usize| (at ^ (i as u64 + 1)).wrapping_mul(0x100000001b3);
     match v {
-        Val::Int(_) | Val::Str(_) if v.same(from) => to.clone(),
+        Val::Struct(x) => x.iter().enumerate().for_each(|(i, x)| fill(x, below(i), out)),
+        Val::Enum(t, Some(x)) => x.iter().enumerate().for_each(|(i, x)| fill(x, below(100 + 20 * *t as usize + i), out)),
+        Val::Some(x) => fill(x, below(90), out),
+        Val::Arr(x) => {
+            out.push((at, x.len().min(3) as u8));
+            x.iter().take(8).for_each(|x| fill(x, below(91), out));
+        }
+        Val::Map(m) => {
+            out.push((at, m.len().min(3) as u8));
+            m.iter().take(8).for_each(|(_, x)| fill(x, below(92), out));
+        }
+        _ => {}
+    }
+}
+
+/// The same value with some of its texts and numbers replaced.
+fn altered(v: &Val, f: &mut dyn FnMut(&Val) -> Option<Val>) -> Val {
+    let mut all = |x: &Vec<Val>| Rc::new(x.iter().map(|x| altered(x, f)).collect::<Vec<_>>());
+    match v {
         Val::Arr(x) => Val::Arr(all(x)),
         Val::Struct(x) => Val::Struct(all(x)),
         Val::Enum(t, Some(x)) => Val::Enum(*t, Some(all(x))),
-        Val::Some(x) => Val::some(renamed(x, from, to)),
+        Val::Some(x) => Val::some(altered(x, f)),
         Val::Map(m) => {
             let mut n = OMap::default();
-            m.iter().for_each(|(k, x)| n.insert(Key::of(&renamed(&k.val(), from, to)), renamed(x, from, to)));
+            m.iter().for_each(|(k, x)| n.insert(Key::of(&altered(&k.val(), f)), altered(x, f)));
             Val::Map(Rc::new(n))
         }
+        Val::Int(_) | Val::Str(_) => f(v).unwrap_or_else(|| v.clone()),
         _ => v.clone(),
     }
+}
+
+/// The same value with one text or number replaced everywhere.
+fn renamed(v: &Val, from: &Val, to: &Val) -> Val {
+    altered(v, &mut |x| x.same(from).then(|| to.clone()))
+}
+
+/// Where a word or a field stands in a text.
+fn places(text: &[u8], word: &[u8]) -> Vec<usize> {
+    let n = word.len();
+    if n == 0 || n > text.len() {
+        return vec![];
+    }
+    let free = |i: usize| i == 0 || i == text.len() || !(wordy(&text[i - 1]) && wordy(&text[i]));
+    (0..=text.len() - n).filter(|&i| text[i..i + n] == *word && free(i) && free(i + n)).collect()
 }
 
 /// Plainer names for texts and numbers that occur more than once, which have to change together.
@@ -668,13 +900,13 @@ pub fn shrink(p: &Prog, f: usize, c: Case, mut bad: impl FnMut(&Case) -> bool) -
     let mut budget = 1500;
     'again: loop {
         for d in plainer(&c) {
+            if budget == 0 {
+                return c;
+            }
             budget -= 1;
             if bad(&d) {
                 c = d;
                 continue 'again;
-            }
-            if budget == 0 {
-                return c;
             }
         }
         for i in 0..c.args.len() {
@@ -737,6 +969,8 @@ pub enum End {
     Trap(Trap),
     Hole,
     Limit,
+    /// It looked at something that is gone.
+    Gone,
 }
 
 #[derive(Debug)]
@@ -771,6 +1005,12 @@ impl<'p> Runner<'p> {
         self.vm.limit = 200_000;
         self.vm.admits(self.f, &c.args) == Some(true)
     }
+    /// Which numbers and texts the function compares when it runs, where that can lead to new code.
+    fn compares(&mut self, c: &Case, limit: u64, calls: &Rc<Vec<Vec<Vec<Val>>>>) -> Vec<Note> {
+        self.vm.notes = Some(Notes::new(calls.clone()));
+        self.run(c, limit);
+        self.vm.notes.take().unwrap().all()
+    }
     pub fn run(&mut self, c: &Case, limit: u64) -> Out {
         self.vm.reset();
         self.vm.limit = limit;
@@ -788,6 +1028,7 @@ impl<'p> Runner<'p> {
                 Stop::Trap(t) => End::Trap(t),
                 Stop::Hole(..) => End::Hole,
                 Stop::Limit | Stop::Halt(_) => End::Limit,
+                Stop::Gone => End::Gone,
             },
         };
         Out { end, muts, log, read, wrote, steps: self.vm.steps }
@@ -879,6 +1120,7 @@ impl<'p> Runner<'p> {
             End::Trap(t) => format!("traps ({}): {}", t.kind, t.msg),
             End::Hole => "reaches a hole".into(),
             End::Limit => format!("does not finish in {} steps", o.steps),
+            End::Gone => "needs something that is gone".into(),
         };
         if matches!(o.end, End::Done(_)) {
             let names = h.params.iter().enumerate().filter(|x| x.1.mutable);
@@ -915,8 +1157,10 @@ impl<'p> Runner<'p> {
 pub struct Search<'a> {
     g: Gen<'a>,
     f: usize,
-    seeds: Vec<Vec<Val>>,
+    seeds: Vec<Case>,
     corpus: Vec<Case>,
+    /// For each of those: what the versions compared while they ran.
+    notes: Vec<[Vec<Note>; 2]>,
     i: usize,
     max: usize,
     /// Does the function read stdin, and does it use files?
@@ -928,34 +1172,167 @@ pub struct Search<'a> {
     asked: Vec<Vec<u8>>,
 }
 
-/// Arguments that examples anywhere in the program pass to `f`.
-fn seeds(p: &Prog, f: usize, pool: &Pool) -> Vec<Vec<Val>> {
-    let mut out: Vec<Vec<Val>> = vec![];
-    for (i, h) in p.fns.iter().enumerate() {
-        if h.ex.is_empty() || !p.reach(i).contains(&f) {
-            continue;
+/// What the functions of a program are called with while its examples and its `main` run. A state
+/// that the program has built itself fits together, which a random one seldom does.
+#[derive(Clone, Debug, Default)]
+pub struct Met {
+    calls: Vec<Calls>,
+    /// A few of those for each function.
+    typical: Rc<Vec<Vec<Vec<Val>>>>,
+    /// Input for `main` that reached new code.
+    inputs: Vec<Case>,
+}
+
+#[derive(Clone, Debug, Default)]
+struct Calls {
+    /// From runs that reached new code, and some from other runs.
+    good: Vec<Vec<Val>>,
+    some: Vec<Vec<Val>>,
+    seen: HashSet<u64>,
+}
+
+impl Calls {
+    fn add(&mut self, args: Vec<Val>, good: bool, r: &mut Rng) {
+        let mut h = FastHash::default();
+        args.iter().for_each(|v| v.print(&mut h));
+        if args.is_empty() || !self.seen.insert(h.finish()) {
+            return;
         }
-        let mut r = Runner::new(p, i, pool);
-        r.vm.watch = Some(f);
-        for x in &h.ex {
-            r.vm.reset();
-            r.vm.limit = 2_000_000;
-            r.vm.world = Box::new(Virtual::new(1, pool.texts()));
-            let _ = r.vm.example(i, x);
-        }
-        out.append(&mut r.vm.watched);
-        if out.len() > 200 {
-            break;
+        if good && self.good.len() < 300 {
+            self.good.push(args);
+        } else if self.some.len() < 200 {
+            self.some.push(args);
+        } else if let Some(x) = self.some.get_mut(r.below(self.seen.len())) {
+            *x = args;
         }
     }
-    out.truncate(200);
-    out
+}
+
+fn typical(calls: &[Calls]) -> Rc<Vec<Vec<Vec<Val>>>> {
+    // Those from examples come first.
+    let some = |c: &Calls| c.good.iter().take(6).chain(c.good.iter().skip(6).step_by(c.good.len() / 3 + 1)).cloned().collect();
+    Rc::new(calls.iter().map(some).collect())
+}
+
+fn met(p: &Prog) -> &Met {
+    p.met.get_or_init(|| {
+        let mut out = Met { calls: vec![Calls::default(); p.fns.len()], ..Met::default() };
+        let mut rng = Rng::new(0x3e7);
+        let mut take = |calls: &mut Vec<Calls>, vm: &mut Vm, good: bool| {
+            for (c, w) in calls.iter_mut().zip(vm.watched.drain(..)) {
+                w.into_iter().for_each(|a| c.add(a, good, &mut rng));
+            }
+        };
+        for (i, h) in p.fns.iter().enumerate().filter(|f| !f.1.ex.is_empty()) {
+            let mut pool = Pool::default();
+            pool.mine(p, i);
+            let mut r = Runner::new(p, i, &pool);
+            r.vm.watch = 200;
+            for x in &h.ex {
+                r.vm.reset();
+                r.vm.limit = 2_000_000;
+                r.vm.world = Box::new(Virtual::new(1, pool.texts()));
+                let _ = r.vm.example(i, x);
+            }
+            take(&mut out.calls, &mut r.vm, true);
+        }
+        out.typical = typical(&out.calls);
+        let Some(m) = p.find("main") else { return out };
+        let mut pool = Pool::default();
+        pool.mine(p, m);
+        pool.fresh = p.fresh.get().cloned().unwrap_or_default();
+        let mut s = Search::over(p, m, &pool, 3000);
+        let (most, long) = match pool.fresh.ways.is_empty() {
+            true if p.brief.get() => (400, 1_000_000),
+            true => (3000, 6_000_000),
+            false => (6000, 20_000_000),
+        };
+        let mut first = samples(p).iter().map(|l| Case { args: vec![], seed: 1, input: Rc::new(l.clone()), files: Rc::default() });
+        let mut r = Runner::new(p, m, &pool);
+        let (mut seen, mut total, mut last) = (0, 0, 0);
+        let mut fills: HashSet<(usize, u64, u8)> = HashSet::new();
+        let mut steps = vec![];
+        for i in 0..most {
+            if total > long || i > last + most / 2 || i >= 3000 && pool.fresh.ways.iter().all(|&w| r.vm.cov[w]) {
+                break;
+            }
+            let given = first.next();
+            let mut good = given.is_some();
+            let c = given.unwrap_or_else(|| s.next());
+            r.vm.watch = 40;
+            let o = r.run(&c, CASE_LIMIT / 8);
+            r.vm.watch = 0;
+            s.learn(&o);
+            total += o.steps;
+            steps.push(o.steps);
+            if i == 12 && steps.iter().all(|s| *s == steps[0]) {
+                // It does not look at its input.
+                break;
+            }
+            let now = r.vm.cov.iter().filter(|b| **b).count();
+            let new = now > seen;
+            good |= new;
+            // A state with more in it than any before can lead further, too.
+            let mut more = false;
+            for (f, calls) in r.vm.watched.iter().enumerate() {
+                for a in calls {
+                    let mut all = vec![];
+                    a.iter().enumerate().for_each(|(i, v)| fill(v, i as u64, &mut all));
+                    all.into_iter().for_each(|(at, n)| more |= fills.insert((f, at, n)));
+                }
+            }
+            good |= more;
+            if !good {
+                r.vm.watched.iter_mut().for_each(|w| w.truncate(if i % 4 == 0 { 5 } else { 0 }));
+            }
+            take(&mut out.calls, &mut r.vm, good);
+            if new || more {
+                (seen, last) = (now, i);
+                out.typical = typical(&out.calls);
+                let notes = r.compares(&c, CASE_LIMIT / 8, &out.typical);
+                s.keep(&c, [notes, vec![]], [&r.vm.cov, &[]]);
+                out.inputs.push(c);
+            }
+        }
+        out
+    })
+}
+
+/// Numbers beyond this are far from any that these functions get when their programs run, and from
+/// any in their code. If they are hardly called there, nothing is known, and no number is too large.
+fn beyond(p: &Prog, f: usize, q: &Prog, g: usize, pool: &Pool) -> u64 {
+    let real: Vec<&Vec<Val>> = seeds(p, f).chain(seeds(q, g)).collect();
+    if real.len() < 20 {
+        return u64::MAX;
+    }
+    let mut all = vec![];
+    real.into_iter().flatten().for_each(|v| atoms(v, &mut all));
+    let most = all.iter().filter_map(|v| if let Val::Int(i) = v { Some(i.unsigned_abs()) } else { None }).max();
+    let named = pool.ints.iter().map(|i| i.unsigned_abs()).max();
+    most.max(named).unwrap_or(0).saturating_mul(16).max(1 << 20)
+}
+
+fn seeds(p: &Prog, f: usize) -> impl Iterator<Item = &Vec<Val>> {
+    let c = &met(p).calls[f];
+    c.good.iter().chain(&c.some)
 }
 
 impl<'a> Search<'a> {
-    pub fn new(p: &'a Prog, f: usize, pool: &'a Pool, max: usize) -> Search<'a> {
+    fn over(p: &'a Prog, f: usize, pool: &'a Pool, max: usize) -> Search<'a> {
         let g = Gen { p, r: Rng::new(0x5eed), pool, recent: vec![] };
-        Search { seeds: seeds(p, f, pool), g, f, corpus: vec![], i: 0, max, io: p.fns[f].eff & IO != 0, fs: p.fns[f].eff & FS != 0, known: vec![], asked: vec![] }
+        Search { seeds: vec![], g, f, corpus: vec![], notes: vec![], i: 0, max, io: p.fns[f].eff & IO != 0, fs: p.fns[f].eff & FS != 0, known: vec![], asked: vec![] }
+    }
+    pub fn new(p: &'a Prog, f: usize, pool: &'a Pool, max: usize) -> Search<'a> {
+        let mut s = Search::over(p, f, pool, max);
+        seeds(p, f).for_each(|a| s.seed(a.clone()));
+        if p.fns[f].name == "main" {
+            s.seeds.extend(met(p).inputs.iter().cloned());
+        }
+        s
+    }
+    fn seed(&mut self, args: Vec<Val>) {
+        let input = Rc::new(if self.io { self.g.input() } else { vec![] });
+        self.seeds.push(Case { args, seed: self.g.r.next(), input, files: Rc::default() });
     }
     /// What the function wrote in one case is there in others, at times with a word changed. A file
     /// that it only read gets lines such as they could be on stdin.
@@ -983,7 +1360,7 @@ impl<'a> Search<'a> {
             if self.g.r.chance(3) {
                 let mut lines: Vec<Vec<u8>> = text.split(|c| *c == b'\n').map(|l| l.to_vec()).collect();
                 let i = self.g.r.below(lines.len());
-                lines[i] = self.g.reword(&lines[i].clone());
+                lines[i] = self.g.reword(&lines[i].clone(), &lines);
                 text = lines.join(&b'\n');
             }
             if !out.iter().any(|f| f.0 == name) {
@@ -1012,23 +1389,44 @@ impl<'a> Search<'a> {
         }
     }
     pub fn next(&mut self) -> Case {
-        let i = self.i;
+        // By turns, so that both are tried if each takes long.
+        let i = self.i / 2;
         self.i += 1;
         let seed = self.g.r.next();
-        if i < self.seeds.len() {
-            let input = Rc::new(if self.io { self.g.input() } else { vec![] });
-            return Case { args: self.seeds[i].clone(), seed, input, files: Rc::default() };
+        if self.i % 2 == 1 && i < self.seeds.len() {
+            return self.seeds[i].clone();
         }
+        let i = self.i - self.seeds.len().min(self.i.div_ceil(2));
         let size = 1 + (i * 24 / self.max.max(1)).min(24) as i64;
         let p = self.g.p;
         let ps = &p.fns[self.f].params;
         self.g.recent.clear();
-        if !self.corpus.is_empty() && self.g.r.chance(2) {
-            let k = self.g.r.below(self.corpus.len());
+        if !self.corpus.is_empty() && (self.g.r.chance(2) || self.io && self.g.r.chance(2)) {
+            // What reached new code last may be close to more.
+            let n = self.corpus.len();
+            let k = if self.g.r.chance(2) { n - 1 - self.g.r.below(n.min(4)) } else { self.g.r.below(n) };
             let Case { mut args, seed: before, mut input, mut files } = self.corpus[k].clone();
             let mut seed = seed;
+            let notes = &self.notes[k][if self.notes[k][0].is_empty() || self.g.r.chance(2) { 1 } else { 0 }];
+            if !notes.is_empty() && self.g.r.chance(2) {
+                let lines = Val::arr(input.iter().map(|l| Val::str(l.clone())).collect());
+                let mut all = Val::arr(vec![Val::arr(args.clone()), lines]);
+                let mut n = 0;
+                while let Some(v) = self.g.steer(&all, notes) {
+                    (all, n) = (v, n + 1);
+                    if n == 3 || self.g.r.chance(2) {
+                        break;
+                    }
+                }
+                args = all.items()[0].items().to_vec();
+                input = Rc::new(all.items()[1].items().iter().map(|l| l.text().to_vec()).collect());
+                if n > 0 && !self.g.r.chance(3) {
+                    return Case { args, seed: before, input, files };
+                }
+            }
             if self.io {
-                input = Rc::new(self.g.mutate_input(&input));
+                let other = self.corpus[self.g.r.below(self.corpus.len())].input.clone();
+                input = Rc::new(self.g.mutate_input(&input, &other));
             }
             if self.io || self.fs {
                 if !self.g.r.chance(4) {
@@ -1049,8 +1447,14 @@ impl<'a> Search<'a> {
         let input = Rc::new(if self.io { self.g.input() } else { vec![] });
         Case { args, seed, input, files: self.files() }
     }
-    pub fn keep(&mut self, c: &Case) {
+    /// This input reached new code. While it ran, these were compared. What was reached by now, in
+    /// one version or two, is no longer worth a try.
+    pub fn keep(&mut self, c: &Case, notes: [Vec<Note>; 2], reached: [&[bool]; 2]) {
         self.corpus.push(c.clone());
+        self.notes.push(notes);
+        for (n, done) in self.notes.iter_mut().flat_map(|n| n.iter_mut().zip(reached)) {
+            n.retain(|n| n.ways == (0, 0) || (n.ways.0..n.ways.1).any(|w| !done[w as usize]));
+        }
     }
     pub fn big(&mut self, n: i64) -> Case {
         let p = self.g.p;
@@ -1062,6 +1466,40 @@ impl<'a> Search<'a> {
 }
 
 const CASE_LIMIT: u64 = 400_000;
+
+/// Long runs get a quarter of the steps, so that short ones have their turn.
+struct Quota {
+    budget: u64,
+    total: u64,
+    runs: u64,
+    long: u64,
+    spent: u64,
+    /// How many steps the next run may take.
+    limit: u64,
+}
+
+impl Quota {
+    fn new(budget: u64) -> Quota {
+        Quota { budget, total: 0, runs: 0, long: 0, spent: 0, limit: CASE_LIMIT }
+    }
+    fn ran(&mut self, steps: u64) {
+        self.total += steps;
+        self.runs += 1;
+        if steps > self.limit.min(CASE_LIMIT / 16) {
+            self.long += 1;
+            self.spent += steps;
+        }
+        // If nearly all of them are long, that is how they are.
+        self.limit = CASE_LIMIT;
+        if self.spent * 4 > self.budget && self.long * 8 < self.runs * 7 {
+            let short = (self.total - self.spent) / (self.runs - self.long);
+            self.limit = (short * 8).clamp(CASE_LIMIT / 200, CASE_LIMIT / 16);
+        }
+    }
+}
+
+/// Steps for making a counterexample smaller.
+const SHRINK_LIMIT: u64 = 6_000_000;
 
 pub struct Checked {
     pub failures: Vec<J>,
@@ -1122,6 +1560,7 @@ pub fn run_examples(p: &Prog, f: usize, out: &mut Checked) {
                 Stop::Hole(i, _) => format!("reaches hole ?{}", p.holes[i].name),
                 Stop::Limit => "does not finish in 200000000 steps".into(),
                 Stop::Halt(j) => j.text(),
+                Stop::Gone => unreachable!(),
             },
         };
         out.failures.push(obj(vec![
@@ -1141,25 +1580,31 @@ pub fn fuzz(p: &Prog, f: usize, effort: usize, out: &mut Checked) {
     }
     let mut pool = Pool::default();
     pool.mine(p, f);
-    let max = 600 * effort;
-    let mut s = Search::new(p, f, &pool, max);
+    let mut s = Search::new(p, f, &pool, 600 * effort);
+    // What the program itself does comes on top of the inputs that are made up.
+    let max = 600 * effort + s.seeds.len();
     let mut r = Runner::new(p, f, &pool);
-    let (mut ran, mut tried, mut limited, mut steps) = (0, 0, 0, 0u64);
+    let (mut ran, mut tried, mut limited) = (0, 0, 0);
+    let mut quota = Quota::new(4_000_000 * effort as u64);
     let mut overflow: Option<J> = None;
     let mut seen = 0;
-    while ran < max && tried < max * 12 && steps < 4_000_000 * effort as u64 {
+    while ran < max && tried < max * 12 && quota.total < quota.budget {
         tried += 1;
         let c = s.next();
         if !r.admits(&c) {
             continue;
         }
-        let o = r.run(&c, CASE_LIMIT);
+        let o = r.run(&c, quota.limit);
         s.learn(&o);
         ran += 1;
-        steps += o.steps;
+        quota.ran(o.steps);
         match &o.end {
             End::Trap(t) if t.kind == "overflow" => {
-                if overflow.is_none() {
+                // Any sum overflows if its parts are absurd.
+                let mut all = vec![];
+                c.args.iter().for_each(|v| atoms(v, &mut all));
+                let sane = all.iter().all(|v| !matches!(v, Val::Int(i) if i.unsigned_abs() > 1 << 32));
+                if overflow.is_none() && sane {
                     let c = shrink(p, f, c, |c| r.admits(c) && matches!(r.run(c, CASE_LIMIT).end, End::Trap(t) if t.kind == "overflow"));
                     if let End::Trap(t) = r.run(&c, CASE_LIMIT).end {
                         overflow = Some(trap_json(p, f, r.call(&c), &t));
@@ -1182,7 +1627,8 @@ pub fn fuzz(p: &Prog, f: usize, effort: usize, out: &mut Checked) {
         let now = r.vm.cov.iter().filter(|b| **b).count();
         if now > seen {
             seen = now;
-            s.keep(&c);
+            let notes = r.compares(&c, CASE_LIMIT, &met(p).typical);
+            s.keep(&c, [notes, vec![]], [&r.vm.cov, &[]]);
         }
     }
     out.cases += ran;
@@ -1210,6 +1656,8 @@ pub fn check_all(l: &Loaded, fns: &[usize], effort: usize) -> Checked {
     let workers = std::thread::available_parallelism().map_or(1, |n| n.get()).min(fns.len().max(1)).min(16);
     let next = std::sync::atomic::AtomicUsize::new(0);
     let work = |l: &Loaded| {
+        // Each thread runs the program for itself, and `check` has to be quick.
+        l.prog.brief.set(true);
         let mut done: Vec<(usize, Checked)> = vec![];
         loop {
             let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -1294,8 +1742,10 @@ fn agree(a: &Out, b: &Out, mode: Mode, tol: f64) -> bool {
     let feq = close(tol);
     let r = match (&a.end, &b.end) {
         // The old version did not finish: nothing to compare.
-        (End::Limit, _) => return true,
+        (End::Limit | End::Gone, _) => return true,
         (End::Hole, _) => return true,
+        // The caller can handle the one, and the other stops the program.
+        (End::Fail(_), End::Trap(_)) => return false,
         (End::Trap(_) | End::Fail(_), _) if mode == Mode::Extend => return true,
         (End::Done(x), End::Done(y)) => {
             x.eq_by(y, &feq) && a.muts.len() == b.muts.len() && a.muts.iter().zip(&b.muts).all(|(x, y)| x.eq_by(y, &feq))
@@ -1331,10 +1781,16 @@ pub struct Comparison {
     pub differs: Option<(String, String, String)>,
     pub differing: usize,
     pub cases: usize,
+    /// Cases in which the old version looked at something that is gone.
+    pub open: usize,
+    /// A difference that is only about numbers that the program never has.
+    pub huge: Option<String>,
     pub branches: (usize, usize),
     pub missed: Vec<String>,
     /// Edited lines that no input reached, in the old and the new version.
     pub untested: (Vec<u32>, Vec<u32>),
+    /// Edited lines of the new version that ran only where a difference was allowed.
+    pub excused: Vec<u32>,
     /// Which branches ran, by id.
     pub ran: (Vec<bool>, Vec<bool>),
     /// For each rewritten comparison: did some input tell the two forms apart?
@@ -1352,7 +1808,7 @@ pub struct Comparison {
     /// New parts of `mut` parameters that the new version changes. If that alone makes it differ, `by` names one.
     pub sets: Vec<String>,
     pub by: Option<String>,
-    /// Differences where the old version trapped or failed.
+    /// Differences where the old version trapped or failed, and the new one doesn't trap instead of failing.
     pub rescued: usize,
     /// Cases inside the scope, and those among them that differ, with one of them.
     pub inside: (usize, usize),
@@ -1362,6 +1818,9 @@ pub struct Comparison {
 impl Comparison {
     pub fn evidence(&self) -> Vec<(&'static str, J)> {
         let mut v = vec![("cases", self.cases.into())];
+        if self.open > 0 {
+            v.push(("undecided", self.open.into()));
+        }
         if self.branches.1 > 0 {
             v.push(("branches", format!("{}/{}", self.branches.0, self.branches.1).into()));
         }
@@ -1370,6 +1829,9 @@ impl Comparison {
         }
         if !self.with.is_empty() {
             v.push(("with", J::O(self.with.iter().map(|w| (w.0.clone(), w.1.clone().into())).collect())));
+        }
+        if let Some(h) = &self.huge {
+            v.push(("huge", h.clone().into()));
         }
         for (k, l) in [("any", &self.any), ("sets", &self.sets), ("renamed", &self.renamed), ("not_compared", &self.lost)] {
             if !l.is_empty() {
@@ -1394,6 +1856,8 @@ pub struct How {
     pub free: bool,
     /// The new version must leave new parts of its `mut` parameters as they are.
     pub keep: bool,
+    /// What can be compared is enough.
+    pub part: bool,
     /// A function of the new program that says for which inputs the versions may differ.
     pub scope: Option<usize>,
     /// What the edit touches in the old version and in the new one.
@@ -1419,6 +1883,8 @@ struct Duel<'a, 'p> {
     mode: Mode,
     tol: f64,
     scope: Option<Runner<'p>>,
+    /// See `beyond`.
+    huge: u64,
 }
 
 /// One input in both versions.
@@ -1426,13 +1892,28 @@ struct Round {
     old: Out,
     new: Out,
     fit: Fit,
+    /// Nothing can be said: the old version looked at something that is gone, or one of them had to
+    /// give up on this number, which the program never has.
+    open: bool,
+    huge: Option<i64>,
     /// Inside the scope, where a difference is no surprise.
     inside: bool,
+    steps: u64,
 }
 
-impl Duel<'_, '_> {
+impl<'a, 'p> Duel<'a, 'p> {
+    fn new((p, f): (&'p Prog, usize), (q, g): (&'p Prog, usize), pool: &Pool, bridge: Option<&'a Bridge<'p>>, mode: Mode, tol: f64) -> Duel<'a, 'p> {
+        let (mut a, b) = (Runner::new(p, f, pool), Runner::new(q, g, pool));
+        a.vm.gone = bridge.is_some_and(|b| !b.lost.is_empty());
+        let huge = beyond(p, f, q, g, pool);
+        Duel { a, b, bridge, mode, tol, scope: None, huge }
+    }
     /// `None`: the old version's `pre` rejects the input.
     fn run(&mut self, k: &Case, limit: u64) -> Option<Round> {
+        self.race(k, limit, 1_000_000)
+    }
+    /// The new version may take this many steps more than 20 times those of the old one.
+    fn race(&mut self, k: &Case, limit: u64, more: u64) -> Option<Round> {
         let pair;
         let (old, new) = match self.bridge {
             None => (k, k),
@@ -1446,12 +1927,23 @@ impl Duel<'_, '_> {
             return None;
         }
         let x = self.a.run(old, limit);
-        let y = self.b.run(new, x.steps.saturating_mul(20).saturating_add(1_000_000));
-        let fit = match self.bridge {
+        // Where the old one doesn't finish there is nothing to compare, only new code to reach.
+        let y = self.b.run(new, if matches!(x.end, End::Limit | End::Gone) { limit } else { x.steps.saturating_mul(20).saturating_add(more) });
+        let mut fit = match self.bridge {
             Some(b) => b.agree(&x, &y, &new.args, self.mode, &close(self.tol)),
             None if agree(&x, &y, self.mode, self.tol) => Fit::Same,
             None => Fit::Differs,
         };
+        let over = |e: &End| matches!(e, End::Trap(t) if t.kind == "overflow");
+        let mut huge = None;
+        if fit == Fit::Differs && (over(&x.end) || over(&y.end) || matches!(y.end, End::Limit)) {
+            let mut all = vec![];
+            new.args.iter().for_each(|v| atoms(v, &mut all));
+            huge = all.iter().filter_map(|v| if let Val::Int(i) = v { Some(*i) } else { None }).find(|i| i.unsigned_abs() > self.huge);
+        }
+        if huge.is_some() {
+            fit = Fit::Same;
+        }
         // A condition that can't be told is not met. It may have one more parameter: what is on stdin.
         let inside = self.scope.as_mut().is_some_and(|s| {
             let more = s.vm.p.fns[s.f].params.len() > new.args.len();
@@ -1459,32 +1951,57 @@ impl Duel<'_, '_> {
             let k = Case { args: new.args.iter().cloned().chain(more.then_some(text)).collect(), ..new.clone() };
             matches!(s.run(&k, limit).end, End::Done(Val::Bool(true)))
         });
-        Some(Round { old: x, new: y, fit, inside })
+        Some(Round { fit, open: matches!(x.end, End::Gone) || huge.is_some(), huge, inside, steps: x.steps + y.steps, old: x, new: y })
     }
 }
 
 /// Give each new part the value with which the two versions differ least.
 fn settle(bridge: &mut Bridge, p: &Prog, f: usize, q: &Prog, g: usize, pool: &Pool, mode: Mode, tol: f64) {
-    let choices = bridge.choices();
+    let made = |t: &Ty| -> Vec<Val> {
+        let all = q.fns.iter().enumerate().filter(|(_, h)| h.ret == *t && h.params.is_empty() && h.eff == 0 && !h.fails);
+        all.take(3).filter_map(|(i, _)| match Runner::new(q, i, pool).run(&Case { args: vec![], seed: 0, input: Rc::default(), files: Rc::default() }, CASE_LIMIT).end {
+            End::Done(v) => Some(v),
+            _ => None,
+        }).collect()
+    };
+    let choices = bridge.choices(&seeds(q, g).cloned().collect::<Vec<_>>(), &made);
     bridge.fixed = choices.iter().map(|(k, v)| (*k, v[0].clone())).collect();
     if choices.iter().all(|c| c.1.len() == 1) {
         return;
     }
-    let count = |b: &Bridge| {
-        let mut s = Search::new(q, g, pool, 200);
-        s.seeds.extend(seeds(p, f, pool).iter().map(|k| b.carry(k)));
-        let mut d = Duel { a: Runner::new(p, f, pool), b: Runner::new(q, g, pool), bridge: Some(b), mode, tol, scope: None };
-        let n = s.seeds.len() + 200;
-        (0..n).filter(|_| d.run(&s.next(), CASE_LIMIT / 8).is_some_and(|r| r.fit == Fit::Differs)).count()
+    // What the old version was called with when it ran says more than random input: there a value that
+    // makes no sense can be the best by accident.
+    let real: Vec<&Vec<Val>> = seeds(p, f).collect();
+    let real: Vec<&Vec<Val>> = real.iter().step_by(real.len() / 200 + 1).copied().collect();
+    let more = if real.len() < 20 { 200 } else { 0 };
+    // Counts no further than to `most`.
+    let count = |b: &Bridge, most: usize| {
+        let mut s = Search::over(q, g, pool, 200);
+        let mut d = Duel::new((p, f), (q, g), pool, Some(b), mode, tol);
+        let mut bad = 0;
+        for i in 0..real.len() + more {
+            let k = match real.get(i) {
+                Some(k) => {
+                    s.seed(b.carry(k));
+                    s.seeds.pop().unwrap()
+                }
+                None => s.next(),
+            };
+            bad += d.race(&k, CASE_LIMIT / 8, CASE_LIMIT / 8).is_some_and(|r| r.fit == Fit::Differs) as usize;
+            if bad >= most {
+                break;
+            }
+        }
+        bad
     };
-    let mut best = count(bridge);
+    let mut best = count(bridge, usize::MAX);
     for (k, vs) in choices {
         for v in vs.into_iter().skip(1) {
             if best == 0 {
                 return;
             }
             let before = bridge.fixed.insert(k, v).unwrap();
-            let n = count(bridge);
+            let n = count(bridge, best);
             if n < best {
                 best = n;
             } else {
@@ -1495,16 +2012,25 @@ fn settle(bridge: &mut Bridge, p: &Prog, f: usize, q: &Prog, g: usize, pool: &Po
 }
 
 pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
-    let How { mode, tol, effort, growth, stop, edited, free, keep, scope } = how;
-    let mut pool = Pool::default();
-    pool.mine(p, f);
-    pool.mine(q, g);
+    let c = compare_as(p, f, q, g, how.clone(), true);
+    if how.part && c.differs.is_some() && !c.renamed.is_empty() {
+        // Perhaps those are not the same things under other names.
+        let d = compare_as(p, f, q, g, how, false);
+        if d.differs.is_none() {
+            return d;
+        }
+    }
+    c
+}
+
+fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> Comparison {
+    let How { mode, tol, effort, growth, stop, edited, free, keep, scope, .. } = how;
+    let mut pool = Pool::both(p, f, q, g);
     if let Some(s) = scope {
         pool.mine(q, s);
     }
-    let max = 2000 * effort;
     let mut c = Comparison::default();
-    let mut bridge = (!comparable(p, f, q, g)).then(|| Bridge::new(p, f, q, g));
+    let mut bridge = (!comparable(p, f, q, g)).then(|| Bridge::guess(p, f, q, g, guess));
     if let Some(b) = &mut bridge {
         if free {
             c.any = b.added.iter().map(|a| a.1.clone()).chain(b.variants.iter().cloned()).collect();
@@ -1517,14 +2043,15 @@ pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
     let bridge = bridge.as_ref();
     // The program that the inputs are made for.
     let (r, h) = if bridge.is_some() { (q, g) } else { (p, f) };
-    let mut s = Search::new(r, h, &pool, max);
+    let mut s = Search::new(r, h, &pool, 2000 * effort);
     // Examples of the other version are inputs worth trying too.
-    s.seeds.extend(match bridge {
-        Some(b) => seeds(p, f, &pool).iter().map(|k| b.carry(k)).collect(),
-        None => seeds(q, g, &pool),
-    });
-    let scope = scope.map(|s| Runner::new(q, s, &pool));
-    let mut d = Duel { a: Runner::new(p, f, &pool), b: Runner::new(q, g, &pool), bridge, mode, tol, scope };
+    match bridge {
+        Some(b) => seeds(p, f).for_each(|k| s.seed(b.carry(k))),
+        None => seeds(q, g).for_each(|k| s.seed(k.clone())),
+    }
+    let max = 2000 * effort + s.seeds.len();
+    let mut d = Duel::new((p, f), (q, g), &pool, bridge, mode, tol);
+    d.scope = scope.map(|s| Runner::new(q, s, &pool));
     d.a.follow(&edited.0.lines);
     d.b.follow(&edited.1.lines);
     d.a.vm.rivals = edited.0.rivals.clone();
@@ -1548,15 +2075,32 @@ pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
             all.extend(o.new.read.into_iter().filter(|f| !o.old.wrote.iter().any(|g| g.0 == f.0)).filter(|f| !all.iter().any(|g| g.0 == f.0)).collect::<Vec<_>>());
             all
         }));
-        let k = if lim > CASE_LIMIT { k } else { shrink(r, h, k, |k| bridge.is_none_or(|b| b.keeps(&k.args)) && d.run(k, lim).is_some_and(|r| want(&r))) };
+        let mut steps = 0;
+        let mut still = |k: &Case| {
+            if steps > SHRINK_LIMIT || bridge.is_some_and(|b| !b.keeps(&k.args)) {
+                return false;
+            }
+            let r = d.run(k, lim);
+            steps += r.as_ref().map_or(0, |r| r.steps);
+            r.is_some_and(|r| want(&r))
+        };
+        let k = if lim > CASE_LIMIT { k } else { shrink(r, h, k, &mut still) };
         let o = d.run(&k, lim).unwrap();
         let call = if bridge.is_some() { d.b.call(&k) } else { d.a.call(&k) };
         let by = if let (Fit::Touches(k), Some(b)) = (&o.fit, bridge) { Some(b.name(*k).to_string()) } else { None };
         ((call, d.a.show(&o.old), d.b.show(&o.new)), by)
     };
     let mut goal = max;
-    let (mut tried, mut seen, mut total) = (0, 0, 0u64);
-    while tried < goal * 12 && total < 24_000_000 * effort as u64 {
+    let (mut tried, mut seen) = (0, 0);
+    // What ran in the new version where it had to be like the old one.
+    let blank = |vm: &Vm| (vec![false; vm.cov.len()], vm.ran.iter().map(|r| (r.0, vec![false; r.1.len()])).collect::<Vec<_>>());
+    let add = |to: &mut (Vec<bool>, Vec<(u32, Vec<bool>)>), more: &(Vec<bool>, Vec<(u32, Vec<bool>)>)| {
+        to.0.iter_mut().zip(&more.0).for_each(|(x, y)| *x |= y);
+        to.1.iter_mut().flat_map(|r| &mut r.1).zip(more.1.iter().flat_map(|r| &r.1)).for_each(|(x, y)| *x |= y);
+    };
+    let mut proof = blank(&d.b.vm);
+    let mut quota = Quota::new(24_000_000 * effort as u64);
+    while tried < goal * 12 && (quota.total < quota.budget || quota.total < quota.budget * 3 && more(&d, goal)) {
         if c.cases == goal {
             if !more(&d, goal) {
                 break;
@@ -1567,12 +2111,39 @@ pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
         let k = s.next();
         // Code for what the old version can't know: the new one runs alone, to reach it.
         if bridge.is_some_and(|b| !b.keeps(&k.args)) && d.b.admits(&k) {
-            total += d.b.run(&k, CASE_LIMIT).steps;
+            let o = d.b.run(&k, quota.limit);
+            quota.ran(o.steps);
         }
-        if let Some(o) = d.run(&k, CASE_LIMIT) {
+        let mut all = scope.map(|_| {
+            let (cov, ran) = blank(&d.b.vm);
+            (std::mem::replace(&mut d.b.vm.cov, cov), std::mem::replace(&mut d.b.vm.ran, ran))
+        });
+        let round = d.run(&k, quota.limit);
+        if let Some(all) = &mut all {
+            let this = (std::mem::take(&mut d.b.vm.cov), std::mem::take(&mut d.b.vm.ran));
+            if round.as_ref().is_some_and(|o| !o.inside && !o.open) {
+                add(&mut proof, &this);
+            }
+            add(all, &this);
+            (d.b.vm.cov, d.b.vm.ran) = std::mem::take(all);
+        }
+        if let Some(o) = round {
             s.learn(&o.old);
-            c.cases += 1;
-            total += o.old.steps + o.new.steps;
+            quota.ran(o.steps);
+            if let (Some(n), None) = (o.huge, &c.huge) {
+                let which = if matches!(&o.new.end, End::Limit) { "the new version does not finish" } else if matches!(&o.new.end, End::Trap(_)) { "the new version overflows" } else { "the old version overflows" };
+                c.huge = Some(format!("{} on numbers like {}, far beyond any that the program has when it runs", which, n));
+            }
+            if o.huge.is_some() {
+                // Neither for nor against.
+            } else if o.open {
+                c.open += 1;
+                if c.cases == 0 && c.open >= max {
+                    break;
+                }
+            } else {
+                c.cases += 1;
+            }
             if let (Fit::Touches(k), Some(b)) = (&o.fit, bridge) {
                 let n = b.name(*k).to_string();
                 if !c.sets.contains(&n) {
@@ -1581,7 +2152,7 @@ pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
             }
             if bad(&o) {
                 c.differing += 1;
-                c.rescued += matches!(o.old.end, End::Fail(_) | End::Trap(_)) as usize;
+                c.rescued += matches!((&o.old.end, &o.new.end), (End::Trap(_), _) | (End::Fail(_), End::Done(_) | End::Fail(_))) as usize;
                 if c.differs.is_none() {
                     let (x, by) = smallest(&mut d, &k, CASE_LIMIT, &bad);
                     (c.differs, c.by) = (Some(x), by);
@@ -1591,7 +2162,9 @@ pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
                 }
                 continue;
             }
-            if o.inside {
+            if o.open {
+                // It ran, and that is all.
+            } else if o.inside {
                 c.inside.0 += 1;
                 if differs(&o.fit) {
                     c.inside.1 += 1;
@@ -1607,7 +2180,10 @@ pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
         let now = d.a.vm.cov.iter().chain(&d.b.vm.cov).filter(|b| **b).count();
         if now > seen {
             seen = now;
-            s.keep(&k);
+            let (old, new) = bridge.map_or((k.args.clone(), k.args.clone()), |b| b.args(&k.args));
+            let old = d.a.compares(&Case { args: old, ..k.clone() }, CASE_LIMIT, &met(p).typical);
+            let new = d.b.compares(&Case { args: new, ..k.clone() }, CASE_LIMIT, &met(q).typical);
+            s.keep(&k, [old, new], [&d.a.vm.cov, &d.b.vm.cov]);
         }
     }
     if growth && c.differs.is_none() {
@@ -1641,6 +2217,35 @@ pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
     c.missed = miss;
     c.untested = (d.a.untested(&edited.0), d.b.untested(&edited.1));
     c.told = told(&d);
+    if scope.is_some() {
+        let all = (std::mem::replace(&mut d.b.vm.cov, proof.0), std::mem::replace(&mut d.b.vm.ran, proof.1));
+        c.excused = d.b.untested(&edited.1);
+        c.excused.retain(|l| !c.untested.1.contains(l));
+        (d.b.vm.cov, d.b.vm.ran) = all;
+    }
     c.ran = (d.a.vm.cov, d.b.vm.cov);
     c
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::diag::{Sources, SrcFile};
+    use crate::project::analyze;
+
+    /// If the last case that the budget allows is worse than the one before, that is still the end.
+    #[test]
+    fn shrinking_ends() {
+        let l = analyze(Sources { files: vec![SrcFile { path: "m.rat".into(), text: "fn f(xs: [int]) { print(xs) }\n".into() }] });
+        let p = &l.prog;
+        // Numbers that occur twice, more of them than there are tries.
+        let xs = (0..1000).map(|i| Val::Int(10 + i % 500)).collect();
+        let c = Case { args: vec![Val::arr(xs)], seed: 1, input: Rc::default(), files: Rc::default() };
+        let mut n = 0;
+        shrink(p, p.find("f").unwrap(), c, |_| {
+            n += 1;
+            n >= 1500
+        });
+        assert_eq!(n, 1500);
+    }
 }

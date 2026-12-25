@@ -501,6 +501,27 @@ impl Val {
     pub fn same(&self, o: &Val) -> bool {
         self.eq_by(o, &|a, b| a == b)
     }
+    /// Tells values apart, also those that `same` can't compare.
+    pub fn print(&self, h: &mut FastHash) {
+        let mut all = |tag: u64, x: &[Val]| {
+            h.write_u64(tag << 32 | x.len() as u64);
+            x.iter().for_each(|v| v.print(h));
+        };
+        match self {
+            Val::Unit | Val::None => h.write_u64(1),
+            Val::Int(i) => h.write_i64(*i),
+            Val::Float(x) => h.write_u64(x.to_bits()),
+            Val::Bool(b) => h.write_u64(2 + *b as u64),
+            Val::Str(s) => s.hash(h),
+            Val::Arr(x) | Val::Struct(x) | Val::Enum(0, Some(x)) => all(1, x),
+            Val::Enum(t, x) => all(2 + *t as u64, x.as_ref().map_or(&[], |x| x)),
+            Val::Some(x) => all(0, std::slice::from_ref(x)),
+            Val::Map(m) => m.iter().for_each(|(k, v)| {
+                k.hash(h);
+                v.print(h);
+            }),
+        }
+    }
 }
 
 /// Shortest decimal that reads back as the same float. `runtime.h` has the same algorithm.
@@ -586,7 +607,9 @@ pub fn quote(s: &[u8], o: &mut Vec<u8>) {
 
 pub fn literal(p: &Prog, t: &Ty, v: &Val, o: &mut Vec<u8>) {
     match (t, v) {
-        (_, Val::Unit) => o.extend(b"nothing"),
+        (Ty::Unit | Ty::Err, Val::Unit) => o.extend(b"nothing"),
+        // Something that is gone, see `adapt`.
+        (_, Val::Unit) => o.push(b'?'),
         (_, Val::Int(i)) => o.extend(i.to_string().bytes()),
         (_, Val::Float(i)) => o.extend(fmt_float(*i).bytes()),
         (_, Val::Bool(i)) => o.extend(i.to_string().bytes()),

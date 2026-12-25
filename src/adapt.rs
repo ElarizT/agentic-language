@@ -28,6 +28,8 @@ pub struct Bridge<'a> {
     /// For each new variant, the old one and where its values were.
     enums: HashMap<(usize, usize), Vec<Option<(usize, Link)>>>,
     params: Link,
+    /// Take what is gone and what is new for the same thing under another name, if the types say so.
+    guess: bool,
     same: RefCell<HashMap<(Ty, Ty), bool>>,
     /// Can the results be compared?
     ret: bool,
@@ -109,6 +111,9 @@ fn constant(e: &HExpr) -> Option<Val> {
 
 impl<'a> Bridge<'a> {
     pub fn new(p: &'a Prog, f: usize, q: &'a Prog, g: usize) -> Bridge<'a> {
+        Bridge::guess(p, f, q, g, true)
+    }
+    pub fn guess(p: &'a Prog, f: usize, q: &'a Prog, g: usize, guess: bool) -> Bridge<'a> {
         let (x, y) = (&p.fns[f], &q.fns[g]);
         let mut b = Bridge {
             p,
@@ -118,6 +123,7 @@ impl<'a> Bridge<'a> {
             structs: HashMap::new(),
             enums: HashMap::new(),
             params: vec![None; y.params.len()],
+            guess,
             same: RefCell::new(HashMap::new()),
             ret: true,
             added: vec![],
@@ -144,7 +150,7 @@ impl<'a> Bridge<'a> {
                 continue;
             }
             let fits = |b: &mut Bridge, j: usize| b.params[j].is_none() && !changed.iter().any(|c| c.1 == j) && b.relate(&x.params[i].ty, &y.params[j].ty);
-            match (0..y.params.len()).find(|&j| fits(&mut b, j)) {
+            match (0..y.params.len()).find(|&j| guess && fits(&mut b, j)) {
                 Some(j) => {
                     b.params[j] = Some(i);
                     b.renamed.push(format!("parameter `{}` is now `{}`", old(i), new(j)));
@@ -156,23 +162,23 @@ impl<'a> Bridge<'a> {
         if !b.lost.is_empty() && !y.params.is_empty() && b.params.iter().all(|i| i.is_none()) {
             b.blind = Some(b.lost[0].clone());
         }
-        for (i, j) in changed {
-            let what = format!("parameter `{}` went from `{}` to `{}`", old(i), p.ty(&x.params[i].ty), q.ty(&y.params[j].ty));
+        for &(i, j) in &changed {
+            let what = format!("parameter `{}` {}", old(i), b.went(&x.params[i].ty, &y.params[j].ty));
             b.blind.get_or_insert(what.clone());
             b.lost.push(what);
         }
         for j in 0..y.params.len() {
             match b.params[j] {
-                None if !b.lost.iter().any(|l| l.starts_with(&format!("parameter `{}` went", new(j)))) => {
+                None if !changed.iter().any(|c| c.1 == j) => {
                     b.added.push((Part::Param(j), new(j).clone(), y.params[j].ty.clone()));
                 }
                 Some(i) if x.params[i].mutable && !y.params[j].mutable => b.lost.push(format!("parameter `{}` is no longer `mut`", old(i))),
                 _ => {}
             }
         }
-        if x.ret != Ty::Unit && !b.relate(&x.ret, &y.ret) {
+        if x.ret != Ty::Unit && !(b.relate(&x.ret, &y.ret) && b.shares(&x.ret, &y.ret)) {
             b.ret = false;
-            let what = format!("the result went from `{}` to `{}`", p.ty(&x.ret), q.ty(&y.ret));
+            let what = format!("the result {}", b.went(&x.ret, &y.ret));
             // Whether it fails or traps is not worth calling a comparison.
             if x.eff == 0 && !(0..y.params.len()).any(|j| y.params[j].mutable && b.params[j].is_some()) {
                 b.blind.get_or_insert(what.clone());
@@ -182,6 +188,17 @@ impl<'a> Bridge<'a> {
             b.ret = false;
         }
         b
+    }
+
+    fn went(&self, a: &Ty, b: &Ty) -> String {
+        let (a, b) = (self.p.ty(a), self.q.ty(b));
+        if a == b { format!("is `{}`, of which nothing is left but the name", a) } else { format!("went from `{}` to `{}`", a, b) }
+    }
+
+    /// Does a value of these related types have any part left that can be compared?
+    fn shares(&self, a: &Ty, b: &Ty) -> bool {
+        let (Ty::Struct(i), Ty::Struct(j)) = (a, b) else { return true };
+        self.p.structs[*i].fields.is_empty() || self.structs[&(*i, *j)].iter().any(|l| l.is_some())
     }
 
     fn plain(&self, a: &Ty, b: &Ty) -> bool {
@@ -252,16 +269,17 @@ impl<'a> Bridge<'a> {
                 continue;
             }
             // One field gone and one of the same type new: it has another name now.
-            let to = (0..link.len()).find(|&n| link[n].is_none() && !other.contains(&n) && !x.fields.iter().any(|f| f.0 == y.fields[n].0) && self.plain(t, &y.fields[n].1));
-            match to {
-                Some(n) => {
+            let came: Vec<usize> = (0..link.len()).filter(|&n| !x.fields.iter().any(|f| f.0 == y.fields[n].0) && self.plain(t, &y.fields[n].1)).collect();
+            let went = x.fields.iter().filter(|f| !y.fields.iter().any(|g| g.0 == f.0) && f.1 == *t).count();
+            match came[..] {
+                [n] if self.guess && went == 1 => {
                     link[n] = Some(m);
                     self.renamed.push(format!("`{}.{}` is now `{}.{}`", x.name, name, y.name, y.fields[n].0));
                 }
-                None => self.lose(format!("`{}.{}` is gone", x.name, name)),
+                _ => self.lose(format!("`{}.{}` is gone", x.name, name)),
             }
         }
-        if link.iter().all(|l| l.is_none()) && !x.fields.is_empty() {
+        if link.iter().all(|l| l.is_none()) && !x.fields.is_empty() && x.name != y.name {
             self.structs.remove(&(i, j));
             self.added.truncate(before.0);
             self.renamed.truncate(before.1);
@@ -323,7 +341,8 @@ impl<'a> Bridge<'a> {
     }
 
     /// A new value as the old version knows it, and that value itself, without what the old one
-    /// can't express and with the new parts set as they should be.
+    /// can't express and with the new parts set as they should be. What is gone has no value: the
+    /// interpreter stops where the old version looks at it.
     fn split(&self, a: &Ty, b: &Ty, v: &Val) -> (Val, Val) {
         if self.plain(a, b) {
             return (v.clone(), v.clone());
@@ -377,7 +396,7 @@ impl<'a> Bridge<'a> {
                         None => self.part(Part::Field(*j, n), &x[n]),
                     });
                 }
-                let old = old.into_iter().zip(from).map(|(v, f)| v.unwrap_or_else(|| neutral(self.p, &f.1, 0)));
+                let old = old.into_iter().map(Option::unwrap_or_default);
                 (Val::Struct(Rc::new(old.collect())), Val::Struct(Rc::new(new)))
             }
             (Ty::Enum(i), Ty::Enum(j), Val::Enum(t, x)) => {
@@ -399,7 +418,7 @@ impl<'a> Bridge<'a> {
                         None => self.part(Part::Payload(*j, *t as usize, n), v),
                     });
                 }
-                let old: Vec<Val> = old.into_iter().zip(from).map(|(v, t)| v.unwrap_or_else(|| neutral(self.p, t, 0))).collect();
+                let old: Vec<Val> = old.into_iter().map(Option::unwrap_or_default).collect();
                 let pack = |v: Vec<Val>| if v.is_empty() { None } else { Some(Rc::new(v)) };
                 (Val::Enum(*m as u32, pack(old)), Val::Enum(*t, pack(new)))
             }
@@ -519,7 +538,7 @@ impl<'a> Bridge<'a> {
                 None => self.part(Part::Param(j), v),
             });
         }
-        (old.into_iter().zip(x).map(|(v, q)| v.unwrap_or_else(|| neutral(self.p, &q.ty, 0))).collect(), out)
+        (old.into_iter().map(Option::unwrap_or_default).collect(), out)
     }
 
     /// Arguments that an example gives the old version, for the new one.
@@ -535,7 +554,8 @@ impl<'a> Bridge<'a> {
     /// Compares what both versions know. `args`: those of the new version.
     pub fn agree(&self, a: &Out, b: &Out, args: &[Val], mode: Mode, feq: &dyn Fn(f64, f64) -> bool) -> Fit {
         let (x, y) = match (&a.end, &b.end) {
-            (End::Limit | End::Hole, _) => return Fit::Same,
+            (End::Limit | End::Hole | End::Gone, _) => return Fit::Same,
+            (End::Fail(_), End::Trap(_)) => return Fit::Differs,
             (End::Trap(_) | End::Fail(_), _) if mode == Mode::Extend => return Fit::Same,
             (End::Trap(_), End::Trap(_)) => return Fit::Same,
             (End::Fail(x), End::Fail(y)) => return if x == y && same_log(&a.log, &b.log) { Fit::Same } else { Fit::Differs },
@@ -580,17 +600,23 @@ impl<'a> Bridge<'a> {
         self.added.iter().find(|a| a.0 == k).map_or("?", |a| &a.1)
     }
 
-    /// Values to try for each new part: those that the new program gives it itself, most frequent
-    /// first, and the plainest one.
-    pub fn choices(&self) -> Vec<(Part, Vec<Val>)> {
-        let mut seen: HashMap<Part, Vec<(Val, usize)>> = HashMap::new();
+    /// Values to try for each new part: constants that the new program gives it, what it has in
+    /// `calls`, which are those when the program runs, what functions without parameters return
+    /// (`made`), and the plainest value. The most frequent come first.
+    pub fn choices(&self, calls: &[Vec<Val>], made: &dyn Fn(&Ty) -> Vec<Val>) -> Vec<(Part, Vec<Val>)> {
+        type Seen = HashMap<Part, Vec<(Val, usize)>>;
+        fn count(all: &mut Seen, k: Part, v: Val) {
+            let list = all.entry(k).or_default();
+            match list.iter().position(|x| x.0.same(&v)) {
+                Some(i) => list[i].1 += 1,
+                None if list.len() < 50 => list.push((v, 1)),
+                None => {}
+            }
+        }
+        let mut seen = Seen::new();
         let mut note = |k: Part, e: &HExpr| {
             if let Some(v) = constant(e) {
-                let list = seen.entry(k).or_default();
-                match list.iter_mut().find(|x| x.0.same(&v)) {
-                    Some(x) => x.1 += 1,
-                    None => list.push((v, 1)),
-                }
+                count(&mut seen, k, v);
             }
         };
         for h in &self.q.fns {
@@ -610,22 +636,67 @@ impl<'a> Bridge<'a> {
                 }
             });
         }
-        let pick = |(k, _, t): &(Part, String, Ty)| {
-            let mut own = seen.remove(k).unwrap_or_default();
-            own.sort_by_key(|x| std::cmp::Reverse(x.1));
-            let mut out: Vec<Val> = own.into_iter().take(4).map(|x| x.0).collect();
-            let mut more = vec![neutral(self.q, t, 0)];
-            if *t == Ty::Bool {
-                more.push(Val::Bool(true));
+        let mut met = Seen::new();
+        for args in calls {
+            for (n, (x, q)) in args.iter().zip(&self.q.fns[self.g].params).enumerate() {
+                let mut new = |k: Part, v: &Val| {
+                    if self.added.iter().any(|a| a.0 == k) {
+                        count(&mut met, k, v.clone());
+                    }
+                };
+                new(Part::Param(n), x);
+                self.parts(&q.ty, x, &mut new);
             }
-            out.extend(more.into_iter().filter(|v| !out.iter().any(|w| w.same(v))).collect::<Vec<_>>());
+        }
+        let pick = |(k, _, t): &(Part, String, Ty)| {
+            let most = |of: &mut Seen, n: usize| {
+                let mut v = of.remove(k).unwrap_or_default();
+                v.sort_by_key(|x| std::cmp::Reverse(x.1));
+                v.into_iter().take(n).map(|x| x.0).collect::<Vec<_>>()
+            };
+            let mut all = most(&mut seen, 4);
+            all.extend(most(&mut met, 3));
+            all.extend(made(t));
+            all.push(neutral(self.q, t, 0));
+            if *t == Ty::Bool {
+                all.push(Val::Bool(true));
+            }
+            let mut out: Vec<Val> = vec![];
+            for v in all {
+                if !out.iter().any(|w| w.same(&v)) {
+                    out.push(v);
+                }
+            }
             (*k, out)
         };
         self.added.iter().map(pick).collect()
     }
 
+    /// Every value in the fields and variants of a new value.
+    fn parts(&self, t: &Ty, v: &Val, f: &mut dyn FnMut(Part, &Val)) {
+        match (t, v) {
+            (Ty::Arr(t), Val::Arr(xs)) => xs.iter().for_each(|x| self.parts(t, x, f)),
+            (Ty::Map(_, t), Val::Map(m)) => m.iter().for_each(|(_, x)| self.parts(t, x, f)),
+            (Ty::Opt(t), Val::Some(x)) => self.parts(t, x, f),
+            (Ty::Struct(s), Val::Struct(xs)) => {
+                for (n, (x, (_, t))) in xs.iter().zip(&self.q.structs[*s].fields).enumerate() {
+                    f(Part::Field(*s, n), x);
+                    self.parts(t, x, f);
+                }
+            }
+            (Ty::Enum(e), Val::Enum(i, Some(xs))) => {
+                for (n, (x, t)) in xs.iter().zip(&self.q.enums[*e].variants[*i as usize].1).enumerate() {
+                    f(Part::Payload(*e, *i as usize, n), x);
+                    self.parts(t, x, f);
+                }
+            }
+            _ => {}
+        }
+    }
+
     /// The new parts and what they are set to, as the verdict shows it.
     pub fn with(&self) -> Vec<(String, String)> {
-        self.added.iter().filter_map(|(k, n, t)| Some((n.clone(), lit(self.q, t, self.fixed.get(k)?)))).collect()
+        let short = |s: String| if s.chars().count() > 120 { s.chars().take(110).collect::<String>() + " ..." } else { s };
+        self.added.iter().filter_map(|(k, n, t)| Some((n.clone(), short(lit(self.q, t, self.fixed.get(k)?))))).collect()
     }
 }

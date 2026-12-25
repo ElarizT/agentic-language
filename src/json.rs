@@ -58,6 +58,10 @@ impl J {
             o.push((k.to_string(), v));
         }
     }
+    pub fn take(&mut self, k: &str) -> Option<J> {
+        let J::O(o) = self else { return None };
+        o.iter().position(|x| x.0 == k).map(|i| o.remove(i).1)
+    }
     pub fn get(&self, k: &str) -> Option<&J> {
         match self {
             J::O(o) => o.iter().find(|(n, _)| n == k).map(|(_, v)| v),

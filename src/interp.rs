@@ -5,7 +5,7 @@ use crate::hir::*;
 use crate::json::J;
 use crate::value::*;
 use crate::world::{Req, Res, World};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 
 #[derive(Debug, Clone)]
@@ -28,6 +28,8 @@ pub enum Stop {
     Limit,
     /// The world refused to continue.
     Halt(J),
+    /// The program looked at something that has no value.
+    Gone,
 }
 
 type R<T> = Result<T, Box<Stop>>;
@@ -78,9 +80,92 @@ pub struct Vm<'p> {
     pub contracts: bool,
     /// Capture locals when something goes wrong (costs time, so off in checks).
     pub capture: bool,
-    /// Collect the arguments of every call to this function.
-    pub watch: Option<usize>,
-    pub watched: Vec<Vec<Val>>,
+    /// Collect the arguments of this many calls of each function.
+    pub watch: usize,
+    pub watched: Vec<Vec<Vec<Val>>>,
+    /// Some values are gone, see `adapt`: stop where the program looks at one. Changing one does nothing.
+    pub gone: bool,
+    /// While set: which different numbers and texts the program compares with each other.
+    pub notes: Option<Notes>,
+}
+
+/// Two different values that the program compared, or could have been called with, and the ways that
+/// depend on the outcome, if that is known.
+#[derive(Clone)]
+pub struct Note {
+    pub is: Val,
+    pub other: Val,
+    pub ways: (u32, u32),
+}
+
+/// A few of them for each place in the program, in the order in which the places first ran.
+#[derive(Default)]
+pub struct Notes {
+    places: HashMap<(usize, usize), usize>,
+    seen: Vec<(usize, Vec<Note>)>,
+    /// What each function has been called with in examples and in good runs.
+    calls: Rc<Vec<Vec<Vec<Val>>>>,
+}
+
+impl Notes {
+    pub fn new(calls: Rc<Vec<Vec<Vec<Val>>>>) -> Notes {
+        Notes { calls, ..Notes::default() }
+    }
+    fn add(&mut self, place: (usize, usize), ways: (u32, u32), a: &Val, b: &Val) {
+        let plain = match (a, b) {
+            (Val::Int(x), Val::Int(y)) => x != y,
+            (Val::Str(x), Val::Str(y)) => x != y && x.len().max(y.len()) < 40,
+            _ => false,
+        };
+        if !plain {
+            return;
+        }
+        let at = *self.places.entry(place).or_insert(self.seen.len());
+        if at == self.seen.len() {
+            self.seen.push((0, vec![]));
+        }
+        let (n, notes) = &mut self.seen[at];
+        *n += 1;
+        let note = || Note { is: a.clone(), other: b.clone(), ways };
+        if notes.len() < 8 {
+            notes.push(note());
+        } else if *n % 5 == 0 {
+            notes[*n / 5 % 8] = note();
+        }
+    }
+    fn compared(&mut self, e: &HExpr, a: &Val, b: &Val) {
+        self.add((e as *const HExpr as usize, 0), e.seen.map_or((0, 0), |s| (s, s + 2)), a, b);
+    }
+    /// What a search in a list or among keys could have found.
+    fn sought(&mut self, e: &HExpr, x: &Val, all: &Val) {
+        match all {
+            Val::Map(m) => m.iter().take(8).for_each(|(k, _)| self.compared(e, x, &k.val())),
+            Val::Arr(v) => v.iter().take(8).for_each(|y| self.compared(e, x, y)),
+            _ => {}
+        }
+    }
+    fn matched<'a>(&mut self, v: &Val, arms: impl Iterator<Item = &'a Vec<HPat>>, way: u32) {
+        for (i, ps) in arms.enumerate() {
+            let w = way + i as u32;
+            for p in ps {
+                let to = match p {
+                    HPat::Int(i) => Val::Int(*i),
+                    HPat::Str(s) => Val::Str(s.clone()),
+                    _ => continue,
+                };
+                self.add((p as *const HPat as usize, 0), (w, w + 1), v, &to);
+            }
+        }
+    }
+    fn called(&mut self, f: usize, h: &HFn, args: &[Val]) {
+        let calls = self.calls.clone();
+        for good in calls.get(f).into_iter().flatten() {
+            args.iter().zip(good).enumerate().for_each(|(i, (x, y))| self.add((f, 1 + i), h.br, x, y));
+        }
+    }
+    pub fn all(self) -> Vec<Note> {
+        self.seen.into_iter().flat_map(|x| x.1).collect()
+    }
 }
 
 pub const DEPTH: usize = 100_000;
@@ -208,8 +293,10 @@ impl<'p> Vm<'p> {
             unread: vec![],
             contracts: true,
             capture: false,
-            watch: None,
+            watch: 0,
             watched: vec![],
+            gone: false,
+            notes: None,
         }
     }
 
@@ -306,8 +393,8 @@ impl<'p> Vm<'p> {
         self.frames.push(f);
         let mut ok = Some(true);
         for (e, _) in &p.fns[f].pre {
-            match self.eval(e) {
-                Ok(Val::Bool(true)) => {}
+            match self.promise(e) {
+                Ok(true) => {}
                 Ok(_) => ok = Some(false),
                 Err(_) => ok = None,
             }
@@ -356,8 +443,14 @@ impl<'p> Vm<'p> {
             self.stack.truncate(nb);
             return Err(e);
         }
-        if self.watch == Some(f) && self.watched.len() < 200 {
-            self.watched.push(self.stack[nb..].to_vec());
+        if self.watch > 0 {
+            self.watched.resize_with(self.p.fns.len(), Vec::new);
+            if self.watched[f].len() < self.watch {
+                self.watched[f].push(self.stack[nb..].to_vec());
+            }
+        }
+        if let Some(n) = &mut self.notes {
+            n.called(f, h, &self.stack[nb..]);
         }
         self.stack.resize(nb + h.slots.len(), Val::Unit);
         let ob = std::mem::replace(&mut self.base, nb);
@@ -376,6 +469,31 @@ impl<'p> Vm<'p> {
         r
     }
 
+    /// Does this part of a contract hold? It counts as kept if it is about something that is gone.
+    fn promise(&mut self, e: &'p HExpr) -> R<bool> {
+        match self.eval(e) {
+            Err(e) if matches!(*e, Stop::Gone) => Ok(true),
+            v => Ok(v?.bool()),
+        }
+    }
+
+    /// To be called where the program looks into a value as a whole.
+    fn whole(&self, v: &Val) -> R<()> {
+        fn hollow(v: &Val) -> bool {
+            match v {
+                Val::Unit => true,
+                Val::Arr(x) | Val::Struct(x) | Val::Enum(_, Some(x)) => x.iter().any(hollow),
+                Val::Map(m) => m.iter().any(|(_, x)| hollow(x)),
+                Val::Some(x) => hollow(x),
+                _ => false,
+            }
+        }
+        if self.gone && hollow(v) {
+            return Err(Box::new(Stop::Gone));
+        }
+        Ok(())
+    }
+
     fn body(&mut self, h: &'p HFn, nb: usize, line: u32) -> R<Val> {
         let checked = self.contracts && (!h.pre.is_empty() || !h.post.is_empty() || h.cost.is_some());
         let mut bound = None;
@@ -383,7 +501,7 @@ impl<'p> Vm<'p> {
             // Contracts are free: they never count toward steps.
             let s0 = self.steps;
             for (e, t) in &h.pre {
-                if !self.eval(e)?.bool() {
+                if !self.promise(e)? {
                     let args: Vec<Val> = self.stack[nb..nb + h.params.len()].to_vec();
                     let c = self.literal_call(*self.frames.last().unwrap(), &args);
                     // Blame the caller.
@@ -395,7 +513,10 @@ impl<'p> Vm<'p> {
                 }
             }
             if let Some((e, _)) = &h.cost {
-                bound = Some(self.eval(e)?.int());
+                bound = match self.eval(e) {
+                    Err(e) if matches!(*e, Stop::Gone) => None,
+                    b => Some(b?.int()),
+                };
             }
             for (i, p) in h.params.iter().enumerate() {
                 if let Some(o) = p.old {
@@ -420,7 +541,7 @@ impl<'p> Vm<'p> {
             if !h.post.is_empty() {
                 self.stack[nb + h.result] = r.clone();
                 for (e, t) in &h.post {
-                    if !self.eval(e)?.bool() {
+                    if !self.promise(e)? {
                         let v = lit(self.p, &h.ret, &r);
                         trap!(self, "post", h.line, "{} returned {}, which breaks `post {}`", h.name, v, t);
                     }
@@ -480,9 +601,11 @@ impl<'p> Vm<'p> {
                     let ix = self.path(p)?;
                     // Assigning to a missing map key inserts it.
                     if let Some(Ix::Key(k)) = ix.last() {
-                        let m = self.walk(p, &ix[..ix.len() - 1])?;
-                        let Val::Map(m) = m else { unreachable!() };
-                        OMap::own(m).insert(k.clone(), v);
+                        match self.walk(p, &ix[..ix.len() - 1])? {
+                            Val::Map(m) => OMap::own(m).insert(k.clone(), v),
+                            Val::Unit => {}
+                            _ => unreachable!(),
+                        }
                     } else {
                         *self.walk(p, &ix)? = v;
                     }
@@ -501,6 +624,7 @@ impl<'p> Vm<'p> {
                         Rc::make_mut(a).extend_from_slice(&b);
                         b.len()
                     }
+                    (Val::Unit, _) => 0,
                     _ => unreachable!(),
                 };
                 self.tick(n as u64)?;
@@ -509,6 +633,9 @@ impl<'p> Vm<'p> {
                 let v = self.eval(e)?;
                 let ix = self.path(p)?;
                 let cur = self.walk(p, &ix)?.clone();
+                if let Val::Unit = cur {
+                    return if matches!(op, BinOp::Div | BinOp::Rem) { Err(Box::new(Stop::Gone)) } else { Ok(Flow::Next) };
+                }
                 let n = self.arith(*op, &cur, &v, s.line)?;
                 *self.walk(p, &ix)? = n;
             }
@@ -569,6 +696,9 @@ impl<'p> Vm<'p> {
             }
             HS::Match(e, arms, br) => {
                 let v = self.eval(e)?;
+                if let Some(n) = &mut self.notes {
+                    n.matched(&v, arms.iter().map(|a| &a.0), *br);
+                }
                 for (i, (ps, b)) in arms.iter().enumerate() {
                     if ps.iter().any(|p| self.pat(p, &v)) {
                         self.cover(*br + i as u32);
@@ -595,7 +725,10 @@ impl<'p> Vm<'p> {
             }
             HS::Attempt { body, err, els, keep, br, .. } => {
                 let bs = self.base;
-                let kept: Vec<_> = keep.iter().map(|k| set_aside(&self.stack[bs + k.slot], &k.parts)).collect();
+                // What is gone has no parts.
+                let whole = self.gone;
+                let parts = |k: &'p crate::undo::Keep| if whole { &[][..] } else { &k.parts[..] };
+                let kept: Vec<_> = keep.iter().map(|k| set_aside(&self.stack[bs + k.slot], parts(k))).collect();
                 #[cfg(debug_assertions)]
                 let was: Vec<Val> = keep.iter().map(|k| deep(&self.stack[bs + k.slot])).collect();
                 let depth = self.tx.len();
@@ -604,7 +737,7 @@ impl<'p> Vm<'p> {
                 let r = match r {
                     Ok(f) => match self.commit()? {
                         None => {
-                            keep.iter().zip(kept).for_each(|(k, v)| let_go(&mut self.stack[bs + k.slot], &k.parts, v.1));
+                            keep.iter().zip(kept).for_each(|(k, v)| let_go(&mut self.stack[bs + k.slot], parts(k), v.1));
                             return Ok(f);
                         }
                         Some(m) => Rc::new(Text::from(m.into_bytes())),
@@ -621,7 +754,7 @@ impl<'p> Vm<'p> {
                 };
                 self.cover(*br);
                 for (k, v) in keep.iter().zip(kept) {
-                    put_back(&mut self.stack[bs + k.slot], &k.parts, v);
+                    put_back(&mut self.stack[bs + k.slot], parts(k), v);
                 }
                 #[cfg(debug_assertions)]
                 keep.iter().zip(was).for_each(|(k, v)| assert!(same(&self.stack[bs + k.slot], &v), "not put back"));
@@ -708,6 +841,7 @@ impl<'p> Vm<'p> {
                         break;
                     }
                 },
+                (Val::Unit, _) => return Err(Box::new(Stop::Gone)),
                 _ => unreachable!(),
             };
         }
@@ -800,6 +934,8 @@ impl<'p> Vm<'p> {
                 if let Val::Arr(a) = a {
                     self.tick(a.len() as u64)?;
                 }
+                self.whole(a)?;
+                self.whole(b)?;
                 Val::Bool(a.same(b) == (op == Eq))
             }
         })
@@ -814,7 +950,10 @@ impl<'p> Vm<'p> {
             HK::Str(i) => Val::Str(i.clone()),
             HK::NoneV => Val::None,
             HK::Some(x) => Val::some(self.eval(x)?),
-            HK::Local(s) => self.stack[self.base + s].clone(),
+            HK::Local(s) => match &self.stack[self.base + s] {
+                Val::Unit => return Err(Box::new(Stop::Gone)),
+                v => v.clone(),
+            },
             HK::Hole(h) => {
                 let l = if self.capture { self.locals() } else { vec![] };
                 return Err(Box::new(Stop::Hole(*h, l)));
@@ -822,6 +961,9 @@ impl<'p> Vm<'p> {
             HK::Bin(op, a, b) => {
                 let a = self.eval(a)?;
                 let b = self.eval(b)?;
+                if let Some(n) = self.notes.as_mut().filter(|_| op.is_cmp()) {
+                    n.compared(e, &a, &b);
+                }
                 let v = self.arith(*op, &a, &b, e.line)?;
                 if let Some(s) = e.seen {
                     self.cover(s + !v.bool() as u32);
@@ -869,6 +1011,9 @@ impl<'p> Vm<'p> {
             HK::Key(a, i) => {
                 let a = self.eval(a)?;
                 let i = self.eval(i)?;
+                if let Some(n) = &mut self.notes {
+                    n.sought(e, &i, &a);
+                }
                 let Val::Map(m) = &a else { unreachable!() };
                 match m.get(&Key::of(&i)) {
                     Some(v) => v.clone(),
@@ -878,7 +1023,10 @@ impl<'p> Vm<'p> {
                     }
                 }
             }
-            HK::Field(a, i) => self.eval(a)?.items()[*i].clone(),
+            HK::Field(a, i) => match &self.eval(a)?.items()[*i] {
+                Val::Unit => return Err(Box::new(Stop::Gone)),
+                v => v.clone(),
+            },
             HK::Arr(xs) => {
                 let mut v = Vec::with_capacity(xs.len());
                 for x in xs {
@@ -921,6 +1069,9 @@ impl<'p> Vm<'p> {
             }
             HK::Match(x, arms, br) => {
                 let v = self.eval(x)?;
+                if let Some(n) = &mut self.notes {
+                    n.matched(&v, arms.iter().map(|a| &a.0), *br);
+                }
                 for (i, (ps, b)) in arms.iter().enumerate() {
                     if ps.iter().any(|p| self.pat(p, &v)) {
                         self.cover(*br + i as u32);
@@ -933,6 +1084,7 @@ impl<'p> Vm<'p> {
                 let mut o = vec![];
                 for x in xs {
                     let v = self.eval(x)?;
+                    self.whole(&v)?;
                     display(self.p, &x.ty, &v, &mut o);
                 }
                 self.tick(o.len() as u64 / 8)?;
@@ -996,6 +1148,9 @@ impl<'p> Vm<'p> {
                 }
             }
             let ix = self.path(p)?;
+            if self.gone && matches!(self.walk(p, &ix)?, Val::Unit) {
+                return if matches!(b, Push | Remove) { Ok(Val::Unit) } else { Err(Box::new(Stop::Gone)) };
+            }
             if let SortBy = b {
                 let HArg::Fun(f) = args[1] else { unreachable!() };
                 let items = match std::mem::take(self.walk(p, &ix)?) {
@@ -1087,6 +1242,9 @@ impl<'p> Vm<'p> {
             a[i] = self.eval(x)?;
         }
         let [a0, a1, a2] = &a;
+        if let (Some(n), Contains | IndexOf | Get) = (&mut self.notes, b) {
+            n.sought(e, a1, a0);
+        }
         let f1 = |f: fn(f64) -> f64| Ok(Val::Float(f(a0.float())));
         Ok(match b {
             Len => Val::Int(match a0 {
@@ -1125,6 +1283,7 @@ impl<'p> Vm<'p> {
                     Val::Bool(find(s, a1.text(), 0).is_some())
                 }
                 _ => {
+                    self.whole(a0)?;
                     self.tick(a0.items().len() as u64)?;
                     Val::Bool(a0.items().iter().any(|x| x.same(a1)))
                 }
@@ -1135,6 +1294,7 @@ impl<'p> Vm<'p> {
                     Val::opt(find(s, a1.text(), 0).map(|i| Val::Int(s.position(i) as i64)))
                 }
                 _ => {
+                    self.whole(a0)?;
                     self.tick(a0.items().len() as u64)?;
                     Val::opt(a0.items().iter().position(|x| x.same(a1)).map(|i| Val::Int(i as i64)))
                 }
@@ -1213,6 +1373,7 @@ impl<'p> Vm<'p> {
             ToStr => {
                 let mut o = vec![];
                 let HArg::Val(x) = &args[0] else { unreachable!() };
+                self.whole(a0)?;
                 display(self.p, &x.ty, a0, &mut o);
                 self.tick(o.len() as u64 / 8)?;
                 Val::str(o)
@@ -1307,6 +1468,7 @@ impl<'p> Vm<'p> {
         let req = match b {
             B::Print | B::Eprint => {
                 let mut o = vec![];
+                self.whole(&a[0])?;
                 display(self.p, ty.unwrap(), &a[0], &mut o);
                 if b == B::Print {
                     Req::Print(o)
