@@ -1,0 +1,1070 @@
+[
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 1,
+  "tried": 144,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "6e63",
+    "title": "closed: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.13,
+    "after": 6,
+    "seen": 17,
+    "input": "0 12:00:00 closed 1",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.45,
+    "after": 6,
+    "seen": 15,
+    "input": "0 10:00:00 open door 100000 | 0 12:00:00 closed 1 | 0 12:00:00 list",
+    "old": "door due 3 13:46:40",
+    "new": "door due 4 13:46:40"
+   },
+   {
+    "id": "6391",
+    "title": "left: `late by N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.89,
+    "after": 6,
+    "seen": 14,
+    "input": "0 09:00:00 open mail 28800 | 0 12:00:00 closed 1 | 2 09:30:00 left mail",
+    "old": "late by 30600",
+    "new": "late by 1800"
+   },
+   {
+    "id": "d056",
+    "title": "hours: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.36,
+    "after": 6,
+    "seen": 36,
+    "input": "4 10:30:00 hours sat 08:00-12:00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "93fc",
+    "title": "done: `late by N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.82,
+    "after": 12,
+    "seen": 3,
+    "input": "0 09:00:00 open mail 28800 | 0 12:00:00 closed 1 | 2 16:00:00 done mail",
+    "old": "late by 54000",
+    "new": "late by 25200"
+   },
+   {
+    "id": "d7d8",
+    "title": "hours: `error: unknown` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.86,
+    "after": 17,
+    "seen": 17,
+    "input": "5 09:00:00 left door | 4 10:30:00 hours sat 08:00-12:00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "error: time"
+   },
+   {
+    "id": "7ef0",
+    "title": "closed: `error: unknown` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.2,
+    "after": 21,
+    "seen": 8,
+    "input": "2 09:30:00 left mail | 0 12:00:00 closed 1",
+    "old": "error: unknown",
+    "new": "error: time"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.36,
+    "after": 21,
+    "seen": 8,
+    "input": "4 10:30:00 hours sat 08:00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "22e8",
+    "title": "list: `· due N N` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.08,
+    "after": 63,
+    "seen": 3,
+    "input": "0 10:00:00 open door 100000 | 4 10:30:00 hours sun 22:00-06:00 | 0 12:00:00 list",
+    "old": "door due 3 13:46:40",
+    "new": "error: time"
+   },
+   {
+    "id": "195d",
+    "title": "left: `late by N` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.52,
+    "after": 63,
+    "seen": 2,
+    "input": "0 09:00:00 open mail 28800 | 4 10:30:00 hours sun 22:00-06:00 | 2 09:30:00 left mail",
+    "old": "late by 30600",
+    "new": "error: time"
+   },
+   {
+    "id": "b469",
+    "title": "list: `· waits, late by N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.25,
+    "after": 75,
+    "seen": 3,
+    "input": "0 09:00:00 open mail 28800 | 0 12:00:00 closed 1 | 2 12:00:00 wait mail | 2 12:30:00 list",
+    "old": "mail waits, late by 39600",
+    "new": "mail waits, late by 10800"
+   },
+   {
+    "id": "8b7d",
+    "title": "closed: `error: unknown` -> `error: day`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.1,
+    "after": 84,
+    "seen": 1,
+    "input": "1 12:00:00 closed 1",
+    "old": "error: unknown",
+    "new": "error: day"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.79,
+    "after": 98,
+    "seen": 1,
+    "input": "2 09:00:00 closed",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.064
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    138,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:107",
+   "hours.py:18",
+   "hours.py:21",
+   "hours.py:88",
+   "hours.py:145",
+   "hours.py:146"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 2,
+  "tried": 66,
+  "seconds": 10.5,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "6e63",
+    "title": "closed: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.15,
+    "after": 6,
+    "seen": 8,
+    "input": "0 12:00:00 closed 1",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.47,
+    "after": 6,
+    "seen": 14,
+    "input": "0 10:00:00 open door 100000 | 0 12:00:00 closed 1 | 0 12:00:00 list",
+    "old": "door due 3 13:46:40",
+    "new": "door due 4 13:46:40"
+   },
+   {
+    "id": "6391",
+    "title": "left: `late by N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.9,
+    "after": 6,
+    "seen": 17,
+    "input": "0 09:00:00 open mail 28800 | 0 12:00:00 closed 1 | 2 09:30:00 left mail",
+    "old": "late by 30600",
+    "new": "late by 1800"
+   },
+   {
+    "id": "d056",
+    "title": "hours: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.38,
+    "after": 6,
+    "seen": 36,
+    "input": "4 10:30:00 hours sat 08:00-12:00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.71,
+    "after": 8,
+    "seen": 5,
+    "input": "0 12:00:00 closed door",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.92,
+    "after": 8,
+    "seen": 13,
+    "input": "4 10:30:00 hours next ann sat 08:00-12:00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "d7d8",
+    "title": "hours: `error: unknown` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.11,
+    "after": 8,
+    "seen": 4,
+    "input": "4 10:45:00 hours fri | 4 10:30:00 hours sun 22:00-06:00",
+    "old": "error: unknown",
+    "new": "error: time"
+   },
+   {
+    "id": "7ef0",
+    "title": "closed: `error: unknown` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.46,
+    "after": 15,
+    "seen": 3,
+    "input": "2 09:30:00 left mail | 0 12:00:00 closed 1",
+    "old": "error: unknown",
+    "new": "error: time"
+   },
+   {
+    "id": "9632",
+    "title": "open: `error: exists` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.1,
+    "after": 56,
+    "seen": 1,
+    "input": "0 10:00:00 open door 100000 | 0 12:00:00 closed 1 | 0 10:00:00 open door 100000",
+    "old": "error: exists",
+    "new": "error: time"
+   },
+   {
+    "id": "d124",
+    "title": "open: `due N N` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.76,
+    "after": 57,
+    "seen": 1,
+    "input": "4 10:30:00 hours fri | 0 10:00:00 open door 100000",
+    "old": "due 3 13:46:40",
+    "new": "error: time"
+   },
+   {
+    "id": "22e8",
+    "title": "list: `· due N N` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.17,
+    "after": 57,
+    "seen": 1,
+    "input": "0 10:00:00 open door 100000 | 4 09:00:00 hours sun 22:00-06:00 | 0 12:00:00 list",
+    "old": "door due 3 13:46:40",
+    "new": "error: time"
+   },
+   {
+    "id": "195d",
+    "title": "left: `late by N` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.52,
+    "after": 57,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 28800 | 4 10:30:00 hours fri | 2 09:30:00 left mail",
+    "old": "late by 30600",
+    "new": "error: time"
+   },
+   {
+    "id": "349c",
+    "title": "list: `· due N N` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.01,
+    "after": 57,
+    "seen": 1,
+    "input": "4 10:30:00 hours fri | 0 10:00:00 open door 100000 | 4 10:30:00 list",
+    "old": "door due 3 13:46:40",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c45e",
+    "title": "left: `late by N` -> `error: ticket`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.64,
+    "after": 57,
+    "seen": 1,
+    "input": "4 10:30:00 hours fri | 0 10:00:00 open door 100000 | 5 09:00:00 left door",
+    "old": "late by 40400",
+    "new": "error: ticket"
+   },
+   {
+    "id": "d3aa",
+    "title": "left: `late by N` -> `N left`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.18,
+    "after": 65,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 28800 | 0 12:00:00 closed 1 | 1 09:10:00 left mail",
+    "old": "late by 600",
+    "new": "0 left"
+   },
+   {
+    "id": "ad3a",
+    "title": "done: `late by N` -> `N left`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.84,
+    "after": 65,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 28800 | 0 10:00:00 open door 100000 | 0 12:00:00 closed 1 | 0 done  | 0 15:00:00 open door 3600 | 0 10:59:59 left printer | 0 16:30:00 done door | 1 09:10:00 left mail | 1 16:00:00 done mail",
+    "old": "late by 25200",
+    "new": "0 left"
+   },
+   {
+    "id": "23a5",
+    "title": "sum: `N done, N late, N open`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 10.46,
+    "after": 65,
+    "seen": 2,
+    "input": "0 09:00:00 open mail 28800 | 0 10:00:00 open door 100000 | 0 12:00:00 closed 1 | 0 12:00:00 closed 111111 | 0 12:00:00 list | 0 10:59:59 left printer | 0 done  | 0 15:00:00 open door 3600 | 0 10:59:59 left printer | 0 16:30:00 done door | 1 09:10:00 left mail | 1 16:00:00 done mail | 1 16:00:00 sum | 7 10:00:00 done screen | 4 16:59:59 left screen | 7 09:29:59 left screen | 4 16:30:00 open screen 3600 | 7 10:00:00 sum | 7 10:00:00 list",
+    "old": "2 done, 1 late, 0 open",
+    "new": "2 done, 0 late, 0 open"
+   }
+  ],
+  "covers": [
+   0.156
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    60,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:107",
+   "desk.py:116",
+   "hours.py:21",
+   "hours.py:145",
+   "hours.py:146"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 3,
+  "tried": 152,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "6e63",
+    "title": "closed: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.12,
+    "after": 6,
+    "seen": 19,
+    "input": "0 12:00:00 closed 1",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.44,
+    "after": 6,
+    "seen": 25,
+    "input": "0 10:00:00 open door 100000 | 0 12:00:00 closed 1 | 0 12:00:00 list",
+    "old": "door due 3 13:46:40",
+    "new": "door due 4 13:46:40"
+   },
+   {
+    "id": "6391",
+    "title": "left: `late by N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.87,
+    "after": 6,
+    "seen": 23,
+    "input": "0 09:00:00 open mail 28800 | 0 12:00:00 closed 1 | 2 09:30:00 left mail",
+    "old": "late by 30600",
+    "new": "late by 1800"
+   },
+   {
+    "id": "d056",
+    "title": "hours: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.34,
+    "after": 6,
+    "seen": 54,
+    "input": "4 10:30:00 hours sat 08:00-12:00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.56,
+    "after": 10,
+    "seen": 7,
+    "input": "0 11:30:00 closed work bo",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.91,
+    "after": 15,
+    "seen": 6,
+    "input": "0 10:30:00 hours sat 08::00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "7ef0",
+    "title": "closed: `error: unknown` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.88,
+    "after": 41,
+    "seen": 4,
+    "input": "2 09:30:00 left mail | 0 12:00:00 closed 1",
+    "old": "error: unknown",
+    "new": "error: time"
+   },
+   {
+    "id": "93fc",
+    "title": "done: `late by N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.73,
+    "after": 62,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 28800 | 0 12:00:00 closed 1 | 2 16:00:00 done mail",
+    "old": "late by 54000",
+    "new": "late by 25200"
+   },
+   {
+    "id": "d7d8",
+    "title": "hours: `error: unknown` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.83,
+    "after": 76,
+    "seen": 8,
+    "input": "16 12:00:00 list | 4 10:30:00 hours sat 08:00-12:00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "error: time"
+   },
+   {
+    "id": "d124",
+    "title": "open: `due N N` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.94,
+    "after": 101,
+    "seen": 1,
+    "input": "0 12:00:00 closed 1 | 0 10:00:00 open door 100000",
+    "old": "due 3 13:46:40",
+    "new": "error: time"
+   },
+   {
+    "id": "349c",
+    "title": "list: `· due N N` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.24,
+    "after": 101,
+    "seen": 1,
+    "input": "0 12:00:00 closed 1 | 0 10:00:00 open door 100000 | 0 12:00:00 list",
+    "old": "door due 3 13:46:40",
+    "new": "<nothing>"
+   },
+   {
+    "id": "22e8",
+    "title": "list: `· due N N` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.28,
+    "after": 149,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 28800 | 4 10:30:01 hours sat 08:00-12:00 13:00-15:30 | 4 10:30:00 list",
+    "old": "mail due 0 17:00:00",
+    "new": "error: time"
+   },
+   {
+    "id": "9632",
+    "title": "open: `error: exists` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.52,
+    "after": 150,
+    "seen": 1,
+    "input": "0 10:00:00 open door 100000 | 0 12:00:00 closed 1 | 0 10:00:00 open door 100000",
+    "old": "error: exists",
+    "new": "error: time"
+   }
+  ],
+  "covers": [
+   0.171
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    146,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:107",
+   "desk.py:116",
+   "hours.py:18",
+   "hours.py:21",
+   "hours.py:88",
+   "hours.py:145",
+   "hours.py:146"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 4,
+  "tried": 204,
+  "seconds": 10.2,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "6e63",
+    "title": "closed: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.13,
+    "after": 6,
+    "seen": 41,
+    "input": "0 12:00:00 closed 1",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.46,
+    "after": 6,
+    "seen": 40,
+    "input": "0 10:00:00 open door 100000 | 0 12:00:00 closed 1 | 0 12:00:00 list",
+    "old": "door due 3 13:46:40",
+    "new": "door due 4 13:46:40"
+   },
+   {
+    "id": "6391",
+    "title": "left: `late by N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.89,
+    "after": 6,
+    "seen": 32,
+    "input": "0 09:00:00 open mail 28800 | 0 12:00:00 closed 1 | 2 09:30:00 left mail",
+    "old": "late by 30600",
+    "new": "late by 1800"
+   },
+   {
+    "id": "d056",
+    "title": "hours: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.38,
+    "after": 6,
+    "seen": 111,
+    "input": "4 10:30:00 hours sat 08:00-12:00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "22e8",
+    "title": "list: `· due N N` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.94,
+    "after": 35,
+    "seen": 7,
+    "input": "0 09:00:00 open mail 28800 | 4 10:30:00 hours sun 22:00-06:00 | 0 12:00:00 list",
+    "old": "mail due 0 17:00:00",
+    "new": "error: time"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.23,
+    "after": 48,
+    "seen": 11,
+    "input": "4 10:30:00 hours sun 22:00-06:0 09",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "7ef0",
+    "title": "closed: `error: unknown` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.53,
+    "after": 58,
+    "seen": 12,
+    "input": "5 09:00:00 left door | 0 12:00:00 closed 1",
+    "old": "error: unknown",
+    "new": "error: time"
+   },
+   {
+    "id": "d7d8",
+    "title": "hours: `error: unknown` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.66,
+    "after": 58,
+    "seen": 16,
+    "input": "5 09:00:00 left door | 4 10:30:00 hours sat 08:00-12:00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "error: time"
+   },
+   {
+    "id": "d124",
+    "title": "open: `due N N` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.22,
+    "after": 96,
+    "seen": 1,
+    "input": "4 10:30:00 hours sun 22:00-06:00 | 0 10:00:00 open door 100000",
+    "old": "due 3 13:46:40",
+    "new": "error: time"
+   },
+   {
+    "id": "349c",
+    "title": "list: `· due N N` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.4,
+    "after": 96,
+    "seen": 1,
+    "input": "4 10:30:00 hours sun 22:00-06:00 | 0 10:00:00 open door 100000 | 4 10:30:00 list",
+    "old": "door due 3 13:46:40",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c45e",
+    "title": "left: `late by N` -> `error: ticket`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.87,
+    "after": 96,
+    "seen": 1,
+    "input": "4 10:30:00 hours sun 22:00-06:00 | 0 10:00:00 open door 100000 | 5 09:00:00 left door",
+    "old": "late by 40400",
+    "new": "error: ticket"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.66,
+    "after": 175,
+    "seen": 2,
+    "input": "0 12:00:00 closed late by",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "c2a7",
+    "title": "done: `error: ticket` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.83,
+    "after": 204,
+    "seen": 2,
+    "input": "0 12:00:00 closed 1 | 0 11:00:00 done printer",
+    "old": "error: ticket",
+    "new": "error: time"
+   },
+   {
+    "id": "aba7",
+    "title": "next: `none` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.99,
+    "after": 204,
+    "seen": 1,
+    "input": "0 10:00:00 open door 100000 | 0 12:00:00 closed 1 | sat 10:303030303:00 hours fri | 0 12:09:00:00:00:00 list | 00 10:00:00 list | 0 11:00:00 done printer | 0 11:30:00 next ann",
+    "old": "none",
+    "new": "error: time"
+   },
+   {
+    "id": "0848",
+    "title": "work: `N` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 10.12,
+    "after": 204,
+    "seen": 2,
+    "input": "0 10:00:00 open door 100000 | 0 12:00:00 closed 1 | sat 10:303030303:00 hours fri | 0 12:09:00:00:00:00 list | 00 10:00:00 list | 0 11:00:00 done printer | 0 11:30:00 next ann | 0 11:30:00 work ann | 0 11:30:00 work bo | 0 11:30:00 done mail | 0 12:00:00 work ann:00 more printer 3600 | 0 12:00:00 list | 0 12:00:00 sum | 2 09:30:00 left printer | 4 10:30:00 hours sat 08:00-12:00 13:00-15:30",
+    "old": "0",
+    "new": "error: time"
+   }
+  ],
+  "covers": [
+   0.13
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    198,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:107",
+   "desk.py:116",
+   "hours.py:21",
+   "hours.py:88",
+   "hours.py:146"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 5,
+  "tried": 146,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "6e63",
+    "title": "closed: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.14,
+    "after": 6,
+    "seen": 14,
+    "input": "0 12:00:00 closed 1",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.46,
+    "after": 6,
+    "seen": 10,
+    "input": "0 10:00:00 open door 100000 | 0 12:00:00 closed 1 | 0 12:00:00 list",
+    "old": "door due 3 13:46:40",
+    "new": "door due 4 13:46:40"
+   },
+   {
+    "id": "6391",
+    "title": "left: `late by N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.9,
+    "after": 6,
+    "seen": 15,
+    "input": "0 09:00:00 open mail 28800 | 0 12:00:00 closed 1 | 2 09:30:00 left mail",
+    "old": "late by 30600",
+    "new": "late by 1800"
+   },
+   {
+    "id": "d056",
+    "title": "hours: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.38,
+    "after": 6,
+    "seen": 62,
+    "input": "4 10:30:00 hours sat 08:00-12:00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "7ef0",
+    "title": "closed: `error: unknown` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.66,
+    "after": 7,
+    "seen": 12,
+    "input": "0 20:00:00 open door 100000 | 0 12:00:00 closed 1",
+    "old": "error: unknown",
+    "new": "error: time"
+   },
+   {
+    "id": "e69b",
+    "title": "open: `due N N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.19,
+    "after": 14,
+    "seen": 2,
+    "input": "0 12:00:00 closed 1 | 0 20:00:00 open door 100000",
+    "old": "due 4 12:46:40",
+    "new": "due 7 12:46:40"
+   },
+   {
+    "id": "d3aa",
+    "title": "left: `late by N` -> `N left`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.64,
+    "after": 14,
+    "seen": 2,
+    "input": "0 12:00:00 closed 1 | 0 20:00:00 open door 100000 | 5 09:00:00 left door",
+    "old": "late by 15200",
+    "new": "13600 left"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.81,
+    "after": 15,
+    "seen": 3,
+    "input": "0 12:00:00 closed",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "d7d8",
+    "title": "hours: `error: unknown` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.91,
+    "after": 18,
+    "seen": 8,
+    "input": "5 09:00:00 left door | 4 10:30:00 hours sat 08:00-12:00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "error: time"
+   },
+   {
+    "id": "fb56",
+    "title": "back: `error: ticket` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.22,
+    "after": 57,
+    "seen": 2,
+    "input": "4 10:30:00 hours sat 08:00-12:00 13:00-15:30 | 0 12:00:01 back printer",
+    "old": "error: ticket",
+    "new": "error: time"
+   },
+   {
+    "id": "c2a7",
+    "title": "done: `error: ticket` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.73,
+    "after": 81,
+    "seen": 2,
+    "input": "4 10:30:00 hours fri | 2 16:00:00 done mail",
+    "old": "error: ticket",
+    "new": "error: time"
+   },
+   {
+    "id": "dc36",
+    "title": "sum: `N done, N late, N open` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.08,
+    "after": 81,
+    "seen": 1,
+    "input": "4 10:30:00 hours fri | 3 10:30:00 sum",
+    "old": "0 done, 0 late, 0 open",
+    "new": "error: time"
+   },
+   {
+    "id": "8b7d",
+    "title": "closed: `error: unknown` -> `error: day`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.02,
+    "after": 100,
+    "seen": 1,
+    "input": "7 10:00:00 closed 1",
+    "old": "error: unknown",
+    "new": "error: day"
+   },
+   {
+    "id": "c2fc",
+    "title": "left: `error: ticket` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.26,
+    "after": 100,
+    "seen": 1,
+    "input": "7 10:00:00 closed 1 | 2 09:30:00 left mail",
+    "old": "error: ticket",
+    "new": "error: time"
+   },
+   {
+    "id": "195d",
+    "title": "left: `late by N` -> `error: time`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.47,
+    "after": 100,
+    "seen": 2,
+    "input": "0 20:00:00 open door 100000 | 7 10:00:00 closed 1 | 5 09:00:00 left door",
+    "old": "late by 15200",
+    "new": "error: time"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.49,
+    "after": 117,
+    "seen": 1,
+    "input": "4 10:30:00 hours sat 08:00 13:00-15:30",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.096
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    140,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:107",
+   "event.py:29",
+   "hours.py:18",
+   "hours.py:21",
+   "hours.py:88",
+   "hours.py:145",
+   "hours.py:146"
+  ]
+ }
+]

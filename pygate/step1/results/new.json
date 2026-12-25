@@ -1,0 +1,459 @@
+[
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 1,
+  "tried": 385,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.7,
+    "after": 374,
+    "seen": 1,
+    "input": "7 10:00:00 hours screen",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.0
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "45 of 152 new or changed lines never ran, so nothing is known about them: desk.py:60, desk.py:62, desk.py:105-110, desk.py:114-119, desk.py:123-125, event.py:30, event.py:34, hours.py:16-22, hours.py:27-32, hours.py:45, hours.py:49, hours.py:61-62, hours.py:65-67, hours.py:70-71, hours.py:81, hours.py:88, hours.py:145-146"
+  },
+  "looked_at": {
+   "standard input": [
+    380,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:60",
+   "desk.py:62",
+   "desk.py:105",
+   "desk.py:106",
+   "desk.py:107",
+   "desk.py:108",
+   "desk.py:109",
+   "desk.py:110",
+   "desk.py:114",
+   "desk.py:115",
+   "desk.py:116",
+   "desk.py:117",
+   "desk.py:118",
+   "desk.py:119",
+   "desk.py:123",
+   "desk.py:124",
+   "desk.py:125",
+   "event.py:30",
+   "event.py:34",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:18",
+   "hours.py:19",
+   "hours.py:20",
+   "hours.py:21",
+   "hours.py:22",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:31",
+   "hours.py:32",
+   "hours.py:45",
+   "hours.py:49",
+   "hours.py:61",
+   "hours.py:62",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:67",
+   "hours.py:70",
+   "hours.py:71",
+   "hours.py:81",
+   "hours.py:88",
+   "hours.py:145",
+   "hours.py:146"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 2,
+  "tried": 403,
+  "seconds": 10.1,
+  "verdict": "incomplete",
+  "kinds": [],
+  "covers": [
+   0.0
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "47 of 152 new or changed lines never ran, so nothing is known about them: desk.py:60, desk.py:62, desk.py:105-110, desk.py:114-119, desk.py:123-125, event.py:28-30, event.py:34, hours.py:16-22, hours.py:27-32, hours.py:45, hours.py:49, hours.py:61-62, hours.py:65-67, hours.py:70-71, hours.py:81, hours.py:88, hours.py:145-146"
+  },
+  "looked_at": {
+   "standard input": [
+    398,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:60",
+   "desk.py:62",
+   "desk.py:105",
+   "desk.py:106",
+   "desk.py:107",
+   "desk.py:108",
+   "desk.py:109",
+   "desk.py:110",
+   "desk.py:114",
+   "desk.py:115",
+   "desk.py:116",
+   "desk.py:117",
+   "desk.py:118",
+   "desk.py:119",
+   "desk.py:123",
+   "desk.py:124",
+   "desk.py:125",
+   "event.py:28",
+   "event.py:29",
+   "event.py:30",
+   "event.py:34",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:18",
+   "hours.py:19",
+   "hours.py:20",
+   "hours.py:21",
+   "hours.py:22",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:31",
+   "hours.py:32",
+   "hours.py:45",
+   "hours.py:49",
+   "hours.py:61",
+   "hours.py:62",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:67",
+   "hours.py:70",
+   "hours.py:71",
+   "hours.py:81",
+   "hours.py:88",
+   "hours.py:145",
+   "hours.py:146"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 3,
+  "tried": 409,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.83,
+    "after": 251,
+    "seen": 6,
+    "input": "7 10:00:00 closed",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.0
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "46 of 152 new or changed lines never ran, so nothing is known about them: desk.py:60, desk.py:62, desk.py:105-110, desk.py:114-119, desk.py:123-125, event.py:28-30, hours.py:16-22, hours.py:27-32, hours.py:45, hours.py:49, hours.py:61-62, hours.py:65-67, hours.py:70-71, hours.py:81, hours.py:88, hours.py:145-146"
+  },
+  "looked_at": {
+   "standard input": [
+    404,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:60",
+   "desk.py:62",
+   "desk.py:105",
+   "desk.py:106",
+   "desk.py:107",
+   "desk.py:108",
+   "desk.py:109",
+   "desk.py:110",
+   "desk.py:114",
+   "desk.py:115",
+   "desk.py:116",
+   "desk.py:117",
+   "desk.py:118",
+   "desk.py:119",
+   "desk.py:123",
+   "desk.py:124",
+   "desk.py:125",
+   "event.py:28",
+   "event.py:29",
+   "event.py:30",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:18",
+   "hours.py:19",
+   "hours.py:20",
+   "hours.py:21",
+   "hours.py:22",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:31",
+   "hours.py:32",
+   "hours.py:45",
+   "hours.py:49",
+   "hours.py:61",
+   "hours.py:62",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:67",
+   "hours.py:70",
+   "hours.py:71",
+   "hours.py:81",
+   "hours.py:88",
+   "hours.py:145",
+   "hours.py:146"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 4,
+  "tried": 347,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.27,
+    "after": 101,
+    "seen": 17,
+    "input": "0 10:00:00 closed printer",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.55,
+    "after": 121,
+    "seen": 7,
+    "input": "7 10:00:00 hours screen",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.07
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "44 of 152 new or changed lines never ran, so nothing is known about them: desk.py:60, desk.py:62, desk.py:105-110, desk.py:114-119, desk.py:123-125, event.py:30, hours.py:16-22, hours.py:27-32, hours.py:45, hours.py:49, hours.py:61-62, hours.py:65-67, hours.py:70-71, hours.py:81, hours.py:88, hours.py:145-146"
+  },
+  "looked_at": {
+   "standard input": [
+    342,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:60",
+   "desk.py:62",
+   "desk.py:105",
+   "desk.py:106",
+   "desk.py:107",
+   "desk.py:108",
+   "desk.py:109",
+   "desk.py:110",
+   "desk.py:114",
+   "desk.py:115",
+   "desk.py:116",
+   "desk.py:117",
+   "desk.py:118",
+   "desk.py:119",
+   "desk.py:123",
+   "desk.py:124",
+   "desk.py:125",
+   "event.py:30",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:18",
+   "hours.py:19",
+   "hours.py:20",
+   "hours.py:21",
+   "hours.py:22",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:31",
+   "hours.py:32",
+   "hours.py:45",
+   "hours.py:49",
+   "hours.py:61",
+   "hours.py:62",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:67",
+   "hours.py:70",
+   "hours.py:71",
+   "hours.py:81",
+   "hours.py:88",
+   "hours.py:145",
+   "hours.py:146"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 5,
+  "tried": 355,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.0,
+    "after": 159,
+    "seen": 10,
+    "input": "0 09:30:00 closed printer",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.53,
+    "after": 264,
+    "seen": 5,
+    "input": "4 16:59:59 hours screen",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.01
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "44 of 152 new or changed lines never ran, so nothing is known about them: desk.py:60, desk.py:62, desk.py:105-110, desk.py:114-119, desk.py:123-125, event.py:30, hours.py:16-22, hours.py:27-32, hours.py:45, hours.py:49, hours.py:61-62, hours.py:65-67, hours.py:70-71, hours.py:81, hours.py:88, hours.py:145-146"
+  },
+  "looked_at": {
+   "standard input": [
+    350,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:60",
+   "desk.py:62",
+   "desk.py:105",
+   "desk.py:106",
+   "desk.py:107",
+   "desk.py:108",
+   "desk.py:109",
+   "desk.py:110",
+   "desk.py:114",
+   "desk.py:115",
+   "desk.py:116",
+   "desk.py:117",
+   "desk.py:118",
+   "desk.py:119",
+   "desk.py:123",
+   "desk.py:124",
+   "desk.py:125",
+   "event.py:30",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:18",
+   "hours.py:19",
+   "hours.py:20",
+   "hours.py:21",
+   "hours.py:22",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:31",
+   "hours.py:32",
+   "hours.py:45",
+   "hours.py:49",
+   "hours.py:61",
+   "hours.py:62",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:67",
+   "hours.py:70",
+   "hours.py:71",
+   "hours.py:81",
+   "hours.py:88",
+   "hours.py:145",
+   "hours.py:146"
+  ]
+ }
+]

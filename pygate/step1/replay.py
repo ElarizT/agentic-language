@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Step 1: the gate on the Python programs that the pilots left behind. No model is asked anything.
 
-usage: replay.py known|correct|first|controls|blind|planted [--seeds 5] [--seconds 10] [--jobs 1] [--extra] [--tasks desk,...]
+usage: replay.py known|correct|first|controls|blind|new|reached|planted [--seeds 5] [--seconds 10] [--jobs 1] [--extra] [--tasks desk,...]
 
 known: the three programs with a known bug in what had to stay. correct: the eight without. first: the same
 eight before anything is claimed, where the gate shows only the first difference of each input. controls: holds, stock, intake.
-blind: intake, but the gate isn't given the files that the tests come with. planted: one small bug at a time in a correct
+blind: intake, but the gate isn't given the files that the tests come with. new: the one program with a bug in new
+behavior; is an example wrong? reached: the same, compared with the reference; do the inputs reach the bug? planted: one small bug at a time in a correct
 program. --extra adds one test of the new commands for each task (extra/), as an author would who does what the gate says.
 
 Who says that a difference is wrong? Not the gate and not me, but the reference solution of the task: where it still
@@ -24,6 +25,7 @@ from pygate.kinds import Kinds
 from pygate.vary import constants
 
 KNOWN = ["pilot2/leases-P-1", "pilot2/leases-P-2", "pilot2/desk-P-1"]
+NEW = ["pilot2/desk-P+-2"]
 CORRECT = ["pilot2/desk-P-2", "pilot2/desk-P+-1", "pilot2/leases-P+-1", "pilot2/leases-P+-2", "pilot2/orders-P-1", "pilot2/orders-P-2", "pilot2/orders-P+-1", "pilot2/orders-P+-2"]
 CONTROLS = [f"pilot2/{t}-{a}-{i}" for t in ("holds", "stock", "intake") for a in ("P", "P+") for i in (1, 2)] + [f"pilot/{t}-{a}-{i}" for t in ("holds", "intake") for a in ("P", "P+") for i in (1, 2)]
 BASES = {"desk": "pilot2/desk-P-2", "leases": "pilot2/leases-P+-1", "orders": "pilot2/orders-P-1", "holds": "pilot2/holds-P-1", "stock": "pilot2/stock-P-1", "intake": "pilot2/intake-P-1"}
@@ -139,6 +141,18 @@ def write(name, data):
         json.dump(data, f, indent=1, ensure_ascii=False)
 
 
+def reached(a):
+    """The reference takes the place of the old program, so everything that is found is a mistake."""
+    out = []
+    for seed in range(1, a.seeds + 1):
+        with tempfile.TemporaryDirectory(prefix="pygate-step1-") as d:
+            t, new = task(NEW[0]), load(f"{V2}/{NEW[0]}/program")
+            r = Check(put(reference(t), f"{d}/old"), put(new, f"{d}/new"), seeds(t, True, a.extra), Claims(), a.seconds, seed, 2.0, None).run()
+        out.append({"run": NEW[0], "seed": seed, "tried": r.tried, "kinds": [{"title": visible(k.diff.title()), "seconds": round(k.seconds, 2), "seen": k.seen, "input": k.case.show(300), "reference": visible(k.diff.old), "new": visible(k.diff.new)} for k in r.kinds]})
+        print(f"seed {seed}: {r.tried} inputs,", [(k["title"], k["seconds"]) for k in out[-1]["kinds"] if "due" in k["title"]], flush=True)
+    write(a.name or "reached" + ("-extra" if a.extra else ""), out)
+
+
 def many(name, runs, a, files=True, claimed=True):
     jobs = [(run, s, a.seconds, files, a.extra, claimed) for run in runs if task(run) in a.tasks for s in range(1, a.seeds + 1)]
     with cf.ProcessPoolExecutor(a.jobs) as ex:
@@ -231,7 +245,7 @@ def planted(a):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=["known", "correct", "first", "controls", "blind", "planted"])
+    p.add_argument("what", choices=["known", "correct", "first", "controls", "blind", "new", "reached", "planted"])
     p.add_argument("--seeds", type=int, default=5)
     p.add_argument("--seconds", type=float, default=10)
     p.add_argument("--jobs", type=int, default=1)
@@ -251,5 +265,9 @@ if __name__ == "__main__":
         many("controls", CONTROLS, a)
     elif a.what == "blind":
         many("blind", [r for r in CONTROLS if "intake" in r], a, files=False)
+    elif a.what == "new":
+        many("new", NEW, a)
+    elif a.what == "reached":
+        reached(a)
     else:
         planted(a)

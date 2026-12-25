@@ -8,15 +8,26 @@ nothing else, runs on Linux, and never asks a model.
 
 ```console
 $ python3 -m pygate --run main.py --cases 'tests/*'
-DIFFERENCES: 1 kinds are not claimed (3,030 inputs in 10.0 s)
-Looked at by the program: standard input (varied 2,215 times); files orders/*.txt (varied 813 times). Never looked at: arguments, environment, clock
+DIFFERENCES: 6 kinds are not claimed (4,028 inputs in 10.0 s)
+Looked at by the program: standard input (varied 3,024 times); files orders/*.txt (varied 1,002 times). Never looked at: arguments, environment, clock
 
 No claim covers these. Repair the program, or claim them:
-  fd27  line: `N N ·`, other values (file orders/*.txt)   seen 9 times
-        <orders/ann.txt: 2024-01-05 1 milk>  ann,tea,002,2024-02-29
-        old: 2024-02-29 2 tea
-        new: 2024-02-29 002 tea
+  [...]
+  f84f  line: `N N ·`, other values (file orders/*.txt)   seen 2 times
+        <orders/ann.txt: 2024-01-05 1 milk>  ann,cups name0 plates,01,2024-03-01
+        old: 2024-03-01 1 cups name0 plates
+        new: 2024-03-01 01 cups name0 plates
+  0452  line: `error: quote` -> `error: fields`   seen 191 times
+        """""""""""""""""""""""""""""""""""""""",tea,2024-03-01
+        old: error: quote
+        new: error: fields
+  [...]
+
+Changed lines that no input reached: order.py:59
 ```
+
+This is a real run on a program from the first pilot, with four of the six kinds left out. The first one here is a bug: the
+file has to say `1`. The second one is wanted.
 
 | Exit code | Meaning |
 |---|---|

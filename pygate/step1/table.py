@@ -46,20 +46,27 @@ for run, xs in runs("blind").items():
     for x in xs:
         print(run, x["verdict"], len(x["kinds"]), "kinds;", *(f"{k}: {v}" for k, v in x["gaps"].items()), sep="\n   ")
 
+def caught(bugs, how):
+    return sum(x[how] is not None for x in bugs)
+
+
 for extra in ("", "-extra"):
-    print(f"\n## planted{extra}\n\n| Task | Bugs that break what had to stay | Narrow claims catch | One claim for everything | Not noticed by the visible tests | Narrow claims catch | One claim for everything | Median time |\n|---|---|---|---|---|---|---|---|")
+    head = "Narrow conditions, kinds read | ... accepted unread | One claim, kinds read"
+    print(f"\n## planted{extra}\n\n| Task | Bugs | {head} | Not noticed by the visible tests | {head} | Median time |\n" + "|---" * 10 + "|")
     total = collections.Counter()
     for t in ("desk", "leases", "orders", "holds", "stock", "intake"):
-        bad = [x for x in get(f"planted-{t}{extra}") if x["breaks"]]
+        bad, unread = ([x for x in get(f"planted-{t}{extra}{u}") if x["breaks"]] for u in ("", "-unread"))
         if not bad:
             continue
-        sil = [x for x in bad if x["silent"]]
-        row = [len(bad), sum(x["scope"] is not None for x in bad), sum(x["blanket"] is not None for x in bad), len(sil), sum(x["scope"] is not None for x in sil), sum(x["blanket"] is not None for x in sil)]
+        row = []
+        for some in (lambda x: True, lambda x: x["silent"]):
+            b, u = [x for x in bad if some(x)], [x for x in unread if some(x)]
+            row += [len(b), caught(b, "scope"), caught(u, "scope") if unread else "not run", caught(b, "blanket")]
         for i, n in enumerate(row):
-            total[i] += n
+            total[i] += n if isinstance(n, int) else 0
         times = [x["scope"] for x in bad if x["scope"] is not None]
         print(f"| {t} | " + " | ".join(map(str, row)) + f" | {statistics.median(times):.1f} s |")
-    print("| **All** | " + " | ".join(str(total[i]) for i in range(6)) + " | |")
+    print("| **All that were run** | " + " | ".join(str(total[i]) for i in range(8)) + " | |")
     for t in ("desk", "leases", "orders", "holds", "stock", "intake"):
         for x in get(f"planted-{t}{extra}"):
             if x["breaks"] and x["scope"] is None:

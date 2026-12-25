@@ -1,0 +1,509 @@
+[
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 1,
+  "tried": 3104,
+  "kinds": [
+   {
+    "title": "hours: `error: time` -> `error: syntax`",
+    "seconds": 0.51,
+    "seen": 103,
+    "input": "5 09:00:00 left door | 4 10:30:00 hours d 22:00-06:00",
+    "reference": "error: time",
+    "new": "error: syntax"
+   },
+   {
+    "title": "list: `· due N N`, other values",
+    "seconds": 0.74,
+    "seen": 4,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 0 12:00:00 closed 1 | 0 12:00:00 list",
+    "reference": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "title": "closed: `error: time` -> `error: syntax`",
+    "seconds": 0.89,
+    "seen": 58,
+    "input": "2 09:30:00 left mail | 0 12:00:00 closed 1:00:left",
+    "reference": "error: time",
+    "new": "error: syntax"
+   },
+   {
+    "title": "hours: `error: time` -> `ok`",
+    "seconds": 0.98,
+    "seen": 4,
+    "input": "4 10:30:00 hours sat 08:00 13:00-15:30 | 4 10:00:00 hours sun 22:00-06:00",
+    "reference": "error: time",
+    "new": "ok"
+   },
+   {
+    "title": "wait: `error: time` -> `ok`",
+    "seconds": 1.98,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 28800 | 4 10:30:00 hours sat 08:00 13:00-15:30 | 2 12:00:00 wait mail",
+    "reference": "error: time",
+    "new": "ok"
+   },
+   {
+    "title": "closed: `error: time` -> `ok`",
+    "seconds": 2.27,
+    "seen": 2,
+    "input": "4 10:30:00 hours sat ticket 13:00-15:30 | 0 12:00:00 closed 1",
+    "reference": "error: time",
+    "new": "ok"
+   },
+   {
+    "title": "list: `error: time` -> `· due N N`",
+    "seconds": 2.96,
+    "seen": 2,
+    "input": "0 10:00:00 open door 100000 | 4 10:00:00 hours sun 22:00-06:24:00 | 0 12:00:00 list",
+    "reference": "error: time",
+    "new": "door due 3 13:46:40"
+   },
+   {
+    "title": "wait: `error: time` -> `error: ticket`",
+    "seconds": 3.33,
+    "seen": 1,
+    "input": "4 10:30:00 hours sat 08:3:00 printer | 0 10:00:00 wait printer",
+    "reference": "error: time",
+    "new": "error: ticket"
+   },
+   {
+    "title": "left: `error: time` -> `late by N`",
+    "seconds": 3.94,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 28800 | 4 10:30:00 hours sat 08:00 13:00-15:30 | 2 09:30:00 left mail",
+    "reference": "error: time",
+    "new": "late by 30600"
+   },
+   {
+    "title": "open: `error: time` -> `due N N`",
+    "seconds": 5.26,
+    "seen": 1,
+    "input": "0 12:00:00 closed 1:00:left | 0 10:00:00 open door 100000",
+    "reference": "error: time",
+    "new": "due 3 13:46:40"
+   },
+   {
+    "title": "left: `error: time` -> `error: ticket`",
+    "seconds": 6.53,
+    "seen": 1,
+    "input": "0 16:30:00 hours done door | 0 09:30:00 left printer",
+    "reference": "error: time",
+    "new": "error: ticket"
+   },
+   {
+    "title": "list: `error: time` -> `<nothing>`",
+    "seconds": 10.0,
+    "seen": 1,
+    "input": "0 08:15:00 open mail 28800 open printer 7200 | 0 09:30:00 left printer | 4 10:30:00 hours sat 17 13:00-15:30 | 0 10:30:00 list | 4 10:30::00 hours sun 22:00-06:00",
+    "reference": "error: time",
+    "new": "<nothing>"
+   }
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 2,
+  "tried": 3362,
+  "kinds": [
+   {
+    "title": "hours: `error: time` -> `error: syntax`",
+    "seconds": 0.68,
+    "seen": 44,
+    "input": "7 10:00:00 sum | 7 09:29:00 hours sun 22",
+    "reference": "error: time",
+    "new": "error: syntax"
+   },
+   {
+    "title": "list: `error: time` -> `· due N N`",
+    "seconds": 1.02,
+    "seen": 5,
+    "input": "0 09:00:00 open printer 28800 | 0 12:00:10 closed door | 0 12:00:00 list",
+    "reference": "error: time",
+    "new": "printer due 0 17:00:00"
+   },
+   {
+    "title": "left: `error: time` -> `late by N`",
+    "seconds": 1.25,
+    "seen": 2,
+    "input": "0 09:00:00 open mail 28800 | 4 10:30:00 hours sat 08:00-12::waits,:30 | 2 09:30:00 left mail",
+    "reference": "error: time",
+    "new": "late by 30600"
+   },
+   {
+    "title": "closed: `error: time` -> `error: syntax`",
+    "seconds": 1.56,
+    "seen": 13,
+    "input": "4 16:30:00 open screen 3600 | 1 16:00:00 closed sum",
+    "reference": "error: time",
+    "new": "error: syntax"
+   },
+   {
+    "title": "list: `· due N N`, other values",
+    "seconds": 2.28,
+    "seen": 4,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 0 12:00:00 closed 1 | 0 12:00:00 list",
+    "reference": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "title": "list: `error: time` -> `<nothing>`",
+    "seconds": 2.65,
+    "seen": 1,
+    "input": "4 10:30:00 hours sun 22: | 0 12:00:00 list",
+    "reference": "error: time",
+    "new": "<nothing>"
+   },
+   {
+    "title": "open: `error: time` -> `due N N`",
+    "seconds": 3.41,
+    "seen": 1,
+    "input": "4 10:30:00 hours sat 08:00-12::waits,:30 | 0 09:00:00 open mail 28800",
+    "reference": "error: time",
+    "new": "due 0 17:00:00"
+   },
+   {
+    "title": "hours: `error: time` -> `ok`",
+    "seconds": 3.64,
+    "seen": 4,
+    "input": "4 12:00:00 hours sat 08:00-12::waits,:30 | 4 10:40:00 hours fri",
+    "reference": "error: time",
+    "new": "ok"
+   }
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 3,
+  "tried": 3050,
+  "kinds": [
+   {
+    "title": "hours: `error: time` -> `error: syntax`",
+    "seconds": 0.91,
+    "seen": 123,
+    "input": "7200 09:00:00 open printer 14400 | 4 10:30:00 hours sat 08:00-12:00 4 late 10:30:00 13:00-15:30",
+    "reference": "error: time",
+    "new": "error: syntax"
+   },
+   {
+    "title": "list: `· due N N`, other values",
+    "seconds": 1.12,
+    "seen": 24,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 4 10:30:00 hours sat 08:00-12:00 13:00-15:30 | 4 10:30:00 list",
+    "reference": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "title": "back: `error: time` -> `error: not waiting`",
+    "seconds": 1.28,
+    "seen": 1,
+    "input": "0 09:00:00 open door 100000 | 8 10:30:00 hours sun 22:00:00:00-06:00 | 5 09:00:00 back door",
+    "reference": "error: time",
+    "new": "error: not waiting"
+   },
+   {
+    "title": "more: `error: time` -> `N left`",
+    "seconds": 1.62,
+    "seen": 3,
+    "input": "0 09:00:00 open printer 14400 | 0 10:00:00 wait printer | 4 10:30:00 hours sun 22:00:4 10:30:00 list:00-06:00 | 2 12:00:00 more printer 3600",
+    "reference": "error: time",
+    "new": "14400 left"
+   },
+   {
+    "title": "open: `error: time` -> `due N N`",
+    "seconds": 1.73,
+    "seen": 3,
+    "input": "4 10:30:00 hours sun 22:00:4 10:30:00 list:00-06:00 | 0 09:00:00 open printer 14400",
+    "reference": "error: time",
+    "new": "due 0 13:00:00"
+   },
+   {
+    "title": "list: `error: time` -> `· due N N`",
+    "seconds": 1.83,
+    "seen": 3,
+    "input": "0 10:00:00 open door 100000 | 4 10:30:00 hours sat unknown 13:00-15:30 | 4 10:20:00 list",
+    "reference": "error: time",
+    "new": "door due 3 13:46:40"
+   },
+   {
+    "title": "wait: `error: time` -> `ok`",
+    "seconds": 1.91,
+    "seen": 2,
+    "input": "0 09:00:00 open printer 14400 | 4 10:30:00 hours printer 22:00:4 10:30:00 list:00-06:00 | 0 10:00:00 wait printer",
+    "reference": "error: time",
+    "new": "ok"
+   },
+   {
+    "title": "closed: `error: time` -> `error: syntax`",
+    "seconds": 2.5,
+    "seen": 10,
+    "input": "2 09:00:00 list | 0 10:45:00 closed d",
+    "reference": "error: time",
+    "new": "error: syntax"
+   },
+   {
+    "title": "hours: `error: time` -> `ok`",
+    "seconds": 3.04,
+    "seen": 3,
+    "input": "8 10:30:00 hours list | 4 10:30:00 hours sun 22:00-06:00",
+    "reference": "error: time",
+    "new": "ok"
+   },
+   {
+    "title": "wait: `error: time` -> `error: waiting`",
+    "seconds": 3.2,
+    "seen": 1,
+    "input": "0 09:00:00 open printer 14400 | 0 10:00:00 wait printer | 4 10:30:00 hours sun 22:00:4 10:30:00 list:00-06:00 | 0 10:00:00 wait printer",
+    "reference": "error: time",
+    "new": "error: waiting"
+   },
+   {
+    "title": "give: `error: time` -> `error: ticket`",
+    "seconds": 3.72,
+    "seen": 1,
+    "input": "4 10:30:00 hours sun 60 | 2 15:30:00 give printer ann",
+    "reference": "error: time",
+    "new": "error: ticket"
+   },
+   {
+    "title": "list: `error: time` -> `· waits, N left`",
+    "seconds": 5.88,
+    "seen": 1,
+    "input": "0 09:00:00 open printer 14400 | 0 10:00:00 wait printer | 4 10:30:00 hours satsat 08:00-12:00 13:00-15:30 | 1 09:00:00 list",
+    "reference": "error: time",
+    "new": "printer waits, 10800 left"
+   },
+   {
+    "title": "closed: `error: time` -> `ok`",
+    "seconds": 6.87,
+    "seen": 1,
+    "input": "4 10:30:00 hours list | 0 12:00:00 closed 1",
+    "reference": "error: time",
+    "new": "ok"
+   },
+   {
+    "title": "left: `error: time` -> `late by N`",
+    "seconds": 8.05,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 28800 | 4 10:30:00 hours sat 10:30:00 hours 08:00-12:00 13:00-15:30 | 2 09:30:00 left mail",
+    "reference": "error: time",
+    "new": "late by 30600"
+   },
+   {
+    "title": "open: `error: time` -> `error: exists`",
+    "seconds": 8.19,
+    "seen": 1,
+    "input": "0 10:00:00 open door 100000 | 0 12:00:00 closed printer | 0 10:00:00 open door 100000",
+    "reference": "error: time",
+    "new": "error: exists"
+   },
+   {
+    "title": "done: `error: time` -> `error: ticket`",
+    "seconds": 8.49,
+    "seen": 1,
+    "input": "4 10:30:00 hours sunsunsun 22:00-06:00 | 0 09:30:00 done cy",
+    "reference": "error: time",
+    "new": "error: ticket"
+   },
+   {
+    "title": "wait: `error: time` -> `error: ticket`",
+    "seconds": 9.32,
+    "seen": 1,
+    "input": "4 10:30:00 hours ann 22:00-06:00 | 0 10:00:00 wait printer",
+    "reference": "error: time",
+    "new": "error: ticket"
+   },
+   {
+    "title": "give: `error: time` -> `ok`",
+    "seconds": 9.81,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 3600 | 0 10:45:00 hours open door 1200 | 0 09:30:00 give mail bo",
+    "reference": "error: time",
+    "new": "ok"
+   }
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 4,
+  "tried": 3230,
+  "kinds": [
+   {
+    "title": "hours: `error: time` -> `error: syntax`",
+    "seconds": 0.46,
+    "seen": 226,
+    "input": "5 09:00:00 left door | 4 10:30:00 hours sat 08:00-12:00 13:00",
+    "reference": "error: time",
+    "new": "error: syntax"
+   },
+   {
+    "title": "done: `error: time` -> `error: ticket`",
+    "seconds": 1.02,
+    "seen": 2,
+    "input": "4 10:30:00 hours mail 5 | 0 09:31:01 done printer",
+    "reference": "error: time",
+    "new": "error: ticket"
+   },
+   {
+    "title": "left: `error: time` -> `late by N`",
+    "seconds": 1.44,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 28800 | 4 10:30:00 hours sat 3600 13:00-15:30 | 2 09:30:00 left mail",
+    "reference": "error: time",
+    "new": "late by 30600"
+   },
+   {
+    "title": "closed: `error: time` -> `error: syntax`",
+    "seconds": 1.7,
+    "seen": 11,
+    "input": "4 10:30:00 more b 7200:00-0:00 | 0 12:00:00 closed door",
+    "reference": "error: time",
+    "new": "error: syntax"
+   },
+   {
+    "title": "open: `error: time` -> `due N N`",
+    "seconds": 1.9,
+    "seen": 3,
+    "input": "4 10:30:00 hours \\rfri | 0 09:00:00 open mail 28800",
+    "reference": "error: time",
+    "new": "due 0 17:00:00"
+   },
+   {
+    "title": "left: `error: time` -> `error: ticket`",
+    "seconds": 3.86,
+    "seen": 1,
+    "input": "4 10:30:00 hours sun 22:00-06:0022:00-06:002 | 2 09:30:00 left mail:more",
+    "reference": "error: time",
+    "new": "error: ticket"
+   },
+   {
+    "title": "closed: `error: time` -> `ok`",
+    "seconds": 4.26,
+    "seen": 3,
+    "input": "4 10:10:00 hours mail | 0 12:00:00 closed 1",
+    "reference": "error: time",
+    "new": "ok"
+   },
+   {
+    "title": "list: `error: time` -> `· due N N`",
+    "seconds": 5.76,
+    "seen": 2,
+    "input": "0 10:00:00 open door 100000 | 4 10:30:00 hours sat 08:7:00-12:00 13:00-15:30 | 4 09:10:00 list",
+    "reference": "error: time",
+    "new": "door due 3 13:46:40"
+   },
+   {
+    "title": "left: `error: time` -> `N left`",
+    "seconds": 6.7,
+    "seen": 2,
+    "input": "0 09:00:00 open printer 7200 | 0 09:30:00 hours left mail | 0 09:29:59 left printer",
+    "reference": "error: time",
+    "new": "5401 left"
+   },
+   {
+    "title": "list: `error: time` -> `<nothing>`",
+    "seconds": 8.36,
+    "seen": 1,
+    "input": "4 10:30:00 hours sat 08:00-12:00 61:00-15:30 | 2 09:00:00 list",
+    "reference": "error: time",
+    "new": "<nothing>"
+   },
+   {
+    "title": "list: `· due N N`, other values",
+    "seconds": 8.7,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 4 10:30:00 hours sat 08:00-12:00 13:00-15:30 | 4 10:30:00 list",
+    "reference": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   }
+  ]
+ },
+ {
+  "run": "pilot2/desk-P+-2",
+  "seed": 5,
+  "tried": 3244,
+  "kinds": [
+   {
+    "title": "hours: `error: time` -> `error: syntax`",
+    "seconds": 0.87,
+    "seen": 29,
+    "input": "5 09:00:00 left door | 4 10:30:00 hours sat 08:00-12:00 13:done:30",
+    "reference": "error: time",
+    "new": "error: syntax"
+   },
+   {
+    "title": "closed: `error: time` -> `error: syntax`",
+    "seconds": 0.93,
+    "seen": 6,
+    "input": "4 10:30:00 hours fri | 0 12:00:00 closed b",
+    "reference": "error: time",
+    "new": "error: syntax"
+   },
+   {
+    "title": "closed: `error: time` -> `ok`",
+    "seconds": 1.97,
+    "seen": 3,
+    "input": "4 10:30:00 hours fri:00:00 hours fri | 0 12:00:00 closed 1",
+    "reference": "error: time",
+    "new": "ok"
+   },
+   {
+    "title": "hours: `error: time` -> `ok`",
+    "seconds": 2.22,
+    "seen": 2,
+    "input": "4 10:30:00 hours ann 08:00-12:00 13:00-15:30 | 4 10:01:00 hours fri",
+    "reference": "error: time",
+    "new": "ok"
+   },
+   {
+    "title": "open: `error: time` -> `due N N`",
+    "seconds": 3.32,
+    "seen": 2,
+    "input": "4 09:30:00 hours sat ann 13:00-15:30 | 0 10:00:00 open door 100000",
+    "reference": "error: time",
+    "new": "due 3 13:46:40"
+   },
+   {
+    "title": "left: `error: time` -> `error: ticket`",
+    "seconds": 3.4,
+    "seen": 1,
+    "input": "4 10:30:00 hours sat 08:00-12:00 59:00-15:list | 2 09:30:00 left mail",
+    "reference": "error: time",
+    "new": "error: ticket"
+   },
+   {
+    "title": "list: `error: time` -> `· due N N`",
+    "seconds": 4.5,
+    "seen": 2,
+    "input": "0 09:00:00 open door 100000 | 4 10:45:00 hours sat 08:00-12:00 exists | 4 10:30:00 list",
+    "reference": "error: time",
+    "new": "door due 3 12:46:40"
+   },
+   {
+    "title": "list: `· due N N`, other values",
+    "seconds": 5.23,
+    "seen": 2,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 0 12:00:00 closed 1 | 0 12:00:00 list",
+    "reference": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "title": "left: `error: time` -> `late by N`",
+    "seconds": 6.63,
+    "seen": 2,
+    "input": "0 09:00:00 open mail 28800 | 4 10:30:00 hours sat 08:00-12:00 exists | 2 09:30:00 left mail",
+    "reference": "error: time",
+    "new": "late by 30600"
+   },
+   {
+    "title": "list: `error: time` -> `<nothing>`",
+    "seconds": 7.32,
+    "seen": 1,
+    "input": "7 10:30:00 hours sun 22:00 open a 7200 | 7 10:00:00 list",
+    "reference": "error: time",
+    "new": "<nothing>"
+   }
+  ]
+ }
+]
