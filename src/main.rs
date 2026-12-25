@@ -1,3 +1,4 @@
+mod adapt;
 mod ast;
 mod cgen;
 mod check;
@@ -23,7 +24,7 @@ use diag::{apply_fixes, Sources, SrcFile};
 use hir::EFFECTS;
 use interp::{Stop, Vm};
 use json::{obj, J};
-use project::{analyze, analyze_with, is_std, load, Loaded};
+use project::{analyze, analyze_with, is_std, load, programs, recall, remember, Loaded};
 use std::io::{Read, Write};
 
 const USAGE: &str = "ratchet: a language for agents. Every edit is a claim; the toolchain checks the claim.
@@ -34,7 +35,9 @@ const USAGE: &str = "ratchet: a language for agents. Every edit is a claim; the 
   ratchet build FILE [-o OUT] [--emit-c]    native executable
   ratchet ls FILE                           every definition: hash and signature
   ratchet ctx FILE NAME [--tokens N]        what you need to edit NAME, and nothing else
-  ratchet patch FILE [--deny change,trust,untested] [--dry] [--untested] [--tol X] [--effort N]   claims and code on stdin
+  ratchet patch FILE [--forbid-change] [--allow-change F,G] [--deny trust,untested] [--dry] [--untested] [--tol X] [--effort N]
+                                            claims and code on stdin; --forbid-change: a `@change` or `@fix` must say
+                                            `where` it changes something, except for F and G
   ratchet diff OLD NEW [--strict]           behavioural diff; OLD may be GITREV:path
   ratchet fix FILE                          apply every machine-applicable fix
 
@@ -48,8 +51,8 @@ struct Cli {
     rest: Vec<String>,
 }
 
-const VALUED: &[&str] = &["effort", "allow", "session", "fork", "o", "tokens", "deny", "tol"];
-const BARE: &[&str] = &["fix", "native", "offline", "emit-c", "dry", "strict", "untested"];
+const VALUED: &[&str] = &["effort", "allow", "session", "fork", "o", "tokens", "deny", "tol", "allow-change"];
+const BARE: &[&str] = &["fix", "native", "offline", "emit-c", "dry", "strict", "untested", "forbid-change"];
 
 impl Cli {
     fn parse(a: Vec<String>) -> Result<Cli, String> {
@@ -229,6 +232,7 @@ fn cmd_check(c: &Cli, file: &str) -> Result<i32, String> {
     if let Some(p) = cache {
         let keep: Vec<String> = fns.iter().filter(clean).map(|&f| tag(f)).collect();
         let _ = write_atomic(&p.to_string_lossy(), &(keep.join("\n") + "\n"));
+        remember(&l, p.parent().unwrap());
     }
     let (gaps, warnings) = (r.gaps, r.warnings);
     let ok = r.failures.is_empty();
@@ -389,7 +393,13 @@ fn load_version(spec: &str) -> Result<Loaded, String> {
 fn run(a: Vec<String>) -> Result<i32, String> {
     let mut a = a.into_iter();
     let cmd = a.next().unwrap_or_default();
-    let c = Cli::parse(a.collect())?;
+    let a: Vec<String> = a.collect();
+    let own = a.iter().position(|x| x == "--").unwrap_or(a.len());
+    if !matches!(cmd.as_str(), "run") && a[..own].iter().any(|x| x == "--help" || x == "-h") {
+        print!("{}", USAGE);
+        return Ok(0);
+    }
+    let c = Cli::parse(a)?;
     let file = || c.pos.first().map(|s| s.as_str()).ok_or("which file?".to_string());
     match cmd.as_str() {
         "" | "help" | "--help" | "-h" => {
@@ -459,8 +469,11 @@ fn run(a: Vec<String>) -> Result<i32, String> {
             Ok(0)
         }
         "ctx" => {
-            let l = load(file()?)?;
+            let f = file()?;
             let n = c.pos.get(1).ok_or("which definition?")?;
+            // The program that uses the file knows who else calls it.
+            let whole = programs(f).first().and_then(|t| load(t).ok()).filter(|l| l.ok() && l.span(n).is_some());
+            let l = whole.map_or_else(|| load(f), Ok)?;
             print!("{}", ctx::context(&l, n, c.num("tokens", 2000)?)?);
             Ok(0)
         }
@@ -475,16 +488,52 @@ fn run(a: Vec<String>) -> Result<i32, String> {
                     return Ok(1);
                 }
             };
-            // Two agents patching one file take turns; the hashes catch lost updates.
-            let _guard = lock(f);
-            let base = load(f)?;
+            // The edit is to the program that the file is part of.
+            let tops = programs(f);
+            let top = tops.first().cloned().unwrap_or(f.to_string());
+            // Two agents patching one program take turns; the hashes catch lost updates.
+            let _guard = lock(&top);
+            let cache = cache_dir(&top);
+            let mut base = load(&top)?;
+            let mut note = None;
+            if !base.ok() && top != f {
+                let own = load(f)?;
+                if own.ok() && edits.iter().all(|e| own.span(&e.name).is_some() || base.span(&e.name).is_none()) {
+                    note = Some(format!("{} uses {} and does not compile ({}: {}); only {} and what it uses was compared and checked", top, f, base.src.at(base.diags[0].span), base.diags[0].msg, f));
+                    base = own;
+                }
+            }
+            let good = if base.ok() { None } else { cache.as_ref().and_then(|d| recall(&base.src.files[0].path, d)) };
+            if let Some(d) = &cache {
+                remember(&base, d);
+            }
+            if good.is_some() {
+                note = Some("the current version does not compile, so the edit was compared with the last one that did".into());
+            }
             let deny = c.get("deny").unwrap_or("").split(',').map(|s| s.trim_start_matches('@').to_string()).collect();
             let deny: Vec<String> = deny;
             let untested = c.has("untested") && !deny.iter().any(|d| d == "untested");
-            let o = claims::Opts { effort: c.num("effort", 1)?, tol: c.num("tol", 0.0)?, deny, dry: c.has("dry"), untested };
-            let (j, new) = claims::patch(&base, &edits, &o);
+            let forbid = (c.has("forbid-change") || c.has("allow-change")).then(|| c.get("allow-change").unwrap_or("").split(',').map(String::from).collect());
+            let o = claims::Opts { effort: c.num("effort", 1)?, tol: c.num("tol", 0.0)?, deny, dry: c.has("dry"), untested, forbid, home: base.file(f).unwrap_or(0) };
+            let (mut j, new) = claims::patch(&base, good.as_ref().unwrap_or(&base), &edits, &o);
             if let (Some(n), false) = (&new, o.dry) {
+                // Other programs that use a changed file, such as a scratch file with tests.
+                let works = |t: &String| load(t).is_ok_and(|l| l.ok());
+                let changed = n.src.files.iter().filter(|f| base.src.files.iter().any(|g| g.path == f.path && g.text != f.text));
+                let mut others: Vec<String> = changed.flat_map(|f| programs(&f.path)).filter(|t| base.file(t).is_none() && works(t)).collect();
+                others.sort();
+                others.dedup();
                 save(&n.src, &base.src)?;
+                if let Some(d) = &cache {
+                    remember(n, d);
+                }
+                let broken: Vec<J> = others.into_iter().filter(|t| !works(t)).map(|t| t.into()).collect();
+                if !broken.is_empty() {
+                    j.push("no_longer_compile", J::A(broken));
+                }
+            }
+            if let Some(n) = note {
+                j.push("note", n.into());
             }
             say(&j);
             Ok(if new.is_some() {
@@ -505,7 +554,7 @@ fn run(a: Vec<String>) -> Result<i32, String> {
                     return Ok(2);
                 }
             }
-            let o = claims::Opts { effort: c.num("effort", 1)?, tol: c.num("tol", 0.0)?, deny: vec![], dry: true, untested: false };
+            let o = claims::Opts { effort: c.num("effort", 1)?, tol: c.num("tol", 0.0)?, deny: vec![], dry: true, untested: false, forbid: None, home: 0 };
             let (j, clean) = claims::diff(&a, &b, &o);
             say(&j);
             Ok(if c.has("strict") && !clean { 1 } else { 0 })

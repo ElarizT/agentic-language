@@ -70,8 +70,8 @@ pub struct Vm<'p> {
     pub cov: Vec<bool>,
     pub covering: bool,
     pub rivals: Vec<Rival>,
-    /// Which lines of one file started a statement: file number, then a flag per line.
-    pub ran: (u32, Vec<bool>),
+    /// Which lines started a statement: for each file of interest its number, then a flag per line.
+    pub ran: Vec<(u32, Vec<bool>)>,
     pub world: Box<dyn World + 'p>,
     tx: Vec<Tx>,
     unread: Vec<Option<Vec<u8>>>,
@@ -102,7 +102,7 @@ impl<'p> Vm<'p> {
             cov: vec![],
             covering: false,
             rivals: vec![],
-            ran: (0, vec![]),
+            ran: vec![],
             world,
             tx: vec![],
             unread: vec![],
@@ -352,9 +352,13 @@ impl<'p> Vm<'p> {
 
     fn stmt(&mut self, s: &'p HStmt) -> R<Flow> {
         self.tick(1)?;
-        if self.covering && s.line >> LINE_BITS == self.ran.0 {
-            if let Some(r) = self.ran.1.get_mut((s.line & ((1 << LINE_BITS) - 1)) as usize) {
-                *r = true;
+        if self.covering {
+            for (file, ran) in &mut self.ran {
+                if s.line >> LINE_BITS == *file {
+                    if let Some(r) = ran.get_mut((s.line & ((1 << LINE_BITS) - 1)) as usize) {
+                        *r = true;
+                    }
+                }
             }
         }
         match &s.k {

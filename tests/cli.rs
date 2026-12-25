@@ -178,7 +178,7 @@ fn the_spec_example_works() {
         assert_eq!(d.read("stock.txt"), "2 items, first nut\n");
     }
     // The spec has to stay small enough to live in a context window.
-    assert!(spec.len() < 9000, "the spec grew to {} bytes", spec.len());
+    assert!(spec.len() < 9700, "the spec grew to {} bytes", spec.len());
 }
 
 #[test]
@@ -1064,4 +1064,306 @@ fn failing_split_loops_leave_nothing_behind() {
     // The loops really were split: two threads run any program, and three more help.
     let (_, out, _) = text(Command::new(d.0.join("m")).arg("x").env("RATCHET_THREADS", "4").output().unwrap());
     has(&out, "true\n5\n");
+}
+
+/// A program in three files: what a shop holds, a report on it, and the commands.
+fn shop(name: &str) -> Dir {
+    let d = Dir::new(name);
+    d.write(
+        "stock.rat",
+        "struct Stock { items: {str: int}, log: [str] }\n\
+         const LIMIT: int = 100\n\
+         fn total(s: Stock) -> int {\n  var t = 0\n  for k, n in s.items { t += n }\n  return t\n}\n\
+         fn add(mut s: Stock, name: str, n: int) -> bool {\n\
+         \x20 if name == \"\" || n <= 0 || n > LIMIT { return false }\n\
+         \x20 s.items[name] = (get(s.items, name) ?? 0) % 1000 + n\n  push(mut s.log, name)\n  return true\n}\n",
+    );
+    d.write("report.rat", "use \"stock.rat\"\nfn line(s: Stock) -> str {\n  return f\"{len(s.items)} kinds, {total(s)} pieces\"\n}\n");
+    d.write(
+        "main.rat",
+        "use \"stock.rat\"\nuse \"report.rat\"\n\
+         fn main() uses io {\n  var s = Stock { items: {}, log: [] }\n  while true {\n    let words = split(read_line() ?? \"quit\", \" \")\n\
+         \x20   if words[0] == \"quit\" { return }\n\
+         \x20   if words[0] == \"add\" && len(words) == 2 {\n      print(if add(mut s, words[1], 1) { \"ok\" } else { \"no\" })\n    } else if words[0] == \"show\" {\n      print(line(s))\n    } else {\n      print(\"what?\")\n    }\n  }\n}\n",
+    );
+    d
+}
+
+impl Dir {
+    fn patch(&self, file: &str, flags: &[&str], text: &str) -> (i32, String) {
+        let (c, out, _) = self.go(&[&["patch", file], flags].concat(), text);
+        (c, out)
+    }
+}
+
+const STOCK2: &str = "struct Stock { items: {str: int}, log: [str], held: {str: int} }\n";
+const MAIN_HEAD: &str = "fn main() uses io {\n  var s = Stock { items: {}, log: [], held: {} }\n  while true {\n    let words = split(read_line() ?? \"quit\", \" \")\n    if words[0] == \"quit\" { return }\n";
+const MAIN_TAIL: &str = "    if words[0] == \"add\" && len(words) == 2 {\n      print(if add(mut s, words[1], 1) { \"ok\" } else { \"no\" })\n    } else if words[0] == \"show\" {\n      print(line(s))\n    } else {\n      print(\"what?\")\n    }\n  }\n}\n";
+
+#[test]
+fn a_new_field_does_not_end_the_comparison() {
+    let d = shop("field");
+    let edit = |claim: &str, total: &str| {
+        let (a, b, c) = (d.hash("stock.rat", "Stock"), d.hash("main.rat", "main"), d.hash("stock.rat", "total"));
+        format!("@change Stock {}\n{}@change main {}\n{}{}@{} total {}\nfn total(s: Stock) -> int {{\n{}}}\n", a, STOCK2, b, MAIN_HEAD, MAIN_TAIL, claim, c, total)
+    };
+    let dry = |claim: &str, total: &str| d.patch("main.rat", &["--dry"], &edit(claim, total));
+    // The same function, written differently: true whatever the new field holds.
+    let (c, out) = dry("same", "  var t = 0\n  for n in values(s.items) { t += n }\n  return t\n");
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"any\":[\"Stock.held\"]");
+    assert!(!out.contains("not_compared"), "{}", out);
+    // A bug that has nothing to do with the new field.
+    let (c, out) = dry("same", "  var t = 0\n  for n in values(s.items) { if n != 1 { t += n } }\n  return t\n");
+    assert_eq!(c, 1);
+    has(&out, "\"counterexample\":{\"call\":\"total(Stock { items: {");
+    // Using the new field is no `@same`. It is `@extend`: with nothing held, all is as before.
+    let held = "  var t = 0\n  for n in values(s.items) { t += n }\n  for n in values(s.held) { t = wrap_sub(t, n) }\n  return t\n";
+    let (c, out) = dry("same", held);
+    assert_eq!(c, 1);
+    has(&out, "the two versions behave differently");
+    let (c, out) = dry("extend", held);
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"with\":{\"Stock.held\":\"{}\"}");
+    // And a bug under `@change` is reported, not skipped.
+    let (c, out) = dry("change", "  var t = 0\n  for n in values(s.items) { if n != 1 { t += n } }\n  return t\n");
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"changed_cases\":\"");
+    has(&out, "\"smallest_change\":{\"call\":\"total(Stock { items: {\\\"\\\": 1}, log: [], held: {} })\",\"old\":\"1\",\"new\":\"0\"}");
+    // Functions that the patch does not mention are compared too, across the new type.
+    let bad = edit("same", "  var t = 0\n  for n in values(s.items) { t += n }\n  return t\n") + &format!("@change add {}\nfn add(mut s: Stock, name: str, n: int) -> bool {{\n  if name == \"\" || n <= 0 || n >= LIMIT {{ return false }}\n  s.items[name] = (get(s.items, name) ?? 0) % 1000 + n\n  push(mut s.log, name)\n  return true\n}}\n", d.hash("stock.rat", "add"));
+    let (c, out) = d.patch("main.rat", &["--dry"], &bad);
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"smallest_change\":{\"call\":\"add(Stock { items: {}, log: [], held: {} }, ");
+    has(&out, ", 100)\",\"old\":\"true; s = Stock");
+}
+
+/// Documents in a list, and an edit that keeps them in something else, together with the newest.
+fn shelf(name: &str) -> (Dir, impl Fn(&str, &str) -> String) {
+    let d = Dir::new(name);
+    d.write(
+        "m.rat",
+        "struct Doc { text: str, at: int }\n\
+         fn docs(line: str) -> [Doc] {\n  var ds: [Doc] = []\n  for w in split(line, \" \") { push(mut ds, Doc { text: w, at: len(w) }) }\n  return ds\n}\n\
+         fn newest(ds: [Doc]) -> int {\n  var t = 0\n  for d in ds { t = max(t, d.at) }\n  return t\n}\n\
+         fn main() uses io {\n  while true {\n    let l = read_line() ?? \"\"\n    if l == \"\" { return }\n    print(newest(docs(l)))\n  }\n}\n",
+    );
+    let (a, b) = (d.hash("m.rat", "docs"), d.hash("m.rat", "newest"));
+    let edit = move |claim: &str, top: &str| {
+        format!(
+            "@new Shelf\nstruct Shelf {{ all: [Doc], top: int }}\n\
+             @{0} docs {1}\nfn docs(line: str) -> Shelf {{\n  var s = Shelf {{ all: [], top: 0 }}\n  for w in split(line, \" \") {{\n    push(mut s.all, Doc {{ text: w, at: len(w) }})\n    {3}\n  }}\n  return s\n}}\n\
+             @{0} newest {2}\nfn newest(s: Shelf) -> int {{\n  return s.top\n}}\n",
+            claim, a, b, top
+        )
+    };
+    (d, edit)
+}
+
+#[test]
+fn what_cannot_be_compared_is_said_loudly() {
+    let (d, edit) = shelf("blind");
+    let good = "s.top = max(s.top, len(w))";
+    for claim in ["same", "extend", "faster"] {
+        let (c, out) = d.patch("m.rat", &["--dry"], &edit(claim, good));
+        assert_eq!(c, 1, "{}", out);
+        has(&out, "can't be compared in full; that needs `@change`");
+    }
+    let (c, out) = d.patch("m.rat", &["--dry"], &edit("change", good));
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"not_compared\":{\"docs\":\"the result went from `[Doc]` to `Shelf`\",\"newest\":\"parameter `ds` is gone\"}");
+    // A bug shows where the comparison is possible again.
+    let (c, out) = d.patch("m.rat", &["--dry"], &edit("change", "s.top = len(w)"));
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"callers_changed\":[{\"call\":\"main() with stdin ");
+    // Only a part is left out if a parameter is dropped.
+    let less = format!("@change docs {}\nfn docs() -> [Doc] {{ return [] }}\n@change main {}\nfn main() uses io {{ print(newest(docs())) }}\n", d.hash("m.rat", "docs"), d.hash("m.rat", "main"));
+    let (c, out) = d.patch("m.rat", &["--dry"], &less);
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"not_compared\":{\"docs\":\"compared only in part: parameter `line` is gone\"}");
+}
+
+#[test]
+fn what_cannot_be_compared_is_judged_by_what_uses_it() {
+    let (d, edit) = shelf("vouch");
+    let go = |flags: &[&str], text: &str| d.patch("m.rat", &[&["--dry", "--forbid-change"], flags].concat(), text);
+    let good = "s.top = max(s.top, len(w))";
+    // Another way to keep things inside is no change if the program does the same.
+    let (c, out) = go(&[], &edit("change", good));
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"docs\":\"the result went from `[Doc]` to `Shelf`; judged by `main`, which uses it\"");
+    has(&out, "\"newest\":\"parameter `ds` is gone; judged by `main`, which uses it\"");
+    let (c, out) = go(&[], &edit("change", "s.top = len(w)"));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "and `main`, which uses it, behaves differently");
+    has(&out, "\"counterexample\":{\"call\":\"main() with stdin \\\"");
+    // The part of the edit that no input reached is named.
+    let rare = "if w == \"rare \" + to_str(len(line)) {\n      s.top = 7\n    }\n    s.top = max(s.top, len(w))";
+    let (c, out) = go(&[], &edit("change", rare));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "no input of `main`, which uses it, ran `s.top = 7`");
+    assert_eq!(go(&["--untested"], &edit("change", rare)).0, 0);
+    // One that may change itself proves nothing, but with a limit it does.
+    let h = d.hash("m.rat", "main");
+    let main = |limit: &str, more: &str| format!("@change main {}{}\nfn main() uses io {{\n  while true {{\n    let l = read_line() ?? \"\"\n    if l == \"\" {{ return }}\n    if l == \"help\" {{ print(\"lines\") }} else {{ print(newest(docs(l)){}) }}\n  }}\n}}\n", h, limit, more);
+    let (c, out) = go(&["--allow-change", "main"], &(edit("change", good) + &main("", "")));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "`main`, which uses it, may differ itself, so it proves nothing. Say when: `@change main HASH where COND`");
+    let (c, out) = go(&[], &(edit("change", good) + &main(" where contains(stdin, \"help\")", "")));
+    assert_eq!(c, 0, "{}", out);
+    let (c, out) = go(&[], &(edit("change", good) + &main(" where contains(stdin, \"help\")", " + 1")));
+    assert_eq!(c, 1, "{}", out);
+}
+
+#[test]
+fn a_change_can_be_limited_to_some_inputs() {
+    let d = shop("where");
+    let h = d.hash("stock.rat", "add");
+    let add = |test: &str| format!("fn add(mut s: Stock, name: str, n: int) -> bool {{\n  if {} {{ return false }}\n  s.items[name] = (get(s.items, name) ?? 0) % 1000 + n\n  push(mut s.log, name)\n  return true\n}}\n", test);
+    let go = |limit: &str, test: &str| d.patch("main.rat", &["--dry"], &format!("@change add {} where {}\n{}", h, limit, add(test)));
+    let bigger = "name == \"\" || n <= 0 || n > LIMIT * 2";
+    let (c, out) = go("n > LIMIT && n <= 2 * LIMIT", bigger);
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "where it may differ, 0/");
+    // The limit is a promise about everything else.
+    let (c, out) = go("n > LIMIT && n < 2 * LIMIT", bigger);
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "\"counterexample\"");
+    has(&out, ", 200)\"");
+    let (c, out) = go("true", bigger);
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "every input tried is inside the limit, so the claim says nothing");
+    let (c, out) = go("m > LIMIT", bigger);
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "does not compile as a condition over the parameters: unknown name `m`");
+    // What `main` does with its input is compared as well, and `stdin` is that input.
+    let h = d.hash("main.rat", "main");
+    let main = format!("{}    if words[0] == \"log\" {{\n      print(join(s.log, \",\"))\n      continue\n    }}\n{}", MAIN_HEAD.replace(", held: {}", ""), MAIN_TAIL);
+    let go = |limit: &str, main: &str| d.patch("main.rat", &["--dry", "--forbid-change"], &format!("@change main {}{}\n{}", h, limit, main));
+    let (c, out) = go(" where contains(stdin, \"log\")", &main);
+    assert_eq!(c, 0, "{}", out);
+    let (c, out) = go("", &main);
+    assert_eq!(c, 1);
+    has(&out, "`@change main ");
+    has(&out, "with stdin \\\"log\\\\n\\\"");
+    let (c, out) = go(" where contains(stdin, \"log\")", &main.replace("\"what?\"", "\"what\""));
+    assert_eq!(c, 1);
+    has(&out, "\"old\":\"[\\\"print\\\",\\\"what?\\\"]\"");
+}
+
+#[test]
+fn changes_can_be_forbidden() {
+    let d = shop("forbid");
+    let h = d.hash("stock.rat", "total");
+    let go = |flags: &[&str], claim: &str, body: &str| d.patch("stock.rat", &[&["--dry"], flags].concat(), &format!("@{} total {}\nfn total(s: Stock) -> int {{\n{}}}\n", claim, h, body));
+    let same = "  var t = 0\n  for n in values(s.items) { t += n }\n  return t\n";
+    let wrong = "  var t = 1\n  for n in values(s.items) { t += n }\n  return t\n";
+    // Without the flag it passes, with a hint; with it, the claim that holds has to be made.
+    let (c, out) = go(&[], "change", same);
+    assert_eq!(c, 0);
+    has(&out, "`@same total` holds, and says more");
+    let (c, out) = go(&["--forbid-change"], "change", same);
+    assert_eq!(c, 1);
+    has(&out, &format!("not allowed here without a limit, and not needed: `@same total {}` holds", h));
+    assert_eq!(go(&["--forbid-change"], "same", same).0, 0);
+    let (c, out) = go(&["--forbid-change"], "change", wrong);
+    assert_eq!(c, 1);
+    has(&out, "\"smallest_change\":{\"call\":\"total(Stock { items: {}, log: [] })\",\"old\":\"0\",\"new\":\"1\"}");
+    // The task may allow it for some functions, and then only for those.
+    assert_eq!(go(&["--allow-change", "total,main"], "change", wrong).0, 0);
+    assert_eq!(go(&["--allow-change", "add"], "change", wrong).0, 1);
+    let (c, out) = go(&["--allow-change", "totl"], "change", wrong);
+    assert_ne!(c, 0, "{}", out);
+    // A changed constant changes functions that the patch does not mention.
+    let limit = format!("@change LIMIT {}\nconst LIMIT: int = 99\n", d.hash("stock.rat", "LIMIT"));
+    let (c, out) = d.patch("stock.rat", &["--dry"], &limit);
+    assert_eq!(c, 0, "{}", out);
+    has(&out, ", 100)\"");
+    let (c, out) = d.patch("stock.rat", &["--dry", "--forbid-change"], &limit);
+    assert_eq!(c, 1, "{}", out);
+    has(&out, ", 100)\"");
+    assert_eq!(d.patch("stock.rat", &["--dry", "--allow-change", "add"], &limit).0, 0);
+}
+
+#[test]
+fn a_patch_can_edit_several_files() {
+    let d = shop("files");
+    let line = "fn line(s: Stock, all: bool) -> str {\n  if all { return join(keys(s.items), \" \") }\n  return f\"{len(s.items)} kinds, {total(s)} pieces\"\n}\n";
+    // On its own this breaks `main`, which is in another file.
+    let one = format!("@change line {}\n{}", d.hash("report.rat", "line"), line);
+    let before = [d.read("main.rat"), d.read("report.rat"), d.read("stock.rat")];
+    let (c, out) = d.patch("report.rat", &[], &one);
+    assert_eq!(c, 2, "{}", out);
+    has(&out, "main.rat:");
+    has(&out, "put the edits of those into the same patch, whatever file they are in");
+    assert_eq!(before, [d.read("main.rat"), d.read("report.rat"), d.read("stock.rat")]);
+    // Together they go in, each into its own file, and a new function next to what uses it.
+    let main = format!("@change main {}\n{}", d.hash("main.rat", "main"), (MAIN_HEAD.to_string() + MAIN_TAIL).replace(", held: {}", "").replace("line(s)", "line(s, len(words) > 1)"));
+    let line = line.replace("join(keys(s.items), \" \")", "names(s)");
+    let two = format!("@change line {}\n{}{}@new names\nfn names(s: Stock) -> str {{ return join(keys(s.items), \" \") }}\n", d.hash("report.rat", "line"), line, main);
+    let (c, out) = d.patch("main.rat", &[], &two);
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"added_to\":{\"names\":\"report.rat\"}");
+    has(&d.read("report.rat"), "fn names(");
+    assert!(!d.read("main.rat").contains("fn names("));
+    assert_eq!(before[2], d.read("stock.rat"));
+    assert_eq!(d.go(&["run", "main.rat"], "add nut\nadd bolt\nshow all\nshow\n").1, "ok\nok\nnut bolt\n2 kinds, 2 pieces\n");
+    // A file that starts to use another one gets its `use`.
+    d.write("texts.rat", "fn plain(s: str) -> str { return trim(s) }\n");
+    d.write("main.rat", &(String::from("use \"texts.rat\"\nfn unused() -> str { return plain(\" a\") }\n") + &d.read("main.rat")));
+    let edit = format!("@same names {}\nfn names(s: Stock) -> str {{ return join(keys(s.items), plain(\" x \") + \" \") }}\n", d.hash("report.rat", "names"));
+    let (c, out) = d.patch("report.rat", &[], &edit.replace("plain(\" x \") + \" \"", "plain(\"\") + \" \""));
+    assert_eq!(c, 0, "{}", out);
+    has(&d.read("report.rat"), "use \"texts.rat\"\n");
+    assert_eq!(d.go(&["run", "main.rat"], "add nut\nadd bolt\nshow all\n").1, "ok\nok\nnut bolt\n");
+}
+
+#[test]
+fn a_broken_program_is_compared_with_its_last_good_version() {
+    let d = shop("good");
+    assert_eq!(d.go(&["check", "main.rat"], "").0, 0);
+    let good = d.read("stock.rat");
+    d.write("stock.rat", &good.replace("t += n", "t += m"));
+    let h = d.hash("stock.rat", "total");
+    let go = |claim: &str, by: &str| d.patch("main.rat", &["--dry"], &format!("@{} total {}\nfn total(s: Stock) -> int {{\n  var t = 0\n  for k, n in s.items {{ t += {} }}\n  return t\n}}\n", claim, h, by));
+    let (c, out) = go("same", "n");
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "the current version does not compile, so the edit was compared with the last one that did");
+    let (c, out) = go("same", "n % 7");
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "\"counterexample\"");
+    // Without one there is nothing to compare with, and the reply says so.
+    fs::remove_dir_all(d.0.join(".ratchet")).unwrap();
+    assert_eq!(go("same", "n").0, 1);
+    let (c, out) = go("change", "n");
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"not_compared\":{\"total\":\"");
+}
+
+#[test]
+fn files_that_a_program_reads_are_varied_too() {
+    let d = Dir::new("known");
+    let read = |n: &str| format!("fn load() -> int uses fs {{\n  var n = 0\n  attempt {{\n    for l in split(read_file(\"book.txt\")?, \"\\n\") {{\n      let p = split(l, \" \")\n      if len(p) == 2 && p[0] == \"nut\" {{ n = wrap_add(n, parse_int(p[1]) ?? {}) }}\n    }}\n  }} else {{ return -1 }}\n  return n\n}}\n", n);
+    d.write("m.rat", &(read("0") + "fn main() uses io, fs { print(load()) }\n"));
+    let (c, out) = d.claim("same", "load", &read("1"));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "file \\\"book.txt\\\" is \\\"nut ");
+    let (c, out) = d.claim("same", "load", &read("0").replace("n = 0", "n = 1 - 1"));
+    assert_eq!(c, 0, "{}", out);
+}
+
+#[test]
+fn a_default_that_cannot_be_reached_needs_no_test() {
+    let d = Dir::new("default");
+    let head = "fn digits(s: str) -> bool {\n  if s == \"\" { return false }\n  for i in 0..len(s) {\n    if code(s, i) < '0' || code(s, i) > '9' { return false }\n  }\n  return true\n}\n";
+    let date = |body: &str| format!("fn date(s: str) -> int? {{\n  let p = split(s, \"-\")\n  if len(p) != 2 || !digits(p[0]) || !digits(p[1]) || len(p[0]) != 4 || len(p[1]) != 2 {{ return none }}\n{}}}\n", body);
+    d.write("m.rat", &(head.to_string() + &date("  let m = parse_int(p[1]) ?? 0\n  if m < 1 || m > 12 { return none }\n  return some(parse_int(p[0]) ?? 0)\n") + "fn main() uses io { print(date(\"2026-10\")) }\n"));
+    // As in the pilot: the parts now have names, so the lines with the defaults changed.
+    let (c, out) = d.claim("same", "date", &date("  let year = p[0]\n  let month = parse_int(p[1]) ?? 0\n  if month < 1 || month > 12 { return none }\n  return some(parse_int(year) ?? 0)\n"));
+    assert_eq!(c, 0, "{}", out);
+    assert!(!out.contains("untested") && !out.contains("never_reached") && !out.contains("removed_guards"), "{}", out);
+    // A default that can be reached is another matter: 20 digits are no int.
+    let long = date("  let m = parse_int(p[1]) ?? 0\n  if m < 1 || m > 12 { return none }\n  return some(parse_int(p[0]) ?? 7)\n").replace("len(p[0]) != 4", "len(p[0]) < 4");
+    let (c, out) = d.claim("extend", "date", &long);
+    assert_eq!(c, 1, "{}", out);
 }

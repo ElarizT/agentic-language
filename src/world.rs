@@ -8,6 +8,18 @@ use std::io::{BufRead, IsTerminal, Write};
 
 type By = Vec<u8>;
 
+/// A file and its text; `None`: there is no such file.
+pub type Named = (By, Option<By>);
+
+/// What a function did, for comparing two versions of it.
+#[derive(Default)]
+pub struct Story {
+    pub log: Vec<Req>,
+    /// Files as it found them, and those that it wrote as it left them.
+    pub read: Vec<Named>,
+    pub wrote: Vec<Named>,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Req {
     Print(By),
@@ -93,9 +105,8 @@ impl Res {
 pub trait World {
     fn perform(&mut self, r: &Req) -> Result<Res, Box<Stop>>;
     fn flush(&mut self) {}
-    /// Observable effects, for comparing two versions of a function.
-    fn log(&mut self) -> Vec<Req> {
-        vec![]
+    fn story(&mut self) -> Story {
+        Story::default()
     }
 }
 
@@ -301,13 +312,25 @@ pub struct Virtual {
     seed: u64,
     n: u64,
     texts: std::rc::Rc<Vec<By>>,
+    /// The lines on stdin, and how many were read.
+    input: std::rc::Rc<Vec<By>>,
+    line: usize,
+    /// What files held before the program wrote them; `None`: there was no such file.
+    first: BTreeMap<By, Option<By>>,
     files: BTreeMap<By, Option<By>>,
     log: Vec<Req>,
 }
 
 impl Virtual {
     pub fn new(seed: u64, texts: std::rc::Rc<Vec<By>>) -> Virtual {
-        Virtual { seed, n: 0, texts, files: BTreeMap::new(), log: vec![] }
+        let mut v = Virtual::given(seed, texts, Default::default(), &[]);
+        // Some first lines of texts.
+        let lines = (1..=20u64).map(|i| v.h(2, &i.to_le_bytes())).take_while(|h| h % 5 != 0);
+        v.input = std::rc::Rc::new(lines.map(|h| v.text(h / 5).split(|c| *c == b'\n').next().unwrap().to_vec()).collect());
+        v
+    }
+    pub fn given(seed: u64, texts: std::rc::Rc<Vec<By>>, input: std::rc::Rc<Vec<By>>, files: &[Named]) -> Virtual {
+        Virtual { seed, n: 0, texts, input, line: 0, first: BTreeMap::new(), files: files.iter().cloned().collect(), log: vec![] }
     }
     fn h(&self, tag: u8, b: &[u8]) -> u64 {
         let mut h = FastHash::default();
@@ -320,19 +343,25 @@ impl Virtual {
         self.texts[(h % self.texts.len() as u64) as usize].clone()
     }
     fn file(&mut self, p: &By) -> Option<By> {
-        if let Some(f) = self.files.get(p) {
-            return f.clone();
-        }
-        let h = self.h(1, p);
-        let f = if h % 4 == 0 { None } else { Some(self.text(h / 4)) };
+        let f = match self.files.get(p) {
+            Some(f) => f.clone(),
+            None => {
+                let h = self.h(1, p);
+                if h % 4 == 0 { None } else { Some(self.text(h / 4)) }
+            }
+        };
+        self.first.entry(p.clone()).or_insert_with(|| f.clone());
         self.files.insert(p.clone(), f.clone());
         f
     }
 }
 
 impl World for Virtual {
-    fn log(&mut self) -> Vec<Req> {
-        std::mem::take(&mut self.log)
+    fn story(&mut self) -> Story {
+        let log = std::mem::take(&mut self.log);
+        let wrote = |p: &By| log.iter().any(|r| matches!(r, Req::WriteFile(q, _) | Req::AppendFile(q, _) if q == p));
+        let wrote = self.files.iter().filter(|f| f.1.is_some() && wrote(f.0)).map(|f| (f.0.clone(), f.1.clone())).collect();
+        Story { log, read: std::mem::take(&mut self.first).into_iter().collect(), wrote }
     }
     fn perform(&mut self, r: &Req) -> Result<Res, Box<Stop>> {
         self.n += 1;
@@ -343,8 +372,8 @@ impl World for Virtual {
         Ok(match r {
             Req::Print(_) | Req::Eprint(_) => Res::Unit,
             Req::ReadLine => {
-                let h = self.h(2, &self.n.to_le_bytes());
-                Res::OptStr(if self.n > 20 || h % 5 == 0 { None } else { Some(self.text(h / 5).split(|c| *c == b'\n').next().unwrap().to_vec()) })
+                self.line += 1;
+                Res::OptStr(self.input.get(self.line - 1).cloned())
             }
             Req::Args => {
                 let h = self.h(3, b"");
@@ -364,6 +393,12 @@ impl World for Virtual {
             Req::FileExists(p) => Res::Bool(self.file(p).is_some()),
             Req::ListDir(p) => {
                 let h = self.h(4, p);
+                let inside = |f: &By| f.strip_prefix(&p[..]).and_then(|f| f.strip_prefix(b"/")).map(|f| f.split(|c| *c == b'/').next().unwrap().to_vec());
+                let mut known: Vec<By> = self.files.iter().filter(|f| f.1.is_some()).filter_map(|f| inside(f.0)).collect();
+                known.dedup();
+                if !known.is_empty() {
+                    return Ok(Res::Strs(known));
+                }
                 if h % 4 == 0 {
                     missing("list_dir", p)
                 } else {

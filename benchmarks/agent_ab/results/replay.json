@@ -216,7 +216,7 @@
    "now": {
     "accepted": false,
     "why": [
-     "check: [{\"fn\": \"busiest_sorted\", \"kind\": \"index\", \"call\": \"busiest_sorted([0], [\\\"\\\"], [])\", \"msg\": \"index 0, length 0\", \"at\": \"main.rat:67\", \"hint\": \"guard the case, or exclude the input with `pre`\"}]"
+     "check: [{\"fn\": \"busiest_sorted\", \"kind\": \"index\", \"call\": \"busiest_sorted([0], [], [])\", \"msg\": \"index 0, length 0\", \"at\": \"main.rat:51\", \"hint\": \"guard the case, or exclude the input with `pre`\"}]"
     ],
     "claim is true": false,
     "notes": {}

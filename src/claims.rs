@@ -1,21 +1,26 @@
 //! `patch`: replace definitions, each with a claim about behaviour, and apply the
 //! edit only if the evidence supports every claim. `diff`: the same analysis on two
 //! versions of a file.
+use crate::adapt::Bridge;
 use crate::ast::{Example, Expr, FnDef, Item};
 use crate::diag::{apply_fixes, Diag, Sources, Span};
 use crate::flow::trusted;
 use crate::guard::{Verdict, Versions};
-use crate::hir::{Prog, LINE_BITS};
+use crate::hir::{HFn, Prog, IO, LINE_BITS};
 use crate::json::{obj, J};
-use crate::lexer::{hash_text, lex};
+use crate::lexer::{hash_text, lex, Tok};
 use crate::parser::parse;
-use crate::project::{analyze, is_std, Loaded};
+use crate::prove::dead;
+use crate::project::{alone, analyze, is_std, sees, Loaded};
 use crate::verify::*;
 
+#[derive(Clone)]
 pub struct Edit {
     pub claim: String,
     pub name: String,
     pub hash: Option<String>,
+    /// `where COND`: for all other inputs the edit changes nothing.
+    pub scope: Option<String>,
     pub body: String,
 }
 
@@ -25,7 +30,7 @@ pub const CLAIMS: &[(&str, &str)] = &[
     ("faster", "same, and fewer steps"),
     ("extend", "same wherever the old version succeeded; may differ where it trapped, failed or hit a hole"),
     ("fix", "behaviour changes; must add an `ex` that the old version fails"),
-    ("change", "anything goes, including signature and contracts; differences are reported"),
+    ("change", "anything goes, including signature and contracts; differences are reported. With `where COND` after the hash, nothing may differ unless COND holds for the parameters"),
     ("delete", "remove the definition"),
 ];
 
@@ -37,6 +42,10 @@ pub fn parse_patch(text: &str) -> Result<Vec<Edit>, J> {
     let mut out: Vec<Edit> = vec![];
     for (i, l) in text.lines().enumerate() {
         if let Some(h) = l.strip_prefix('@') {
+            let (h, scope) = match h.split_once(" where") {
+                Some((h, w)) if w.is_empty() || w.starts_with(' ') => (h, Some(w.trim().to_string())),
+                _ => (h, None),
+            };
             let mut w = h.split_whitespace();
             let mut claim = w.next().unwrap_or("").to_string();
             if claim == "claim" {
@@ -48,10 +57,13 @@ pub fn parse_patch(text: &str) -> Result<Vec<Edit>, J> {
                 let list: Vec<String> = CLAIMS.iter().map(|c| format!("@{}: {}", c.0, c.1)).collect();
                 return Err(err("patch_syntax", format!("line {}: write for example `@same some_fn a1b2c3d4e5`. {}", i + 1, list.join("; "))));
             }
-            if !matches!(claim.as_str(), "new" | "change") && hash.is_none() {
+            if (!matches!(claim.as_str(), "new" | "change") || scope.is_some()) && hash.is_none() {
                 return Err(err("patch_syntax", format!("line {}: `@{} {}` needs the current hash; `ls` and `ctx` print it", i + 1, claim, name)));
             }
-            out.push(Edit { claim, name, hash, body: String::new() });
+            if scope.as_ref().is_some_and(|s| s.is_empty() || !matches!(claim.as_str(), "change" | "fix")) {
+                return Err(err("patch_syntax", format!("line {}: a limit is for `@change` and `@fix`, for example `@change take a1b2c3d4e5 where n > 9`", i + 1)));
+            }
+            out.push(Edit { claim, name, hash, scope, body: String::new() });
         } else if let Some(e) = out.last_mut() {
             e.body.push_str(l);
             e.body.push('\n');
@@ -262,21 +274,93 @@ pub struct Opts {
     pub dry: bool,
     /// Accept claims about edited lines that no input reached.
     pub untested: bool,
+    /// Refuse `@change` and `@fix` without a `where`, except for these functions.
+    pub forbid: Option<Vec<String>>,
+    /// The file for new definitions.
+    pub home: usize,
 }
 
-/// Returns the report and, when every claim holds, the new sources.
-pub fn patch(base: &Loaded, edits: &[Edit], o: &Opts) -> (J, Option<Loaded>) {
-    match patch_inner(base, edits, o) {
+impl Opts {
+    fn forbids(&self, name: &str) -> bool {
+        self.forbid.as_ref().is_some_and(|f| !f.iter().any(|n| n == name))
+    }
+}
+
+/// A new definition goes into the file that the command names, unless files that can't see that
+/// one use it. For the others: the file they are in.
+fn homes(base: &Loaded, edits: &[Edit], home: usize) -> Vec<usize> {
+    let ids = |e: &Edit| -> Vec<String> { lex(&e.body, 0, 0, e.body.len(), &mut vec![]).into_iter().filter_map(|k| if let Tok::Id(n) = k.t { Some(n) } else { None }).collect() };
+    let ids: Vec<Vec<String>> = edits.iter().map(ids).collect();
+    let file = |e: &Edit| base.span(&e.name).map(|s| s.file as usize);
+    let names = |e: &Edit| match parse(&e.body, 0).0.items.pop() {
+        Some(Item::Enum(x)) => x.variants.into_iter().map(|v| v.0).chain([e.name.clone()]).collect(),
+        _ => vec![e.name.clone()],
+    };
+    let place = |i: usize| {
+        if let Some(f) = file(&edits[i]) {
+            return f;
+        }
+        let (mut same, mut users, mut k) = (vec![i], vec![], 0);
+        while k < same.len() {
+            let n = names(&edits[same[k]]);
+            for j in 0..edits.len() {
+                if !same.contains(&j) && ids[j].iter().any(|x| n.contains(x)) {
+                    match file(&edits[j]) {
+                        Some(f) => users.push(f),
+                        None => same.push(j),
+                    }
+                }
+            }
+            k += 1;
+        }
+        let seen: Vec<Vec<usize>> = users.iter().map(|&u| sees(&base.src, u)).collect();
+        let fits = |f: &usize| seen.iter().all(|s| s.contains(f));
+        if fits(&home) { home } else { users.iter().copied().find(fits).unwrap_or(home) }
+    };
+    (0..edits.len()).map(place).collect()
+}
+
+/// Adds the `use` lines that a changed file needs to compile on its own.
+fn supply(mut new: Loaded, base: &Loaded) -> (Loaded, usize) {
+    let mut n = 0;
+    for _ in 0..8 {
+        let mut fixes = vec![];
+        for (i, f) in new.src.files.iter().enumerate() {
+            if is_std(&f.path) || base.src.files.iter().any(|g| g.path == f.path && g.text == f.text) {
+                continue;
+            }
+            let a = alone(&new.src, i);
+            for d in a.diags.iter().filter(|d| d.fix.iter().any(|f| f.1.starts_with("use "))) {
+                let Some(k) = new.src.files.iter().position(|g| g.path == a.src.files[d.span.file as usize].path) else { continue };
+                fixes.push(Diag { fix: vec![(Span { file: k as u32, lo: 0, hi: 0 }, d.fix[0].1.clone())], ..d.clone() });
+            }
+        }
+        let k = apply_fixes(&mut new.src, &fixes);
+        if k == 0 {
+            break;
+        }
+        n += k;
+        new = analyze(new.src);
+    }
+    (new, n)
+}
+
+/// Returns the report and, when every claim holds, the new sources. `old` is what the edits are
+/// compared with: the same as `base`, or if that does not compile, the last version that did.
+pub fn patch(base: &Loaded, old: &Loaded, edits: &[Edit], o: &Opts) -> (J, Option<Loaded>) {
+    match patch_inner(base, old, edits, o) {
         Ok((j, l)) => (j, Some(l)),
         Err(j) => (j, None),
     }
 }
 
-fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J> {
+fn patch_inner(base: &Loaded, old: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J> {
     let mut src = base.src.clone();
     let mut cuts: Vec<(Span, String)> = vec![];
-    let mut added = String::new();
-    for e in edits {
+    let homes = homes(base, edits, o.home);
+    let mut added = vec![String::new(); src.files.len()];
+    let mut elsewhere = vec![];
+    for (e, &home) in edits.iter().zip(&homes) {
         if o.deny.contains(&e.claim) {
             return Err(err("denied", format!("`@{}` is not allowed here; use a claim that can be checked", e.claim)));
         }
@@ -296,10 +380,13 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
                 if !names.contains(&e.name.as_str()) {
                     return Err(err("patch_syntax", format!("`@new {}` is followed by {}", e.name, if names.is_empty() { "nothing".into() } else { names.join(", ") })));
                 }
-                added += &format!("\n{}\n", body);
+                added[home] += &format!("\n{}\n", body);
+                if home != o.home {
+                    elsewhere.push((e.name.clone(), src.files[home].path.clone().into()));
+                }
             }
             // The one way to add a function that trusts outside text.
-            ("change", None) if e.hash.is_none() && names == [e.name.as_str()] => added += &format!("\n{}\n", body),
+            ("change", None) if e.hash.is_none() && names == [e.name.as_str()] => added[home] += &format!("\n{}\n", body),
             (_, None) => return Err(err("missing", format!("`{}` does not exist; use `@new {}`", e.name, e.name))),
             (c, Some(sp)) => {
                 if is_std(&base.src.files[sp.file as usize].path) {
@@ -337,11 +424,12 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
     for (s, new) in cuts {
         src.files[s.file as usize].text.replace_range(s.lo as usize..s.hi as usize, &new);
     }
-    let root = &mut src.files[0].text;
-    if !added.is_empty() && !root.is_empty() && !root.ends_with('\n') {
-        root.push('\n');
+    for (f, new) in src.files.iter_mut().zip(added).filter(|x| !x.1.is_empty()) {
+        if !f.text.is_empty() && !f.text.ends_with('\n') {
+            f.text.push('\n');
+        }
+        f.text.push_str(&new);
     }
-    root.push_str(&added);
 
     let mut new = analyze(src);
     let mut fixed = 0;
@@ -355,6 +443,10 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
         }
         fixed += n;
         new = analyze(new.src);
+    }
+    if new.ok() {
+        let (n, k) = supply(new, base);
+        (new, fixed) = (n, fixed + k);
     }
     if !new.ok() {
         let inside = |d: &Diag| {
@@ -376,7 +468,12 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
             let note = "the file still does not compile, so nothing was tested; these errors are left";
             return Ok((obj(vec![("ok", true.into()), ("applied", (!o.dry).into()), ("note", note.into()), ("errors", errs)]), new));
         }
-        return Err(obj(vec![("ok", false.into()), ("applied", false.into()), ("error", "compile".into()), ("errors", errs)]));
+        let mut j = obj(vec![("ok", false.into()), ("applied", false.into()), ("error", "compile".into())]);
+        if base.ok() && !new.diags.iter().any(|d| inside(d).is_some()) {
+            j.push("msg", "the edit breaks definitions that it does not mention; put the edits of those into the same patch, whatever file they are in".into());
+        }
+        j.push("errors", errs);
+        return Err(j);
     }
 
     if o.deny.iter().any(|d| d == "trust") {
@@ -388,23 +485,59 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
         }
     }
 
-    // The old program must be sound enough to run before it can be compared.
-    let old_ok = base.ok();
     let mut claims = vec![];
-    let mut all_ok = true;
-    let edited: Vec<&str> = edits.iter().map(|e| e.name.as_str()).collect();
+    // What could not be compared with the old version, or not in full, and why.
+    let mut blind: Vec<(String, J)> = vec![];
+    // Those among them that must not simply change.
+    let mut open: Vec<Open> = vec![];
+    let mut verdicts = vec![];
     for e in edits {
         let mut j = obj(vec![("claim", e.claim.clone().into()), ("name", e.name.clone().into())]);
-        let r = claim(base, &new, e, o, old_ok, &edited, &mut j);
-        j.push("holds", r.is_ok().into());
-        if let Err(m) = r {
-            j.push("reason", m.into());
-            all_ok = false;
+        if let Some(w) = &e.scope {
+            j.push("where", w.clone().into());
         }
+        let r = claim(old, &new, e, o, &mut j).and_then(|why| match why {
+            Some(why) if old.ok() && o.forbids(&e.name) && as_fn(old, &e.name).is_some() && j.get("smallest_change").is_none() => {
+                open.push(Open::new(old, &new, &e.name, why));
+                Ok(None)
+            }
+            why => allowed(old, &new, e, o, &mut j).map(|_| why),
+        });
         claims.push(j);
+        verdicts.push(r);
+    }
+    if verdicts.iter().all(|v| v.is_ok()) {
+        for (x, r) in open.iter().zip(vouch(old, &new, edits, &open, o)) {
+            let i = edits.iter().position(|e| e.name == x.name).unwrap();
+            match r {
+                Ok(by) => blind.push((x.name.clone(), format!("{}; judged by {}, which uses it", x.why, by).into())),
+                Err((why, case)) => {
+                    if let Some(d) = case {
+                        claims[i].push("counterexample", d);
+                    }
+                    verdicts[i] = Err(format!("`@{}` is not allowed here without a limit. The old version can't be compared in full ({}), and {}", edits[i].claim, x.why, why));
+                }
+            }
+        }
+    }
+    let all_ok = verdicts.iter().all(|v| v.is_ok());
+    for ((e, j), v) in edits.iter().zip(&mut claims).zip(verdicts) {
+        j.push("holds", v.is_ok().into());
+        match v {
+            Ok(None) => {}
+            Ok(Some(why)) => blind.push((e.name.clone(), why.into())),
+            Err(m) => j.push("reason", m.into()),
+        }
     }
     if !all_ok {
         return Err(obj(vec![("ok", false.into()), ("applied", false.into()), ("error", "claim".into()), ("claims", J::A(claims))]));
+    }
+    let others = others(old, &new, edits, &open, o);
+    blind.extend(others.blind);
+    if !others.strays.is_empty() {
+        let mut j = err("claim", "functions behave differently that the patch does not mention, and nothing allows that");
+        j.push("changed", J::A(others.strays));
+        return Err(j);
     }
 
     let mut todo: Vec<usize> = vec![];
@@ -417,14 +550,40 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
             }
         }
     }
-    let c = check_all(&new, &todo, o.effort);
+    let mut c = check_all(&new, &todo, o.effort);
+    // What failed before, in a function that the patch does not mention, is not its fault.
+    let who = |j: &J| j.get("fn").and_then(|n| n.bytes()).map(|n| String::from_utf8_lossy(n).into_owned()).unwrap_or_default();
+    let mut before = vec![];
+    if old.ok() {
+        let rest: Vec<usize> = c.failures.iter().map(who).filter(|n| !edits.iter().any(|e| e.name == *n)).filter_map(|n| old.prog.find(&n)).collect();
+        if !rest.is_empty() {
+            let was: Vec<String> = check_all(old, &rest, o.effort).failures.iter().map(who).collect();
+            (before, c.failures) = c.failures.into_iter().partition(|j| was.contains(&who(j)) && !edits.iter().any(|e| e.name == who(j)));
+        }
+    }
+    // The comparison may have reached what the check did not.
+    let all = |j: &J| j.get("branches").and_then(|b| b.bytes()).is_some_and(|b| b.split(|c| *c == b'/').collect::<Vec<_>>().windows(2).all(|w| w[0] == w[1]));
+    let done: Vec<&String> = edits.iter().zip(&claims).filter(|x| all(x.1)).map(|x| &x.0.name).collect();
+    c.gaps.retain(|g| !done.contains(&&who(g)));
     let ok = c.failures.is_empty();
     let mut j = obj(vec![("ok", ok.into()), ("applied", (ok && !o.dry).into())]);
     if !ok {
         j.push("error", "check".into());
         j.push("failures", J::A(c.failures.into_iter().take(10).collect()));
     }
+    if !blind.is_empty() {
+        j.push("not_compared", J::O(blind));
+    }
+    if !others.changed.is_empty() {
+        j.push("callers_changed", J::A(others.changed));
+    }
     j.push("claims", J::A(claims));
+    if !elsewhere.is_empty() {
+        j.push("added_to", J::O(elsewhere));
+    }
+    if !before.is_empty() {
+        j.push("failed_before", J::A(before.into_iter().take(4).collect()));
+    }
     if fixed > 0 {
         j.push("autofixed", fixed.into());
     }
@@ -446,9 +605,48 @@ fn patch_inner(base: &Loaded, edits: &[Edit], o: &Opts) -> Result<(J, Loaded), J
     }
 }
 
-fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, old_ok: bool, edited: &[&str], j: &mut J) -> Result<(), String> {
+/// The name of the function that says where a change may show.
+const SCOPE: &str = "where_";
+
+/// In a `where`: all of the text on stdin, for a function that can read it.
+const STDIN: &str = "stdin";
+
+fn about_stdin(f: &HFn, cond: &str) -> bool {
+    let named = lex(cond, 0, 0, cond.len(), &mut vec![]).iter().any(|k| matches!(&k.t, Tok::Id(n) if n == STDIN));
+    named && f.eff & IO != 0 && !f.slots[..f.params.len()].iter().any(|s| s.name == STDIN)
+}
+
+/// What the condition of a `where` can speak of.
+fn over(f: &HFn) -> &'static str {
+    match (f.eff & IO != 0, f.params.is_empty()) {
+        (true, true) => "`stdin`, the whole input as text",
+        (true, false) => "the parameters and `stdin`, the whole input as text",
+        _ => "the parameters",
+    }
+}
+
+/// The program with the condition of a `where` as one more function over the parameters of `g`.
+fn with_scope(l: &Loaded, g: &FnDef, cond: &str) -> Result<Loaded, String> {
+    let p = &l.prog;
+    let f = &p.fns[p.find(&g.name).unwrap()];
+    let mut ps: Vec<String> = f.params.iter().enumerate().map(|(i, q)| format!("{}: {}", f.slots[i].name, p.ty(&q.ty))).collect();
+    if about_stdin(f, cond) {
+        ps.push(format!("{}: str", STDIN));
+    }
+    let mut src = l.src.clone();
+    src.files[0].text += &format!("\nfn {}({}) -> bool {{ return {} }}\n", SCOPE, ps.join(", "), cond);
+    let new = analyze(src);
+    match new.diags.first() {
+        Some(d) => Err(format!("`where {}` does not compile as a condition over {}: {}", cond, over(f), d.msg)),
+        None => Ok(new),
+    }
+}
+
+/// Decides about one edit and adds the evidence to the report. If the claim holds but nothing could
+/// be compared with the old version, the result says why.
+fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, j: &mut J) -> Result<Option<String>, String> {
     if e.claim == "delete" {
-        return Ok(());
+        return Ok(None);
     }
     if base.span(&e.name).is_none() {
         if new.prog.find(&e.name).is_some_and(|f| !trusted(&new.prog.fns[f]).is_empty()) {
@@ -457,19 +655,40 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, old_ok: bool, edited: 
                 return Err("a new function that trusts outside text needs `@change`, without a hash".into());
             }
         }
-        return Ok(());
+        if !matches!(e.claim.as_str(), "new" | "change") || e.scope.is_some() {
+            return Err("the last version that compiled does not have it, so there is nothing to compare with; that needs `@change` without a limit".into());
+        }
+        return Ok(None);
     }
     let (Some(f), Some(g)) = (as_fn(base, &e.name), as_fn(new, &e.name)) else {
-        return if e.claim == "change" { Ok(()) } else { Err(format!("`@{}` applies to functions; use `@change` for types and constants", e.claim)) };
+        return match (e.claim.as_str(), &e.scope) {
+            ("change", None) => Ok(None),
+            ("change", _) => Err("`where` applies to functions".into()),
+            _ => Err(format!("`@{}` applies to functions; use `@change` for types and constants", e.claim)),
+        };
+    };
+    let limited;
+    let new = match &e.scope {
+        Some(w) => {
+            limited = with_scope(new, &g, w)?;
+            &limited
+        }
+        None => new,
     };
     let (fi, gi) = (base.prog.find(&e.name).unwrap(), new.prog.find(&e.name).unwrap());
-    let comparable = comparable(&base.prog, fi, &new.prog, gi);
-    let weak = weakened(base, &f, new, &g);
+    let bridge = (!comparable(&base.prog, fi, &new.prog, gi)).then(|| Bridge::new(&base.prog, fi, &new.prog, gi));
+    // Without a limit, `@change` promises nothing.
+    let free = e.claim == "change" && e.scope.is_none();
+    let mut weak = weakened(base, &f, new, &g);
     if e.claim != "change" {
-        if !comparable {
-            return Err("the signature or a type it uses changed; that needs `@change`".into());
+        if let Some(b) = bridge.as_ref().filter(|b| !b.wider()) {
+            return Err(format!("{}, so the old version can't be compared in full; that needs `@change`", b.lost[0]));
         }
-        let weak: Vec<String> = weak.into_iter().filter(|w| !(e.claim == "faster" && w.starts_with("changed: cost"))).collect();
+        // Old examples may not fit the new types, but their inputs are compared. And a `pre` about
+        // something new takes nothing back: whether old inputs still pass is tried out.
+        let names: Vec<&str> = bridge.iter().flat_map(|b| &b.added).filter_map(|a| a.1.rsplit('.').next()).collect();
+        let about = |w: &str| lex(w, 0, 0, w.len(), &mut vec![]).iter().any(|k| matches!(&k.t, Tok::Id(n) if names.contains(&n.as_str())));
+        weak.retain(|w| !(e.claim == "faster" && w.starts_with("changed: cost") || bridge.is_some() && w.starts_with("removed: ex") || e.claim == "extend" && w.starts_with("added: pre") && about(w)));
         if !weak.is_empty() {
             j.push("weakened", J::A(weak.into_iter().map(|w| w.into()).collect()));
             return Err("the edit takes back promises; that needs `@change`".into());
@@ -477,82 +696,65 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, old_ok: bool, edited: 
     } else if !weak.is_empty() {
         j.push("weakened", J::A(weak.into_iter().map(|w| w.into()).collect()));
     }
-    if !old_ok {
-        if e.claim == "change" {
-            j.push("note", "the previous version of the file did not compile, so behaviour was not compared".into());
-            return Ok(());
-        }
-        return Err("the file did not compile before this edit, so there is nothing to compare with; use `@change`".into());
+    let blind = if !base.ok() { Some("the previous version of the program does not compile".to_string()) } else { bridge.as_ref().and_then(|b| b.blind.clone()) };
+    if let Some(why) = blind {
+        return if free { Ok(Some(why)) } else { Err(format!("{}, so there is nothing to compare with; that needs `@change` without a limit", why)) };
     }
-    if !comparable {
-        return Ok(());
-    }
-    let mode = if e.claim == "extend" { Mode::Extend } else { Mode::Strict };
-    let strict = matches!(e.claim.as_str(), "same" | "faster" | "extend");
-    let (versions, edited_at) = touched(base, &f, new, &g);
-    let edited_at = if e.claim == "change" { Default::default() } else { edited_at };
-    let how = How { mode, tol: o.tol, effort: o.effort, growth: e.claim == "faster", stop: strict, edited: edited_at };
+    let plain = matches!(e.claim.as_str(), "same" | "faster");
+    let strict = plain || e.claim == "extend";
+    // Does the limit speak of something new? Then it is meant for all values of that.
+    let named = e.scope.as_ref().zip(bridge.as_ref()).is_some_and(|(w, b)| {
+        let ids: Vec<Tok> = lex(w, 0, 0, w.len(), &mut vec![]).into_iter().map(|k| k.t).collect();
+        b.added.iter().any(|a| ids.contains(&Tok::Id(a.1.rsplit('.').next().unwrap().into())))
+    });
+    let (versions, edited) = touched(base, &f, new, &g);
+    let how = How {
+        mode: if e.claim == "extend" { Mode::Extend } else { Mode::Strict },
+        tol: o.tol,
+        effort: o.effort,
+        growth: e.claim == "faster",
+        stop: strict || e.scope.is_some(),
+        edited: if free { Default::default() } else { edited },
+        free: plain || named,
+        keep: plain,
+        scope: e.scope.as_ref().and_then(|_| new.prog.find(SCOPE)),
+    };
     let c = compare(&base.prog, fi, &new.prog, gi, how);
     for (k, v) in c.evidence() {
         j.push(k, v);
     }
-    match e.claim.as_str() {
-        "same" | "extend" | "faster" => {
-            if let Some(d) = &c.differs {
-                j.push("counterexample", case_json(d));
-                return Err(if e.claim == "extend" {
-                    "the result differs on an input the old version handled".into()
-                } else {
-                    "the two versions behave differently".to_string()
-                });
-            }
-            if c.cases == 0 {
-                return Err("no generated input satisfied `pre`, so there is no evidence; add an `ex` that calls the function".into());
-            }
-            if e.claim == "faster" {
-                let ratio = |a: u64, b: u64| (b as f64 / a.max(1) as f64 * 1000.0).round() / 1000.0;
-                j.push("steps_ratio", J::F(ratio(c.steps.0, c.steps.1)));
-                let gr = c.growth.iter().map(|(n, a, b)| obj(vec![("size", (*n).into()), ("old", (*a).into()), ("new", (*b).into())]));
-                j.push("steps_by_size", J::A(gr.collect()));
-                // Large inputs decide when they could be measured.
-                let r = c.growth.last().map_or(ratio(c.steps.0, c.steps.1), |(_, a, b)| ratio(*a, *b));
-                if r > 0.95 {
-                    return Err(format!("not faster: {} times the steps of the old version, and 0.95 or less is needed", r));
-                }
-            }
-        }
-        "fix" => {
-            let olds: Vec<String> = f.ex.iter().map(|x| norm(&base.src, x.span)).collect();
-            let fresh: Vec<usize> = (0..g.ex.len()).filter(|&i| !olds.contains(&norm(&new.src, g.ex[i].span))).collect();
-            if fresh.is_empty() {
-                return Err("a fix must add an `ex` that shows the bug: one the old version fails".into());
-            }
-            // The old program, with the new version's examples attached.
-            let mut s = base.src.clone();
-            let head = new.src.text(g.head).to_string();
-            s.files[f.head.file as usize].text.replace_range(f.head.lo as usize..f.head.hi as usize, &head);
-            let hybrid = analyze(s);
-            if !hybrid.ok() {
-                return Err(format!("the new examples do not compile against the old version ({}); keep them independent of new helpers", hybrid.diags[0].msg));
-            }
-            let h = hybrid.prog.find(&e.name).unwrap();
-            let mut r = Checked { failures: vec![], gaps: vec![], warnings: vec![], cases: 0, examples: 0 };
-            run_examples(&hybrid.prog, h, &mut r);
-            let bug = r.failures.iter().find(|x| {
-                let t = x.get("ex").and_then(|t| t.bytes()).unwrap_or(b"");
-                fresh.iter().any(|&i| new.prog.fns[gi].ex[i].text.as_bytes() == t)
+    if strict || e.scope.is_some() {
+        if let Some(d) = &c.differs {
+            j.push("counterexample", case_json(d));
+            return Err(match (&e.scope, &c.by) {
+                (Some(w), _) => format!("the two versions behave differently although `{}` is not true", w),
+                (_, Some(n)) => format!("the edit also changes `{}`, which is new; that is `@extend`", n),
+                _ if e.claim == "extend" => "the result differs on an input the old version handled".into(),
+                _ => "the two versions behave differently".into(),
             });
-            match bug {
-                None => return Err("the new examples already pass on the old version, so they do not show a bug".into()),
-                Some(b) => {
-                    j.push("fixes", b.get("ex").unwrap().clone());
-                    j.push("before", b.get("msg").unwrap().clone());
-                }
-            }
         }
-        _ => {}
+        if c.cases == 0 {
+            return Err("no generated input satisfied `pre`, so there is no evidence; add an `ex` that calls the function".into());
+        }
+        if c.inside.0 == c.cases {
+            return Err("every input tried is inside the limit, so the claim says nothing; narrow it, or add an `ex` outside it".into());
+        }
     }
-    if e.claim == "change" {
+    if e.claim == "faster" {
+        let ratio = |a: u64, b: u64| (b as f64 / a.max(1) as f64 * 1000.0).round() / 1000.0;
+        j.push("steps_ratio", J::F(ratio(c.steps.0, c.steps.1)));
+        let gr = c.growth.iter().map(|(n, a, b)| obj(vec![("size", (*n).into()), ("old", (*a).into()), ("new", (*b).into())]));
+        j.push("steps_by_size", J::A(gr.collect()));
+        // Large inputs decide when they could be measured.
+        let r = c.growth.last().map_or(ratio(c.steps.0, c.steps.1), |(_, a, b)| ratio(*a, *b));
+        if r > 0.95 {
+            return Err(format!("not faster: {} times the steps of the old version, and 0.95 or less is needed", r));
+        }
+    }
+    if e.claim == "fix" {
+        shows_bug(base, &f, new, &g, j)?;
+    }
+    if free {
         let r = versions.judge(&c, false);
         let r = [r.removed, r.gone].concat();
         if !r.is_empty() {
@@ -567,38 +769,245 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, old_ok: bool, edited: 
             return Err("no input tested these parts of the edit, so nothing supports the claim there; add an `ex` that does, or pass --untested".into());
         }
     }
-    if !strict {
-        if let Some(d) = &c.differs {
-            j.push("changed_cases", format!("{}/{}", c.differing, c.cases).into());
+    if e.scope.is_some() {
+        j.push("changed_cases", format!("{}/{} where it may differ, 0/{} elsewhere", c.inside.1, c.inside.0, c.cases - c.inside.0).into());
+        if let Some(d) = &c.changes {
             j.push("smallest_change", case_json(d));
-        } else {
-            j.push("changed_cases", format!("0/{}", c.cases).into());
+        }
+    } else if !strict {
+        j.push("changed_cases", format!("{}/{}", c.differing, c.cases).into());
+        if let Some(d) = &c.differs {
+            j.push("smallest_change", case_json(d));
+        }
+        // Say so if the edit does less than it claims.
+        if free && c.differing == c.rescued && !o.forbids(&e.name) {
+            if let Ok(s) = stronger(base, new, e, o) {
+                j.push("note", format!("`@{} {}` holds, and says more", s, e.name).into());
+            }
         }
     }
-    if e.claim != "same" && e.claim != "faster" {
-        let mut hit = vec![];
-        for k in callers(&base.prog, fi) {
-            let n = &base.prog.fns[k].name;
-            if edited.contains(&n.as_str()) || n == "main" {
-                continue;
-            }
-            let Some(m) = new.prog.find(n) else { continue };
-            if !crate::verify::comparable(&base.prog, k, &new.prog, m) {
-                continue;
-            }
-            let how = How { mode: Mode::Strict, tol: o.tol, effort: 1, growth: false, stop: true, edited: Default::default() };
-            if let Some(d) = compare(&base.prog, k, &new.prog, m, how).differs {
-                hit.push(case_json(&d));
-            }
-            if hit.len() == 8 {
-                break;
-            }
-        }
-        if !hit.is_empty() {
-            j.push("callers_changed", J::A(hit));
-        }
+    Ok((!c.lost.is_empty()).then(|| format!("compared only in part: {}", c.lost.join("; "))))
+}
+
+/// The new examples of a `@fix` must fail in the old version.
+fn shows_bug(base: &Loaded, f: &FnDef, new: &Loaded, g: &FnDef, j: &mut J) -> Result<(), String> {
+    let olds: Vec<String> = f.ex.iter().map(|x| norm(&base.src, x.span)).collect();
+    let fresh: Vec<usize> = (0..g.ex.len()).filter(|&i| !olds.contains(&norm(&new.src, g.ex[i].span))).collect();
+    if fresh.is_empty() {
+        return Err("a fix must add an `ex` that shows the bug: one the old version fails".into());
     }
+    // The old program, with the new version's examples attached.
+    let mut s = base.src.clone();
+    let head = new.src.text(g.head).to_string();
+    s.files[f.head.file as usize].text.replace_range(f.head.lo as usize..f.head.hi as usize, &head);
+    let hybrid = analyze(s);
+    if !hybrid.ok() {
+        return Err(format!("the new examples do not compile against the old version ({}); keep them independent of new helpers", hybrid.diags[0].msg));
+    }
+    let h = hybrid.prog.find(&f.name).unwrap();
+    let mut r = Checked { failures: vec![], gaps: vec![], warnings: vec![], cases: 0, examples: 0 };
+    run_examples(&hybrid.prog, h, &mut r);
+    let ex = &new.prog.fns[new.prog.find(&g.name).unwrap()].ex;
+    let bug = r.failures.iter().find(|x| {
+        let t = x.get("ex").and_then(|t| t.bytes()).unwrap_or(b"");
+        fresh.iter().any(|&i| ex[i].text.as_bytes() == t)
+    });
+    let Some(b) = bug else { return Err("the new examples already pass on the old version, so they do not show a bug".into()) };
+    j.push("fixes", b.get("ex").unwrap().clone());
+    j.push("before", b.get("msg").unwrap().clone());
     Ok(())
+}
+
+/// The strongest claim that holds for an edit that says less, or what speaks against `@extend`.
+fn stronger(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts) -> Result<&'static str, (J, String)> {
+    let attempt = |c: &str| {
+        let mut j = obj(vec![]);
+        let e = Edit { claim: c.into(), scope: None, ..e.clone() };
+        claim(base, new, &e, o, &mut j).map_err(|m| (j, m))
+    };
+    match attempt("same") {
+        Ok(_) => Ok("same"),
+        Err(_) => attempt("extend").map(|_| "extend"),
+    }
+}
+
+/// With `--forbid-change`: does the edit say where it changes something?
+fn allowed(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, j: &mut J) -> Result<(), String> {
+    let open = matches!(e.claim.as_str(), "change" | "fix") && e.scope.is_none();
+    if !open || !base.ok() || !o.forbids(&e.name) || as_fn(base, &e.name).is_none() {
+        return Ok(());
+    }
+    let h = e.hash.as_deref().unwrap_or("HASH");
+    let (k, why) = match stronger(base, new, e, o) {
+        Ok(s) => return Err(format!("`@{}` is not allowed here without a limit, and not needed: `@{} {} {}` holds", e.claim, s, e.name, h)),
+        Err(x) => x,
+    };
+    if let (Some(d), None) = (k.get("counterexample"), j.get("smallest_change")) {
+        j.push("smallest_change", d.clone());
+    }
+    let why = if k.get("counterexample").is_some() { String::new() } else { format!(" `@extend` does not hold: {}.", why) };
+    Err(format!("`@{0}` is not allowed here without a limit.{3} If the task asks for a difference, say for which inputs: `@{0} {1} {2} where COND`. Nothing may differ where COND, over {4}, is false", e.claim, e.name, h, why, over(&new.prog.fns[new.prog.find(&e.name).unwrap()])))
+}
+
+/// An edited function that can't be compared with its old version, or not in full.
+struct Open {
+    name: String,
+    why: String,
+    /// What has to run for a verdict: the edited lines, and the first one.
+    edited: Edited,
+}
+
+impl Open {
+    fn new(base: &Loaded, new: &Loaded, name: &str, why: String) -> Open {
+        let (f, g) = (as_fn(base, name).unwrap(), as_fn(new, name).unwrap());
+        let mut lines = edited_lines(&base.src, &f, &new.src, &g).1;
+        let id = new.prog.find(name).unwrap();
+        lines.extend(new.prog.fns[id].body.first().map(|s| s.line).filter(|l| !lines.contains(l)));
+        Open { name: name.into(), why, edited: Edited { lines, dead: dead(&new.prog, id), ..Edited::default() } }
+    }
+}
+
+/// Judges functions that can't be compared themselves by functions that use them and can be. On
+/// inputs that run all of the edit, those must behave as before, or as their own claims say.
+/// For each function: who judged it, or what is wrong, with an example if there is one.
+fn vouch(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) -> Vec<Result<String, (String, Option<J>)>> {
+    let p = &new.prog;
+    let ids: Vec<usize> = open.iter().map(|x| p.find(&x.name).unwrap()).collect();
+    let mut left: Vec<Vec<u32>> = open.iter().map(|x| x.edited.lines.clone()).collect();
+    let mut by: Vec<Vec<String>> = vec![vec![]; open.len()];
+    let mut free: Vec<Vec<String>> = vec![vec![]; open.len()];
+    let mut bad: Vec<Option<(String, J)>> = vec![None; open.len()];
+    // The nearest first: they run more of it.
+    let mut users: Vec<usize> = vec![];
+    for u in ids.iter().flat_map(|&f| callers(p, f)) {
+        if !users.contains(&u) && !ids.contains(&u) && !new.in_std(u) {
+            users.push(u);
+        }
+    }
+    for u in users {
+        let name = &p.fns[u].name;
+        let reach = p.reach(u);
+        let mine: Vec<usize> = (0..open.len()).filter(|&i| !left[i].is_empty() && reach.contains(&ids[i])).collect();
+        let Some(was) = base.prog.find(name).filter(|_| !mine.is_empty()) else { continue };
+        let loose = |e: &Edit| matches!(e.claim.as_str(), "change" | "fix") && !open.iter().any(|x| x.name == e.name);
+        let own = edits.iter().find(|e| e.name == *name);
+        if own.is_some_and(|e| loose(e) && e.scope.is_none()) {
+            mine.iter().for_each(|&i| free[i].push(name.clone()));
+            continue;
+        }
+        if !comparable(&base.prog, was, p, u) && !Bridge::new(&base.prog, was, p, u).wider() {
+            continue;
+        }
+        let limited = own.and_then(|e| with_scope(new, &as_fn(new, name)?, e.scope.as_ref()?).ok());
+        let q = &limited.as_ref().unwrap_or(new).prog;
+        let mut edited = Edited::default();
+        for &i in &mine {
+            edited.lines.extend(&left[i]);
+            edited.dead.lines.extend(&open[i].edited.dead.lines);
+            edited.dead.ways.extend(&open[i].edited.dead.ways);
+        }
+        let claim = own.map_or("", |e| e.claim.as_str());
+        let how = How {
+            mode: if claim == "extend" { Mode::Extend } else { Mode::Strict },
+            tol: o.tol,
+            effort: o.effort,
+            growth: false,
+            stop: true,
+            free: matches!(claim, "same" | "faster"),
+            keep: false,
+            scope: limited.as_ref().and_then(|l| l.prog.find(SCOPE)),
+            edited: (Edited::default(), edited),
+        };
+        let c = compare(&base.prog, was, q, q.find(name).unwrap(), how);
+        if let Some(d) = &c.differs {
+            // Another edit below it may be allowed to show.
+            if !o.forbids(name) || reach.iter().any(|&i| edits.iter().any(|e| loose(e) && e.name == p.fns[i].name)) {
+                mine.iter().for_each(|&i| free[i].push(name.clone()));
+                continue;
+            }
+            for &i in &mine {
+                bad[i] = Some((format!("`{}`, which uses it, behaves differently", name), case_json(d)));
+            }
+            break;
+        }
+        for i in mine {
+            let n = left[i].len();
+            left[i].retain(|l| c.untested.1.contains(l));
+            if left[i].len() < n {
+                by[i].push(format!("`{}`", name));
+            }
+        }
+    }
+    let line = |l: &u32| {
+        let (file, line) = ((l >> LINE_BITS) as usize, (l & ((1 << LINE_BITS) - 1)) as usize);
+        format!("`{}`", new.src.files[file].text.lines().nth(line - 1).unwrap_or("").trim())
+    };
+    let verdict = |i: usize| {
+        if let Some((why, case)) = &bad[i] {
+            return Err((why.clone(), Some(case.clone())));
+        }
+        if by[i].is_empty() {
+            let why = match free[i].last() {
+                Some(n) => format!("`{0}`, which uses it, may differ itself, so it proves nothing. Say when: `@change {0} HASH where COND`", n),
+                None => "nothing that uses it can be compared either".into(),
+            };
+            return Err((why, None));
+        }
+        if !left[i].is_empty() && !o.untested {
+            let l: Vec<String> = left[i].iter().take(4).map(line).collect();
+            return Err((format!("no input of {}, which uses it, ran {}. If that is right as it is, pass --untested", by[i].join(", "), l.join(", ")), None));
+        }
+        Ok(by[i].join(", "))
+    };
+    (0..open.len()).map(verdict).collect()
+}
+
+/// Functions that the patch does not mention.
+#[derive(Default)]
+struct Others {
+    /// Those that behave differently now.
+    changed: Vec<J>,
+    /// Those among them that no edited function explains, where that is forbidden.
+    strays: Vec<J>,
+    blind: Vec<(String, J)>,
+}
+
+fn others(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) -> Others {
+    let mut out = Others::default();
+    let quiet = |e: &Edit| matches!(e.claim.as_str(), "same" | "faster" | "new" | "delete");
+    if !base.ok() || edits.iter().all(quiet) {
+        return out;
+    }
+    let edited = |n: &str| edits.iter().any(|e| e.name == n);
+    for (k, f) in base.prog.fns.iter().enumerate() {
+        if edited(&f.name) {
+            continue;
+        }
+        let Some(m) = new.prog.find(&f.name) else { continue };
+        if f.deep == new.prog.fns[m].deep {
+            continue;
+        }
+        if !comparable(&base.prog, k, &new.prog, m) {
+            if let Some(why) = Bridge::new(&base.prog, k, &new.prog, m).blind {
+                out.blind.push((f.name.clone(), why.into()));
+                continue;
+            }
+        }
+        let how = How { mode: Mode::Strict, tol: o.tol, effort: 1, growth: false, stop: true, edited: Default::default(), free: false, keep: false, scope: None };
+        if let Some(d) = compare(&base.prog, k, &new.prog, m, how).differs {
+            let d = case_json(&d);
+            // What had to be judged by others is no excuse for them.
+            let known = |i: usize| edits.iter().any(|e| !quiet(e) && e.name == new.prog.fns[i].name && !open.iter().any(|x| x.name == e.name));
+            if o.forbids(&f.name) && !new.prog.reach(m).into_iter().any(known) {
+                out.strays.push(d.clone());
+            }
+            out.changed.push(d);
+        }
+        if out.changed.len() == 8 {
+            break;
+        }
+    }
+    out
 }
 
 /// Compare two versions of a program, definition by definition.
@@ -634,18 +1043,28 @@ pub fn diff(a: &Loaded, b: &Loaded, o: &Opts) -> (J, bool) {
         }
         let weak = weakened(a, f, b, g);
         let mut j;
-        if !comparable(&a.prog, fi, &b.prog, gi) {
+        let bridge = (!comparable(&a.prog, fi, &b.prog, gi)).then(|| Bridge::new(&a.prog, fi, &b.prog, gi));
+        let sigs = |j: &mut J| {
+            let (x, y) = (a.prog.sig(&a.prog.fns[fi]), b.prog.sig(&b.prog.fns[gi]));
+            if x != y {
+                j.push("old", x.into());
+                j.push("new", y.into());
+            }
+        };
+        if let Some(why) = bridge.as_ref().and_then(|b| b.blind.clone()) {
             j = entry("signature_changed");
-            j.push("old", a.prog.sig(&a.prog.fns[fi]).into());
-            j.push("new", b.prog.sig(&b.prog.fns[gi]).into());
+            sigs(&mut j);
+            j.push("not_compared", why.into());
             clean = false;
         } else {
+            clean &= bridge.is_none();
             let (versions, edited) = touched(a, f, b, g);
-            let how = How { mode: Mode::Strict, tol: o.tol, effort: o.effort, growth: false, stop: false, edited };
+            let how = How { mode: Mode::Strict, tol: o.tol, effort: o.effort, growth: false, stop: false, edited, free: false, keep: false, scope: None };
             let c = compare(&a.prog, fi, &b.prog, gi, how);
             match &c.differs {
                 Some(d) => {
                     j = entry("behaviour_changed");
+                    sigs(&mut j);
                     j.push("example", case_json(d));
                     j.push("changed_cases", format!("{}/{}", c.differing, c.cases).into());
                     clean = false;
@@ -656,6 +1075,7 @@ pub fn diff(a: &Loaded, b: &Loaded, o: &Opts) -> (J, bool) {
                         continue;
                     }
                     j = entry("same_behaviour");
+                    sigs(&mut j);
                     for (k, v) in c.evidence() {
                         j.push(k, v);
                     }
