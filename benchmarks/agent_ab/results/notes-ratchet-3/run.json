@@ -1,0 +1,20 @@
+{
+ "task": "notes",
+ "lang": "ratchet",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `main.rat` in the work directory handles `put`, `show`, `count` and `unknown` with the required `refused` checks, and passes `ratchet check` and my edge-case tests, but if `grep` cannot be started the program stops with exit 5 instead of answering, because Ratchet forbids `proc` calls inside `attempt`.",
+ "turns": 13,
+ "seconds": 114.4,
+ "tokens": {
+  "in": 299633,
+  "of which cached": 268433,
+  "out": 23665
+ },
+ "dollars": 0.0208,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "none"
+}

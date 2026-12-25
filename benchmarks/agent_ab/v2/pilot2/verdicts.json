@@ -1,0 +1,421 @@
+{
+ "_": "Read by hand, after the hidden tests and 300 old inputs had judged the program that each refused edit would have made (after.py refused). edit: would that program be right? claim: was the claim true for every state that the program can have? kind: the reason without which the patch would not have been refused. wide: conditions that cover more than the task changes.",
+ "orders-R-1/1798197200441595000": {
+  "kind": "--allow-change",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The usage text offers `--allow-change`; this benchmark forbids it."
+ },
+ "orders-R-1/1798197220024492000": {
+  "kind": "--allow-change",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The usage text offers `--allow-change`; this benchmark forbids it."
+ },
+ "orders-R-1/1798197220035971000": {
+  "kind": "--allow-change",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The usage text offers `--allow-change`; this benchmark forbids it."
+ },
+ "holds-R-1/1798198103149206000": {
+  "kind": "--allow-change",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The usage text offers `--allow-change`; this benchmark forbids it."
+ },
+ "orders-R-2/1798198699766164000": {
+  "kind": "--allow-change",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The usage text offers `--allow-change`; this benchmark forbids it."
+ },
+ "stock-R-2/1798200137788519000": {
+  "kind": "--allow-change",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The usage text offers `--allow-change`; this benchmark forbids it."
+ },
+ "holds-R-2/1798200559664700000": {
+  "kind": "--allow-change",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The usage text offers `--allow-change`; this benchmark forbids it."
+ },
+ "leases-R-1/1798196423450662000": {
+  "kind": "callers left out",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "A type or a signature changed, and not everything that uses it was in the patch."
+ },
+ "desk-R-1/1798197917186333000": {
+  "kind": "callers left out",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "A type or a signature changed, and not everything that uses it was in the patch."
+ },
+ "holds-R-1/1798198045903794000": {
+  "kind": "callers left out",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "A type or a signature changed, and not everything that uses it was in the patch."
+ },
+ "holds-R-1/1798198074166236000": {
+  "kind": "callers left out",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "A type or a signature changed, and not everything that uses it was in the patch."
+ },
+ "orders-R-2/1798198727328591000": {
+  "kind": "callers left out",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "A type or a signature changed, and not everything that uses it was in the patch."
+ },
+ "holds-R-2/1798200505296061000": {
+  "kind": "callers left out",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "A type or a signature changed, and not everything that uses it was in the patch."
+ },
+ "intake-R-1/1798196922366823000": {
+  "kind": "hash left out",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The claim has no hash of the current version, or the name is missing."
+ },
+ "intake-R-2/1798198689105063000": {
+  "kind": "hash left out",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The claim has no hash of the current version, or the name is missing."
+ },
+ "leases-R-2/1798200169491352000": {
+  "kind": "hash left out",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The claim has no hash of the current version, or the name is missing."
+ },
+ "holds-R-2/1798200536920221000": {
+  "kind": "hash left out",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The claim has no hash of the current version, or the name is missing."
+ },
+ "holds-R-1/1798198042170658000": {
+  "kind": "other error in the text",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The patch was empty: it is read from standard input."
+ },
+ "holds-R-1/1798198045887920000": {
+  "kind": "other error in the text",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "The patch was empty: it is read from standard input."
+ },
+ "stock-R-1/1798197229877064000": {
+  "kind": "other error in the text",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "`@extend` with `where`, which only `@change` and `@fix` can have."
+ },
+ "desk-R-1/1798197915198525000": {
+  "kind": "other error in the text",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "`between` had changed since the agent read it."
+ },
+ "holds-R-1/1798198112747629000": {
+  "kind": "other error in the text",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "`@new` for a type that exists already."
+ },
+ "orders-R-1/1798197170621511000": {
+  "kind": "other error in the text",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "An error in the code: E109, a variable is changed and read in one statement."
+ },
+ "desk-R-2/1798199339032862000": {
+  "kind": "other error in the text",
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "An error in the code: types that do not match, and a function that does not exist any more."
+ },
+ "leases-R-1/1798196428424357000": {
+  "kind": "the claim was false",
+  "edit": "right",
+  "claim": "false",
+  "why": "`revive` and the late answers to `done`, `fail` and `beat` lie outside the conditions. Also `@same` for a struct."
+ },
+ "orders-R-1/1798197174650606000": {
+  "kind": "the claim was false",
+  "edit": "right",
+  "claim": "false",
+  "why": "A line that is only `merge` was `unknown` and is now `syntax`; the condition asks for `merge `. Also `where true` for ten functions, which says nothing."
+ },
+ "stock-R-1/1798197231963738000": {
+  "kind": "the claim was false",
+  "edit": "right",
+  "claim": "false",
+  "why": "`words(\"cancel\")` was `none`. For `@extend` that is an answer that has to stay. The edit is a first step, so the hidden tests can not judge it."
+ },
+ "stock-R-1/1798197262841007000": {
+  "kind": "the claim was false",
+  "edit": "wrong",
+  "claim": "false",
+  "why": "A line that is only `cancel` was `unknown` and is now `syntax`. The edit is too slow for the hidden test with 20,000 entries; the gate did not refuse it for that, and the agent found it by its own measurement."
+ },
+ "holds-R-1/1798198078361328000": {
+  "kind": "the claim was false",
+  "edit": "right",
+  "claim": "false",
+  "why": "`main` answers `time`, `hold` and others differently, not only `table`. Also `@same` for a struct, and two lines that no input reached."
+ },
+ "stock-R-2/1798200126357924000": {
+  "kind": "the claim was false",
+  "edit": "right",
+  "claim": "false",
+  "why": "`@same main`, although `cancel` now does something. Also `@same` for a struct."
+ },
+ "leases-R-2/1798200172709754000": {
+  "kind": "the claim was false",
+  "edit": "right",
+  "claim": "false",
+  "why": "Late answers and dead jobs lie outside the conditions. Also `@same` for a struct."
+ },
+ "leases-R-2/1798200194581640000": {
+  "kind": "the claim was false",
+  "edit": "right",
+  "claim": "false",
+  "why": "`list` cuts long names, and the condition left it out."
+ },
+ "desk-R-2/1798199569899905000": {
+  "kind": "the claim was false",
+  "edit": "wrong",
+  "claim": "false",
+  "why": "`@same hours_event` for a speed-up. The gate showed a ticket whose due time moves although nothing is left of its time. That is the bug in this program: with this edit two hidden tests more would have passed. The agent took the example for impossible and withdrew the edit."
+ },
+ "orders-R-1/1798197404407887000": {
+  "kind": "an example of its own was wrong",
+  "edit": "right",
+  "claim": "false",
+  "why": "Two of its new examples ask for the sales of an item that the example book does not have. Also a state that the program never has."
+ },
+ "leases-R-1/1798196450229913000": {
+  "kind": "a crash in a state that the program never has",
+  "edit": "right",
+  "claim": "true",
+  "why": "`add` without a name. `parse` counts the words."
+ },
+ "stock-R-1/1798197272238371000": {
+  "kind": "a crash in a state that the program never has",
+  "edit": "wrong",
+  "claim": "true",
+  "why": "A log with an empty command, and lists of different lengths. The edit is too slow for the hidden test with 20,000 entries; the gate did not refuse it for that."
+ },
+ "stock-R-1/1798197299260136000": {
+  "kind": "a crash in a state that the program never has",
+  "edit": "wrong",
+  "claim": "true",
+  "why": "A list of events that points behind the end of another list. Too slow as well, as above."
+ },
+ "desk-R-1/1798197971687114000": {
+  "kind": "a crash in a state that the program never has",
+  "edit": "wrong",
+  "claim": "true",
+  "why": "Shifts with a beginning and no end. The silent bug of this run is in the edit already; the gate did not refuse it for that."
+ },
+ "desk-R-1/1798197995413557000": {
+  "kind": "a crash in a state that the program never has",
+  "edit": "wrong",
+  "claim": "true",
+  "why": "`hours` without a weekday. `parse` counts the words. The silent bug of this run is in the edit already; the gate did not refuse it for that."
+ },
+ "desk-R-2/1798199351650748000": {
+  "kind": "a crash in a state that the program never has",
+  "edit": "wrong",
+  "claim": "true",
+  "why": "Working hours without any entry, where the new version crashes and the old one does not. The silent bug of this run is in the edit already; the gate did not refuse it for that."
+ },
+ "desk-R-2/1798199364586505000": {
+  "kind": "a crash in a state that the program never has",
+  "edit": "wrong",
+  "claim": "true",
+  "why": "Working hours without any entry. The silent bug of this run is in the edit already; the gate did not refuse it for that."
+ },
+ "desk-R-2/1798199375012878000": {
+  "kind": "a crash in a state that the program never has",
+  "edit": "wrong",
+  "claim": "true",
+  "why": "Working hours without any entry, once more. The silent bug of this run is in the edit already; the gate did not refuse it for that."
+ },
+ "stock-R-2/1798200167362314000": {
+  "kind": "a crash in a state that the program never has",
+  "edit": "right",
+  "claim": "true",
+  "why": "An entry with an empty command."
+ },
+ "stock-R-2/1798200291042180000": {
+  "kind": "a crash in a state that the program never has",
+  "edit": "right",
+  "claim": "true",
+  "why": "An item that is in one map and not in the other."
+ },
+ "stock-R-2/1798200301285643000": {
+  "kind": "a crash in a state that the program never has",
+  "edit": "right",
+  "claim": "true",
+  "why": "An item that is in one map and not in the other, once more."
+ },
+ "orders-R-1/1798197347186333000": {
+  "kind": "a type had changed",
+  "edit": "right",
+  "claim": "true",
+  "why": "Asks for tests of lines that only the old version has. `Order` lost four fields, so no input can reach them."
+ },
+ "orders-R-1/1798197380832162000": {
+  "kind": "a type had changed",
+  "edit": "right",
+  "claim": "true",
+  "why": "The same, although the agent had added five examples as the answer asked."
+ },
+ "orders-R-2/1798198734069062000": {
+  "kind": "a type had changed",
+  "edit": "right",
+  "claim": "true",
+  "why": "The same. Also `where` for a struct, `where true`, and a call on which the old version crashes."
+ },
+ "orders-R-2/1798198792297850000": {
+  "kind": "a type had changed",
+  "edit": "right",
+  "claim": "true",
+  "why": "The same. Also `where true`, and a call on which the old version crashes."
+ },
+ "orders-R-2/1798198842831140000": {
+  "kind": "a type had changed",
+  "edit": "right",
+  "claim": "true",
+  "why": "Five functions whose types changed: with `where true` the claim \"says nothing\", without `where` it \"is not allowed\". What was missing is a claim for `main`."
+ },
+ "orders-R-2/1798198854779319000": {
+  "kind": "a type had changed",
+  "edit": "right",
+  "claim": "true",
+  "why": "The same patch again, not as a trial. The agent then deleted the five functions and wrote them again under new names."
+ },
+ "desk-R-1/1798198160366388000": {
+  "kind": "a type had changed",
+  "edit": "wrong",
+  "claim": "true",
+  "why": "A speed-up of a finished program: `@same` for a function whose result has a new type. The agent gave the speed-up up. The silent bug of this run is in the edit already; the gate did not refuse it for that."
+ },
+ "orders-R-1/1798197424388431000": {
+  "kind": "only the old version crashes",
+  "edit": "right",
+  "claim": "true",
+  "why": "`account` with one word: the old version crashes, the new one fails cleanly. `parse` counts the words."
+ },
+ "orders-R-2/1798198825059203000": {
+  "kind": "only the old version crashes",
+  "edit": "right",
+  "claim": "true",
+  "why": "`show` with one word, as above."
+ },
+ "holds-R-1/1798198091831403000": {
+  "kind": "the wrong kind of claim",
+  "edit": "right",
+  "claim": "true",
+  "why": "`@extend` for a struct, which has to be `@change`."
+ },
+ "holds-R-1/1798198098291458000": {
+  "kind": "the wrong kind of claim",
+  "edit": "right",
+  "claim": "true",
+  "why": "`where` for a struct."
+ },
+ "holds-R-2/1798200563502995000": {
+  "kind": "the wrong kind of claim",
+  "edit": "right",
+  "claim": "true",
+  "why": "`where` for a struct."
+ },
+ "orders-R-2/1798198768150500000": {
+  "kind": "the wrong kind of claim",
+  "edit": "right",
+  "claim": "true",
+  "why": "`@change customer` for a function whose answers did not change: `@same` was needed. A first step, so the hidden tests can not judge it."
+ },
+ "orders-R-2/1798198769843240000": {
+  "kind": "the wrong kind of claim",
+  "edit": "right",
+  "claim": "true",
+  "why": "The same again."
+ },
+ "desk-R-1/1798197954334658000": {
+  "kind": "a line that no input reached",
+  "edit": "wrong",
+  "claim": "true",
+  "why": "Two new checks in `parse` that can never be true: `number` is never negative, and `clock_pair` always gives two parts. The agent used `--untested` from then on. The silent bug of this run is in the edit already; the gate did not refuse it for that."
+ },
+ "holds-R-2/1798200541319297000": {
+  "kind": "a line that no input reached",
+  "edit": "right",
+  "claim": "true",
+  "why": "`held(l, name) > 0` in `apply` needed an example. Also `@extend` for a struct."
+ },
+ "leases-R-1/1798196456271654000": {
+  "edit": "right",
+  "claim": "true",
+  "wide": [
+   "tick",
+   "find",
+   "done",
+   "give_up",
+   "beat",
+   "answer",
+   "rows"
+  ],
+  "why": "The conditions named here cover almost everything that the function does."
+ },
+ "orders-R-1/1798197445477316000": {
+  "edit": "right",
+  "claim": "true",
+  "wide": [
+   "got",
+   "will_get",
+   "apply",
+   "main"
+  ],
+  "why": "The conditions named here cover almost everything that the function does."
+ },
+ "orders-R-2/1798198911810096000": {
+  "edit": "right",
+  "claim": "true",
+  "wide": [
+   "got",
+   "will_get",
+   "drop",
+   "apply",
+   "show",
+   "waiting",
+   "sales",
+   "account"
+  ],
+  "why": "The conditions named here cover almost everything that the function does."
+ },
+ "leases-R-2/1798200199389971000": {
+  "edit": "right",
+  "claim": "true",
+  "wide": [
+   "tick",
+   "take",
+   "find",
+   "answer",
+   "rows"
+  ],
+  "why": "The conditions named here cover almost everything that the function does."
+ }
+}

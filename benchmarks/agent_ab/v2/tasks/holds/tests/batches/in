@@ -1,0 +1,21 @@
+open a
+batch
+deposit a 5
+open b
+transfer a b 2
+end
+show
+batch
+open c
+deposit c 1
+transfer c a 2
+deposit a 9
+end
+show
+batch
+end
+batch
+show
+end
+batch
+open d

@@ -1,0 +1,20 @@
+@same hours_event 51877132b1
+fn hours_event(mut d: Desk, e: Event) -> str fails {
+  if len(e.words) == 0 { fail "syntax" }
+  let t = e.time
+  if e.verb == "closed" {
+    let day = number(e.words[0], 5)?
+    if day <= t / DAY { fail "day" }
+    d.hours.closed[day] = true
+    return "ok"
+  }
+  let w = weekday(e.words[0])?
+  var keys: [int] = []
+  for s in slice(e.words, 1, len(e.words)) { push(mut keys, shift(s)?) }
+  let h = set_week(d.hours, t / DAY + 1, w, merge(keys))?
+  d.hours = h
+  for name, k in d.tickets {
+    if k.due >= (t / DAY + 1) * DAY { d.tickets[name] = redo(h, k) }
+  }
+  return "ok"
+}

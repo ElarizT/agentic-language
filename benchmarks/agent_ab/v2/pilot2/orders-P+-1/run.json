@@ -1,0 +1,25 @@
+{
+ "task": "orders",
+ "arm": "P+",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: multi-item orders, the item form of `send`/`back`, order-time price and rebate snapshots, and `merge` are implemented, all existing and new tests pass, and mypy is clean. A note on one reading: orders made before a merge keep their own rebate, and only new orders take A's rebate.",
+ "answers": 1,
+ "turns": 11,
+ "seconds": 203.1,
+ "tokens": {
+  "in": 289845,
+  "of which cached": 248160,
+  "out": 30752
+ },
+ "dollars": 0.0262,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 10,
+ "never ended": []
+}

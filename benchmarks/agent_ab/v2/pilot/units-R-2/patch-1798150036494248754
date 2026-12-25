@@ -1,0 +1,6 @@
+@change save ab8e2fe807
+fn save(book: {str: int}) uses fs fails {
+  var text = "book 2\n"
+  for name, units in book { text += f"{name} {units}\n" }
+  write_file(FILE, text)?
+}

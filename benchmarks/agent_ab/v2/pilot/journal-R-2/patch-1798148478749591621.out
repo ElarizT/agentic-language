@@ -1,0 +1,1 @@
+{"ok":false,"applied":false,"error":"compile","errors":[{"code":"E100","at":"complete_len line 19","msg":"unknown function `apply`","src":"state = apply(state, batch)?","fn":"complete_len"},{"code":"E100","at":"complete_len line 26","msg":"unknown function `apply`","src":"let rest = apply(state, batch)?","fn":"complete_len"}]}

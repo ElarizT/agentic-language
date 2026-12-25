@@ -1,0 +1,1 @@
+{"ok":true,"applied":true,"claims":[{"claim":"new","name":"complete_len","holds":true}],"gaps":[{"fn":"complete_len","branches":"7/8","never_reached":["log.rat:61 `len(batch) == 0` never true"]}],"hashes":{"complete_len":"a2c17679d8"}}

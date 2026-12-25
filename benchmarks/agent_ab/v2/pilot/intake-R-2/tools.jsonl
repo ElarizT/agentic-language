@@ -1,0 +1,16 @@
+{"tool": "ratchet", "args": "spec ", "before": "06ede784", "after": "06ede784", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.JUSAMR0q10/program ", "before": "06ede784", "after": "06ede784", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls fields.rat ", "before": "06ede784", "after": "06ede784", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls order.rat ", "before": "06ede784", "after": "06ede784", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls store.rat ", "before": "06ede784", "after": "06ede784", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "06ede784", "after": "06ede784", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch --help ", "before": "06ede784", "after": "06ede784", "exit": 64, "patch": "1798149057954316103"}
+{"tool": "ratchet", "args": "patch fields.rat ", "before": "06ede784", "after": "296d9d8c", "exit": 0, "patch": "1798149061064403624"}
+{"tool": "ratchet", "args": "patch order.rat ", "before": "296d9d8c", "after": "c09dd848", "exit": 0, "patch": "1798149065178788506"}
+{"tool": "ratchet", "args": "check order.rat ", "before": "c09dd848", "after": "c09dd848", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "c09dd848", "after": "c09dd848", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build main.rat -o /tmp/prog ", "before": "c09dd848", "after": "c09dd848", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.K0HtDgtvMi/program ", "before": "c09dd848", "after": "c09dd848", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.RfkTJL3Nca/program ", "before": "c09dd848", "after": "c09dd848", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.ZiizboeEK2/program ", "before": "c09dd848", "after": "c09dd848", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.qpCtjyzzti/program ", "before": "c09dd848", "after": "c09dd848", "exit": 0, "patch": ""}

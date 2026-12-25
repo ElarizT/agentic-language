@@ -1,0 +1,21 @@
+{
+ "task": "pack",
+ "lang": "python",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `pack` capped runs at 30, which encoded a run of 30 as `{` (outside `a`\u2013`z`), so `unpack` rejected it; lowering the cap to 29 fixes this and leaves all previously correct output unchanged, with tests in `test_main.py`.",
+ "turns": 5,
+ "seconds": 25.8,
+ "tokens": {
+  "in": 29977,
+  "of which cached": 24186,
+  "out": 4172
+ },
+ "dollars": 0.0035,
+ "own checks": {
+  "pytest": 0,
+  "mypy": 0
+ },
+ "started as": "0b95b0e0"
+}

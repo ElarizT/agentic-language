@@ -1,0 +1,16 @@
+0 08:15:00 open printer 7200
+0 09:30:00 left printer
+0 10:59:59 left printer
+0 11:00:00 done printer
+0 15:00:00 open mail 28800
+0 15:00:00 open door 3600
+0 16:30:00 done door
+1 09:10:00 left mail
+1 16:00:00 done mail
+1 16:00:00 sum
+4 16:30:00 open screen 3600
+4 16:59:59 left screen
+7 09:29:59 left screen
+7 10:00:00 done screen
+7 10:00:00 sum
+7 10:00:00 list

@@ -1,0 +1,8 @@
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "2c957e33", "after": "2c957e33", "exit": 1, "patch": ""}
+{"tool": "mypy", "args": "main.py test_main.py ", "before": "2c957e33", "after": "2c957e33", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "2c957e33", "after": "2c957e33", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q --durations=3 test_main.py ", "before": "2c957e33", "after": "2c957e33", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "main.py test_main.py ", "before": "2c957e33", "after": "2c957e33", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "2c957e33", "after": "2c957e33", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-c print('1'+'+1'*100000) ", "before": "2c957e33", "after": "2c957e33", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "2c957e33", "after": "2c957e33", "exit": 0, "patch": ""}

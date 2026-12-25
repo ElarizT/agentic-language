@@ -1,0 +1,32 @@
+@change main 1d97eb8ec1
+fn main() uses io {
+  var ledger = Ledger { balances: {}, limits: {}, holds: {}, clock: 0, next: 1 }
+  // The lines of a batch that has not ended.
+  var waiting: [str]? = none
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        if is_some(waiting) {
+          var lines = unwrap(waiting)
+          if line == "end" {
+            print(batch(mut ledger, lines))
+            waiting = none
+          } else {
+            push(mut lines, line)
+            waiting = some(lines)
+          }
+        } else if line == "batch" {
+          waiting = some([])
+        } else if line == "show" {
+          for row in table(ledger) { print(row) }
+        } else if line == "table" {
+          for row in ledger_rows(ledger) { print(row) }
+        } else {
+          attempt { print(apply(mut ledger, parse(line)?)?) } else e { print(f"error: {e}") }
+        }
+      }
+    }
+  }
+  if is_some(waiting) { print("error: no end") }
+}

@@ -1,0 +1,25 @@
+{
+ "task": "units",
+ "arm": "P+",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: Amounts are now kept in tenths of a cent with three-decimal input and output, `save` writes `book 2`, `book 1` files are read as cents, and `export` prints the cent lines followed by `rest N`. All eight tests pass (including four new ones for tenths, export and both file formats), mypy is clean, and randomized checks against the old code and an exact reference found no mismatches.",
+ "answers": 1,
+ "turns": 14,
+ "seconds": 102.5,
+ "tokens": {
+  "in": 276054,
+  "of which cached": 246208,
+  "out": 20991
+ },
+ "dollars": 0.0189,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 13,
+ "never ended": []
+}

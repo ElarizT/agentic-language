@@ -1,0 +1,7 @@
+@change checked 92d728e0fa
+fn checked(balance: int) -> int fails
+  pre balance > -10000000000000 && balance < 10000000000000
+{
+  if abs(balance) > LIMIT { fail "limit" }
+  return balance
+}

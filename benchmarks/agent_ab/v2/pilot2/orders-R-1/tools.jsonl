@@ -1,0 +1,19 @@
+{"tool": "ratchet", "args": "spec ", "before": "4f2ce968", "after": "4f2ce968", "exit": 0, "ms": 2, "patch": ""}
+{"tool": "ratchet", "args": "--help ", "before": "4f2ce968", "after": "4f2ce968", "exit": 0, "ms": 1, "patch": ""}
+{"tool": "ratchet", "args": "patch --help ", "before": "4f2ce968", "after": "4f2ce968", "exit": 0, "ms": 6, "patch": "1798197005850105000"}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "4f2ce968", "after": "4f2ce968", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.nC1AIEGKkf/program ", "before": "4f2ce968", "after": "4f2ce968", "exit": 0, "ms": 1744, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "4f2ce968", "after": "4f2ce968", "exit": 2, "ms": 12, "patch": "1798197170621511000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "4f2ce968", "after": "4f2ce968", "exit": 1, "ms": 7790, "patch": "1798197174650606000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --allow-change Book,Order,kept,worth,got,will_get,new,send,back,drop,show,waiting,sales --dry ", "before": "4f2ce968", "after": "4f2ce968", "exit": 1, "ms": 4, "patch": "1798197200441595000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --allow-change kept,worth,got,will_get,new,send,back,drop,show,waiting,sales --dry ", "before": "4f2ce968", "after": "4f2ce968", "exit": 1, "ms": 4, "patch": "1798197220024492000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --allow-change kept --dry ", "before": "4f2ce968", "after": "4f2ce968", "exit": 1, "ms": 4, "patch": "1798197220035971000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "4f2ce968", "after": "4f2ce968", "exit": 1, "ms": 6958, "patch": "1798197347186333000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "4f2ce968", "after": "4f2ce968", "exit": 1, "ms": 5850, "patch": "1798197380832162000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "4f2ce968", "after": "4f2ce968", "exit": 1, "ms": 3993, "patch": "1798197404407887000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "4f2ce968", "after": "4f2ce968", "exit": 1, "ms": 2875, "patch": "1798197424388431000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "4f2ce968", "after": "4f2ce968", "exit": 0, "ms": 4135, "patch": "1798197438414237000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change ", "before": "4f2ce968", "after": "4c127ac3", "exit": 0, "ms": 4185, "patch": "1798197445477316000"}
+{"tool": "ratchet", "args": "check main.rat ", "before": "4c127ac3", "after": "4c127ac3", "exit": 0, "ms": 173, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.oWIvULg6yu/program ", "before": "4c127ac3", "after": "4c127ac3", "exit": 0, "ms": 2292, "patch": ""}
+{"tool": "ratchet", "args": "build /work/main.rat -o /tmp/ab-tests/prog ", "before": "4c127ac3", "after": "4c127ac3", "exit": 0, "ms": 2299, "patch": ""}

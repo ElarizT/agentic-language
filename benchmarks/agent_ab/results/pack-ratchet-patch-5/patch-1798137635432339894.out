@@ -1,0 +1,1 @@
+{"ok":true,"applied":true,"claims":[{"claim":"change","name":"pack","cases":2000,"branches":"22/22","changed_cases":"71/2000","smallest_change":{"call":"pack(\"==============================\")","old":"\"~{=\"","new":"\"~z==\""},"holds":true}],"hashes":{"pack":"ca8a681406"}}

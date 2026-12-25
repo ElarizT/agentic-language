@@ -1,0 +1,286 @@
+struct Tok { k: str, v: int, name: str, ovf: bool }
+struct R { p: int, v: int, err: str }
+struct Out { out: str, store: bool, name: str, val: int }
+
+fn mk(p: int, v: int, err: str) -> R {
+  return R { p: p, v: v, err: err }
+}
+
+fn is_alpha(c: int) -> bool {
+  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'
+}
+
+fn is_digit(c: int) -> bool {
+  return c >= '0' && c <= '9'
+}
+
+fn is_op(c: int) -> bool {
+  return c == '+' || c == '-' || c == '*' || c == '/' || c == '%' || c == '^' || c == '(' || c == ')' || c == '='
+}
+
+fn lex(s: str) -> [Tok] {
+  var toks: [Tok] = []
+  var i: int = 0
+  let n: int = len(s)
+  while i < n {
+    let c: int = byte(s, i)
+    if c == '#' {
+      break
+    }
+    if c == ' ' || c == '\t' {
+      i += 1
+    } else if is_digit(c) {
+      var v: int = 0
+      var big: bool = false
+      while i < n && is_digit(byte(s, i)) {
+        let d: int = byte(s, i) - '0'
+        if !big {
+          if v > (9223372036854775807 - d) / 10 {
+            big = true
+          } else {
+            v = v * 10 + d
+          }
+        }
+        i += 1
+      }
+      push(mut toks, Tok { k: "num", v: v, name: "", ovf: big })
+    } else if is_alpha(c) {
+      let start: int = i
+      while i < n && (is_alpha(byte(s, i)) || is_digit(byte(s, i))) {
+        i += 1
+      }
+      push(mut toks, Tok { k: "name", v: 0, name: slice(s, start, i), ovf: false })
+    } else if is_op(c) {
+      push(mut toks, Tok { k: chr(c), v: 0, name: "", ovf: false })
+      i += 1
+    } else {
+      push(mut toks, Tok { k: "bad", v: 0, name: "", ovf: false })
+      i += 1
+    }
+  }
+  push(mut toks, Tok { k: "eof", v: 0, name: "", ovf: false })
+  return toks
+}
+
+fn pow_calc(a: int, b: int) -> R {
+  if b < 0 {
+    return mk(0, 0, "exponent")
+  }
+  if b == 0 {
+    return mk(0, 1, "")
+  }
+  if a == 0 {
+    return mk(0, 0, "")
+  }
+  if a == 1 {
+    return mk(0, 1, "")
+  }
+  if a == -1 {
+    if b % 2 == 0 {
+      return mk(0, 1, "")
+    }
+    return mk(0, -1, "")
+  }
+  var acc: int = 1
+  var k: int = 0
+  while k < b {
+    let m: int? = checked_mul(acc, a)
+    if !is_some(m) {
+      return mk(0, 0, "overflow")
+    }
+    acc = unwrap(m)
+    k += 1
+  }
+  return mk(0, acc, "")
+}
+
+fn calc(op: str, a: int, b: int) -> R {
+  if op == "^" {
+    return pow_calc(a, b)
+  }
+  if op == "+" {
+    let s: int? = checked_add(a, b)
+    if is_some(s) {
+      return mk(0, unwrap(s), "")
+    }
+    return mk(0, 0, "overflow")
+  }
+  if op == "-" {
+    let d: int? = checked_sub(a, b)
+    if is_some(d) {
+      return mk(0, unwrap(d), "")
+    }
+    return mk(0, 0, "overflow")
+  }
+  if op == "*" {
+    let m: int? = checked_mul(a, b)
+    if is_some(m) {
+      return mk(0, unwrap(m), "")
+    }
+    return mk(0, 0, "overflow")
+  }
+  if b == 0 {
+    return mk(0, 0, "division by zero")
+  }
+  if op == "%" {
+    if b == -1 {
+      return mk(0, 0, "")
+    }
+    return mk(0, a % b, "")
+  }
+  if b == -1 {
+    if a == -9223372036854775807 - 1 {
+      return mk(0, 0, "overflow")
+    }
+    return mk(0, -a, "")
+  }
+  return mk(0, a / b, "")
+}
+
+fn combine(op: str, l: R, r: R) -> R {
+  if l.err != "" {
+    return mk(r.p, 0, l.err)
+  }
+  if r.err != "" {
+    return mk(r.p, 0, r.err)
+  }
+  let c: R = calc(op, l.v, r.v)
+  return mk(r.p, c.v, c.err)
+}
+
+fn primary(toks: [Tok], vars: {str: int}, p: int) -> R {
+  let t: Tok = toks[p]
+  if t.k == "num" {
+    if t.ovf {
+      return mk(p + 1, 0, "overflow")
+    }
+    return mk(p + 1, t.v, "")
+  }
+  if t.k == "name" {
+    if contains(vars, t.name) {
+      return mk(p + 1, vars[t.name], "")
+    }
+    return mk(p + 1, 0, "undefined " + t.name)
+  }
+  if t.k == "(" {
+    let r: R = expr(toks, vars, p + 1)
+    if r.p < 0 {
+      return r
+    }
+    if toks[r.p].k != ")" {
+      return mk(-1, 0, "")
+    }
+    return mk(r.p + 1, r.v, r.err)
+  }
+  return mk(-1, 0, "")
+}
+
+fn unary(toks: [Tok], vars: {str: int}, p: int) -> R {
+  if toks[p].k == "-" {
+    let r: R = unary(toks, vars, p + 1)
+    if r.p < 0 {
+      return r
+    }
+    if r.err != "" {
+      return r
+    }
+    if r.v == -9223372036854775807 - 1 {
+      return mk(r.p, 0, "overflow")
+    }
+    return mk(r.p, -r.v, "")
+  }
+  return power(toks, vars, p)
+}
+
+fn power(toks: [Tok], vars: {str: int}, p: int) -> R {
+  let l: R = primary(toks, vars, p)
+  if l.p < 0 {
+    return l
+  }
+  if toks[l.p].k == "^" {
+    let r: R = unary(toks, vars, l.p + 1)
+    if r.p < 0 {
+      return r
+    }
+    return combine("^", l, r)
+  }
+  return l
+}
+
+fn term(toks: [Tok], vars: {str: int}, p: int) -> R {
+  var cur: R = unary(toks, vars, p)
+  if cur.p < 0 {
+    return cur
+  }
+  while toks[cur.p].k == "*" || toks[cur.p].k == "/" || toks[cur.p].k == "%" {
+    let op: str = toks[cur.p].k
+    let r: R = unary(toks, vars, cur.p + 1)
+    if r.p < 0 {
+      return r
+    }
+    cur = combine(op, cur, r)
+  }
+  return cur
+}
+
+fn expr(toks: [Tok], vars: {str: int}, p: int) -> R {
+  var cur: R = term(toks, vars, p)
+  if cur.p < 0 {
+    return cur
+  }
+  while toks[cur.p].k == "+" || toks[cur.p].k == "-" {
+    let op: str = toks[cur.p].k
+    let r: R = term(toks, vars, cur.p + 1)
+    if r.p < 0 {
+      return r
+    }
+    cur = combine(op, cur, r)
+  }
+  return cur
+}
+
+fn err_out(msg: str) -> Out {
+  return Out { out: "error: " + msg, store: false, name: "", val: 0 }
+}
+
+fn run_line(line: str, vars: {str: int}) -> Out {
+  let toks: [Tok] = lex(line)
+  if toks[0].k == "eof" {
+    return Out { out: "", store: false, name: "", val: 0 }
+  }
+  var start: int = 0
+  var target: str = ""
+  if toks[0].k == "name" && toks[1].k == "=" {
+    target = toks[0].name
+    start = 2
+  }
+  let r: R = expr(toks, vars, start)
+  if r.p < 0 {
+    return err_out("syntax")
+  }
+  if toks[r.p].k != "eof" {
+    return err_out("syntax")
+  }
+  if r.err != "" {
+    return err_out(r.err)
+  }
+  if target == "" {
+    return Out { out: to_str(r.v), store: false, name: "", val: 0 }
+  }
+  return Out { out: "", store: true, name: target, val: r.v }
+}
+
+fn main() uses io {
+  var vars: {str: int} = {}
+  var line: str? = read_line()
+  while is_some(line) {
+    let o: Out = run_line(unwrap(line), vars)
+    if o.store {
+      vars[o.name] = o.val
+    }
+    if o.out != "" {
+      print(o.out)
+    }
+    line = read_line()
+  }
+}

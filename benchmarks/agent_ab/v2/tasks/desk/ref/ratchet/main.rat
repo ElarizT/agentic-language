@@ -1,0 +1,43 @@
+// Reads the log of a helpdesk from standard input and answers each event.
+use "event.rat"
+use "hours.rat"
+use "desk.rat"
+use "report.rat"
+
+const QUESTIONS: str = "left list next work sum"
+
+// The answer to an event: the lines to print.
+fn respond(mut d: Desk, e: Event) -> [str] fails
+  pre len(e.words) >= (words(e.verb) ?? 9)
+{
+  if contains(split(QUESTIONS, " "), e.verb) { return answer(d, e)? }
+  return [apply(mut d, e)?]
+}
+
+fn main() uses io {
+  var desk = Desk { hours: new_hours(), tickets: {}, spent: {}, done: 0, late: 0 }
+  var now = 0
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        var event: Event? = none
+        attempt {
+          let e = parse(line)?
+          if e.time < now { fail "time" }
+          event = some(e)
+        } else reason {
+          print(f"error: {reason}")
+        }
+        if is_some(event) {
+          now = unwrap(event).time        // also if the event is refused
+          attempt {
+            for row in respond(mut desk, unwrap(event))? { print(row) }
+          } else reason {
+            print(f"error: {reason}")
+          }
+        }
+      }
+    }
+  }
+}

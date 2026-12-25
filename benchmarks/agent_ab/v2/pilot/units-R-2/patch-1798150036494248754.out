@@ -1,0 +1,1 @@
+{"ok":true,"applied":true,"claims":[{"claim":"change","name":"save","cases":2000,"branches":"2/2","changed_cases":"2000/2000","smallest_change":{"call":"save({})","old":"[\"write_file\",\"book.txt\",\"book 1\\n\"]","new":"[\"write_file\",\"book.txt\",\"book 2\\n\"]"},"holds":true}],"hashes":{"save":"7cc578b2d8"}}

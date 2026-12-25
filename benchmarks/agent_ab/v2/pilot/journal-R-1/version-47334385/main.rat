@@ -1,0 +1,64 @@
+// Reads commands from standard input and answers them.
+//
+// `set KEY VALUE` and `del KEY` are written to the file at once, as a batch of one line. Between
+// `begin` and `end` they are gathered, and written together or not at all.
+use "change.rat"
+use "log.rat"
+use "state.rat"
+
+// Write a batch to the file and return the state after it.
+fn commit(state: {str: str}, lines: [str]) -> {str: str} uses fs fails {
+  var batch: [Change] = []
+  for line in lines { push(mut batch, parse(line)?) }
+  let new = apply(state, batch)?
+  if len(batch) > 0 { write_batch(batch)? }
+  return new
+}
+
+// The answer to `list` or `get KEY`; none for other lines.
+fn look(state: {str: str}, line: str) -> [str]? {
+  if line == "list" { return some(rows(state)) }
+  if !starts_with(line, "get ") { return none }
+  match get(state, slice(line, 4, len(line))) {
+    none => return some(["none"])
+    some(v) => return some([f"= {v}"])
+  }
+}
+
+fn main() uses io, fs {
+  var state: {str: str} = {}
+  var good = true
+  attempt {
+    for batch in load()? { state = apply(state, batch)? }
+  } else _ {
+    print("error: damaged")
+    good = false
+  }
+  // Is there a batch that has not ended, and its lines.
+  var gathering = false
+  var waiting: [str] = []
+  while good {
+    match read_line() {
+      none => break
+      some(line) => {
+        if gathering && line != "end" {
+          push(mut waiting, line)
+        } else if line == "begin" {
+          gathering = true
+          waiting = []
+        } else if !is_some(look(state, line)) {
+          let lines = if gathering { waiting } else { [line] }
+          gathering = false
+          attempt {
+            state = commit(state, lines)?
+            print("ok")
+          } else e {
+            print(f"error: {e}")
+          }
+        } else {
+          for row in look(state, line) ?? [] { print(row) }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,226 @@
+// The tickets, and what the events do to them.
+use "clock.rat"
+use "event.rat"
+use "hours.rat"
+
+struct Ticket {
+  name: str,
+  limit: int,          // it has to be answered within so many seconds of working time
+  used: int,           // working time that it has taken up to `since`
+  since: int?,         // its clock has run since then; none: it waits for the customer
+  due: int,            // when the limit is reached, unless it waits
+  person: str,         // who has it; "" is nobody
+}
+
+struct Desk {
+  tickets: {str: Ticket},      // those that are open, in the order in which they came
+  spent: {str: int},           // working time that a person has had tickets, up to their `since`
+  done: int,
+  late: int,
+  hours: Hours,
+}
+
+fn seconds(text: str) -> int fails
+  ex seconds("7200") == 7200
+  ex seconds("0") fails
+{
+  let n = number(text, 7)?
+  if n == 0 { fail "syntax" }
+  return n
+}
+
+fn verdict(left: int) -> str
+  ex verdict(0) == "0 left"
+  ex verdict(-5) == "late by 5"
+{
+  return if left >= 0 { f"{left} left" } else { f"late by {0 - left}" }
+}
+
+fn ticket(d: Desk, name: str) -> Ticket fails {
+  match get(d.tickets, name) {
+    none => { fail "ticket" }
+    some(k) => return k
+  }
+}
+
+// The working time that a ticket still has at the time t; below 0 it is late.
+fn left(d: Desk, k: Ticket, t: int) -> int {
+  match k.since {
+    none => return k.limit - k.used
+    some(since) => return k.limit - k.used - span(d.hours, since, t)
+  }
+}
+
+// Bring the working time of a ticket, and of the person who has it, up to the time t.
+fn book(mut d: Desk, mut k: Ticket, t: int) {
+  match k.since {
+    none => {}
+    some(since) => {
+      let n = span(d.hours, since, t)
+      k.used += n
+      k.since = some(t)
+      if k.person != "" { d.spent[k.person] = (get(d.spent, k.person) ?? 0) + n }
+    }
+  }
+}
+
+// From the time t on, the clock of the ticket runs with what is left.
+fn restart(d: Desk, mut k: Ticket, t: int) -> str {
+  k.since = some(t)
+  k.due = ahead(d.hours, t, k.limit - k.used)
+  return f"due {show(k.due)}"
+}
+
+// Carry out an event that changes something, and return the answer.
+fn apply(mut d: Desk, e: Event) -> str fails
+  pre len(e.words) == (words(e.verb) ?? -1) && len(e.words) > 0
+{
+  let name = e.words[0]
+  let t = e.time
+  if e.verb == "open" {
+    let limit = seconds(e.words[1])?
+    if contains(d.tickets, name) { fail "exists" }
+    var k = Ticket { name: name, limit: limit, used: 0, since: some(t), due: t, person: "" }
+    let answer = restart(d, mut k, t)
+    d.tickets[name] = k
+    return answer
+  }
+  if e.verb == "more" {
+    let n = seconds(e.words[1])?
+    var k = ticket(d, name)?
+    book(mut d, mut k, t)
+    k.limit += n
+    var answer = verdict(left(d, k, t))
+    if is_some(k.since) { answer = restart(d, mut k, t) }
+    d.tickets[name] = k
+    return answer
+  }
+  var k = ticket(d, name)?
+  var answer = "ok"
+  match e.verb {
+    "give" => {
+      book(mut d, mut k, t)
+      k.person = e.words[1]
+    }
+    "wait" => {
+      if !is_some(k.since) { fail "waiting" }
+      book(mut d, mut k, t)
+      k.since = none
+    }
+    "back" => {
+      if is_some(k.since) { fail "not waiting" }
+      answer = restart(d, mut k, t)
+    }
+    "done" => {
+      book(mut d, mut k, t)
+      remove(mut d.tickets, name)
+      d.done += 1
+      if left(d, k, t) < 0 { d.late += 1 }
+      return verdict(left(d, k, t))
+    }
+    _ => { fail "unknown" }
+  }
+  d.tickets[name] = k
+  return answer
+}
+
+struct Epoch { start: int, week: [[int]] }
+
+struct Hours { epochs: [Epoch], closed: {int: bool} }
+
+fn add_span(mut out: [int], s: int, e: int)
+{
+  if len(out) == 0 || s > out[len(out) - 1] {
+    push(mut out, s)
+    push(mut out, e)
+  } else {
+    if e > out[len(out) - 1] { out[len(out) - 1] = e }
+  }
+}
+
+fn default_hours() -> Hours
+  ex default_hours().epochs[0].week[0] == [9 * HOUR, 17 * HOUR]
+{
+  let work = [FROM, TO]
+  let rest: [int] = []
+  return Hours { epochs: [Epoch { start: 0, week: [work, work, work, work, work, rest, rest] }], closed: {} }
+}
+
+fn shifts(h: Hours, d: int) -> [int] {
+  if d < 0 || len(h.epochs) == 0 || contains(h.closed, d) { return [] }
+  var lo = 0
+  var hi = len(h.epochs) - 1
+  while lo < hi {
+    let mid = (lo + hi + 1) / 2
+    if h.epochs[mid].start <= d { lo = mid } else { hi = mid - 1 }
+  }
+  let week = h.epochs[lo].week
+  if len(week) != 7 { return [] }
+  return week[d % 7]
+}
+
+fn day_work(h: Hours, d: int) -> [int] {
+  var out: [int] = [-1, -1]
+  let before = shifts(h, d - 1)
+  var i = 1
+  while i < len(before) {
+    if before[i] > DAY { add_span(mut out, 0, before[i] - DAY) }
+    i += 2
+  }
+  let own = shifts(h, d)
+  var j = 0
+  while j + 1 < len(own) {
+    add_span(mut out, own[j], min(own[j + 1], DAY))
+    j += 2
+  }
+  return slice(out, 2, len(out))
+}
+
+fn span(h: Hours, a: int, b: int) -> int
+  ex span(default_hours(), 9 * HOUR, 9 * HOUR + 60) == 60
+  ex span(default_hours(), 17 * HOUR - 1, DAY + 9 * HOUR + 1) == 2
+{
+  var n = 0
+  var d = a / DAY
+  while d * DAY < b {
+    let base = d * DAY
+    let list = day_work(h, d)
+    var i = 0
+    while i < len(list) {
+      let lo = max(list[i], a - base)
+      let hi = min(list[i + 1], b - base)
+      if hi > lo { n += hi - lo }
+      i += 2
+    }
+    d += 1
+  }
+  return n
+}
+
+fn ahead(h: Hours, t: int, n: int) -> int
+  ex ahead(default_hours(), 0, 60) == 9 * HOUR + 60
+  ex ahead(default_hours(), 17 * HOUR - 60, 60) == 17 * HOUR
+  ex ahead(default_hours(), 0, 0) == 0
+{
+  if n <= 0 { return t }
+  var left = n
+  var d = t / DAY
+  var idle = 0
+  while idle < 100000 {
+    let base = d * DAY
+    let list = day_work(h, d)
+    if len(list) == 0 { idle += 1 } else { idle = 0 }
+    var i = 0
+    while i < len(list) {
+      let lo = max(list[i], t - base)
+      let hi = list[i + 1]
+      if hi > lo {
+        if left <= hi - lo { return base + lo + left }
+        left -= hi - lo
+      }
+      i += 2
+    }
+    d += 1
+  }
+  return t
+}

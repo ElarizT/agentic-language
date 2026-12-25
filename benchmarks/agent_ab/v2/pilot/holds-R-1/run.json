@@ -1,0 +1,25 @@
+{
+ "task": "holds",
+ "arm": "R",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: Holds, the clock (`time`), `capture`, `release`, and the `table` command are implemented and all existing and new tests pass.\n\nTwo judgement calls the spec left open: `hold` checks `error: time` before `error: account`, and `close` on an account with live holds answers `error: holds` before any funds check.",
+ "answers": 1,
+ "turns": 18,
+ "seconds": 134.6,
+ "tokens": {
+  "in": 577950,
+  "of which cached": 532525,
+  "out": 27699
+ },
+ "dollars": 0.0283,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 17,
+ "never ended": []
+}

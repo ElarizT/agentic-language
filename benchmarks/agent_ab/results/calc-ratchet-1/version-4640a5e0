@@ -1,0 +1,297 @@
+// Calculator: reads statements from stdin, answers on stdout.
+
+struct P {
+  s: str,
+  n: int,
+  pos: int,
+  syn: bool,
+  err: str
+}
+
+fn is_space(c: int) -> bool {
+  return c == 32 || c == 9
+}
+
+fn is_digit(c: int) -> bool {
+  return c >= 48 && c <= 57
+}
+
+fn is_alpha(c: int) -> bool {
+  return c == 95 || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
+}
+
+fn is_name_char(c: int) -> bool {
+  return is_alpha(c) || is_digit(c)
+}
+
+fn peek(p: P) -> int {
+  if p.pos < p.n {
+    return byte(p.s, p.pos)
+  }
+  return -1
+}
+
+fn skip_ws(mut p: P) {
+  while p.pos < p.n && is_space(byte(p.s, p.pos)) {
+    p.pos += 1
+  }
+}
+
+fn set_err(mut p: P, msg: str) {
+  if p.err == "" {
+    p.err = msg
+  }
+}
+
+fn ok_or_overflow(mut p: P, r: int?) -> int {
+  if is_some(r) {
+    return unwrap(r)
+  }
+  set_err(mut p, "overflow")
+  return 0
+}
+
+fn op_add(mut p: P, a: int, b: int) -> int {
+  return ok_or_overflow(mut p, checked_add(a, b))
+}
+
+fn op_sub(mut p: P, a: int, b: int) -> int {
+  return ok_or_overflow(mut p, checked_sub(a, b))
+}
+
+fn op_mul(mut p: P, a: int, b: int) -> int {
+  return ok_or_overflow(mut p, checked_mul(a, b))
+}
+
+fn op_neg(mut p: P, a: int) -> int {
+  return ok_or_overflow(mut p, checked_sub(0, a))
+}
+
+fn op_div(mut p: P, a: int, b: int) -> int {
+  if b == 0 {
+    set_err(mut p, "division by zero")
+    return 0
+  }
+  if b == -1 {
+    return op_neg(mut p, a)
+  }
+  return a / b
+}
+
+fn op_mod(mut p: P, a: int, b: int) -> int {
+  if b == 0 {
+    set_err(mut p, "division by zero")
+    return 0
+  }
+  if b == -1 {
+    return 0
+  }
+  return a % b
+}
+
+fn op_pow(mut p: P, a: int, b: int) -> int {
+  if b < 0 {
+    set_err(mut p, "exponent")
+    return 0
+  }
+  if b == 0 {
+    return 1
+  }
+  if a == 0 {
+    return 0
+  }
+  if a == 1 {
+    return 1
+  }
+  if a == -1 {
+    if b % 2 == 0 {
+      return 1
+    }
+    return -1
+  }
+  var result: int = 1
+  var base: int = a
+  var e: int = b
+  while e > 0 {
+    if e % 2 == 1 {
+      result = op_mul(mut p, result, base)
+    }
+    e = e / 2
+    if e > 0 {
+      base = op_mul(mut p, base, base)
+    }
+  }
+  return result
+}
+
+fn scan_number(mut p: P) -> int {
+  var v: int = 0
+  while p.pos < p.n && is_digit(byte(p.s, p.pos)) {
+    let d: int = byte(p.s, p.pos) - 48
+    if v > (9223372036854775807 - d) / 10 {
+      set_err(mut p, "overflow")
+    } else {
+      v = v * 10 + d
+    }
+    p.pos += 1
+  }
+  return v
+}
+
+fn scan_name(mut p: P) -> str {
+  let start: int = p.pos
+  while p.pos < p.n && is_name_char(byte(p.s, p.pos)) {
+    p.pos += 1
+  }
+  return slice(p.s, start, p.pos)
+}
+
+fn lookup(mut p: P, vars: {str: int}, nm: str) -> int {
+  let g: int? = get(vars, nm)
+  if is_some(g) {
+    return unwrap(g)
+  }
+  set_err(mut p, "undefined " + nm)
+  return 0
+}
+
+fn pe_expr(mut p: P, vars: {str: int}) -> int {
+  var v: int = pe_term(mut p, vars)
+  skip_ws(mut p)
+  var c: int = peek(p)
+  while c == 43 || c == 45 {
+    p.pos += 1
+    let r: int = pe_term(mut p, vars)
+    if c == 43 {
+      v = op_add(mut p, v, r)
+    } else {
+      v = op_sub(mut p, v, r)
+    }
+    skip_ws(mut p)
+    c = peek(p)
+  }
+  return v
+}
+
+fn pe_term(mut p: P, vars: {str: int}) -> int {
+  var v: int = pe_unary(mut p, vars)
+  skip_ws(mut p)
+  var c: int = peek(p)
+  while c == 42 || c == 47 || c == 37 {
+    p.pos += 1
+    let r: int = pe_unary(mut p, vars)
+    if c == 42 {
+      v = op_mul(mut p, v, r)
+    } else {
+      if c == 47 {
+        v = op_div(mut p, v, r)
+      } else {
+        v = op_mod(mut p, v, r)
+      }
+    }
+    skip_ws(mut p)
+    c = peek(p)
+  }
+  return v
+}
+
+fn pe_unary(mut p: P, vars: {str: int}) -> int {
+  skip_ws(mut p)
+  if peek(p) == 45 {
+    p.pos += 1
+    let v: int = pe_unary(mut p, vars)
+    return op_neg(mut p, v)
+  }
+  return pe_power(mut p, vars)
+}
+
+fn pe_power(mut p: P, vars: {str: int}) -> int {
+  let base: int = pe_primary(mut p, vars)
+  skip_ws(mut p)
+  if peek(p) == 94 {
+    p.pos += 1
+    let e: int = pe_unary(mut p, vars)
+    return op_pow(mut p, base, e)
+  }
+  return base
+}
+
+fn pe_primary(mut p: P, vars: {str: int}) -> int {
+  skip_ws(mut p)
+  let c: int = peek(p)
+  if c == 40 {
+    p.pos += 1
+    let v: int = pe_expr(mut p, vars)
+    skip_ws(mut p)
+    if peek(p) == 41 {
+      p.pos += 1
+    } else {
+      p.syn = true
+    }
+    return v
+  }
+  if is_digit(c) {
+    return scan_number(mut p)
+  }
+  if is_alpha(c) {
+    let nm: str = scan_name(mut p)
+    return lookup(mut p, vars, nm)
+  }
+  p.syn = true
+  return 0
+}
+
+fn run_line(line: str, vars: {str: int}) -> {str: int} uses io {
+  let parts: [str] = split(line, "#")
+  let body: str = parts[0]
+  var p: P = P { s: body, n: len(body), pos: 0, syn: false, err: "" }
+  skip_ws(mut p)
+  if p.pos >= p.n {
+    return vars
+  }
+  let start: int = p.pos
+  var target: str = ""
+  if is_alpha(peek(p)) {
+    let nm: str = scan_name(mut p)
+    skip_ws(mut p)
+    if peek(p) == 61 {
+      p.pos += 1
+      target = nm
+    } else {
+      p.pos = start
+    }
+  }
+  let v: int = pe_expr(mut p, vars)
+  skip_ws(mut p)
+  if p.pos < p.n {
+    p.syn = true
+  }
+  if p.syn {
+    print("error: syntax")
+    return vars
+  }
+  if p.err != "" {
+    print("error: " + p.err)
+    return vars
+  }
+  if target != "" {
+    var nv: {str: int} = vars
+    nv[target] = v
+    return nv
+  }
+  print(to_str(v))
+  return vars
+}
+
+fn main() uses io {
+  var vars: {str: int} = {}
+  var more: bool = true
+  while more {
+    let o: str? = read_line()
+    if is_some(o) {
+      vars = run_line(unwrap(o), vars)
+    } else {
+      more = false
+    }
+  }
+}

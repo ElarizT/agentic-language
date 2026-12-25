@@ -1,0 +1,13 @@
+@change rows 95d339ecf5
+fn rows(q: Queue) -> [str] {
+  var out: [str] = []
+  for job, state in q.jobs {
+    let name = slice(job, 0, min(12, len(job)))
+    if state == "leased" {
+      push(mut out, f"{name} leased {holder(q, job)}")
+    } else {
+      push(mut out, f"{name} {state}")
+    }
+  }
+  return out
+}

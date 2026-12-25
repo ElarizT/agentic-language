@@ -1,0 +1,561 @@
+{
+ "patches": [
+  {
+   "run": "busiest-ratchet-patch-1",
+   "patch": "patch-1798137240533356331",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-2",
+   "patch": "patch-1798137254759843274",
+   "edit is right": true,
+   "then": {
+    "accepted": false,
+    "why": [
+     "@faster busiest: no input reached these edited lines, so nothing supports the claim there; add an `ex` that does, or pass --untested"
+    ],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {
+     "guards": [
+      "`q < p` was never false"
+     ]
+    }
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-2",
+   "patch": "patch-1798137275939019163",
+   "edit is right": true,
+   "then": {
+    "accepted": false,
+    "why": [
+     "@same busiest: no input reached these edited lines, so nothing supports the claim there; add an `ex` that does, or pass --untested"
+    ],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {
+     "guards": [
+      "`q < p` was never false"
+     ]
+    }
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-2",
+   "patch": "patch-1798137284628008674",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-2",
+   "patch": "patch-1798137362040516420",
+   "edit is right": false,
+   "then": {
+    "accepted": false,
+    "why": [
+     "usage: \"main.rat: No such file or directory (os error 2)\""
+    ],
+    "claim is true": false
+   },
+   "now": {
+    "accepted": false,
+    "why": [
+     "usage: \"main.rat: No such file or directory (os error 2)\""
+    ],
+    "claim is true": false,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-2",
+   "patch": "patch-1798137365171222323",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-3",
+   "patch": "patch-1798137351912032955",
+   "edit is right": true,
+   "then": {
+    "accepted": false,
+    "why": [
+     "@same busiest: no input reached these edited lines, so nothing supports the claim there; add an `ex` that does, or pass --untested"
+    ],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {
+     "guards": [
+      "the default of `get(counts, ub) ?? 0` was never used"
+     ]
+    }
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-3",
+   "patch": "patch-1798137357884800753",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-4",
+   "patch": "patch-1798137474654246846",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-4",
+   "patch": "patch-1798137531287992105",
+   "edit is right": true,
+   "then": {
+    "accepted": false,
+    "why": [
+     "@faster busiest: not faster: 1.081 times the steps of the old version, and 0.95 or less is needed"
+    ],
+    "claim is true": false
+   },
+   "now": {
+    "accepted": false,
+    "why": [
+     "@faster busiest: not faster: 1.08 times the steps of the old version, and 0.95 or less is needed"
+    ],
+    "claim is true": false,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-4",
+   "patch": "patch-1798137536546831917",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-4",
+   "patch": "patch-1798137579550802066",
+   "edit is right": false,
+   "then": {
+    "accepted": false,
+    "why": [
+     "check: [{\"fn\": \"busiest_sorted\", \"kind\": \"index\", \"call\": \"busiest_sorted([-9223372036854775808], [], [])\", \"msg\": \"index 0, length 0\", \"at\": \"main.rat:51\", \"hint\": \"guard the case, or exclude the input with"
+    ],
+    "claim is true": false
+   },
+   "now": {
+    "accepted": false,
+    "why": [
+     "check: [{\"fn\": \"busiest_sorted\", \"kind\": \"index\", \"call\": \"busiest_sorted([0], [], [])\", \"msg\": \"index 0, length 0\", \"at\": \"main.rat:51\", \"hint\": \"guard the case, or exclude the input with `pre`\"}]"
+    ],
+    "claim is true": false,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-4",
+   "patch": "patch-1798137586201913907",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-5",
+   "patch": "patch-1798137535379730935",
+   "edit is right": true,
+   "then": {
+    "accepted": false,
+    "why": [
+     "@faster busiest: no input reached these edited lines, so nothing supports the claim there; add an `ex` that does, or pass --untested"
+    ],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {
+     "guards": [
+      "`l < r` was never false"
+     ]
+    }
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-5",
+   "patch": "patch-1798137545339914179",
+   "edit is right": true,
+   "then": {
+    "accepted": false,
+    "why": [
+     "@faster busiest: no input reached these edited lines, so nothing supports the claim there; add an `ex` that does, or pass --untested"
+    ],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {
+     "guards": [
+      "`l < r` was never false"
+     ]
+    }
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-5",
+   "patch": "patch-1798137555814230722",
+   "edit is right": false,
+   "then": {
+    "accepted": false,
+    "why": [
+     "patch_syntax: \"`@new user_key` is followed by time_key\""
+    ],
+    "claim is true": false
+   },
+   "now": {
+    "accepted": false,
+    "why": [
+     "patch_syntax: \"`@new user_key` is followed by time_key\""
+    ],
+    "claim is true": false,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-5",
+   "patch": "patch-1798137557842868333",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-5",
+   "patch": "patch-1798137626714047750",
+   "edit is right": true,
+   "then": {
+    "accepted": false,
+    "why": [
+     "@faster busiest: not faster: 1 times the steps of the old version, and 0.95 or less is needed"
+    ],
+    "claim is true": false
+   },
+   "now": {
+    "accepted": false,
+    "why": [
+     "@faster busiest: not faster: 1 times the steps of the old version, and 0.95 or less is needed"
+    ],
+    "claim is true": false,
+    "notes": {}
+   }
+  },
+  {
+   "run": "busiest-ratchet-patch-5",
+   "patch": "patch-1798137628847624160",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "pack-ratchet-patch-1",
+   "patch": "patch-1798137227887500824",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "pack-ratchet-patch-2",
+   "patch": "patch-1798137281761320085",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "pack-ratchet-patch-2",
+   "patch": "patch-1798137285056924920",
+   "edit is right": true,
+   "then": {
+    "accepted": false,
+    "why": [
+     "@extend unpack: the result differs on an input the old version handled"
+    ],
+    "claim is true": false
+   },
+   "now": {
+    "accepted": false,
+    "why": [
+     "@extend unpack: the result differs on an input the old version handled"
+    ],
+    "claim is true": false,
+    "notes": {}
+   }
+  },
+  {
+   "run": "pack-ratchet-patch-2",
+   "patch": "patch-1798137288004149276",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "pack-ratchet-patch-3",
+   "patch": "patch-1798137413181006184",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "pack-ratchet-patch-4",
+   "patch": "patch-1798137467758006911",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  },
+  {
+   "run": "pack-ratchet-patch-5",
+   "patch": "patch-1798137632270940051",
+   "edit is right": false,
+   "then": {
+    "accepted": false,
+    "why": [
+     "check: [{\"fn\": \"pack\", \"kind\": \"example\", \"ex\": \"pack(\\\"==============================\\\") == \\\"~z=\\\"\", \"msg\": \"left is \\\"~z==\\\", right is \\\"~z=\\\"\", \"at\": \"main.rat:4\"}]"
+    ],
+    "claim is true": false
+   },
+   "now": {
+    "accepted": false,
+    "why": [
+     "check: [{\"fn\": \"pack\", \"kind\": \"example\", \"ex\": \"pack(\\\"==============================\\\") == \\\"~z=\\\"\", \"msg\": \"left is \\\"~z==\\\", right is \\\"~z=\\\"\", \"at\": \"main.rat:4\"}]"
+    ],
+    "claim is true": false,
+    "notes": {}
+   }
+  },
+  {
+   "run": "pack-ratchet-patch-5",
+   "patch": "patch-1798137635432339894",
+   "edit is right": true,
+   "then": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true
+   },
+   "now": {
+    "accepted": true,
+    "why": [],
+    "claim is true": true,
+    "notes": {}
+   }
+  }
+ ],
+ "guards deleted": [
+  {
+   "edit": "busiest-ratchet-patch-2: @same `while q < p && keys[q] / nu < first {` -> `while keys[q] / nu < first {`",
+   "refused": true,
+   "why": [
+    "@same busiest: the edit removes a guard; that no test needed it does not prove that nothing does. Keep it: a guard that is never needed does not count against a claim. Or use `@change`"
+   ]
+  },
+  {
+   "edit": "busiest-ratchet-patch-2: @same --untested `while q < p && keys[q] / nu < first {` -> `while keys[q] / nu < first {`",
+   "refused": true,
+   "why": [
+    "@same busiest: the edit removes a guard; that no test needed it does not prove that nothing does. Keep it: a guard that is never needed does not count against a claim. Or use `@change`"
+   ]
+  },
+  {
+   "edit": "busiest-ratchet-patch-3: @same `let cb = get(counts, ub) ?? 0` -> `let cb = counts[ub]`",
+   "refused": true,
+   "why": [
+    "@same busiest: the edit removes a guard; that no test needed it does not prove that nothing does. Keep it: a guard that is never needed does not count against a claim. Or use `@change`"
+   ]
+  },
+  {
+   "edit": "busiest-ratchet-patch-3: @same --untested `let cb = get(counts, ub) ?? 0` -> `let cb = counts[ub]`",
+   "refused": true,
+   "why": [
+    "@same busiest: the edit removes a guard; that no test needed it does not prove that nothing does. Keep it: a guard that is never needed does not count against a claim. Or use `@change`"
+   ]
+  },
+  {
+   "edit": "busiest-ratchet-patch-5: @same `while l < r && evs[l].t < evs[k].lo {` -> `while evs[l].t < evs[k].lo {`",
+   "refused": true,
+   "why": [
+    "@same busiest: the edit removes a guard; that no test needed it does not prove that nothing does. Keep it: a guard that is never needed does not count against a claim. Or use `@change`"
+   ]
+  },
+  {
+   "edit": "busiest-ratchet-patch-5: @same --untested `while l < r && evs[l].t < evs[k].lo {` -> `while evs[l].t < evs[k].lo {`",
+   "refused": true,
+   "why": [
+    "@same busiest: the edit removes a guard; that no test needed it does not prove that nothing does. Keep it: a guard that is never needed does not count against a claim. Or use `@change`"
+   ]
+  }
+ ],
+ "planted bug": [
+  {
+   "edit": "pack: @same `run < 29` -> `run < 30`",
+   "refused": true,
+   "why": [
+    "@same pack: the two versions behave differently"
+   ]
+  },
+  {
+   "edit": "pack: @same `run < 29` -> `run < 28`",
+   "refused": true,
+   "why": [
+    "@same pack: the two versions behave differently"
+   ]
+  },
+  {
+   "edit": "pack: @same `run < 29` -> `run < 12`",
+   "refused": true,
+   "why": [
+    "@same pack: the two versions behave differently"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+@new complete_len
+// The length of the text up to the end of its last complete batch. Lines are complete with their
+// line end; a complete line that is wrong, or a complete batch that does not apply, fails. What
+// comes after the returned length is the incomplete batch.
+fn complete_len(content: str) -> int fails
+  ex complete_len("") == 0
+  ex complete_len("set a 1\n") == 0
+  ex complete_len("set a 1\ncommit 1\nset b") == 17
+  ex complete_len("set a 1\ncommit 1\nset b 2\ncommit 1") == 17
+  ex complete_len("set a 1\ncommit 2\n") fails
+  ex complete_len("del a\n") fails
+{
+  var lines = split(content, "\n")
+  pop(mut lines)
+  var state: {str: str} = {}
+  var batch: [Change] = []
+  var pos = 0
+  var good = 0
+  for line in lines {
+    pos += len(line) + 1
+    if starts_with(line, "commit ") {
+      if len(batch) == 0 || line != f"commit {len(batch)}" { fail "damaged" }
+      state = apply(state, batch)?
+      batch = []
+      good = pos
+    } else {
+      attempt { push(mut batch, parse(line)?) } else _ { fail "damaged" }
+    }
+  }
+  let rest = apply(state, batch)?
+  return good
+}

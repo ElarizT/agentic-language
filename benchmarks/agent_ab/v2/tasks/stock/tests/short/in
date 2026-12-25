@@ -1,0 +1,21 @@
+buy nut 100 1
+buy bolt 100 1
+buy pin 100 1
+min nut 60
+min bolt 60
+min pin 60
+short
+sell bolt 50 2 ann
+sell nut 41 2 ann
+sell pin 40 2 ann
+short
+back 4 9
+back 5 1
+short
+sell bolt 1 2 bo
+short
+min pin 61
+min nut 0
+short
+top 2
+top 10

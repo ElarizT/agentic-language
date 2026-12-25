@@ -1,0 +1,38 @@
+// Failures in awkward places must release everything already computed.
+enum E { A, B(str), C([int], E) }
+
+fn may(n: int) -> int fails {
+  if n > 1 { fail f"no {n}" }
+  return n
+}
+
+fn word(n: int) -> str fails { return f"w{may(n)?}" }
+
+fn inside(n: int) -> str uses io {
+  var xs = ["a", "b", "c"]
+  var m: {str: [str]} = {"k": ["z"]}
+  attempt {
+    xs[may(n)?] = f"set {n}"
+    push(mut m["k"], word(n)?)
+    m[f"key{n}"] = [word(n)?, "tail"]
+    let pick = match C([1, n], B("in")) {
+      B(s) => s + "!"
+      C(ys, t) => f"{t}" + word(ys[1] + 1)?
+      A => "other"
+    }
+    let v = f"{xs}" + (if n == 0 { word(n + 2)? } else { "else" })
+    print(pick + v)
+  } else err {
+    return f"{err} {xs} {m}"
+  }
+  return f"{xs} {m}"
+}
+
+fn maps(e: E) -> {int: [str]} {
+  return match e { A => {-3: ["x"]}, B(s) => {len(s): [s]}, _ => {} }
+}
+
+fn main() uses io {
+  for i in 0..4 { print(inside(i)) }
+  print([maps(A), maps(B("four")), maps(C([], A))])
+}

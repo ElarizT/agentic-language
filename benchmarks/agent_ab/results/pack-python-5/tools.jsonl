@@ -1,0 +1,10 @@
+{"tool": "python3", "args": "-I -c  import main for n in range(1,70):     for ch in ['a','~','x']:         t=ch*n         p=main.pack(t); u=main.unpack(p)         if u!=t: print('FAIL',n,repr(ch),repr(p),u is None); break  ", "before": "0b95b0e0", "after": "0b95b0e0", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-I -c  import main for n in range(1,70):     for ch in ['a','~','x']:         t=ch*n         p=main.pack(t); u=main.unpack(p)         if u!=t: print('FAIL',n,repr(ch),repr(p),u is None); break  ", "before": "0b95b0e0", "after": "0b95b0e0", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-c  import importlib.util spec=importlib.util.spec_from_file_location('m','/tmp/orig_main.py'); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m) for n in range(1,70):     for ch in ", "before": "0b95b0e0", "after": "0b95b0e0", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "bad39fb7", "after": "bad39fb7", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "main.py test_main.py ", "before": "bad39fb7", "after": "bad39fb7", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "bad39fb7", "after": "bad39fb7", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "bad39fb7", "after": "bad39fb7", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "main.py test_main.py ", "before": "bad39fb7", "after": "bad39fb7", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-c print(-*30) ", "before": "bad39fb7", "after": "bad39fb7", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "bad39fb7", "after": "bad39fb7", "exit": 0, "patch": ""}

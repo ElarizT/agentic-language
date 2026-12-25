@@ -1,0 +1,32 @@
+// Amounts of money. Inside the program they are cents.
+use "command.rat"
+
+// The amount that is written as `12.50`.
+fn amount(text: str) -> int fails
+  ex amount("12.50") == 1250
+  ex amount("0.07") == 7
+  ex amount("12.5") fails
+  ex amount("1234567.00") fails
+{
+  let parts = split(text, ".")
+  if len(parts) != 2 { fail "syntax" }
+  if len(parts[0]) > 6 || len(parts[1]) != 2 || !digits(parts[0]) || !digits(parts[1]) { fail "syntax" }
+  return parse_int(parts[0] + parts[1]) ?? 0
+}
+
+fn euros(n: int) -> str
+  ex euros(1250) == "12.50"
+  ex euros(-7) == "-0.07"
+{
+  let sign = if n < 0 { "-" } else { "" }
+  let cents = abs(n) % 100
+  return f"{sign}{abs(n) / 100}." + (if cents < 10 { "0" } else { "" }) + to_str(cents)
+}
+
+// An amount without the rebate, which is rounded to a whole cent, and up if it is half a cent.
+fn less(n: int, percent: int) -> int
+  ex less(1000, 5) == 950
+  ex less(10, 5) == 9
+{
+  return n - (n * percent + 50) / 100
+}

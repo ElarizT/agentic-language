@@ -1,0 +1,121 @@
+// The accounts, and what the commands do to them.
+use "command.rat"
+
+// Both in the order in which the accounts were opened. No limit: not in `limits`.
+// `made`: how many holds there ever were. `holds`: the live ones.
+struct Ledger { balances: {str: int}, limits: {str: int}, now: int, made: int, holds: {int: Hold} }
+
+struct Hold { name: str, n: int, until: int }
+
+// What is on hold in an account.
+fn held(l: Ledger, name: str) -> int {
+  var n = 0
+  for _, h in l.holds { if h.name == name { n = wrap_add(n, h.n) } }
+  return n
+}
+
+fn free(l: Ledger, name: str) -> int fails {
+  return wrap_sub(balance(l, name)?, held(l, name))
+}
+
+fn balance(l: Ledger, name: str) -> int fails {
+  match get(l.balances, name) {
+    none => { fail "account" }
+    some(n) => return n
+  }
+}
+
+// Add to an account, up to its limit.
+fn put(mut l: Ledger, name: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let sum = checked_add(balance(l, name)?, n)
+  match sum {
+    none => { fail "limit" }
+    some(s) => {
+      if s > (get(l.limits, name) ?? s) { fail "limit" }
+      l.balances[name] = s
+    }
+  }
+}
+
+fn take(mut l: Ledger, name: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  if free(l, name)? < n { fail "funds" }
+  l.balances[name] = balance(l, name)? - n
+}
+
+fn transfer(mut l: Ledger, source: str, target: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let _ = balance(l, target)?
+  take(mut l, source, n)?
+  put(mut l, target, n)?
+}
+
+fn hold(mut l: Ledger, name: str, n: int, until: int) -> str fails {
+  let free = free(l, name)?
+  if until <= l.now { fail "time" }
+  if n > free { fail "funds" }
+  l.made += 1
+  l.holds[l.made] = Hold { name: name, n: n, until: until }
+  return f"hold {l.made}"
+}
+
+fn set_time(mut l: Ledger, t: int) fails {
+  if t < l.now { fail "time" }
+  l.now = t
+  for i, h in l.holds { if h.until <= t { remove(mut l.holds, i) } }
+}
+
+// End a hold and return it.
+fn end(mut l: Ledger, i: int) -> Hold fails {
+  match get(l.holds, i) {
+    none => { fail "hold" }
+    some(h) => {
+      remove(mut l.holds, i)
+      return h
+    }
+  }
+}
+
+fn has_holds(l: Ledger, name: str) -> bool {
+  for _, h in l.holds { if h.name == name { return true } }
+  return false
+}
+
+// Carry out a command and return the answer. The caller undoes what a refused command has changed.
+fn apply(mut l: Ledger, c: Command) -> str fails
+  pre len(c.args) == (words(c.verb) ?? -1)
+{
+  let name = c.args[0]
+  match c.verb {
+    "open" => {
+      if contains(l.balances, name) { fail "exists" }
+      l.balances[name] = 0
+    }
+    "close" => {
+      if has_holds(l, name) { fail "holds" }
+      if balance(l, name)? != 0 { fail "funds" }
+      remove(mut l.balances, name)
+      remove(mut l.limits, name)
+    }
+    "deposit" => { put(mut l, name, amount(c.args[1])?)? }
+    "limit" => {
+      let n = amount(c.args[1])?
+      if balance(l, name)? > n { fail "limit" }
+      l.limits[name] = n
+    }
+    "transfer" => { transfer(mut l, name, c.args[1], amount(c.args[2])?)? }
+    "time" => { set_time(mut l, number(name)?)? }
+    "hold" => return hold(mut l, name, amount(c.args[1])?, number(c.args[2])?)?
+    "capture" => {
+      let h = end(mut l, amount(name)?)?
+      l.balances[h.name] = (get(l.balances, h.name) ?? 0) - h.n
+    }
+    "release" => { let _ = end(mut l, amount(name)?)? }
+    _ => { fail "unknown" }
+  }
+  return "ok"
+}

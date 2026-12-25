@@ -1,0 +1,178 @@
+// The items and the sales, and what the commands do to them.
+use "command.rat"
+use "lots.rat"
+
+enum Action {
+  Buy(int),            // what one piece costs
+  Sell(int, str),      // the price of one piece, and the buyer
+  Back(int),           // the entry of the sale
+  Lose,
+  Min,
+}
+
+// A command that was carried out on an item.
+struct Step {
+  time: int,           // its place among all commands that were carried out
+  entry: int,          // 0: it is no entry
+  action: Action,
+  quantity: int,
+}
+
+struct Item {
+  lots: [Lot],
+  minimum: int,
+  profit: int,
+  fell: int?,                  // the time at which it fell below its minimum, if it is below it
+  sales: {int: Sale},          // by the number of the entry
+  steps: [Step],               // all that led to this; the first is a purchase
+}
+
+struct Sale {
+  item: str,
+  buyer: str,
+  price: int,          // of one piece
+  sold: int,
+  taken: [Taken],      // the pieces that have not come back
+}
+
+struct Buyer { sales: int, paid: int }
+
+struct Shop {
+  items: {str: Item},
+  owner: {int: str},           // the item of each entry that counts
+  buyers: {str: Buyer},
+  entries: int,                // how many there have been
+  time: int,                   // how many steps there have been
+}
+
+fn new_item() -> Item {
+  return Item { lots: [], minimum: 0, profit: 0, fell: none, sales: {}, steps: [] }
+}
+
+fn item(shop: Shop, name: str) -> Item fails {
+  match get(shop.items, name) {
+    none => { fail "item" }
+    some(i) => return i
+  }
+}
+
+fn sale_of(i: Item, n: int) -> Sale fails {
+  match get(i.sales, n) {
+    none => { fail "entry" }
+    some(s) => return s
+  }
+}
+
+fn sale(shop: Shop, n: int) -> Sale fails {
+  match get(shop.owner, n) {
+    none => { fail "entry" }
+    some(name) => return sale_of(item(shop, name)?, n)?
+  }
+}
+
+// Carry out a step on an item, and return what the pieces have cost.
+fn carry_out(mut i: Item, name: str, s: Step) -> int fails {
+  var worth = 0
+  if len(i.steps) == 0 && match s.action { Buy(_) => false, _ => true } { fail "item" }
+  match s.action {
+    Buy(each) => push(mut i.lots, Lot { entry: s.entry, left: s.quantity, cost: each })
+    Min => i.minimum = s.quantity
+    Back(n) => {
+      var sold = sale_of(i, n)?
+      if count(sold.taken) < s.quantity { fail "quantity" }
+      worth = put_back(mut i.lots, mut sold.taken, s.quantity)
+      i.profit -= s.quantity * sold.price - worth
+      i.sales[n] = sold
+    }
+    Sell(price, buyer) => {
+      if left(i.lots) < s.quantity { fail "stock" }
+      let taken = take(mut i.lots, s.quantity)
+      worth = cost(taken)
+      i.profit += s.quantity * price - worth
+      i.sales[s.entry] = Sale { item: name, buyer: buyer, price: price, sold: s.quantity, taken: taken }
+    }
+    Lose => {
+      if left(i.lots) < s.quantity { fail "stock" }
+      worth = cost(take(mut i.lots, s.quantity))
+      i.profit -= worth
+    }
+  }
+  if left(i.lots) >= i.minimum {
+    i.fell = none
+  } else if !is_some(i.fell) {
+    i.fell = some(s.time)
+  }
+  push(mut i.steps, s)
+  return worth
+}
+
+// The buyer has made more purchases and paid more, or less.
+fn pay(mut shop: Shop, i: Item, s: Step, sign: int) fails {
+  match s.action {
+    Sell(price, buyer) => {
+      let who = get(shop.buyers, buyer) ?? Buyer { sales: 0, paid: 0 }
+      shop.buyers[buyer] = Buyer { sales: who.sales + sign, paid: who.paid + sign * s.quantity * price }
+    }
+    Back(n) => {
+      let sold = sale_of(i, n)?
+      let who = get(shop.buyers, sold.buyer) ?? Buyer { sales: 0, paid: 0 }
+      shop.buyers[sold.buyer] = Buyer { sales: who.sales, paid: who.paid - sign * s.quantity * sold.price }
+    }
+    _ => {}
+  }
+}
+
+// Everything becomes as if the entry had never been made.
+fn cancel(mut shop: Shop, n: int) -> str fails {
+  match get(shop.owner, n) {
+    none => { fail "entry" }
+    some(name) => {
+      let old = item(shop, name)?
+      var new = new_item()
+      var needed = false
+      attempt {
+        for s in old.steps { if s.entry != n { carry_out(mut new, name, s)? } }
+      } else _ {
+        needed = true
+      }
+      if needed { fail "needed" }
+      for s in old.steps { if s.entry == n { pay(mut shop, old, s, -1)? } }
+      remove(mut shop.owner, n)
+      if len(new.steps) > 0 { shop.items[name] = new } else { remove(mut shop.items, name) }
+      return "ok"
+    }
+  }
+}
+
+// Carry out a command that changes something, and return the answer.
+fn apply(mut shop: Shop, c: Command) -> str fails
+  pre len(c.words) == (words(c.verb) ?? -1) && (len(c.words) > 1 || c.verb == "cancel")
+{
+  var name = c.words[0]
+  if c.verb == "cancel" { return cancel(mut shop, number(name, 1)?)? }
+  let least = if c.verb == "min" { 0 } else { 1 }
+  let quantity = number(c.words[1], least)?
+  var action = Min
+  match c.verb {
+    "buy" => action = Buy(number(c.words[2], 0)?)
+    "sell" => action = Sell(number(c.words[2], 0)?, c.words[3])
+    "back" => {
+      let n = number(name, 1)?
+      action = Back(n)
+      name = sale(shop, n)?.item
+    }
+    "lose" => action = Lose
+    _ => {}
+  }
+  let entry = if c.verb == "min" { 0 } else { shop.entries + 1 }
+  let s = Step { time: shop.time + 1, entry: entry, action: action, quantity: quantity }
+  var i = get(shop.items, name) ?? new_item()
+  let worth = carry_out(mut i, name, s)?
+  shop.items[name] = i
+  shop.time += 1
+  if c.verb == "min" { return "ok" }
+  shop.entries = entry
+  shop.owner[entry] = name
+  pay(mut shop, i, s, 1)?
+  return if c.verb == "buy" { f"entry {entry}" } else { f"entry {entry}, cost {worth}" }
+}

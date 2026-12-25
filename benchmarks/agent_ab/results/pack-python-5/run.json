@@ -1,0 +1,21 @@
+{
+ "task": "pack",
+ "lang": "python",
+ "rep": 5,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `pack` capped runs at 30, which produced the non-letter `{` as a length code that `unpack` rejects, so I lowered the cap to 29 (`z`) in `main.py`, and `test_main.py` (402 passing, mypy clean) confirms round-trips and that output is unchanged wherever it was already correct.",
+ "turns": 8,
+ "seconds": 42.2,
+ "tokens": {
+  "in": 62727,
+  "of which cached": 53505,
+  "out": 6032
+ },
+ "dollars": 0.0054,
+ "own checks": {
+  "pytest": 0,
+  "mypy": 0
+ },
+ "started as": "0b95b0e0"
+}

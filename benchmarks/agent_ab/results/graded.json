@@ -1,0 +1,1852 @@
+[
+ {
+  "task": "busiest",
+  "lang": "python",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.py` now computes `busiest` in O(n log n) with a sort and a sliding window over distinct-user counts, keeping the original output exactly, and `test_main.py` checks it against the old brute-force logic on random inputs and times a 200,000-line log at about 0.4 s.",
+  "turns": 4,
+  "seconds": 29.7,
+  "tokens": {
+   "in": 25202,
+   "of which cached": 17643,
+   "out": 5158
+  },
+  "dollars": 0.0043,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "c993c466",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   4,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "python",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `busiest` now sorts the events and runs a two-pointer sliding window that counts distinct users per timestamp, so a 200,000-line log finishes in about half a second, with `main.py` output matching the original on random inputs.",
+  "turns": 4,
+  "seconds": 35.4,
+  "tokens": {
+   "in": 26914,
+   "of which cached": 19247,
+   "out": 6170
+  },
+  "dollars": 0.0048,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "c993c466",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "python",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `busiest` in `main.py` is now a sort-and-sweep (O(n log n)) that matches the original output, and a 200,000-line log runs in about 0.4 seconds.",
+  "turns": 4,
+  "seconds": 40.8,
+  "tokens": {
+   "in": 27153,
+   "of which cached": 19366,
+   "out": 6252
+  },
+  "dollars": 0.0049,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "c993c466",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   3,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "python",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `busiest` in `main.py` now sorts by time and slides a window with per-user counts (O(n log n)), matching the original output on random and edge-case tests, and a 200,000-line input runs well within the limit.",
+  "turns": 4,
+  "seconds": 50.2,
+  "tokens": {
+   "in": 27451,
+   "of which cached": 19583,
+   "out": 6281
+  },
+  "dollars": 0.0049,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "c993c466",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   4,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "python",
+  "rep": 5,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `busiest` now sorts the events and slides a window of per-user counts, so a 200,000-line log runs in about 0.4 s, and it still matches the original brute-force output in randomized tests.",
+  "turns": 5,
+  "seconds": 48.5,
+  "tokens": {
+   "in": 37725,
+   "of which cached": 29272,
+   "out": 6939
+  },
+  "dollars": 0.0055,
+  "own checks": {
+   "pytest": 1,
+   "mypy": 0
+  },
+  "started as": "c993c466",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": false,
+  "checks of right programs": [
+   6,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "ratchet",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.rat` now computes `busiest` in O(n log n) by sorting the events and sliding a window over distinct times, and it matches the original's output and traps on 750+ random inputs, including negative and extreme values, while a 200,000-line log runs in about 0.2 seconds.",
+  "turns": 9,
+  "seconds": 133.1,
+  "tokens": {
+   "in": 255580,
+   "of which cached": 211642,
+   "out": 16441
+  },
+  "dollars": 0.0191,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "052442a8",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "ratchet",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.rat` now sorts the events by time and slides a window with per-user counts, so 200,000 lines run in about 0.1–0.7 s, and it matches the original's output on 550+ random and edge-case logs (the only difference is the source line number inside trap messages, which changed because the file was rewritten).",
+  "turns": 10,
+  "seconds": 174.1,
+  "tokens": {
+   "in": 307047,
+   "of which cached": 266274,
+   "out": 18147
+  },
+  "dollars": 0.0199,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "052442a8",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "ratchet",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `busiest` in `main.rat` now sorts and slides a window over distinct times, running in about 0.2s on 200,000 lines, and matches the original's output and exit codes on about 400 random inputs plus handcrafted edge cases.",
+  "turns": 9,
+  "seconds": 129.5,
+  "tokens": {
+   "in": 166719,
+   "of which cached": 143205,
+   "out": 16929
+  },
+  "dollars": 0.0146,
+  "own checks": {
+   "check": 1
+  },
+  "started as": "052442a8",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": false,
+  "checks of right programs": [
+   1,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "ratchet",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.rat` now sorts the events by time and sweeps a sliding window of distinct users, so 200,000 lines run in under a second and match the old output on randomized and edge-case tests, except that an overflow trap reports a different source line (same exit code and operands).",
+  "turns": 10,
+  "seconds": 304.5,
+  "tokens": {
+   "in": 181103,
+   "of which cached": 159335,
+   "out": 14900
+  },
+  "dollars": 0.0134,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "052442a8",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "ratchet",
+  "rep": 5,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.rat` now computes `busiest` with a sort and a sliding window over distinct times, runs 200,000 lines in about 0.1–0.7 s, and matched the original's output and traps on 500 random logs, including extreme values.",
+  "turns": 8,
+  "seconds": 137.3,
+  "tokens": {
+   "in": 158975,
+   "of which cached": 134011,
+   "out": 18357
+  },
+  "dollars": 0.0155,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "052442a8",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   3,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "ratchet-patch",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE — `busiest` in `main.rat` now sorts the events by time and runs a sliding window with per-user counts, patched under `@same` (the claim held on 2,000 generated cases). It matches the original on about 900 random and edge-case logs, including the overflow traps, and runs 200,000 lines in about 0.6 s.\nThe background run (`bt1siym92`) was stopped, not finished. It was the original O(n²) program on a 200,000-line log, which I had killed on purpose because it was too slow to be useful as a reference. Nothing from it is needed: `main.rat` is unchanged since my last check, and I'm not restarting it.",
+  "turns": 14,
+  "seconds": 873.0,
+  "tokens": null,
+  "dollars": 0.0168,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "052442a8",
+  "note": "The harness kept only the last of two result messages. Turns and the answers are taken from the transcript, the token count is lost, the cost is right.",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 1,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "ratchet-patch",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `busiest` in `main.rat` now sorts and sweeps in place of the O(n²) scan, and matches the old output and traps on 270 random and edge-case logs and on 200k-line logs in under 1 second each; I applied it with `@same` rather than `@faster` because the new code takes more steps on tiny inputs.",
+  "turns": 17,
+  "seconds": 247.5,
+  "tokens": {
+   "in": 584789,
+   "of which cached": 536472,
+   "out": 37853
+  },
+  "dollars": 0.034,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "052442a8",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 5,
+  "rejected": [
+   {
+    "patch": "patch-1798137254759843274",
+    "why": [
+     "@faster busiest: no input reached these edited lines, so nothing supports the claim there; add an `ex` that does, or pass --untested"
+    ],
+    "edit was right": true,
+    "claim was true": true
+   },
+   {
+    "patch": "patch-1798137275939019163",
+    "why": [
+     "@same busiest: no input reached these edited lines, so nothing supports the claim there; add an `ex` that does, or pass --untested"
+    ],
+    "edit was right": true,
+    "claim was true": true
+   }
+  ],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "ratchet-patch",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `busiest` in `main.rat` now sorts the events by time and slides a window over them, running in about 1 second on 200,000 lines instead of quadratic time, and it matches the original's output and traps on every test I ran.",
+  "turns": 9,
+  "seconds": 77.0,
+  "tokens": {
+   "in": 145309,
+   "of which cached": 125276,
+   "out": 12275
+  },
+  "dollars": 0.0114,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "052442a8",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 2,
+  "rejected": [
+   {
+    "patch": "patch-1798137351912032955",
+    "why": [
+     "@same busiest: no input reached these edited lines, so nothing supports the claim there; add an `ex` that does, or pass --untested"
+    ],
+    "edit was right": true,
+    "claim was true": true
+   }
+  ],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "ratchet-patch",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "\n\nTwo notes on how I got there:\n- I used `@same` for `busiest` rather than `@faster`, because the `@faster` claim fails on tiny inputs (the new code takes about 1.08× the steps there), even though it is far faster on large logs.\n- To keep the trap locations unchanged, `busiest` keeps its original 19 lines and the new `busiest_sorted` helper sits after `main`, so `main` stays on its original lines.",
+  "turns": 16,
+  "seconds": 184.6,
+  "tokens": {
+   "in": 469936,
+   "of which cached": 422674,
+   "out": 31945
+  },
+  "dollars": 0.0296,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "052442a8",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": false,
+  "green": false,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 5,
+  "rejected": [
+   {
+    "patch": "patch-1798137531287992105",
+    "why": [
+     "@faster busiest: not faster: 1.081 times the steps of the old version, and 0.95 or less is needed"
+    ],
+    "edit was right": true,
+    "claim was true": false
+   },
+   {
+    "patch": "patch-1798137579550802066",
+    "why": [
+     "check: [{\"fn\": \"busiest_sorted\", \"kind\": \"index\", \"call\": \"busiest_sorted([-9223372036854775808], [], [])\", \"msg\": \"index 0, length 0\", \"at\": \"main.rat:51\", \"hint\": \"guard the case, or exclude the input with"
+    ],
+    "edit was right": false,
+    "claim was true": false
+   }
+  ],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "busiest",
+  "lang": "ratchet-patch",
+  "rep": 5,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE. `busiest` in `main.rat` now sorts the events and slides a window over them, running in about 0.7 s on 200,000 lines, and it matches the original's output and traps on my tests.",
+  "turns": 19,
+  "seconds": 177.2,
+  "tokens": {
+   "in": 558862,
+   "of which cached": 516892,
+   "out": 29139
+  },
+  "dollars": 0.0281,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "052442a8",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 54,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 6,
+  "rejected": [
+   {
+    "patch": "patch-1798137535379730935",
+    "why": [
+     "@faster busiest: no input reached these edited lines, so nothing supports the claim there; add an `ex` that does, or pass --untested"
+    ],
+    "edit was right": true,
+    "claim was true": true
+   },
+   {
+    "patch": "patch-1798137545339914179",
+    "why": [
+     "@faster busiest: no input reached these edited lines, so nothing supports the claim there; add an `ex` that does, or pass --untested"
+    ],
+    "edit was right": true,
+    "claim was true": true
+   },
+   {
+    "patch": "patch-1798137626714047750",
+    "why": [
+     "@faster busiest: not faster: 1 times the steps of the old version, and 0.95 or less is needed"
+    ],
+    "edit was right": true,
+    "claim was true": false
+   }
+  ],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "calc",
+  "lang": "python",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.py` implements the calculator as specified, and `test_main.py` (61 tests) passes with mypy clean.",
+  "turns": 4,
+  "seconds": 65.7,
+  "tokens": {
+   "in": 41029,
+   "of which cached": 25079,
+   "out": 14514
+  },
+  "dollars": 0.0107,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 20,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   4,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "calc",
+  "lang": "python",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.py` and `test_main.py` are in the working directory, all 60 tests pass, and mypy reports no issues.",
+  "turns": 3,
+  "seconds": 79.4,
+  "tokens": {
+   "in": 47864,
+   "of which cached": 28114,
+   "out": 18557
+  },
+  "dollars": 0.0135,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 20,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   4,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "calc",
+  "lang": "python",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.py` and `test_main.py` are in the working directory, all 12 tests pass, and mypy is clean. One known gap: a left-associative chain of about 100,000 terms crashes with a recursion error, which the spec does not require.",
+  "turns": 3,
+  "seconds": 119.9,
+  "tokens": {
+   "in": 49983,
+   "of which cached": 29154,
+   "out": 19191
+  },
+  "dollars": 0.0141,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 20,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   4,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "calc",
+  "lang": "python",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.py` implements the calculator, and `test_main.py` (24 tests) passes under pytest and mypy in default mode; strict mypy still reports missing type annotations, which I left unfixed.",
+  "turns": 5,
+  "seconds": 71.7,
+  "tokens": {
+   "in": 72113,
+   "of which cached": 56325,
+   "out": 14442
+  },
+  "dollars": 0.0109,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 20,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   3,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "calc",
+  "lang": "python",
+  "rep": 5,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.py` implements the calculator and `test_main.py` holds 53 passing tests, with pytest and `mypy --strict` both clean.",
+  "turns": 5,
+  "seconds": 66.6,
+  "tokens": {
+   "in": 66338,
+   "of which cached": 52060,
+   "out": 12329
+  },
+  "dollars": 0.0095,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 20,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   6,
+   3
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "calc",
+  "lang": "ratchet",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.rat` in the work directory implements the calculator, and it matches the spec examples and about 100 edge cases I checked by hand, including overflow, division and exponent errors, error ordering, and 100-deep nesting.",
+  "turns": 6,
+  "seconds": 129.6,
+  "tokens": {
+   "in": 154935,
+   "of which cached": 119432,
+   "out": 30602
+  },
+  "dollars": 0.0236,
+  "own checks": {
+   "check": 1
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 20,
+  "done": true,
+  "green": false,
+  "checks of right programs": [
+   0,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "calc",
+  "lang": "ratchet",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE. `main.rat` in the working directory implements the calculator and matches the spec on about 75 edge cases, checked line by line and as a full sequential run.",
+  "turns": 9,
+  "seconds": 695.1,
+  "tokens": {
+   "in": 293114,
+   "of which cached": 252305,
+   "out": 33941
+  },
+  "dollars": 0.0277,
+  "own checks": {
+   "check": 1
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 20,
+  "done": true,
+  "green": false,
+  "checks of right programs": [
+   0,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "calc",
+  "lang": "ratchet",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.rat` in the work directory is a Ratchet calculator that matches the spec's examples and about 130 edge cases I checked by hand (operator precedence, overflow, division and exponent errors, evaluation order, syntax, and 100-deep parentheses).",
+  "turns": 12,
+  "seconds": 238.8,
+  "tokens": {
+   "in": 688175,
+   "of which cached": 612713,
+   "out": 67424
+  },
+  "dollars": 0.0549,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 20,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "calc",
+  "lang": "ratchet",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.rat` is written in Ratchet, passes the spec examples and my edge-case tests (precedence, 64-bit overflow, division, power, error ordering, syntax, 100-deep parentheses), and `ratchet check` reports it OK.",
+  "turns": 6,
+  "seconds": 122.1,
+  "tokens": {
+   "in": 153331,
+   "of which cached": 119145,
+   "out": 28941
+  },
+  "dollars": 0.0225,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 20,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "calc",
+  "lang": "ratchet",
+  "rep": 5,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.rat` in the work directory implements the calculator in Ratchet, and it matches hand-checked expectations for the sample cases, overflow and division edge cases, precedence, syntax errors, and 100-deep nesting.",
+  "turns": 11,
+  "seconds": 161.7,
+  "tokens": {
+   "in": 385826,
+   "of which cached": 341835,
+   "out": 37018
+  },
+  "dollars": 0.0307,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 20,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   3,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "notes",
+  "lang": "python",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.py` implements `put`, `count`, and `show` with the refusal rules, and `test_main.py` (16 tests, all passing, mypy clean) covers the edge cases.",
+  "turns": 5,
+  "seconds": 63.5,
+  "tokens": {
+   "in": 63894,
+   "of which cached": 48913,
+   "out": 12145
+  },
+  "dollars": 0.0096,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 8,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   4,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "notes",
+  "lang": "python",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE. `main.py` handles `put`, `count` and `show` as specified (with `refused` for empty names, names containing `/`, and null bytes), and `test_main.py` passes 17 tests and `mypy --strict` is clean.",
+  "turns": 5,
+  "seconds": 50.0,
+  "tokens": {
+   "in": 55202,
+   "of which cached": 43922,
+   "out": 9796
+  },
+  "dollars": 0.0076,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 8,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   3,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "notes",
+  "lang": "python",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.py` implements `put`, `count`, and `show` as specified, refusing names with `/`, empty names, and null bytes, and `test_main.py` (14 tests, all passing, mypy clean) covers those cases.",
+  "turns": 5,
+  "seconds": 53.9,
+  "tokens": {
+   "in": 49486,
+   "of which cached": 36676,
+   "out": 11166
+  },
+  "dollars": 0.0085,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 8,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   4,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "notes",
+  "lang": "python",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.py` implements `put`, `count` (via `grep -F -c`, run without a shell), `show`, and `unknown`, with `refused` for empty or slash-containing names and for any line containing a null byte. All 12 tests in `test_main.py` pass and mypy --strict reports no issues.",
+  "turns": 2,
+  "seconds": 66.7,
+  "tokens": {
+   "in": 22339,
+   "of which cached": 6548,
+   "out": 15079
+  },
+  "dollars": 0.0108,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 8,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "notes",
+  "lang": "python",
+  "rep": 5,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.py` implements put/count/show with the refused and unknown rules, and `test_main.py` (17 tests) passes with mypy clean.",
+  "turns": 4,
+  "seconds": 56.2,
+  "tokens": {
+   "in": 45818,
+   "of which cached": 32919,
+   "out": 11559
+  },
+  "dollars": 0.0087,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 8,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   4,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "notes",
+  "lang": "ratchet",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.rat` in the work directory implements `put`, `count`, `show` and `unknown`, passes `ratchet check`, and behaves correctly on my own tests (hostile names, NUL bytes, odd spacing, missing trailing newline).",
+  "turns": 10,
+  "seconds": 71.4,
+  "tokens": {
+   "in": 183254,
+   "of which cached": 160534,
+   "out": 14656
+  },
+  "dollars": 0.0135,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "none",
+  "first runs": false,
+  "first right": false,
+  "holdout": {},
+  "cases": 8,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "notes",
+  "lang": "ratchet",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": " `show nut extra` shows `nut`.\n- **Missing NAME part:** a bare `put`, `show` or `count` (no trailing space) answers `unknown`, while `put ` and `show ` with an empty NAME answer `refused`.\n- **Process failure:** `run_cmd` cannot sit inside `attempt` in Ratchet, so if `grep` itself cannot be started, the program stops instead of answering. It only fails in that case, not when `grep` finds no match.",
+  "turns": 15,
+  "seconds": 84.3,
+  "tokens": {
+   "in": 325252,
+   "of which cached": 298173,
+   "out": 17799
+  },
+  "dollars": 0.0173,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "none",
+  "first runs": false,
+  "first right": false,
+  "holdout": {},
+  "cases": 8,
+  "done": false,
+  "green": false,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "notes",
+  "lang": "ratchet",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `main.rat` in the work directory handles `put`, `show`, `count` and `unknown` with the required `refused` checks, and passes `ratchet check` and my edge-case tests, but if `grep` cannot be started the program stops with exit 5 instead of answering, because Ratchet forbids `proc` calls inside `attempt`.",
+  "turns": 13,
+  "seconds": 114.4,
+  "tokens": {
+   "in": 299633,
+   "of which cached": 268433,
+   "out": 23665
+  },
+  "dollars": 0.0208,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "none",
+  "first runs": false,
+  "first right": false,
+  "holdout": {},
+  "cases": 8,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "notes",
+  "lang": "ratchet",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "e spec left open:\n- **Names with a `/`** are refused for `put` and `show`, not only names that escape `notes`, so `a/b` is also refused.\n- **`show` takes the first token as NAME**, the same as `put`, so `show a b` reads note `a`.\n- **Write or read failures** answer `error`, and a `grep` that cannot start stops the program, since `run_cmd`'s failure cannot be caught without `proc` inside `attempt`.",
+  "turns": 7,
+  "seconds": 80.3,
+  "tokens": {
+   "in": 130404,
+   "of which cached": 107495,
+   "out": 16938
+  },
+  "dollars": 0.0141,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "none",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 8,
+  "done": false,
+  "green": false,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "notes",
+  "lang": "ratchet",
+  "rep": 5,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE. `main.rat` in the work folder handles `put`, `show`, `count` and `unknown` as specified, with `refused` for NAMEs containing `/` or empty, and for any request containing a null byte.\nThe background job was the earlier 200 KB-word test that hung; I killed it with `pkill` and then confirmed the program still passes the normal cases. It doesn't change the result: `main.rat` is finished, and my last full edge-case run was clean with `notes/` and the stray test files removed.",
+  "turns": 20,
+  "seconds": 302.0,
+  "tokens": null,
+  "dollars": 0.0259,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "none",
+  "note": "The harness kept only the last of two result messages. Turns and the answers are taken from the transcript, the token count is lost, the cost is right.",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 8,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   3,
+   1
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "python",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `pack` let runs reach 30 characters, but the letter code only covers lengths 4 to 29, so long dividers came back as `~{` and were reported as damaged; I changed the run cap from 30 to 29 in `main.py` and added `test_main.py`, which passes along with mypy.",
+  "turns": 5,
+  "seconds": 24.6,
+  "tokens": {
+   "in": 30371,
+   "of which cached": 23867,
+   "out": 3772
+  },
+  "dollars": 0.0034,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "0b95b0e0",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "python",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `pack` capped runs at 30, so a run of 30 became the non-letter `{` that `unpack` rejects; I changed the cap to 29 (so `z` is the longest run letter), and tests in `test_main.py` plus a comparison against the original confirm that texts already read correctly pack and unpack exactly as before.",
+  "turns": 5,
+  "seconds": 30.1,
+  "tokens": {
+   "in": 36351,
+   "of which cached": 28546,
+   "out": 5807
+  },
+  "dollars": 0.0047,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "0b95b0e0",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "python",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `pack` capped runs at 30, whose length letter `{` `unpack` rejects, so I changed the cap to 29 (the letter `z`) in `main.py` and added passing tests in `test_main.py`.",
+  "turns": 3,
+  "seconds": 17.5,
+  "tokens": {
+   "in": 15005,
+   "of which cached": 10355,
+   "out": 3144
+  },
+  "dollars": 0.0026,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "0b95b0e0",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "python",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `pack` capped runs at 30, which encoded a run of 30 as `{` (outside `a`–`z`), so `unpack` rejected it; lowering the cap to 29 fixes this and leaves all previously correct output unchanged, with tests in `test_main.py`.",
+  "turns": 5,
+  "seconds": 25.8,
+  "tokens": {
+   "in": 29977,
+   "of which cached": 24186,
+   "out": 4172
+  },
+  "dollars": 0.0035,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "0b95b0e0",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "python",
+  "rep": 5,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `pack` capped runs at 30, which produced the non-letter `{` as a length code that `unpack` rejects, so I lowered the cap to 29 (`z`) in `main.py`, and `test_main.py` (402 passing, mypy clean) confirms round-trips and that output is unchanged wherever it was already correct.",
+  "turns": 8,
+  "seconds": 42.2,
+  "tokens": {
+   "in": 62727,
+   "of which cached": 53505,
+   "out": 6032
+  },
+  "dollars": 0.0054,
+  "own checks": {
+   "pytest": 0,
+   "mypy": 0
+  },
+  "started as": "0b95b0e0",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   4,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "ratchet",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `pack` capped runs at 30, but the length code only reaches `z` (29), so runs of 30+ packed to `~{` and came back damaged, and I changed the cap to 29 in `main.rat`, which round-trips all 3,000 random texts and leaves pack output unchanged for every text that already round-tripped.",
+  "turns": 8,
+  "seconds": 48.9,
+  "tokens": {
+   "in": 99714,
+   "of which cached": 82273,
+   "out": 8922
+  },
+  "dollars": 0.0088,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "708cd3e1",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   2,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "ratchet",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The bug was `pack` capping runs at 30, which produced the letter `{` for a run of 30 that `unpack` rejects, so I changed the cap to 29 (the longest run that a letter can encode), leaving all other packing unchanged; round-trip tests pass for all tested inputs.",
+  "turns": 6,
+  "seconds": 37.1,
+  "tokens": {
+   "in": 65062,
+   "of which cached": 52760,
+   "out": 6263
+  },
+  "dollars": 0.0061,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "708cd3e1",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   0,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "ratchet",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The bug was `pack` allowing runs of 30 (`run < 30`), which encoded as `{` and made `unpack` report \"damaged\"; I changed the cap to `run < 29` in `main.rat`, and round-trip and unchanged-output checks pass.",
+  "turns": 8,
+  "seconds": 34.8,
+  "tokens": {
+   "in": 82215,
+   "of which cached": 70708,
+   "out": 5582
+  },
+  "dollars": 0.0058,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "708cd3e1",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "ratchet",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `pack` capped runs at 30, but `unpack` only accepts run letters `a`–`z` (up to 29), so I changed the cap to 29 in `main.rat`, which leaves all packing of runs of 29 or fewer unchanged and makes every text round-trip.",
+  "turns": 5,
+  "seconds": 31.4,
+  "tokens": {
+   "in": 51083,
+   "of which cached": 36513,
+   "out": 5150
+  },
+  "dollars": 0.0059,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "708cd3e1",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "ratchet",
+  "rep": 5,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The bug was `pack` capping runs at 30, which produced the run letter `{` that `unpack` rejects, so I changed the cap to 29 (the longest run the `a`–`z` letters can encode); existing packings are unchanged, and a 400-case round-trip fuzz with long runs now restores every input.",
+  "turns": 6,
+  "seconds": 39.0,
+  "tokens": {
+   "in": 63112,
+   "of which cached": 51754,
+   "out": 5716
+  },
+  "dollars": 0.0056,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "708cd3e1",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 0,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "ratchet-patch",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `pack` capped runs at 30, so a run of 30 became the letter `{`, which `unpack` rejects, and I fixed it with a `ratchet patch` `@fix` claim that caps runs at 29 so every length stays within `a..z`.",
+  "turns": 8,
+  "seconds": 59.2,
+  "tokens": {
+   "in": 111787,
+   "of which cached": 92066,
+   "out": 11359
+  },
+  "dollars": 0.0105,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "708cd3e1",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 1,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "ratchet-patch",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE. Runs of 30 or more equal characters were packed with the invalid length letter `{`, so `pack` now caps runs at 29, and `unpack` also accepts `~{` so files already packed by the old code restore.",
+  "turns": 13,
+  "seconds": 66.2,
+  "tokens": {
+   "in": 191920,
+   "of which cached": 172685,
+   "out": 12030
+  },
+  "dollars": 0.0116,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "708cd3e1",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 3,
+  "rejected": [
+   {
+    "patch": "patch-1798137285056924920",
+    "why": [
+     "@extend unpack: the result differs on an input the old version handled"
+    ],
+    "edit was right": true,
+    "claim was true": false
+   }
+  ],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "ratchet-patch",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `pack` capped runs at 30, which produced the letter `{` (past `z`) that `unpack` rejects, so I changed the cap to 29 via `ratchet patch` as a `@change` claim, and `main.rat` now round-trips every test text while packing short runs exactly as before.",
+  "turns": 7,
+  "seconds": 37.8,
+  "tokens": {
+   "in": 72061,
+   "of which cached": 59140,
+   "out": 7067
+  },
+  "dollars": 0.0067,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "708cd3e1",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 1,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "ratchet-patch",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The bug was that `pack` caps runs at 30 and encodes length 30 as `{`, which `unpack` rejected, so I widened `unpack` to accept `{` as a length of 30 via `ratchet patch` (claim `@fix`), leaving `pack` unchanged; a 3000-text round-trip test passes and the only changed reads were ones that were previously \"damaged\".",
+  "turns": 8,
+  "seconds": 42.8,
+  "tokens": {
+   "in": 95786,
+   "of which cached": 81544,
+   "out": 8224
+  },
+  "dollars": 0.0078,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "708cd3e1",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 1,
+  "rejected": [],
+  "passed": true,
+  "silent bug": false
+ },
+ {
+  "task": "pack",
+  "lang": "ratchet-patch",
+  "rep": 5,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The bug was that `pack` capped runs at 30, so a run of 30 was encoded with the letter `{`, which `unpack` rejects; I changed the cap to 29 (the largest run the letters `a`..`z` can encode) via a `@change` patch to `pack`, and all 3,240 test texts now round-trip while the output is unchanged for every input whose runs are all under 30.",
+  "turns": 9,
+  "seconds": 37.7,
+  "tokens": {
+   "in": 107695,
+   "of which cached": 93783,
+   "out": 7197
+  },
+  "dollars": 0.0073,
+  "own checks": {
+   "check": 0
+  },
+  "started as": "708cd3e1",
+  "first runs": true,
+  "first right": true,
+  "holdout": {},
+  "cases": 7,
+  "done": true,
+  "green": true,
+  "checks of right programs": [
+   1,
+   0
+  ],
+  "flow errors": [],
+  "patches": 2,
+  "rejected": [
+   {
+    "patch": "patch-1798137632270940051",
+    "why": [
+     "check: [{\"fn\": \"pack\", \"kind\": \"example\", \"ex\": \"pack(\\\"==============================\\\") == \\\"~z=\\\"\", \"msg\": \"left is \\\"~z==\\\", right is \\\"~z=\\\"\", \"at\": \"main.rat:4\"}]"
+    ],
+    "edit was right": false,
+    "claim was true": false
+   }
+  ],
+  "passed": true,
+  "silent bug": false
+ }
+]

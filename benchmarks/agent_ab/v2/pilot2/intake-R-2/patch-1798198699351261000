@@ -1,0 +1,28 @@
+@change date e3f312ff0d where contains(text, ".")
+fn date(text: str) -> str fails
+  ex date("2024-02-29") == "2024-02-29"
+  ex date("2023-02-29") fails
+  ex date("29.02.2024") == "2024-02-29"
+  ex date("29.02.2023") fails
+  ex date("1.02.2024") fails
+  ex date("29.2.2024") fails
+  ex date("29.02.24") fails
+  ex date("29.02") fails
+  ex date("29.02.2024.1") fails
+  ex date("2024-2-9") fails
+{
+  var iso = text
+  if contains(text, ".") {
+    let dp = split(text, ".")
+    if len(dp) != 3 || len(dp[0]) != 2 || len(dp[1]) != 2 || len(dp[2]) != 4 { fail "date" }
+    iso = dp[2] + "-" + dp[1] + "-" + dp[0]
+  }
+  let parts = split(iso, "-")
+  if len(parts) != 3 || len(parts[0]) != 4 || len(parts[1]) != 2 || len(parts[2]) != 2 { fail "date" }
+  for p in parts { if !only(p, DIGITS) { fail "date" } }
+  let year = parse_int(parts[0]) ?? 0
+  let month = parse_int(parts[1]) ?? 0
+  let day = parse_int(parts[2]) ?? 0
+  if year < 2000 || month < 1 || month > 12 || day < 1 || day > days(year, month) { fail "date" }
+  return iso
+}

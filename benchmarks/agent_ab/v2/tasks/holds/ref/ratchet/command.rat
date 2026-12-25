@@ -1,0 +1,53 @@
+// Takes the lines of the input apart. A command that can't be carried out fails with the reason.
+struct Command { verb: str, args: [str] }
+
+// How many words follow each verb.
+fn words(verb: str) -> int? {
+  match verb {
+    "open" | "close" | "time" | "capture" | "release" => return some(1)
+    "deposit" | "limit" => return some(2)
+    "transfer" | "hold" => return some(3)
+    _ => return none
+  }
+}
+
+fn parse(line: str) -> Command fails
+  ex parse("open a") == Command { verb: "open", args: ["a"] }
+  ex parse("open") fails
+{
+  var args = split(line, " ")
+  let verb = remove_at(mut args, 0)
+  match words(verb) {
+    none => { fail "unknown" }
+    some(n) => {
+      if len(args) != n || contains(args, "") { fail "syntax" }
+      return Command { verb: verb, args: args }
+    }
+  }
+}
+
+// A number of 1 to 12 digits.
+fn number(text: str) -> int fails
+  post result >= 0 && result < 1000000000000
+  ex number("120") == 120
+  ex number("1x") fails
+{
+  if len(text) < 1 || len(text) > 12 { fail "syntax" }
+  var n = 0
+  for i in 0..len(text) {
+    let c = code(text, i)
+    if c < '0' || c > '9' { fail "syntax" }
+    n = n * 10 + c - '0'
+  }
+  return n
+}
+
+// A number above 0.
+fn amount(text: str) -> int fails
+  ex amount("120") == 120
+  ex amount("0") fails
+{
+  let n = number(text)?
+  if n == 0 { fail "syntax" }
+  return n
+}

@@ -1,0 +1,6 @@
+{"tool": "python3", "args": "-I -c  import sys; sys.path.insert(0,'.') from main import pack, unpack import random bad=[] for n in range(1,40):     t='-'*n     if unpack(pack(t))!=t: bad.append(n) print('failing run lengths:', ba", "before": "0b95b0e0", "after": "0b95b0e0", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "a28d05fe", "after": "a28d05fe", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m mypy main.py test_main.py ", "before": "a28d05fe", "after": "a28d05fe", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -c  import sys; sys.path.insert(0,'/tmp') import importlib.util as u s=u.spec_from_file_location('o','/tmp/orig_main.py'); o=u.module_from_spec(s); s.loader.exec_module(o) import random from main i", "before": "a28d05fe", "after": "a28d05fe", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "a28d05fe", "after": "a28d05fe", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -c  import sys, random, importlib.util as u sys.path.insert(0, '/work') from main import pack as np_ s=u.spec_from_file_location('o','/tmp/ori", "before": "a28d05fe", "after": "a28d05fe", "exit": 0, "patch": ""}

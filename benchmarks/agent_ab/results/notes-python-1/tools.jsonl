@@ -1,0 +1,7 @@
+{"tool": "python3", "args": "--version ", "before": "none", "after": "none", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "ab769f0c", "after": "ab769f0c", "exit": 1, "patch": ""}
+{"tool": "mypy", "args": "main.py ", "before": "ab769f0c", "after": "ab769f0c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "ab769f0c", "after": "ab769f0c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "ab769f0c", "after": "ab769f0c", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "main.py test_main.py ", "before": "ab769f0c", "after": "ab769f0c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ab769f0c", "after": "ab769f0c", "exit": 0, "patch": ""}

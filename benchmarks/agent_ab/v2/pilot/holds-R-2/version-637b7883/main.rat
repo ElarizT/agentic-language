@@ -1,0 +1,46 @@
+// Reads commands from standard input and answers them.
+use "command.rat"
+use "ledger.rat"
+use "report.rat"
+
+// Carry out all of the lines or none, and return the answer.
+fn batch(mut l: Ledger, lines: [str]) -> str {
+  var trial = l
+  for i in 0..len(lines) {
+    attempt { let _ = apply(mut trial, parse(lines[i])?)? } else e { return f"error: line {i + 1}: {e}" }
+  }
+  l = trial
+  return f"ok {len(lines)}"
+}
+
+fn main() uses io {
+  var ledger = Ledger { balances: {}, limits: {}, clock: 0, holds: {}, next: 1 }
+  // The lines of a batch that has not ended.
+  var waiting: [str]? = none
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        if is_some(waiting) {
+          var lines = unwrap(waiting)
+          if line == "end" {
+            print(batch(mut ledger, lines))
+            waiting = none
+          } else {
+            push(mut lines, line)
+            waiting = some(lines)
+          }
+        } else if line == "batch" {
+          waiting = some([])
+        } else if line == "show" {
+          for row in table(ledger) { print(row) }
+        } else if line == "table" {
+          for row in accounts_table(ledger) { print(row) }
+        } else {
+          attempt { print(apply(mut ledger, parse(line)?)?) } else e { print(f"error: {e}") }
+        }
+      }
+    }
+  }
+  if is_some(waiting) { print("error: no end") }
+}

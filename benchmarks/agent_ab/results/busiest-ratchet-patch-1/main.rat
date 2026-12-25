@@ -1,0 +1,78 @@
+struct Peak { best: int, at: int }
+
+// The most different users seen in any `window` seconds that end with an event, and the
+// position in the log of the first event where that happens (-1 if there is none).
+fn busiest(times: [int], users: [str], window: int) -> Peak
+  pre len(times) == len(users)
+{
+  var ids: {str: int} = {}
+  var evs: [Ev] = []
+  for i in 0..len(times) {
+    let lw = times[i] - window
+    var id = get(ids, users[i]) ?? -1
+    if id < 0 {
+      id = len(ids)
+      ids[users[i]] = id
+    }
+    push(mut evs, Ev { t: times[i], lo: lw, u: id, i: i })
+  }
+  if window < 0 { return Peak { best: 0, at: -1 } }
+  sort_by(mut evs, key_t)
+  var cnt: [int] = fill(len(ids), 0)
+  var distinct = 0
+  var best = 0
+  var at = -1
+  var g = 0
+  var r = 0
+  var l = 0
+  while g < len(evs) {
+    let tm = evs[g].t
+    var e = g
+    while e < len(evs) && evs[e].t == tm {
+      e += 1
+    }
+    while r < e {
+      let ur = evs[r].u
+      if cnt[ur] == 0 { distinct += 1 }
+      cnt[ur] += 1
+      r += 1
+    }
+    let lb = evs[g].lo
+    while evs[l].t < lb {
+      let ul = evs[l].u
+      cnt[ul] -= 1
+      if cnt[ul] == 0 { distinct -= 1 }
+      l += 1
+    }
+    if distinct > best || (distinct == best && evs[g].i < at) {
+      best = distinct
+      at = evs[g].i
+    }
+    g = e
+  }
+  return Peak { best: best, at: at }
+}
+
+// The first line is the window. Each other line is a time and a user.
+fn main() uses io {
+  let window = unwrap(parse_int(read_line() ?? "0"))
+  var times: [int] = []
+  var users: [str] = []
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        if line == "" { continue }
+        let gap = index_of(line, " ") ?? len(line)
+        push(mut times, unwrap(parse_int(slice(line, 0, gap))))
+        push(mut users, slice(line, min(gap + 1, len(line)), len(line)))
+      }
+    }
+  }
+  let peak = busiest(times, users, window)
+  print(f"{peak.best} {peak.at}")
+}
+
+struct Ev { t: int, lo: int, u: int, i: int }
+
+fn key_t(e: Ev) -> int { return e.t }

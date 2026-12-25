@@ -1,0 +1,63 @@
+@new recover
+// Cuts an incomplete batch off the file, after checking that the rest of it is right. Returns the
+// number of complete batches if it cut something; none if the file was complete.
+fn recover() -> int? uses fs fails {
+  if !file_exists(FILE) { return none }
+  let content = read_file(FILE)?
+  let prefix = prefix_of(content)
+  let batches = read_log(prefix)?
+  let tail = slice(content, len(prefix), len(content))
+  if tail == "" { return none }
+  var state: {str: str} = {}
+  for batch in batches { state = apply(state, batch)? }
+  // The last part of the tail is the incomplete line, which can be anything.
+  var lines = split(tail, "\n")
+  lines = slice(lines, 0, len(lines) - 1)
+  var last: [Change] = []
+  for line in lines { push(mut last, parse(line)?) }
+  state = apply(state, last)?
+  write_file(FILE, prefix)?
+  return some(len(batches))
+}
+
+@change main 4b8b4e7ef9
+fn main() uses io, fs {
+  var state: {str: str} = {}
+  var good = true
+  var recovered: int? = none
+  attempt {
+    recovered = recover()?
+    for batch in load()? { state = apply(state, batch)? }
+  } else _ {
+    print("error: damaged")
+    good = false
+  }
+  if good && is_some(recovered) { print(f"recovered {unwrap(recovered)}") }
+  // Is there a batch that has not ended, and its lines.
+  var gathering = false
+  var waiting: [str] = []
+  while good {
+    match read_line() {
+      none => break
+      some(line) => {
+        if gathering && line != "end" {
+          push(mut waiting, line)
+        } else if line == "begin" {
+          gathering = true
+          waiting = []
+        } else if !is_some(look(state, line)) {
+          let lines = if gathering { waiting } else { [line] }
+          gathering = false
+          attempt {
+            state = commit(state, lines)?
+            print("ok")
+          } else e {
+            print(f"error: {e}")
+          }
+        } else {
+          for row in look(state, line) ?? [] { print(row) }
+        }
+      }
+    }
+  }
+}

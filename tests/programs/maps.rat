@@ -1,0 +1,49 @@
+// Counting idioms, map churn and nested containers.
+struct Acc { hits: {str: int}, w: {int: float} }
+
+fn main() uses io {
+  var c: {str: int} = {}
+  for w in split("a b a c b a", " ") { c[w] = (get(c, w) ?? 0) + 1 }
+  print(c)
+  let before = c
+  let key = "a"
+  c[key] = (get(c, key) ?? 0) * 10
+  print(before)
+  print(c)
+  var f: {int: float} = {}
+  for i in 0..40 {
+    let k = i % 7
+    f[k] = (get(f, k) ?? 1.0) * 1.5
+  }
+  print(f)
+  var a = Acc { hits: {}, w: {} }
+  for i in 0..6 {
+    let k = to_str(i % 2)
+    a.hits[k] = (get(a.hits, k) ?? 100) - i
+    a.w[i] = to_float(i) / 4.0
+  }
+  print(a)
+  var nest: {str: {int: [str]}} = {}
+  nest["x"] = {}
+  nest["x"][3] = ["p"]
+  push(mut nest["x"][3], "q")
+  nest["x"][3][0] += "!"
+  let copy = nest
+  nest["x"][3][1] = "changed"
+  remove(mut nest["x"], 9)
+  print(nest)
+  print(copy)
+  print(copy == nest)
+  var big: {str: int} = {}
+  for i in 0..3000 { big[f"k{i}"] = i }
+  for i in 0..3000 { if i % 3 != 0 { remove(mut big, f"k{i}") } }
+  for i in 0..100 { big[f"n{i}"] = i }
+  print(len(big))
+  var s = 0
+  for k, v in big { s = (s * 31 + v + len(k)) % 1000003 }
+  print(s)
+  print(contains(big, "k3") && !contains(big, "k4"))
+  var bm = {true: 1, false: 2}
+  bm[true] += 5
+  print(bm)
+}

@@ -1,0 +1,21 @@
+{"tool": "ratchet", "args": "spec ", "before": "ed6cd42b", "after": "ed6cd42b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.BWp2D0Jv4H/program ", "before": "ed6cd42b", "after": "ed6cd42b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls jobs.rat ", "before": "ed6cd42b", "after": "ed6cd42b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch event.rat ", "before": "ed6cd42b", "after": "ed6cd42b", "exit": 2, "patch": "1798147572795546563"}
+{"tool": "ratchet", "args": "ls event.rat ", "before": "ed6cd42b", "after": "ed6cd42b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch event.rat ", "before": "ed6cd42b", "after": "4920b102", "exit": 0, "patch": "1798147576413127065"}
+{"tool": "ratchet", "args": "patch jobs.rat ", "before": "4920b102", "after": "4920b102", "exit": 2, "patch": "1798147584668428578"}
+{"tool": "ratchet", "args": "patch jobs.rat ", "before": "4920b102", "after": "440bfb05", "exit": 0, "patch": "1798147593391170421"}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "440bfb05", "after": "440bfb05", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls report.rat ", "before": "440bfb05", "after": "440bfb05", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ctx main.rat answer ", "before": "440bfb05", "after": "440bfb05", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat ", "before": "440bfb05", "after": "44b2575c", "exit": 0, "patch": "1798147600030945031"}
+{"tool": "ratchet", "args": "patch report.rat ", "before": "44b2575c", "after": "f36711f6", "exit": 0, "patch": "1798147600100833355"}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.i4OTkUXOcV/program ", "before": "f36711f6", "after": "f36711f6", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build main.rat -o /tmp/t/prog ", "before": "f36711f6", "after": "f36711f6", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.cmjq1hfqAU/program ", "before": "f36711f6", "after": "f36711f6", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.0LpXS9EOLe/program ", "before": "f36711f6", "after": "f36711f6", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "f36711f6", "after": "f36711f6", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "f36711f6", "after": "f36711f6", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.PacGWuEItJ/program ", "before": "f36711f6", "after": "f36711f6", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.RPKOxwuh4a/program ", "before": "f36711f6", "after": "f36711f6", "exit": 0, "patch": ""}

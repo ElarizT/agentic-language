@@ -1,0 +1,1 @@
+{"ok":false,"applied":false,"error":"stale","msg":"`between` changed since you read it; redo the edit on this version","hash":"f8be2acd2f","current":"fn between(a: int, b: int) -> int\n  ex between(FROM, FROM + 60) == 60\n  ex between(TO - 1, DAY + FROM + 1) == 2\n{\n  var n = 0\n  for t in a..b {\n    if works(t) { n += 1 }\n  }\n  return n\n}"}

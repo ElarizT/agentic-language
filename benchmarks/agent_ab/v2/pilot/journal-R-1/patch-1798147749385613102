@@ -1,0 +1,39 @@
+@new prefix_of
+// The text up to and including the last complete `commit` line: the file without an incomplete batch.
+fn prefix_of(content: str) -> str
+  ex prefix_of("") == ""
+  ex prefix_of("set a 1\n") == ""
+  ex prefix_of("set a 1\ncommit 1\n") == "set a 1\ncommit 1\n"
+  ex prefix_of("set a 1\ncommit 1\nset b 2\n") == "set a 1\ncommit 1\n"
+  ex prefix_of("set a 1\ncommit 1\nset b 2\ncommit 1") == "set a 1\ncommit 1\n"
+{
+  let parts = split(content, "\n")
+  var cut = 0
+  var pos = 0
+  for i in 0..len(parts) - 1 {
+    pos += len(parts[i]) + 1
+    if starts_with(parts[i], "commit ") { cut = pos }
+  }
+  return slice(content, 0, cut)
+}
+
+@new recover
+// Cuts an incomplete batch off the file, after checking that everything else in it is right.
+// Returns the number of complete batches if it cut something, none if the file was complete.
+fn recover() -> int? uses fs fails {
+  if !file_exists(FILE) { return none }
+  let content = read_file(FILE)?
+  let prefix = prefix_of(content)
+  let batches = read_log(prefix)?
+  let tail = slice(content, len(prefix), len(content))
+  if tail == "" { return none }
+  var state: {str: str} = {}
+  for batch in batches { state = apply(state, batch)? }
+  var lines = split(tail, "\n")
+  lines = slice(lines, 0, len(lines) - 1)
+  var last: [Change] = []
+  for line in lines { push(mut last, parse(line)?) }
+  state = apply(state, last)?
+  write_file(FILE, prefix)?
+  return some(len(batches))
+}

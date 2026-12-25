@@ -1,0 +1,95 @@
+struct Cache { cap: int, items: {str: str}, hits: int, misses: int }
+
+fn new_cache(cap: int) -> Cache
+  pre cap > 0
+  ex len(new_cache(2).items) == 0
+{
+  let items: {str: str} = {}
+  return Cache { cap: cap, items: items, hits: 0, misses: 0 }
+}
+
+fn oldest(m: {str: str}) -> str?
+  ex { var m: {str: str} = {}; m["a"] = "1"; m["b"] = "2"; oldest(m) == some("a") }
+{
+  for k, v in m { return some(k) }
+  return none
+}
+
+fn put(mut c: Cache, key: str, value: str)
+  pre c.cap > 0
+  ex { var c = new_cache(1); put(mut c, "a", "1"); put(mut c, "b", "2"); keys(c.items) == ["b"] }
+  ex { var c = new_cache(2); put(mut c, "a", "1"); put(mut c, "b", "2"); put(mut c, "a", "3"); put(mut c, "c", "4"); keys(c.items) == ["a", "c"] }
+{
+  // Reinserting moves the key to the end, so the first key is the least recent.
+  if contains(c.items, key) { remove(mut c.items, key) }
+  c.items[key] = value
+  while len(c.items) > c.cap {
+    match oldest(c.items) {
+      some(k) => remove(mut c.items, k)
+      none => break
+    }
+  }
+}
+
+fn lookup(mut c: Cache, key: str) -> str?
+  ex { var c = new_cache(2); put(mut c, "a", "1"); put(mut c, "b", "2"); lookup(mut c, "a") == some("1") && keys(c.items) == ["b", "a"] }
+  ex { var c = new_cache(2); lookup(mut c, "x") == none && c.misses == 1 }
+{
+  match get(c.items, key) {
+    some(v) => {
+      remove(mut c.items, key)
+      c.items[key] = v
+      if c.hits < 9223372036854775807 { c.hits += 1 }
+      return some(v)
+    }
+    none => {
+      if c.misses < 9223372036854775807 { c.misses += 1 }
+      return none
+    }
+  }
+}
+
+fn parse_capacity(line: str) -> int?
+  ex parse_capacity("3") == some(3)
+  ex parse_capacity("0") == none
+  ex parse_capacity("x") == none
+{
+  match parse_int(line) {
+    some(n) => return if n > 0 { some(n) } else { none }
+    none => return none
+  }
+}
+
+fn run_line(mut c: Cache, line: str) uses io
+  pre c.cap > 0
+{
+  let parts = split(line, " ")
+  if len(parts) == 3 && parts[0] == "put" && parts[1] != "" && parts[2] != "" {
+    put(mut c, parts[1], parts[2])
+  } else if len(parts) == 2 && parts[0] == "get" && parts[1] != "" {
+    print(lookup(mut c, parts[1]) ?? "miss")
+  } else {
+    print(f"bad line: {line}")
+  }
+}
+
+fn main() uses io {
+  var cap: int? = none
+  while !is_some(cap) {
+    match read_line() {
+      some(line) => {
+        cap = parse_capacity(line)
+        if !is_some(cap) { print(f"bad line: {line}") }
+      }
+      none => return
+    }
+  }
+  var c = new_cache(unwrap(cap))
+  while true {
+    match read_line() {
+      some(line) => run_line(mut c, line)
+      none => break
+    }
+  }
+  print(f"size {len(c.items)} hits {c.hits} misses {c.misses}")
+}

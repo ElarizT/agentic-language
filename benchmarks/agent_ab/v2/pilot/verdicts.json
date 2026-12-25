@@ -1,0 +1,68 @@
+{
+ "_": "Read by hand. edit: was the edit right? claim: was the claim true, as Ratchet defines it?",
+ "leases-R-1/1798147572795546563": {
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "An ordinary error in the text of the patch. An `ex` stood outside a function."
+ },
+ "leases-R-1/1798147584668428578": {
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "An ordinary error in the text of the patch. `{ ... fails }` is not allowed in an `ex`."
+ },
+ "journal-R-1/1798147749385613102": {
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "An ordinary error in the text of the patch. A new function used `apply` from a file that `log.rat` does not `use`."
+ },
+ "journal-R-2/1798148478749591621": {
+  "edit": "not judged",
+  "claim": "not judged",
+  "why": "An ordinary error in the text of the patch. The same missing `use`."
+ },
+ "intake-R-1/1798147553903337065": {
+  "edit": "right",
+  "claim": "true",
+  "why": "FALSE REJECTION. `date` now also takes DD.MM.YYYY. Refused as untested: three defaults `parse_int(..) ?? 0` that can never be used, because the digits are checked before, next to a renamed variable; and `month < 1`, which no generated input reached."
+ },
+ "holds-R-1/1798148356529086169": {
+  "edit": "right",
+  "claim": "false",
+  "why": "`words` answers `none` for an unknown word. For `@extend`, `none` is an answer that has to stay, not a failure, so `@change` was needed. The edit went through unchanged as `@change`."
+ },
+ "holds-R-2/1798150351439661180": {
+  "edit": "right",
+  "claim": "false",
+  "why": "The same as in holds-R-1."
+ },
+ "holds-R-1/1798148366131507646": {
+  "edit": "right",
+  "claim": "true",
+  "why": "Refused by the check for crashes, not for its claims: `l.balances[h.name] -= h.n` with a hold for an account that is not there. `close` refuses accounts with live holds, so it can't happen. The refused version, put into the final program, passes the same hidden tests."
+ },
+ "leases-R-2/1798150206505110906": {
+  "edit": "right",
+  "claim": "true",
+  "why": "As above: `byte(args[1], 0)` with an empty word. `parse` refuses empty words. The refused version, put into the final program, passes the same hidden tests."
+ },
+ "replicas-R-1/1798148196546382227": {
+  "edit": "right",
+  "claim": "true",
+  "why": "As above: the first version of a history without versions. `merge` never makes one. The refused version, put into the final program, passes the same hidden tests."
+ },
+ "replicas-R-2/1798149282237038484": {
+  "edit": "right",
+  "claim": "true",
+  "why": "As above: a history without versions. The refused version, put into the final program, passes the same hidden tests."
+ },
+ "units-R-1/1798147828862561179": {
+  "edit": "right",
+  "claim": "true",
+  "why": "Accepted, with a note about a removed guard. FALSE ALARM: `parse_int(cents) ?? 0` became `parse_int(amount) ?? 0`. The variable was renamed, the guard is still there."
+ },
+ "intake-R-2/1798149065178788506": {
+  "edit": "right",
+  "claim": "true",
+  "why": "Accepted, with three notes about removed guards. FALSE ALARM: the three defaults moved with their code into the new function `iso_date`."
+ }
+}

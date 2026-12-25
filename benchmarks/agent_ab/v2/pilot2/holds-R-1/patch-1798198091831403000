@@ -1,0 +1,161 @@
+@new Hold
+struct Hold { name: str, n: int, until: int }
+@extend Ledger 54e5f1cf72
+struct Ledger { balances: {str: int}, limits: {str: int}, clock: int, next: int, holds: {int: Hold} }
+@change words c32debae4a where verb == "time" || verb == "hold" || verb == "capture" || verb == "release"
+fn words(verb: str) -> int? {
+  match verb {
+    "open" | "close" | "time" | "capture" | "release" => return some(1)
+    "deposit" | "limit" => return some(2)
+    "transfer" | "hold" => return some(3)
+    _ => return none
+  }
+}
+@new moment
+// A number of 1 to 12 digits; 0 is allowed.
+fn moment(text: str) -> int fails
+  ex moment("0") == 0
+  ex moment("120") == 120
+  ex moment("") fails
+  ex moment("1x") fails
+{
+  if len(text) < 1 || len(text) > 12 { fail "syntax" }
+  var n = 0
+  for i in 0..len(text) {
+    let c = code(text, i)
+    if c < '0' || c > '9' { fail "syntax" }
+    n = n * 10 + c - '0'
+  }
+  return n
+}
+@new held
+// The money held by the live holds of an account.
+fn held(l: Ledger, name: str) -> int {
+  var total = 0
+  for h in values(l.holds) {
+    if h.name == name && h.until > l.clock { total += h.n }
+  }
+  return total
+}
+@new live_hold
+// The hold with this ID, if it is still live.
+fn live_hold(l: Ledger, id: int) -> Hold fails {
+  match get(l.holds, id) {
+    none => { fail "hold" }
+    some(h) => {
+      if h.until <= l.clock { fail "hold" }
+      return h
+    }
+  }
+}
+@change take 3e40982c6c where held(l, name) > 0
+fn take(mut l: Ledger, name: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let bal = balance(l, name)?
+  if bal - held(l, name) < n { fail "funds" }
+  l.balances[name] = bal - n
+}
+@change apply 6e8a2ffd3e where c.verb == "time" || c.verb == "hold" || c.verb == "capture" || c.verb == "release" || c.verb == "close" || c.verb == "transfer"
+fn apply(mut l: Ledger, c: Command) -> str fails
+  pre len(c.args) == (words(c.verb) ?? -1)
+  ex { var l = Ledger { balances: { "a": 5 }, limits: {}, clock: 0, next: 1, holds: {} }; let _ = apply(mut l, Command { verb: "hold", args: ["a", "3", "9"] }); apply(mut l, Command { verb: "release", args: ["1"] }) == "ok" }
+  ex { var l = Ledger { balances: { "a": 5 }, limits: {}, clock: 0, next: 1, holds: {} }; apply(mut l, Command { verb: "hold", args: ["a", "3", "9"] }) == "hold 1" }
+{
+  let name = c.args[0]
+  match c.verb {
+    "open" => {
+      if contains(l.balances, name) { fail "exists" }
+      l.balances[name] = 0
+    }
+    "close" => {
+      let has = balance(l, name)?
+      if held(l, name) > 0 { fail "holds" }
+      if has != 0 { fail "funds" }
+      remove(mut l.balances, name)
+      remove(mut l.limits, name)
+    }
+    "deposit" => { put(mut l, name, amount(c.args[1])?)? }
+    "limit" => {
+      let n = amount(c.args[1])?
+      if balance(l, name)? > n { fail "limit" }
+      l.limits[name] = n
+    }
+    "transfer" => { transfer(mut l, name, c.args[1], amount(c.args[2])?)? }
+    "time" => {
+      let t = moment(name)?
+      if t < l.clock { fail "time" }
+      l.clock = t
+    }
+    "hold" => {
+      let n = amount(c.args[1])?
+      let ends = moment(c.args[2])?
+      if ends <= l.clock { fail "time" }
+      let free = balance(l, name)? - held(l, name)
+      if n > free { fail "funds" }
+      let id = l.next
+      l.holds[id] = Hold { name: name, n: n, until: ends }
+      l.next = id + 1
+      return f"hold {id}"
+    }
+    "capture" => {
+      let id = amount(name)?
+      let h = live_hold(l, id)?
+      l.balances[h.name] = balance(l, h.name)? - h.n
+      remove(mut l.holds, id)
+    }
+    "release" => {
+      let id = amount(name)?
+      let _ = live_hold(l, id)?
+      remove(mut l.holds, id)
+    }
+    _ => { fail "unknown" }
+  }
+  return "ok"
+}
+@new ledger_table
+// What `table` prints: the name, the balance and the free money of each account.
+fn ledger_table(l: Ledger) -> [str] {
+  var width = 0
+  for name in keys(l.balances) {
+    if len(name) > width { width = len(name) }
+  }
+  var out: [str] = []
+  for name, n in l.balances {
+    let pad = join(fill(width - len(name), " "), "")
+    push(mut out, f"{name}{pad} {n} {n - held(l, name)}")
+  }
+  return out
+}
+@change main 1d97eb8ec1 where contains(stdin, "table") || contains(stdin, "time") || contains(stdin, "hold") || contains(stdin, "capture") || contains(stdin, "release")
+fn main() uses io {
+  var ledger = Ledger { balances: {}, limits: {}, clock: 0, next: 1, holds: {} }
+  // The lines of a batch that has not ended.
+  var waiting: [str]? = none
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        if is_some(waiting) {
+          var lines = unwrap(waiting)
+          if line == "end" {
+            print(batch(mut ledger, lines))
+            waiting = none
+          } else {
+            push(mut lines, line)
+            waiting = some(lines)
+          }
+        } else if line == "batch" {
+          waiting = some([])
+        } else if line == "show" {
+          for row in table(ledger) { print(row) }
+        } else if line == "table" {
+          for row in ledger_table(ledger) { print(row) }
+        } else {
+          attempt { print(apply(mut ledger, parse(line)?)?) } else e { print(f"error: {e}") }
+        }
+      }
+    }
+  }
+  if is_some(waiting) { print("error: no end") }
+}

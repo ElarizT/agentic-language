@@ -1,0 +1,27 @@
+{
+ "task": "replicas",
+ "arm": "P+",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `merge` now groups edits by key with a dictionary and keeps the 64 newest distinct edits per key, and `view` looks keys up through an index with the `recent` ranking computed once. The three tests and mypy pass, the new program matches the old one on 330 random inputs and on the large and medium comparison inputs, and the 200,000-edit, 100,000-question inputs run in about 2 seconds.\nThat background run (the over-limit `recentheavy` input) was stopped on purpose and I'm not restarting it. Its output exceeded the 1,000,000-line bound, so it isn't a case the program has to meet. The bounded version of that test finished in 2.4 seconds, so the earlier DONE stands.",
+ "answers": 2,
+ "turns": 16,
+ "seconds": 1059.2,
+ "tokens": {
+  "in": 307052,
+  "of which cached": 280115,
+  "out": 17898
+ },
+ "dollars": 0.0171,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 14,
+ "never ended": [
+  "cd /tmp/gen && cat > big.py <<'EOF'\nimport random, sys\nkind = sys.argv[1]; r = random.Random(5)\nE = []; Q = []\nif kind == \"manykeys\":\n    for i in range(200000):\n        E.append(f\"{r.randint(1,10**12-1)} d{r.randint(0,9)} set k{r.randint(0,199999)} v{r.randint(0,10**6)}\")\n    Q = [f\"get k{r.randint(0,199999)}\" for _ in range(90000)] + [f\"at k{r.randint(0,199999)} {r.randint(0,10**12)}\" for _ in r"
+ ]
+}

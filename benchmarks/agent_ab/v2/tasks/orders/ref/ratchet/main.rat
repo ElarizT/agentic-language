@@ -1,0 +1,29 @@
+// Reads the commands of a wholesaler from standard input and answers each.
+use "command.rat"
+use "orders.rat"
+use "report.rat"
+
+const QUESTIONS: str = "show open account customers sales"
+
+// The answer to a command: the lines to print.
+fn respond(mut b: Book, line: str) -> [str] fails {
+  let c = parse(line)?
+  if contains(split(QUESTIONS, " "), c.verb) { return answer(b, c)? }
+  return [apply(mut b, c)?]
+}
+
+fn main() uses io {
+  var book = Book { goods: {}, people: {}, names: {}, orders: {} }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in respond(mut book, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "--version ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-c  import sys; sys.path.insert(0,'.') from fields import split, Refused for s in ['a,b,c', '', ',', 'a,', 'a,b,c', '', '', 'ab,,', 'ab', 'a ,b', 'a', '', 'a', 'ab']:     try", "before": "1e39332f", "after": "1e39332f", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "1e39332f", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -m pytest -q -p no:cacheprovider test_compare.py ", "before": "01352e20", "after": "01352e20", "exit": 2, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -m pytest -q -p no:cacheprovider test_compare.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "01352e20", "after": "01352e20", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py fields.py order.py store.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -m pytest -q -p no:cacheprovider test_compare.py::test_split_matches_reference ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -m pytest -q -p no:cacheprovider test_compare.py::test_split_same_as_old_without_quotes ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -m pytest -q -p no:cacheprovider test_compare.py::test_check_same_as_old_without_dots_or_long_items ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -m pytest -q -p no:cacheprovider test_compare.py::test_dates ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -m pytest -q -p no:cacheprovider test_compare.py::test_customers_and_items_in_quotes ", "before": "01352e20", "after": "01352e20", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-I -m pytest -q -p no:cacheprovider test_compare.py::test_customers_and_items_in_quotes ", "before": "01352e20", "after": "01352e20", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -m pytest -q -p no:cacheprovider test_compare.py::test_customers_and_items_in_quotes ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -m pytest -q -p no:cacheprovider test_compare.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "01352e20", "after": "01352e20", "exit": 0, "patch": ""}

@@ -1,0 +1,131 @@
+// The orders, and what the commands do to them.
+use "command.rat"
+use "goods.rat"
+use "money.rat"
+use "people.rat"
+
+struct Order {
+  customer: str,
+  item: str,
+  quantity: int,               // without the pieces that were dropped
+  sent: int,
+  back: int,                   // so many of those that were sent have come back
+}
+
+struct Book {
+  goods: {str: Item},
+  people: {str: Customer},
+  orders: {int: Order},        // by their numbers: 1, 2, 3 and so on
+}
+
+fn order(b: Book, n: int) -> Order fails {
+  match get(b.orders, n) {
+    none => { fail "order" }
+    some(o) => return o
+  }
+}
+
+fn kept(o: Order) -> int { return o.sent - o.back }
+
+// What so many pieces of an order cost. The rebate is rounded once, for all of them together: so the
+// deliveries of an order add up to its price.
+fn worth(b: Book, o: Order, pieces: int) -> int fails {
+  return less(pieces * price(b.goods, o.item, o.quantity)?, customer(b.people, o.customer).rebate)
+}
+
+// What the pieces cost that a customer has got and kept.
+fn got(b: Book, name: str) -> int fails {
+  var n = 0
+  for _, o in b.orders { if o.customer == name { n += worth(b, o, kept(o))? } }
+  return n
+}
+
+// The same when everything that is ordered has been sent.
+fn will_get(b: Book, name: str) -> int fails {
+  var n = 0
+  for _, o in b.orders { if o.customer == name { n += worth(b, o, o.quantity - o.back)? } }
+  return n
+}
+
+fn new(mut b: Book, name: str, item: str, quantity: int) -> str fails {
+  let n = len(b.orders) + 1
+  let o = Order { customer: name, item: item, quantity: quantity, sent: 0, back: 0 }
+  let price = worth(b, o, quantity)?
+  let who = customer(b.people, name)
+  match who.limit {
+    none => {}
+    some(most) => { if will_get(b, name)? + price - who.paid > most { fail "limit" } }
+  }
+  b.orders[n] = o
+  return f"order {n}: {euros(price)}"
+}
+
+fn send(mut b: Book, n: int, quantity: int) -> str fails {
+  var o = order(b, n)?
+  if quantity > o.quantity - o.sent { fail "quantity" }
+  let before = worth(b, o, kept(o))?
+  o.sent += quantity
+  b.orders[n] = o
+  return f"{quantity} sent for {euros(worth(b, o, kept(o))? - before)}"
+}
+
+// Pieces come back, and the customer doesn't have to pay for them.
+fn back(mut b: Book, n: int, quantity: int) -> str fails {
+  var o = order(b, n)?
+  if quantity > kept(o) { fail "quantity" }
+  let before = worth(b, o, kept(o))?
+  o.back += quantity
+  b.orders[n] = o
+  return f"{quantity} back for {euros(before - worth(b, o, kept(o))?)}"
+}
+
+// What hasn't been sent yet is not wanted any more.
+fn drop(mut b: Book, n: int) -> str fails {
+  let o = order(b, n)?
+  let rest = o.quantity - o.sent
+  if rest == 0 { fail "sent" }
+  b.orders[n].quantity = o.sent
+  return f"{rest} dropped"
+}
+
+// Carry out a command that changes something, and return the answer.
+fn apply(mut b: Book, c: Command) -> str fails
+  pre len(c.words) == (words(c.verb) ?? -1) && len(c.words) > 0
+{
+  let name = c.words[0]
+  match c.verb {
+    // An item is new, or it has a new price, and its offers end.
+    "item" => b.goods[name] = Item { price: amount(c.words[1])?, offers: {} }
+    "offer" => {
+      let quantity = number(c.words[1], 2, 999999)?
+      let each = amount(c.words[2])?
+      var i = item(b.goods, name)?
+      i.offers[quantity] = each
+      b.goods[name] = i
+    }
+    "rebate" => {
+      var who = customer(b.people, name)
+      who.rebate = number(c.words[1], 0, 100)?
+      b.people[name] = who
+    }
+    "limit" => {
+      var who = customer(b.people, name)
+      who.limit = some(amount(c.words[1])?)
+      b.people[name] = who
+    }
+    "pay" => {
+      var who = customer(b.people, name)
+      who.paid += amount(c.words[1])?
+      b.people[name] = who
+    }
+    "order" => return new(mut b, name, c.words[1], number(c.words[2], 1, 999999)?)?
+    "drop" => return drop(mut b, number(name, 1, 999999)?)?
+    _ => {
+      let n = number(name, 1, 999999)?
+      let quantity = number(c.words[1], 1, 999999)?
+      if c.verb == "send" { return send(mut b, n, quantity)? }
+      return back(mut b, n, quantity)?
+    }
+  }
+  return "ok"
+}

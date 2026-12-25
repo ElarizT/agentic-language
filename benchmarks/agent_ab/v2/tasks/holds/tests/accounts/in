@@ -1,0 +1,13 @@
+open ann
+open bob
+open ann
+deposit ann 50
+deposit bob 7
+deposit cy 1
+transfer ann bob 20
+transfer ann bob 31
+transfer bob ann 27
+show
+close ann
+close bob
+show

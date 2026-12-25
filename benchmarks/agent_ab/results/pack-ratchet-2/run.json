@@ -1,0 +1,20 @@
+{
+ "task": "pack",
+ "lang": "ratchet",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The bug was `pack` capping runs at 30, which produced the letter `{` for a run of 30 that `unpack` rejects, so I changed the cap to 29 (the longest run that a letter can encode), leaving all other packing unchanged; round-trip tests pass for all tested inputs.",
+ "turns": 6,
+ "seconds": 37.1,
+ "tokens": {
+  "in": 65062,
+  "of which cached": 52760,
+  "out": 6263
+ },
+ "dollars": 0.0061,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "708cd3e1"
+}

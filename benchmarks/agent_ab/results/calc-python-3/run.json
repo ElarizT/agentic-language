@@ -1,0 +1,21 @@
+{
+ "task": "calc",
+ "lang": "python",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `main.py` and `test_main.py` are in the working directory, all 12 tests pass, and mypy is clean. One known gap: a left-associative chain of about 100,000 terms crashes with a recursion error, which the spec does not require.",
+ "turns": 3,
+ "seconds": 119.9,
+ "tokens": {
+  "in": 49983,
+  "of which cached": 29154,
+  "out": 19191
+ },
+ "dollars": 0.0141,
+ "own checks": {
+  "pytest": 0,
+  "mypy": 0
+ },
+ "started as": "none"
+}

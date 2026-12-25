@@ -1,0 +1,18 @@
+due 0 13:00:00
+ok
+error: waiting
+10800 left
+printer waits, 10800 left
+due 1 13:00:00
+error: not waiting
+7200 left
+ok
+10800 left
+due 2 12:10:00
+ok
+mail waits, 600 left
+printer waits, 10800 left
+due 3 10:30:00
+600 left
+0 left
+2 done, 0 late, 0 open

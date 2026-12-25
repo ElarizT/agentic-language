@@ -1,0 +1,8 @@
+{"tool": "ratchet", "args": "spec ", "before": "none", "after": "none", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "4640a5e0", "after": "4640a5e0", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "4640a5e0", "after": "4640a5e0", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "4640a5e0", "after": "4640a5e0", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "4640a5e0", "after": "4640a5e0", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "4640a5e0", "after": "4640a5e0", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "4640a5e0", "after": "4640a5e0", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "4640a5e0", "after": "4640a5e0", "exit": 0, "patch": ""}

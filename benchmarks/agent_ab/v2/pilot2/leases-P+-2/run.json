@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "P+",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: late `done`/`fail`/`beat` now get `error: lease`, expired leases return their jobs at the moment they end, `add JOB TRIES` / `revive` / `dead` are in, and `list` cuts names to 12 characters; the existing tests and a new `tests/tries` case pass, and mypy is clean.\n\nI compared against a saved copy of the original: add/take/list logs with no lease ever ending give identical output, and answer-only differences are `ok` → `error: lease` on closed leases. Queue-order differences in logs where leases end are the intended fix, since the old program returned expired jobs only at the next `take`. I did not write an independent reference simulator, so the expiry-timing rules rest on hand-checked scenarios rather than a second implementation.",
+ "answers": 1,
+ "turns": 13,
+ "seconds": 254.8,
+ "tokens": {
+  "in": 251922,
+  "of which cached": 220845,
+  "out": 22903
+ },
+ "dollars": 0.0199,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 12,
+ "never ended": []
+}

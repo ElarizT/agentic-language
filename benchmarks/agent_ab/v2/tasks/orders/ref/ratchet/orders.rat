@@ -1,0 +1,196 @@
+// The orders, and what the commands do to them.
+use "command.rat"
+use "goods.rat"
+use "money.rat"
+use "people.rat"
+
+// An item of an order.
+struct Line {
+  quantity: int,               // without the pieces that were dropped
+  price: int,                  // what a piece cost when it was ordered
+  sent: int,
+  back: int,                   // so many of those that were sent have come back
+}
+
+struct Order {
+  customer: str,               // the name that counts, not another one
+  rebate: int,                 // that of the customer when it was made
+  lines: {str: Line},          // by the names of the items, in the order in which they were ordered
+}
+
+struct Book {
+  goods: {str: Item},
+  people: {str: Customer},
+  names: {str: str},           // other names of customers, and which one counts
+  orders: {int: Order},        // by their numbers: 1, 2, 3 and so on
+}
+
+fn order(b: Book, n: int) -> Order fails {
+  match get(b.orders, n) {
+    none => { fail "order" }
+    some(o) => return o
+  }
+}
+
+// The name that counts of the customer who is called so.
+fn real(b: Book, name: str) -> str { return get(b.names, name) ?? name }
+
+fn kept(x: Line) -> int { return x.sent - x.back }
+
+// What the pieces of an order cost that the customer has got and kept. The rebate is rounded once, for all of
+// them together: so the deliveries of an order add up to its price.
+fn got(o: Order) -> int {
+  var n = 0
+  for _, x in o.lines { n += kept(x) * x.price }
+  return less(n, o.rebate)
+}
+
+// The same when everything has been sent.
+fn will_get(o: Order) -> int {
+  var n = 0
+  for _, x in o.lines { n += (x.quantity - x.back) * x.price }
+  return less(n, o.rebate)
+}
+
+struct Sums { got: int, will_get: int }
+
+// The same for all orders of a customer.
+fn sums(b: Book, name: str) -> Sums {
+  var s = Sums { got: 0, will_get: 0 }
+  for _, o in b.orders {
+    if o.customer == name {
+      s.got += got(o)
+      s.will_get += will_get(o)
+    }
+  }
+  return s
+}
+
+// `wanted` is ITEM QTY ITEM QTY...
+fn new(mut b: Book, name: str, wanted: [str]) -> str fails
+  pre len(wanted) % 2 == 0
+{
+  var quantities: {str: int} = {}
+  for i in 0..len(wanted) / 2 {
+    let item = wanted[2 * i]
+    quantities[item] = (get(quantities, item) ?? 0) + number(wanted[2 * i + 1], 1, 999999)?
+  }
+  let who = customer(b.people, name)
+  var o = Order { customer: name, rebate: who.rebate, lines: {} }
+  for item, n in quantities { o.lines[item] = Line { quantity: n, price: price(b.goods, item, n)?, sent: 0, back: 0 } }
+  let total = will_get(o)
+  match who.limit {
+    none => {}
+    some(most) => { if sums(b, name).will_get + total - who.paid > most { fail "limit" } }
+  }
+  let n = len(b.orders) + 1
+  b.orders[n] = o
+  return f"order {n}: {euros(total)}"
+}
+
+// The item of an order that is meant: the only one, if none is named.
+fn meant(o: Order, item: str?) -> str fails {
+  match item {
+    some(name) => { if contains(o.lines, name) { return name } }
+    none => { if len(o.lines) == 1 { return keys(o.lines)[0] } }
+  }
+  fail "item"
+}
+
+fn send(mut b: Book, n: int, item: str?, quantity: int) -> str fails {
+  var o = order(b, n)?
+  let name = meant(o, item)?
+  let x = o.lines[name]
+  if quantity > x.quantity - x.sent { fail "quantity" }
+  let before = got(o)
+  o.lines[name].sent = x.sent + quantity
+  b.orders[n] = o
+  return f"{quantity} sent for {euros(got(o) - before)}"
+}
+
+// Pieces come back, and the customer doesn't have to pay for them.
+fn back(mut b: Book, n: int, item: str?, quantity: int) -> str fails {
+  var o = order(b, n)?
+  let name = meant(o, item)?
+  let x = o.lines[name]
+  if quantity > kept(x) { fail "quantity" }
+  let before = got(o)
+  o.lines[name].back = x.back + quantity
+  b.orders[n] = o
+  return f"{quantity} back for {euros(before - got(o))}"
+}
+
+// What hasn't been sent yet is not wanted any more.
+fn drop(mut b: Book, n: int) -> str fails {
+  var o = order(b, n)?
+  var rest = 0
+  for item, x in o.lines {
+    rest += x.quantity - x.sent
+    o.lines[item].quantity = x.sent
+  }
+  if rest == 0 { fail "sent" }
+  b.orders[n] = o
+  return f"{rest} dropped"
+}
+
+// The two names belong to the same customer: all names of `old` become names of `name`.
+fn merge(mut b: Book, name: str, old: str) -> str fails {
+  if name == old { fail "same" }
+  var who = customer(b.people, name)
+  who.paid += customer(b.people, old).paid
+  b.people[name] = who
+  remove(mut b.people, old)
+  for other, n in b.names { if n == old { b.names[other] = name } }
+  b.names[old] = name
+  for n, o in b.orders { if o.customer == old { b.orders[n].customer = name } }
+  return "ok"
+}
+
+// Carry out a command that changes something, and return the answer.
+fn apply(mut b: Book, c: Command) -> str fails
+  pre len(c.words) > 0
+{
+  if !fits(c.verb, len(c.words))? { fail "syntax" }
+  let name = c.words[0]
+  let person = real(b, name)
+  match c.verb {
+    // An item is new, or it has a new price, and its offers end.
+    "item" => b.goods[name] = Item { price: amount(c.words[1])?, offers: {} }
+    "offer" => {
+      let quantity = number(c.words[1], 2, 999999)?
+      let each = amount(c.words[2])?
+      var i = item(b.goods, name)?
+      i.offers[quantity] = each
+      b.goods[name] = i
+    }
+    "rebate" => {
+      var who = customer(b.people, person)
+      who.rebate = number(c.words[1], 0, 100)?
+      b.people[person] = who
+    }
+    "limit" => {
+      var who = customer(b.people, person)
+      who.limit = some(amount(c.words[1])?)
+      b.people[person] = who
+    }
+    "pay" => {
+      var who = customer(b.people, person)
+      who.paid += amount(c.words[1])?
+      b.people[person] = who
+    }
+    "merge" => {
+      let old = real(b, c.words[1])
+      return merge(mut b, person, old)?
+    }
+    "order" => return new(mut b, person, slice(c.words, 1, len(c.words)))?
+    "drop" => return drop(mut b, number(name, 1, 999999)?)?
+    _ => {
+      let n = number(name, 1, 999999)?
+      let quantity = number(c.words[len(c.words) - 1], 1, 999999)?
+      let item = if len(c.words) == 3 { some(c.words[1]) } else { none }
+      if c.verb == "send" { return send(mut b, n, item, quantity)? }
+      return back(mut b, n, item, quantity)?
+    }
+  }
+  return "ok"
+}

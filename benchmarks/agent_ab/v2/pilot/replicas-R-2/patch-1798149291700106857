@@ -1,0 +1,27 @@
+@change Doc d98c9aa244
+struct Doc { docs: [History], ranked: [Edit] }
+@change time_of cfa2d92828
+fn time_of(e: Edit) -> int { return e.time }
+@change merge f3e477bb6a
+fn merge(edits: [Edit]) -> Doc {
+  var out: [History] = []
+  var pos: {str: int} = {}
+  for e in edits {
+    if contains(pos, e.key) {
+      let at = unwrap(get(pos, e.key))
+      insert_edit(mut out[at], e)
+    } else {
+      pos[e.key] = len(out)
+      push(mut out, History { key: e.key, versions: [e] })
+    }
+  }
+  sort_by(mut out, key_of)
+  var ranked: [Edit] = []
+  for h in out {
+    if len(h.versions) > 0 && !h.versions[0].gone { push(mut ranked, h.versions[0]) }
+  }
+  reverse(mut ranked)
+  sort_by(mut ranked, time_of)
+  reverse(mut ranked)
+  return Doc { docs: out, ranked: ranked }
+}

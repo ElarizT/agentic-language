@@ -1,0 +1,186 @@
+@new KEY
+const KEY: int = 200000
+
+@new Epoch
+struct Epoch { start: int, week: [[int]] }
+
+@new Hours
+struct Hours { epochs: [Epoch], closed: {int: bool} }
+
+@new weekday
+fn weekday(text: str) -> int fails
+  ex weekday("mon") == 0
+  ex weekday("sun") == 6
+  ex weekday("Mon") fails
+{
+  match index_of(["mon", "tue", "wed", "thu", "fri", "sat", "sun"], text) {
+    none => { fail "syntax" }
+    some(i) => { return i }
+  }
+}
+
+@new clock_at
+fn clock_at(text: str, is_end: bool) -> int fails
+  ex clock_at("09:30", false) == 9 * HOUR + 30 * MINUTE
+  ex clock_at("24:00", true) == DAY
+  ex clock_at("24:00", false) fails
+{
+  let parts = split(text, ":")
+  if len(parts) != 2 { fail "syntax" }
+  for p in parts { if len(p) != 2 { fail "syntax" } }
+  let hours = number(parts[0], 2)?
+  let minutes = number(parts[1], 2)?
+  if minutes > 59 { fail "syntax" }
+  if is_end && hours == 24 && minutes == 0 { return DAY }
+  if hours > 23 { fail "syntax" }
+  return hours * HOUR + minutes * MINUTE
+}
+
+@new shift
+fn shift(text: str) -> int fails
+  ex shift("08:00-12:00") == 8 * HOUR * KEY + 12 * HOUR
+  ex shift("22:00-02:00") == 22 * HOUR * KEY + DAY + 2 * HOUR
+  ex shift("10:00-10:00") == 10 * HOUR * KEY + DAY + 10 * HOUR
+  ex shift("08:00") fails
+{
+  let ends = split(text, "-")
+  if len(ends) != 2 { fail "syntax" }
+  let start = clock_at(ends[0], false)?
+  let stop = clock_at(ends[1], true)?
+  if stop > start { return start * KEY + stop }
+  return start * KEY + stop + DAY
+}
+
+@new merge
+fn merge(keys: [int]) -> [int]
+  ex merge([9 * HOUR * KEY + 17 * HOUR]) == [9 * HOUR, 17 * HOUR]
+  ex merge([10 * HOUR * KEY + 12 * HOUR, 9 * HOUR * KEY + 11 * HOUR]) == [9 * HOUR, 12 * HOUR]
+{
+  var sorted = keys
+  sort(mut sorted)
+  var out: [int] = [-1, -1]
+  for key in sorted {
+    add_span(mut out, key / KEY, key % KEY)
+  }
+  return slice(out, 2, len(out))
+}
+
+@new add_span
+fn add_span(mut out: [int], s: int, e: int)
+  ex add_span([-1, -1], 3, 5) == [-1, -1, 3, 5]
+{
+  if s <= out[len(out) - 1] {
+    if e > out[len(out) - 1] { out[len(out) - 1] = e }
+  } else {
+    push(mut out, s)
+    push(mut out, e)
+  }
+}
+
+@new default_hours
+fn default_hours() -> Hours
+  ex default_hours().epochs[0].week[0] == [9 * HOUR, 17 * HOUR]
+{
+  let work = [FROM, TO]
+  let rest: [int] = []
+  return Hours { epochs: [Epoch { start: 0, week: [work, work, work, work, work, rest, rest] }], closed: {} }
+}
+
+@new shifts
+fn shifts(h: Hours, d: int) -> [int] {
+  if d < 0 || contains(h.closed, d) { return [] }
+  var lo = 0
+  var hi = len(h.epochs) - 1
+  while lo < hi {
+    let mid = (lo + hi + 1) / 2
+    if h.epochs[mid].start <= d { lo = mid } else { hi = mid - 1 }
+  }
+  return h.epochs[lo].week[d % 7]
+}
+
+@new day_work
+fn day_work(h: Hours, d: int) -> [int] {
+  var out: [int] = [-1, -1]
+  let before = shifts(h, d - 1)
+  var i = 1
+  while i < len(before) {
+    if before[i] > DAY { add_span(mut out, 0, before[i] - DAY) }
+    i += 2
+  }
+  let own = shifts(h, d)
+  var j = 0
+  while j < len(own) {
+    add_span(mut out, own[j], min(own[j + 1], DAY))
+    j += 2
+  }
+  return slice(out, 2, len(out))
+}
+
+@new span
+fn span(h: Hours, a: int, b: int) -> int
+  ex span(default_hours(), 9 * HOUR, 9 * HOUR + 60) == 60
+  ex span(default_hours(), 17 * HOUR - 1, DAY + 9 * HOUR + 1) == 2
+{
+  var n = 0
+  var d = a / DAY
+  while d * DAY < b {
+    let base = d * DAY
+    let list = day_work(h, d)
+    var i = 0
+    while i < len(list) {
+      let lo = max(list[i], a - base)
+      let hi = min(list[i + 1], b - base)
+      if hi > lo { n += hi - lo }
+      i += 2
+    }
+    d += 1
+  }
+  return n
+}
+
+@new ahead
+fn ahead(h: Hours, t: int, n: int) -> int
+  ex ahead(default_hours(), 0, 60) == 9 * HOUR + 60
+  ex ahead(default_hours(), 17 * HOUR - 60, 60) == 17 * HOUR
+  ex ahead(default_hours(), 0, 0) == 0
+{
+  if n <= 0 { return t }
+  var left = n
+  var d = t / DAY
+  while true {
+    let base = d * DAY
+    let list = day_work(h, d)
+    var i = 0
+    while i < len(list) {
+      let lo = max(list[i], t - base)
+      let hi = list[i + 1]
+      if hi > lo {
+        if left <= hi - lo { return base + lo + left }
+        left -= hi - lo
+      }
+      i += 2
+    }
+    d += 1
+  }
+  return t
+}
+
+@new set_week
+fn set_week(h: Hours, start: int, w: int, week: [int]) -> Hours fails {
+  var cur = h.epochs[len(h.epochs) - 1].week
+  cur[w] = week
+  var busy = false
+  for x in cur { if len(x) > 0 { busy = true } }
+  if !busy { fail "hours" }
+  var epochs = h.epochs
+  if epochs[len(epochs) - 1].start == start {
+    epochs[len(epochs) - 1] = Epoch { start: start, week: cur }
+  } else {
+    push(mut epochs, Epoch { start: start, week: cur })
+  }
+  return Hours { epochs: epochs, closed: h.closed }
+}
+
+@delete works 34a9a0d7ed
+@delete between f8be2acd2f
+@delete after 0c83e82c3a

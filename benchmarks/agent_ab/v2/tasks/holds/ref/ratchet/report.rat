@@ -1,0 +1,20 @@
+// What `show` and `table` print.
+use "ledger.rat"
+
+fn balances(l: Ledger) -> [str] {
+  var out: [str] = []
+  for name, n in l.balances { push(mut out, f"{name} {n}") }
+  return out
+}
+
+fn table(l: Ledger) -> [str] {
+  var wide = 0
+  for name, _ in l.balances { wide = max(wide, len(name)) }
+  var out: [str] = []
+  for name, n in l.balances {
+    var row = name
+    for _ in len(name)..wide { row += " " }
+    push(mut out, f"{row} {n} {wrap_sub(n, held(l, name))}")
+  }
+  return out
+}

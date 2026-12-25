@@ -1,0 +1,34 @@
+@change carry_out f41b8f3309
+fn carry_out(mut book: {str: int}, line: str) -> [str] uses fs fails {
+  let w = split(line, " ")
+  let verb = w[0]
+  if verb == "add" && len(w) == 3 && w[1] != "" {
+    book[w[1]] = checked((get(book, w[1]) ?? 0) + parse(w[2])?)?
+    return ["ok"]
+  }
+  if contains(["interest", "charge", "shares"], verb) && len(w) > 1 {
+    let has = balance(book, w[1])?
+    if verb == "interest" && len(w) == 3 {
+      let more = interest(has, count(w[2], 0, 100)?)
+      book[w[1]] = checked(has + more)?
+      return [show(more)]
+    }
+    if verb == "charge" && len(w) == 2 {
+      let less = charge(has)
+      book[w[1]] = has - less
+      return [show(less)]
+    }
+    if verb == "shares" && len(w) == 3 {
+      var out: [str] = []
+      for p in shares(has, count(w[2], 1, 100)?) { push(mut out, show(p)) }
+      return [join(out, " ")]
+    }
+  }
+  if line == "show" { return rows(book) }
+  if line == "export" { return exports(book) }
+  if line == "save" {
+    save(book)?
+    return ["ok"]
+  }
+  fail "command"
+}

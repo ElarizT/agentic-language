@@ -1,0 +1,20 @@
+{
+ "task": "pack",
+ "lang": "ratchet-patch",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `pack` capped runs at 30, so a run of 30 became the letter `{`, which `unpack` rejects, and I fixed it with a `ratchet patch` `@fix` claim that caps runs at 29 so every length stays within `a..z`.",
+ "turns": 8,
+ "seconds": 59.2,
+ "tokens": {
+  "in": 111787,
+  "of which cached": 92066,
+  "out": 11359
+ },
+ "dollars": 0.0105,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "708cd3e1"
+}

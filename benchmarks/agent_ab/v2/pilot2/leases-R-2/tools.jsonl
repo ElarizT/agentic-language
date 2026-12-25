@@ -1,0 +1,14 @@
+{"tool": "ratchet", "args": "spec ", "before": "20d59ddc", "after": "20d59ddc", "exit": 0, "ms": 2, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.3KFt00pGvJ/program ", "before": "20d59ddc", "after": "20d59ddc", "exit": 0, "ms": 1176, "patch": ""}
+{"tool": "ratchet", "args": "--help ", "before": "20d59ddc", "after": "20d59ddc", "exit": 0, "ms": 2, "patch": ""}
+{"tool": "ratchet", "args": "patch --help ", "before": "20d59ddc", "after": "20d59ddc", "exit": 0, "ms": 5, "patch": "1798200050544804000"}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "20d59ddc", "after": "20d59ddc", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "20d59ddc", "after": "20d59ddc", "exit": 1, "ms": 6, "patch": "1798200169491352000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "20d59ddc", "after": "20d59ddc", "exit": 1, "ms": 1185, "patch": "1798200172709754000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "20d59ddc", "after": "20d59ddc", "exit": 1, "ms": 1351, "patch": "1798200194581640000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change ", "before": "20d59ddc", "after": "5c4d4722", "exit": 0, "ms": 1558, "patch": "1798200199389971000"}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.VlGMumpWQT/program ", "before": "5c4d4722", "after": "5c4d4722", "exit": 0, "ms": 1298, "patch": ""}
+{"tool": "ratchet", "args": "build /tmp/rp/main_new.rat ", "before": "5c4d4722", "after": "5c4d4722", "exit": 64, "ms": 1, "patch": ""}
+{"tool": "ratchet", "args": "build main.rat -o /tmp/rp/prog ", "before": "5c4d4722", "after": "5c4d4722", "exit": 0, "ms": 1282, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "5c4d4722", "after": "5c4d4722", "exit": 0, "ms": 86, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.stpFBZwY6I/program ", "before": "5c4d4722", "after": "5c4d4722", "exit": 0, "ms": 1397, "patch": ""}

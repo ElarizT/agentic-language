@@ -1,0 +1,55 @@
+@change Hours f1d3183780
+struct Hours { rules: [[Rule]], closed: {int: bool} }
+@same default_hours a2b97254b4
+fn default_hours() -> Hours {
+  var rules: [[Rule]] = []
+  for w in 0..7 {
+    var own: [Rule] = []
+    if w < 5 { push(mut own, Rule { first: 0, weekday: w, shifts: [FROM, TO] }) }
+    push(mut rules, own)
+  }
+  return Hours { rules: rules, closed: {} }
+}
+@change config c6563e3d0a where h != default_hours()
+fn config(h: Hours, weekday: int, day: int) -> [int] {
+  let own = h.rules[weekday]
+  var lo = 0
+  var hi = len(own)
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    if own[mid].first <= day { lo = mid + 1 } else { hi = mid }
+  }
+  if lo == 0 { return [] }
+  return own[lo - 1].shifts
+}
+@change schedule 501450bfdd where e.verb == "hours" || e.verb == "closed"
+fn schedule(mut d: Desk, e: Event) -> str fails
+  pre len(e.words) > 0
+{
+  let day = e.time / DAY
+  if e.verb == "closed" {
+    let target = number(e.words[0], 5)?
+    if target <= day { fail "day" }
+    d.hours.closed[target] = true
+    refresh(mut d)
+    return "ok"
+  }
+  let weekday = weekday_of(e.words[0])
+  let rest = slice(e.words, 1, len(e.words))
+  var shifts: [int] = []
+  for text in rest {
+    let pair = clock_pair(text)?
+    push(mut shifts, pair[0])
+    push(mut shifts, pair[1])
+  }
+  var anyShift = len(shifts) > 0
+  for w in 0..7 {
+    if w != weekday && len(config(d.hours, w, day + 1)) > 0 { anyShift = true }
+  }
+  if !anyShift { fail "hours" }
+  var own = d.hours.rules[weekday]
+  push(mut own, Rule { first: day + 1, weekday: weekday, shifts: shifts })
+  d.hours.rules[weekday] = own
+  refresh(mut d)
+  return "ok"
+}

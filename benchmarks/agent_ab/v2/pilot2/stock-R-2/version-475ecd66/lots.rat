@@ -1,0 +1,74 @@
+// The pieces of one item that are in stock. Each purchase is a lot, and the oldest lot is used up first.
+
+struct Lot {
+  entry: int,          // the purchase
+  left: int,
+  cost: int,           // of one piece
+}
+
+// Pieces from a lot.
+struct Taken { entry: int, count: int, cost: int }
+
+// The lots of an item are in the order in which they were bought, also those that are used up.
+fn left(lots: [Lot]) -> int
+  ex left([Lot { entry: 1, left: 2, cost: 5 }, Lot { entry: 3, left: 4, cost: 6 }]) == 6
+{
+  var n = 0
+  for lot in lots { n += lot.left }
+  return n
+}
+
+fn value(lots: [Lot]) -> int
+  ex value([Lot { entry: 1, left: 2, cost: 5 }, Lot { entry: 3, left: 4, cost: 6 }]) == 34
+{
+  var n = 0
+  for lot in lots { n += lot.left * lot.cost }
+  return n
+}
+
+// Take pieces out, from the oldest lots. There must be enough.
+fn take(mut lots: [Lot], quantity: int) -> [Taken]
+  ex { var lots = [Lot { entry: 1, left: 2, cost: 5 }, Lot { entry: 3, left: 4, cost: 6 }]; take(mut lots, 3) == [Taken { entry: 1, count: 2, cost: 5 }, Taken { entry: 3, count: 1, cost: 6 }] && left(lots) == 3 }
+{
+  var taken: [Taken] = []
+  var missing = quantity
+  for i in 0..len(lots) {
+    let n = min(lots[i].left, missing)
+    if n > 0 {
+      lots[i].left -= n
+      missing -= n
+      push(mut taken, Taken { entry: lots[i].entry, count: n, cost: lots[i].cost })
+    }
+  }
+  return taken
+}
+
+// Pieces go back into the lots that they came from, those that were taken last first. Returns their cost.
+fn put_back(mut lots: [Lot], mut taken: [Taken], quantity: int) -> int
+  ex { var lots = [Lot { entry: 1, left: 0, cost: 5 }, Lot { entry: 3, left: 3, cost: 6 }]; var taken = [Taken { entry: 1, count: 2, cost: 5 }, Taken { entry: 3, count: 1, cost: 6 }]; put_back(mut lots, mut taken, 2) == 11 && taken == [Taken { entry: 1, count: 1, cost: 5 }] && left(lots) == 5 }
+{
+  var cost = 0
+  var missing = quantity
+  while missing > 0 && len(taken) > 0 {
+    let last = len(taken) - 1
+    let from = taken[last]
+    let n = min(from.count, missing)
+    for i in 0..len(lots) { if lots[i].entry == from.entry { lots[i].left += n } }
+    missing -= n
+    cost += n * from.cost
+    if n < from.count { taken[last].count -= n } else { remove_at(mut taken, last) }
+  }
+  return cost
+}
+
+fn cost(taken: [Taken]) -> int {
+  var n = 0
+  for t in taken { n += t.count * t.cost }
+  return n
+}
+
+fn count(taken: [Taken]) -> int {
+  var n = 0
+  for t in taken { n += t.count }
+  return n
+}

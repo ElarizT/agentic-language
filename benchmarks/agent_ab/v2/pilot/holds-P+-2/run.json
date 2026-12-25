@@ -1,0 +1,25 @@
+{
+ "task": "holds",
+ "arm": "P+",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented as specified, the existing tests and mypy pass, and the new program matched the original on random old-verb streams and a reference model on mixed streams.",
+ "answers": 1,
+ "turns": 13,
+ "seconds": 419.8,
+ "tokens": {
+  "in": 272245,
+  "of which cached": 242917,
+  "out": 21579
+ },
+ "dollars": 0.0191,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 12,
+ "never ended": []
+}

@@ -1,0 +1,1 @@
+{"ok":true,"applied":true,"claims":[{"claim":"fix","name":"pack","cases":2000,"branches":"22/22","fixes":"pack(join(fill(30, \"a\"), \"\")) == \"~zaa\"","before":"left is \"~{a\", right is \"~zaa\"","changed_cases":"1/2000","smallest_change":{"call":"pack(\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\")","old":"\"~{a\"","new":"\"~zaa\""},"holds":true}],"hashes":{"pack":"2b19056912"}}

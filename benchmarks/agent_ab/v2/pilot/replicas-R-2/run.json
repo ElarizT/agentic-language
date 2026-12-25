@@ -1,0 +1,25 @@
+{
+ "task": "replicas",
+ "arm": "R",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: the merge and question lookups now use a key map and a sorted, ranked document instead of linear scans, so 200k edits with 100k questions run in under 1 s, and output matches the original on all differential and edge-case tests.",
+ "answers": 1,
+ "turns": 24,
+ "seconds": 562.0,
+ "tokens": {
+  "in": 886447,
+  "of which cached": 835726,
+  "out": 35560
+ },
+ "dollars": 0.0363,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 23,
+ "never ended": []
+}

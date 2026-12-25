@@ -1,0 +1,9 @@
+// Splits a line into its fields. An order that can't be taken fails with the reason.
+
+fn fields(line: str) -> [str] fails
+  ex fields("a,b") == ["a", "b"]
+  ex fields("\"a\"") fails
+{
+  if contains(line, "\"") { fail "quote" }
+  return split(line, ",")
+}

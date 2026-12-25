@@ -1,0 +1,1 @@
+{"ok":false,"applied":false,"error":"claim","claims":[{"claim":"faster","name":"busiest","cases":2000,"branches":"40/40","steps_ratio":1,"steps_by_size":[{"size":16,"old":2278,"new":2278},{"size":128,"old":18470,"new":18470},{"size":1024,"old":154179,"new":154179}],"holds":false,"reason":"not faster: 1 times the steps of the old version, and 0.95 or less is needed"}]}

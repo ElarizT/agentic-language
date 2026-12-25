@@ -1,0 +1,120 @@
+@new Rule
+struct Rule { first: int, weekday: int, shifts: [int] }
+@new Hours
+struct Hours { rules: [Rule], closed: [int] }
+@new default_hours
+fn default_hours() -> Hours
+  ex default_hours().closed == []
+{
+  var rules: [Rule] = []
+  for w in 0..5 { push(mut rules, Rule { first: 0, weekday: w, shifts: [FROM, TO] }) }
+  return Hours { rules: rules, closed: [] }
+}
+@new config
+fn config(h: Hours, weekday: int, day: int) -> [int] {
+  var i = len(h.rules) - 1
+  while i >= 0 {
+    let r = h.rules[i]
+    if r.weekday == weekday && r.first <= day { return r.shifts }
+    i -= 1
+  }
+  return []
+}
+@new shifts_on
+fn shifts_on(h: Hours, day: int) -> [int] {
+  if day < 0 || contains(h.closed, day) { return [] }
+  return config(h, day % 7, day)
+}
+@new insert_pair
+fn insert_pair(mut parts: [int], s: int, e: int) {
+  var k = 0
+  while k < len(parts) && parts[k] < s { k += 2 }
+  insert(mut parts, k, s)
+  insert(mut parts, k + 1, e)
+}
+@new day_work
+fn day_work(h: Hours, day: int) -> [int] {
+  let lo = day * DAY
+  let hi = lo + DAY
+  var parts: [int] = []
+  let own = shifts_on(h, day)
+  var i = 0
+  while i < len(own) {
+    let s = lo + own[i]
+    let e = min(lo + own[i + 1], hi)
+    if e > s { insert_pair(mut parts, s, e) }
+    i += 2
+  }
+  let before = shifts_on(h, day - 1)
+  i = 0
+  while i < len(before) {
+    let s = max(lo - DAY + before[i], lo)
+    let e = min(lo - DAY + before[i + 1], hi)
+    if e > s { insert_pair(mut parts, s, e) }
+    i += 2
+  }
+  var out: [int] = []
+  i = 0
+  while i < len(parts) {
+    var top = parts[i + 1]
+    var j = i + 2
+    while j < len(parts) && parts[j] <= top {
+      top = max(top, parts[j + 1])
+      j += 2
+    }
+    push(mut out, parts[i])
+    push(mut out, top)
+    i = j
+  }
+  return out
+}
+@change between 0c83e82c3a where h != default_hours()
+fn between(h: Hours, a: int, b: int) -> int
+  ex between(default_hours(), FROM, FROM + 60) == 60
+  ex between(default_hours(), TO - 1, DAY + FROM + 1) == 2
+{
+  var n = 0
+  var day = a / DAY
+  while day * DAY < b {
+    let w = day_work(h, day)
+    var k = 0
+    while k < len(w) {
+      let s = max(w[k], a)
+      let e = min(w[k + 1], b)
+      if e > s { n += e - s }
+      k += 2
+    }
+    day += 1
+  }
+  return n
+}
+@change after 0c83e82c3a where h != default_hours()
+fn after(h: Hours, t: int, n: int) -> int
+  ex after(default_hours(), 0, 60) == FROM + 60
+  ex after(default_hours(), TO - 60, 60) == TO
+{
+  var rest_n = n
+  var day = t / DAY
+  var out = t
+  var done = n <= 0
+  while !done {
+    let w = day_work(h, day)
+    var k = 0
+    while k < len(w) && !done {
+      let s = max(w[k], t)
+      let e = w[k + 1]
+      if e > s {
+        if rest_n <= e - s {
+          out = s + rest_n
+          done = true
+        } else {
+          rest_n -= e - s
+        }
+      }
+      k += 2
+    }
+    day += 1
+  }
+  return out
+}
+@delete works 34a9a0d7ed

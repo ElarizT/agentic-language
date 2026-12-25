@@ -1,0 +1,43 @@
+struct Peak { best: int, at: int }
+
+// The most different users seen in any `window` seconds that end with an event, and the
+// position in the log of the first event where that happens (-1 if there is none).
+fn busiest(times: [int], users: [str], window: int) -> Peak
+  pre len(times) == len(users)
+{
+  var best = 0
+  var at = -1
+  for i in 0..len(times) {
+    var seen: [str] = []
+    for j in 0..len(times) {
+      if times[j] <= times[i] && times[j] >= times[i] - window && !contains(seen, users[j]) {
+        push(mut seen, users[j])
+      }
+    }
+    if len(seen) > best {
+      best = len(seen)
+      at = i
+    }
+  }
+  return Peak { best: best, at: at }
+}
+
+// The first line is the window. Each other line is a time and a user.
+fn main() uses io {
+  let window = unwrap(parse_int(read_line() ?? "0"))
+  var times: [int] = []
+  var users: [str] = []
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        if line == "" { continue }
+        let gap = index_of(line, " ") ?? len(line)
+        push(mut times, unwrap(parse_int(slice(line, 0, gap))))
+        push(mut users, slice(line, min(gap + 1, len(line)), len(line)))
+      }
+    }
+  }
+  let peak = busiest(times, users, window)
+  print(f"{peak.best} {peak.at}")
+}

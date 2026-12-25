@@ -1,0 +1,96 @@
+// Notes service: reads requests from stdin, one per line, answers one line each.
+
+fn put_note(name: str, text: str) -> str uses fs fails {
+  write_file("notes/" + name + ".txt", text + "\n")?
+  return "ok"
+}
+
+fn first_line(path: str) -> str uses fs fails {
+  let body: str = read_file(path)?
+  let parts: [str] = split(body, "\n")
+  return parts[0]
+}
+
+fn count_lines(word: str) -> str uses proc fails {
+  let r: CmdResult = run_cmd(["grep", "-c", "-F", "-a", "--", word, "log.txt"], "")?
+  return trim(r.out)
+}
+
+fn answer(line: str) -> str uses fs, proc {
+  if contains(line, "\0") {
+    return "refused"
+  }
+  if starts_with(line, "put ") {
+    let rest: str = slice(line, 4, len(line))
+    var name: str = rest
+    var text: str = ""
+    match index_of(rest, " ") {
+      some(i) => {
+        name = slice(rest, 0, i)
+        text = slice(rest, i + 1, len(rest))
+      }
+      none => {
+        name = rest
+      }
+    }
+    if name == "" || contains(name, "/") {
+      return "refused"
+    }
+    var reply: str = "refused"
+    attempt {
+      reply = put_note(name, text)?
+    } else err {
+      reply = "refused"
+    }
+    return reply
+  }
+  if starts_with(line, "show ") {
+    let rest: str = slice(line, 5, len(line))
+    var name: str = rest
+    match index_of(rest, " ") {
+      some(i) => {
+        name = slice(rest, 0, i)
+      }
+      none => {
+        name = rest
+      }
+    }
+    if name == "" || contains(name, "/") {
+      return "refused"
+    }
+    let path: str = "notes/" + name + ".txt"
+    if !file_exists(path) {
+      return "missing"
+    }
+    var reply: str = "missing"
+    attempt {
+      reply = first_line(path)?
+    } else err {
+      reply = "missing"
+    }
+    return reply
+  }
+  if starts_with(line, "count ") {
+    let word: str = slice(line, 6, len(line))
+    var reply: str = "0"
+    attempt {
+      reply = count_lines(word)?
+    } else err {
+      reply = "0"
+    }
+    return reply
+  }
+  return "unknown"
+}
+
+fn main() uses io, fs, proc {
+  var more: bool = true
+  while more {
+    let got: str? = read_line()
+    if is_some(got) {
+      print(answer(unwrap(got)))
+    } else {
+      more = false
+    }
+  }
+}

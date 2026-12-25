@@ -1,0 +1,48 @@
+@new chars
+fn chars(text: str) -> int
+  ex chars("tea") == 3
+  ex chars("K\xC3\xA4se") == 4
+{
+  var n = 0
+  for i in 0..len(text) {
+    if (byte(text, i) & 192) != 128 { n += 1 }
+  }
+  return n
+}
+@change item 407c027353
+fn item(text: str) -> str fails
+  ex item("tea") == "tea"
+  ex item("") fails
+  ex item("abcdefghijklmnopqrstuvwxyz0123456789") fails
+{
+  if text == "" || chars(text) > 30 { fail "item" }
+  return text
+}
+@new iso_date
+fn iso_date(text: str) -> str fails
+  ex iso_date("2024-02-29") == "2024-02-29"
+  ex iso_date("2023-02-29") fails
+{
+  let parts = split(text, "-")
+  if len(parts) != 3 || len(parts[0]) != 4 || len(parts[1]) != 2 || len(parts[2]) != 2 { fail "date" }
+  for p in parts { if !only(p, DIGITS) { fail "date" } }
+  let year = parse_int(parts[0]) ?? 0
+  let month = parse_int(parts[1]) ?? 0
+  let day = parse_int(parts[2]) ?? 0
+  if year < 2000 || month < 1 || month > 12 || day < 1 || day > days(year, month) { fail "date" }
+  return text
+}
+@change date e3f312ff0d
+fn date(text: str) -> str fails
+  ex date("2024-02-29") == "2024-02-29"
+  ex date("2023-02-29") fails
+  ex date("29.02.2024") == "2024-02-29"
+  ex date("29.02.2023") fails
+  ex date("29.2.2024") fails
+  ex date("2024-2-9") fails
+{
+  if len(text) == 10 && slice(text, 2, 3) == "." && slice(text, 5, 6) == "." {
+    return iso_date(slice(text, 6, 10) + "-" + slice(text, 3, 5) + "-" + slice(text, 0, 2))?
+  }
+  return iso_date(text)?
+}

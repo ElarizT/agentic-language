@@ -1,0 +1,16 @@
+{"tool": "ratchet", "args": "spec ", "before": "20d59ddc", "after": "20d59ddc", "exit": 0, "ms": 1, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "20d59ddc", "after": "20d59ddc", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.FZYpWCnu6o/program ", "before": "20d59ddc", "after": "20d59ddc", "exit": 0, "ms": 1097, "patch": ""}
+{"tool": "ratchet", "args": "patch --help ", "before": "20d59ddc", "after": "20d59ddc", "exit": 0, "ms": 6, "patch": "1798196399586461000"}
+{"tool": "ratchet", "args": "patch jobs.rat ", "before": "20d59ddc", "after": "20d59ddc", "exit": 2, "ms": 9, "patch": "1798196423450662000"}
+{"tool": "ratchet", "args": "patch jobs.rat ", "before": "20d59ddc", "after": "20d59ddc", "exit": 1, "ms": 1017, "patch": "1798196428424357000"}
+{"tool": "ratchet", "args": "patch jobs.rat ", "before": "20d59ddc", "after": "20d59ddc", "exit": 1, "ms": 1604, "patch": "1798196450229913000"}
+{"tool": "ratchet", "args": "patch jobs.rat ", "before": "20d59ddc", "after": "0ca07ea9", "exit": 0, "ms": 1669, "patch": "1798196456271654000"}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.X8NlHroF0A/program ", "before": "0ca07ea9", "after": "0ca07ea9", "exit": 0, "ms": 1290, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "0ca07ea9", "after": "0ca07ea9", "exit": 0, "ms": 1291, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "0ca07ea9", "after": "0ca07ea9", "exit": 0, "ms": 1333, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "0ca07ea9", "after": "0ca07ea9", "exit": 0, "ms": 1287, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "0ca07ea9", "after": "0ca07ea9", "exit": 0, "ms": 1312, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "0ca07ea9", "after": "0ca07ea9", "exit": 0, "ms": 5, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.tlxzYkOkaH/program ", "before": "0ca07ea9", "after": "0ca07ea9", "exit": 0, "ms": 1331, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "0ca07ea9", "after": "0ca07ea9", "exit": 0, "ms": 98, "patch": ""}

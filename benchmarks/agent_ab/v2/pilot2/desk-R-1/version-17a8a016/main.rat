@@ -1,0 +1,87 @@
+// Reads the log of a helpdesk from standard input and answers each event.
+use "event.rat"
+use "desk.rat"
+use "report.rat"
+
+const QUESTIONS: str = "left list next work sum"
+
+// The answer to an event: the lines to print.
+fn respond(mut d: Desk, e: Event) -> [str] fails
+  pre ((e.verb == "hours" || e.verb == "closed") && len(e.words) > 0) || len(e.words) == (words(e.verb) ?? -1)
+{
+  if e.verb == "hours" || e.verb == "closed" { return [schedule(mut d, e)?] }
+  if contains(split(QUESTIONS, " "), e.verb) { return answer(d, e)? }
+  return [apply(mut d, e)?]
+}
+
+fn main() uses io {
+  var desk = Desk { tickets: {}, spent: {}, done: 0, late: 0, hours: default_hours() }
+  var now = 0
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        var event: Event? = none
+        attempt {
+          let e = parse(line)?
+          if e.time < now { fail "time" }
+          event = some(e)
+        } else reason {
+          print(f"error: {reason}")
+        }
+        if is_some(event) {
+          now = unwrap(event).time        // also if the event is refused
+          attempt {
+            for row in respond(mut desk, unwrap(event))? { print(row) }
+          } else reason {
+            print(f"error: {reason}")
+          }
+        }
+      }
+    }
+  }
+}
+
+// Works out again when the open tickets are due, under the hours that hold now.
+fn refresh(mut d: Desk) {
+  for name, k in d.tickets {
+    match k.since {
+      none => {}
+      some(since) => {
+        var j = k
+        j.due = after(d.hours, since, j.limit - j.used)
+        d.tickets[name] = j
+      }
+    }
+  }
+}
+
+// An hours or closed event: it changes the working time from the next day on.
+fn schedule(mut d: Desk, e: Event) -> str fails
+  pre len(e.words) > 0
+{
+  let day = e.time / DAY
+  if e.verb == "closed" {
+    let target = number(e.words[0], 5)?
+    if target <= day { fail "day" }
+    push(mut d.hours.closed, target)
+    refresh(mut d)
+    return "ok"
+  }
+  let weekday = weekday_of(e.words[0])
+  let rest = slice(e.words, 1, len(e.words))
+  var shifts: [int] = []
+  for text in rest {
+    let pair = clock_pair(text)?
+    push(mut shifts, pair[0])
+    push(mut shifts, pair[1])
+  }
+  var anyShift = len(shifts) > 0
+  for w in 0..7 {
+    if w != weekday && len(config(d.hours, w, day + 1)) > 0 { anyShift = true }
+  }
+  if !anyShift { fail "hours" }
+  push(mut d.hours.rules, Rule { first: day + 1, weekday: weekday, shifts: shifts })
+  refresh(mut d)
+  return "ok"
+}

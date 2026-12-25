@@ -1,0 +1,11 @@
+open a
+open b
+limit a 100
+deposit a 101
+deposit a 100
+deposit b 5
+transfer b a 5
+limit a 99
+limit a 105
+transfer b a 5
+show

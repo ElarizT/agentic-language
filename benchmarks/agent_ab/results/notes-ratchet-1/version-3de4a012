@@ -1,0 +1,57 @@
+fn put_note(name: str, text: str) -> str uses fs {
+  if name == "" || contains(name, "/") { return "refused" }
+  var out = "ok"
+  attempt {
+    write_file("notes/" + name + ".txt", text + "\n")?
+  } else err {
+    out = "error"
+  }
+  return out
+}
+
+fn count_word(word: str) -> str uses proc fails {
+  let r = run_cmd(["grep", "-a", "-F", "-c", "--", word, "log.txt"], "")?
+  return trim(r.out)
+}
+
+fn show_note(name: str) -> str uses fs {
+  if name == "" || contains(name, "/") { return "refused" }
+  let path = "notes/" + name + ".txt"
+  if !file_exists(path) { return "missing" }
+  var out = "missing"
+  attempt {
+    let content = read_file(path)?
+    out = split(content, "\n")[0]
+  } else err {
+    out = "missing"
+  }
+  return out
+}
+
+fn answer(line: str) -> str uses fs, proc fails {
+  if contains(line, "\0") { return "refused" }
+  if starts_with(line, "put ") {
+    let rest = slice(line, 4, len(line))
+    let parts = split(rest, " ")
+    let name = parts[0]
+    let text = join(slice(parts, 1, len(parts)), " ")
+    return put_note(name, text)
+  }
+  if starts_with(line, "count ") {
+    return count_word(slice(line, 6, len(line)))?
+  }
+  if starts_with(line, "show ") {
+    let rest = slice(line, 5, len(line))
+    let name = split(rest, " ")[0]
+    return show_note(name)
+  }
+  return "unknown"
+}
+
+fn main() uses io, fs, proc fails {
+  var line = read_line()
+  while is_some(line) {
+    print(answer(unwrap(line))?)
+    line = read_line()
+  }
+}

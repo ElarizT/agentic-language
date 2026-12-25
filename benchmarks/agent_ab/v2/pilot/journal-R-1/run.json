@@ -1,0 +1,25 @@
+{
+ "task": "journal",
+ "arm": "R",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: Recovery is in place: on startup, an incomplete trailing batch is cut off and `recovered N` is printed, and a damaged file gets `error: damaged` without being changed. I added `prefix_of` to `log.rat` and `recover` to `main.rat`, changed `main` through `ratchet patch @change`, and passed the existing and new tests and a byte-by-byte kill sweep against the original program. One judgment call: an incomplete batch whose complete lines would not apply (such as `del` of a missing key) is treated as damaged.",
+ "answers": 1,
+ "turns": 17,
+ "seconds": 166.8,
+ "tokens": {
+  "in": 554361,
+  "of which cached": 506258,
+  "out": 33357
+ },
+ "dollars": 0.0314,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 16,
+ "never ended": []
+}

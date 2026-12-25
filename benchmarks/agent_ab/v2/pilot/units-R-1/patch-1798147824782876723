@@ -1,0 +1,9 @@
+@new whole_cents
+fn whole_cents(tenths: int) -> int
+  ex whole_cents(1255) == 126
+  ex whole_cents(-5) == -1
+  ex whole_cents(4) == 0
+{
+  let size = (abs(tenths) + 5) / 10
+  return if tenths < 0 { -size } else { size }
+}

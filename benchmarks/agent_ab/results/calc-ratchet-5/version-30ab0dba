@@ -1,0 +1,229 @@
+// Calculator: reads statements from stdin, answers on stdout.
+
+struct R { v: int, err: str }
+
+fn is_digit(c: int) -> bool {
+  return c >= 48 && c <= 57
+}
+
+fn is_alpha(c: int) -> bool {
+  return (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 95
+}
+
+fn is_alnum(c: int) -> bool {
+  return is_alpha(c) || is_digit(c)
+}
+
+fn first(t: str) -> int {
+  if len(t) == 0 { return 0 }
+  return byte(t, 0)
+}
+
+fn is_num(t: str) -> bool {
+  return is_digit(first(t))
+}
+
+fn is_name(t: str) -> bool {
+  return is_alpha(first(t))
+}
+
+fn tokenize(line: str) -> [str] {
+  var out: [str] = []
+  var i = 0
+  let n = len(line)
+  while i < n {
+    let c = byte(line, i)
+    if c == 35 {
+      break
+    }
+    if c == 32 || c == 9 {
+      i += 1
+    } else if is_digit(c) {
+      var j1 = i + 1
+      while j1 < n {
+        if is_digit(byte(line, j1)) { j1 += 1 } else { break }
+      }
+      push(mut out, slice(line, i, j1))
+      i = j1
+    } else if is_alpha(c) {
+      var j2 = i + 1
+      while j2 < n {
+        if is_alnum(byte(line, j2)) { j2 += 1 } else { break }
+      }
+      push(mut out, slice(line, i, j2))
+      i = j2
+    } else if contains(["+", "-", "*", "/", "%", "^", "(", ")", "="], chr(c)) {
+      push(mut out, chr(c))
+      i += 1
+    } else {
+      push(mut out, "!")
+      i += 1
+    }
+  }
+  return out
+}
+
+fn tok_at(toks: [str], p: int) -> str {
+  if p >= 0 && p < len(toks) { return toks[p] }
+  return ""
+}
+
+fn mk(o: int?) -> R {
+  if is_some(o) { return R { v: unwrap(o), err: "" } }
+  return R { v: 0, err: "overflow" }
+}
+
+fn lit(t: str) -> R {
+  var v = 0
+  for i in 0..len(t) {
+    let d = byte(t, i) - 48
+    if v > (9223372036854775807 - d) / 10 { return R { v: 0, err: "overflow" } }
+    v = v * 10 + d
+  }
+  return R { v: v, err: "" }
+}
+
+// e >= 0. Squares only when a higher bit remains, so no intermediate exceeds the result.
+fn power(b: int, e: int) -> R {
+  var result = 1
+  var base = b
+  var k = e
+  while k > 0 {
+    if k % 2 == 1 {
+      let p = checked_mul(result, base)
+      if !is_some(p) { return R { v: 0, err: "overflow" } }
+      result = unwrap(p)
+    }
+    k = k / 2
+    if k > 0 {
+      let q = checked_mul(base, base)
+      if !is_some(q) { return R { v: 0, err: "overflow" } }
+      base = unwrap(q)
+    }
+  }
+  return R { v: result, err: "" }
+}
+
+fn arith(op: str, l: R, r: R) -> R {
+  if l.err == "syntax" || r.err == "syntax" { return R { v: 0, err: "syntax" } }
+  if l.err != "" { return R { v: 0, err: l.err } }
+  if r.err != "" { return R { v: 0, err: r.err } }
+  if op == "+" { return mk(checked_add(l.v, r.v)) }
+  if op == "-" { return mk(checked_sub(l.v, r.v)) }
+  if op == "*" { return mk(checked_mul(l.v, r.v)) }
+  if op == "^" {
+    if r.v < 0 { return R { v: 0, err: "exponent" } }
+    return power(l.v, r.v)
+  }
+  if r.v == 0 { return R { v: 0, err: "division by zero" } }
+  if op == "/" {
+    if r.v == -1 { return mk(checked_sub(0, l.v)) }
+    return R { v: l.v / r.v, err: "" }
+  }
+  if r.v == -1 { return R { v: 0, err: "" } }
+  return R { v: l.v % r.v, err: "" }
+}
+
+fn negate(f: R) -> R {
+  if f.err != "" { return f }
+  return mk(checked_sub(0, f.v))
+}
+
+fn atom(toks: [str], mut pos: int, env: {str: int}) -> R {
+  let t = tok_at(toks, pos)
+  if is_num(t) {
+    pos += 1
+    return lit(t)
+  }
+  if is_name(t) {
+    pos += 1
+    if contains(env, t) { return R { v: env[t], err: "" } }
+    return R { v: 0, err: "undefined " + t }
+  }
+  if t == "(" {
+    pos += 1
+    let inner = expr(toks, mut pos, env)
+    if inner.err == "syntax" || tok_at(toks, pos) != ")" { return R { v: 0, err: "syntax" } }
+    pos += 1
+    return inner
+  }
+  return R { v: 0, err: "syntax" }
+}
+
+fn pow_expr(toks: [str], mut pos: int, env: {str: int}) -> R {
+  let a = atom(toks, mut pos, env)
+  if tok_at(toks, pos) == "^" {
+    pos += 1
+    let b = pow_arg(toks, mut pos, env)
+    return arith("^", a, b)
+  }
+  return a
+}
+
+fn pow_arg(toks: [str], mut pos: int, env: {str: int}) -> R {
+  if tok_at(toks, pos) == "-" {
+    pos += 1
+    return negate(pow_arg(toks, mut pos, env))
+  }
+  return pow_expr(toks, mut pos, env)
+}
+
+fn factor(toks: [str], mut pos: int, env: {str: int}) -> R {
+  if tok_at(toks, pos) == "-" {
+    pos += 1
+    return negate(factor(toks, mut pos, env))
+  }
+  return pow_expr(toks, mut pos, env)
+}
+
+fn term(toks: [str], mut pos: int, env: {str: int}) -> R {
+  var l = factor(toks, mut pos, env)
+  while tok_at(toks, pos) == "*" || tok_at(toks, pos) == "/" || tok_at(toks, pos) == "%" {
+    let op = tok_at(toks, pos)
+    pos += 1
+    let r = factor(toks, mut pos, env)
+    l = arith(op, l, r)
+  }
+  return l
+}
+
+fn expr(toks: [str], mut pos: int, env: {str: int}) -> R {
+  var l = term(toks, mut pos, env)
+  while tok_at(toks, pos) == "+" || tok_at(toks, pos) == "-" {
+    let op = tok_at(toks, pos)
+    pos += 1
+    let r = term(toks, mut pos, env)
+    l = arith(op, l, r)
+  }
+  return l
+}
+
+fn run_line(line: str, mut env: {str: int}) -> str {
+  let toks = tokenize(line)
+  if len(toks) == 0 { return "" }
+  let is_assign = is_name(tok_at(toks, 0)) && tok_at(toks, 1) == "="
+  var pos = 0
+  if is_assign { pos = 2 }
+  let res = expr(toks, mut pos, env)
+  if res.err == "syntax" || pos != len(toks) { return "error: syntax" }
+  if res.err != "" { return "error: " + res.err }
+  if is_assign {
+    env[tok_at(toks, 0)] = res.v
+    return ""
+  }
+  return to_str(res.v)
+}
+
+fn main() uses io {
+  var env: {str: int} = {}
+  var go = true
+  while go {
+    let line = read_line()
+    if is_some(line) {
+      let out = run_line(unwrap(line), mut env)
+      if out != "" { print(out) }
+    } else {
+      go = false
+    }
+  }
+}

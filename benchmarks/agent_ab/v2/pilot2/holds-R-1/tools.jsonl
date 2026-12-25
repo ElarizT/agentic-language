@@ -1,0 +1,27 @@
+{"tool": "ratchet", "args": "spec ", "before": "d588c7ff", "after": "d588c7ff", "exit": 0, "ms": 1, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.x26cMJ3Gsi/program ", "before": "d588c7ff", "after": "d588c7ff", "exit": 0, "ms": 817, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "d588c7ff", "after": "d588c7ff", "exit": 0, "ms": 2, "patch": ""}
+{"tool": "ratchet", "args": "patch --help ", "before": "d588c7ff", "after": "d588c7ff", "exit": 0, "ms": 6, "patch": "1798198039104180000"}
+{"tool": "ratchet", "args": "run --help ", "before": "d588c7ff", "after": "d588c7ff", "exit": 64, "ms": 2, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat ", "before": "d588c7ff", "after": "d588c7ff", "exit": 1, "ms": 7, "patch": "1798198042170658000"}
+{"tool": "ratchet", "args": "check main.rat ", "before": "d588c7ff", "after": "d588c7ff", "exit": 0, "ms": 54, "patch": ""}
+{"tool": "ratchet", "args": "patch --forbid-change ledger.rat ", "before": "d588c7ff", "after": "d588c7ff", "exit": 1, "ms": 6, "patch": "1798198045887920000"}
+{"tool": "ratchet", "args": "patch --forbid-change main.rat ", "before": "d588c7ff", "after": "d588c7ff", "exit": 2, "ms": 8, "patch": "1798198045903794000"}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "d588c7ff", "after": "d588c7ff", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "ratchet", "args": "patch --forbid-change ledger.rat ", "before": "d588c7ff", "after": "d588c7ff", "exit": 2, "ms": 9, "patch": "1798198074166236000"}
+{"tool": "ratchet", "args": "patch --forbid-change ledger.rat ", "before": "d588c7ff", "after": "d588c7ff", "exit": 1, "ms": 2393, "patch": "1798198078361328000"}
+{"tool": "ratchet", "args": "patch --forbid-change ledger.rat ", "before": "d588c7ff", "after": "d588c7ff", "exit": 1, "ms": 2314, "patch": "1798198091831403000"}
+{"tool": "ratchet", "args": "patch --forbid-change ledger.rat ", "before": "d588c7ff", "after": "d588c7ff", "exit": 1, "ms": 2317, "patch": "1798198098291458000"}
+{"tool": "ratchet", "args": "patch --forbid-change --allow-change Ledger ledger.rat ", "before": "d588c7ff", "after": "d588c7ff", "exit": 1, "ms": 4, "patch": "1798198103149206000"}
+{"tool": "ratchet", "args": "patch --forbid-change ledger.rat ", "before": "d588c7ff", "after": "f32cbbdd", "exit": 0, "ms": 2522, "patch": "1798198110208805000"}
+{"tool": "ratchet", "args": "patch ledger.rat ", "before": "f32cbbdd", "after": "f32cbbdd", "exit": 1, "ms": 9, "patch": "1798198112747629000"}
+{"tool": "ratchet", "args": "check main.rat ", "before": "f32cbbdd", "after": "f32cbbdd", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "f32cbbdd", "after": "f32cbbdd", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.C7qfHecUA4/program ", "before": "f32cbbdd", "after": "f32cbbdd", "exit": 0, "ms": 1343, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "f32cbbdd", "after": "f32cbbdd", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "f32cbbdd", "after": "f32cbbdd", "exit": 0, "ms": 1255, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "f32cbbdd", "after": "f32cbbdd", "exit": 0, "ms": 1212, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "f32cbbdd", "after": "f32cbbdd", "exit": 0, "ms": 1273, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "f32cbbdd", "after": "f32cbbdd", "exit": 0, "ms": 5, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.lES2xPM1FL/program ", "before": "f32cbbdd", "after": "f32cbbdd", "exit": 0, "ms": 1220, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "f32cbbdd", "after": "f32cbbdd", "exit": 0, "ms": 103, "patch": ""}

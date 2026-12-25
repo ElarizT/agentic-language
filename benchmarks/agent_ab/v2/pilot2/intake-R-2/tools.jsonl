@@ -1,0 +1,18 @@
+{"tool": "ratchet", "args": "spec ", "before": "06ede784", "after": "06ede784", "exit": 0, "ms": 2, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.TbxZZ66zFM/program ", "before": "06ede784", "after": "06ede784", "exit": 0, "ms": 601, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "06ede784", "after": "06ede784", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "ratchet", "args": "--help ", "before": "06ede784", "after": "06ede784", "exit": 0, "ms": 2, "patch": ""}
+{"tool": "ratchet", "args": "patch fields.rat --forbid-change --dry ", "before": "06ede784", "after": "06ede784", "exit": 1, "ms": 8, "patch": "1798198689105063000"}
+{"tool": "ratchet", "args": "patch fields.rat --forbid-change ", "before": "06ede784", "after": "a4438392", "exit": 0, "ms": 379, "patch": "1798198691829271000"}
+{"tool": "ratchet", "args": "ls order.rat ", "before": "a4438392", "after": "a4438392", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "ratchet", "args": "ls order.rat ", "before": "a4438392", "after": "a4438392", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "ratchet", "args": "ls order.rat ", "before": "a4438392", "after": "a4438392", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "ratchet", "args": "patch order.rat --forbid-change ", "before": "a4438392", "after": "41663283", "exit": 0, "ms": 693, "patch": "1798198695022887000"}
+{"tool": "ratchet", "args": "ls order.rat ", "before": "41663283", "after": "41663283", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "ratchet", "args": "patch order.rat --forbid-change ", "before": "41663283", "after": "ad5892fa", "exit": 0, "ms": 688, "patch": "1798198699351261000"}
+{"tool": "ratchet", "args": "check main.rat ", "before": "ad5892fa", "after": "ad5892fa", "exit": 0, "ms": 56, "patch": ""}
+{"tool": "ratchet", "args": "run --native /work/main.rat ", "before": "ad5892fa", "after": "ad5892fa", "exit": 0, "ms": 687, "patch": ""}
+{"tool": "ratchet", "args": "run --native /work/main.rat ", "before": "ad5892fa", "after": "ad5892fa", "exit": 0, "ms": 814, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.KINRTWwFpj/program ", "before": "ad5892fa", "after": "ad5892fa", "exit": 0, "ms": 707, "patch": ""}
+{"tool": "ratchet", "args": "run --native /work/main.rat ", "before": "ad5892fa", "after": "ad5892fa", "exit": 0, "ms": 988, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.x37cDniv4R/program ", "before": "ad5892fa", "after": "ad5892fa", "exit": 0, "ms": 1021, "patch": ""}

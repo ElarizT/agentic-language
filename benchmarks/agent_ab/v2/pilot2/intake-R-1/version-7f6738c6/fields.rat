@@ -1,0 +1,51 @@
+// Splits a line into its fields. An order that can't be taken fails with the reason.
+
+// Splits a line into its fields. A field in quotes may hold commas; `""` is one quote.
+// An order that can't be taken fails with the reason.
+fn fields(line: str) -> [str] fails
+  ex fields("a,b") == ["a", "b"]
+  ex fields("\"a\"") == ["a"]
+  ex fields("\"a,\"\"b\"\"\",c") == ["a,\"b\"", "c"]
+  ex fields("\"\"") == [""]
+  ex fields("\"\"\"\"") == ["\""]
+  ex fields("a\"") fails
+  ex fields("\"a\"b") fails
+  ex fields("\"a") fails
+  ex fields("\"a\"\"") fails
+{
+  let cs = split(line, "")
+  let n = len(cs)
+  var out: [str] = []
+  var i = 0
+  var more = true
+  while more {
+    var cur = ""
+    if i < n && cs[i] == "\"" {
+      i += 1
+      var closed = false
+      while !closed {
+        if i >= n { fail "quote" }
+        if cs[i] == "\"" && i + 1 < n && cs[i + 1] == "\"" {
+          cur += "\""
+          i += 2
+        } else if cs[i] == "\"" {
+          closed = true
+          i += 1
+        } else {
+          cur += cs[i]
+          i += 1
+        }
+      }
+      if i < n && cs[i] != "," { fail "quote" }
+    } else {
+      while i < n && cs[i] != "," {
+        if cs[i] == "\"" { fail "quote" }
+        cur += cs[i]
+        i += 1
+      }
+    }
+    push(mut out, cur)
+    if i < n { i += 1 } else { more = false }
+  }
+  return out
+}

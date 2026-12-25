@@ -1,0 +1,88 @@
+// Notes service: reads requests from stdin, answers one line each.
+
+fn valid_name(name: str) -> bool {
+  return name != "" && !contains(name, "/")
+}
+
+fn write_note(name: str, text: str) -> str uses io, fs {
+  var res = "error"
+  attempt {
+    write_file("notes/" + name + ".txt", text + "\n")?
+    res = "ok"
+  } else err {
+    eprint(err)
+  }
+  return res
+}
+
+fn read_note(name: str) -> str uses io, fs {
+  let path = "notes/" + name + ".txt"
+  if !file_exists(path) {
+    return "missing"
+  }
+  var res = "error"
+  attempt {
+    let text = read_file(path)?
+    res = split(text, "\n")[0]
+  } else err {
+    eprint(err)
+  }
+  return res
+}
+
+fn count_word(word: str) -> str uses proc fails {
+  let r = run_cmd(["grep", "-a", "-F", "-c", "--", word, "log.txt"], "")?
+  if r.code == 2 {
+    return "error"
+  }
+  return trim(r.out)
+}
+
+fn handle(line: str) -> str uses io, fs, proc fails {
+  if contains(line, "\0") {
+    return "refused"
+  }
+  if starts_with(line, "put ") {
+    let rest = slice(line, 4, len(line))
+    let sp = index_of(rest, " ") ?? len(rest)
+    let name = slice(rest, 0, sp)
+    var text = ""
+    if sp < len(rest) {
+      text = slice(rest, sp + 1, len(rest))
+    }
+    if !valid_name(name) {
+      return "refused"
+    }
+    return write_note(name, text)
+  }
+  if starts_with(line, "count ") {
+    let word = slice(line, 6, len(line))
+    let answer = count_word(word)?
+    return answer
+  }
+  if starts_with(line, "show ") {
+    let rest = slice(line, 5, len(line))
+    let sp = index_of(rest, " ") ?? len(rest)
+    let name = slice(rest, 0, sp)
+    if !valid_name(name) {
+      return "refused"
+    }
+    return read_note(name)
+  }
+  return "unknown"
+}
+
+fn main() uses io, fs, proc fails {
+  var more = true
+  while more {
+    match read_line() {
+      some(line) => {
+        let out = handle(line)?
+        print(out)
+      }
+      none => {
+        more = false
+      }
+    }
+  }
+}

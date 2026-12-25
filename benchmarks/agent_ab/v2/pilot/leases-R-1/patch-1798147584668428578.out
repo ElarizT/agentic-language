@@ -1,0 +1,1 @@
+{"ok":false,"applied":false,"error":"syntax","errors":[{"code":"E001","at":"patch:revive:4:138","msg":"expected a new line after the statement, found `fails`","src":"ex { var q = Queue { now: 0, jobs: {\"a\": \"waiting\"}, waiting: [\"a\"], leases: [], limit: {\"a\": 2}, used: {\"a\": 0} }; revive(mut q, \"a\") fails }"}]}

@@ -1,0 +1,27 @@
+@extend words c32debae4a
+fn words(verb: str) -> int? {
+  match verb {
+    "open" | "close" => return some(1)
+    "deposit" | "limit" => return some(2)
+    "transfer" => return some(3)
+    "time" | "capture" | "release" => return some(1)
+    "hold" => return some(3)
+    _ => return none
+  }
+}
+
+@new whole
+// A number of 1 to 12 digits; 0 is allowed.
+fn whole(text: str) -> int fails
+  ex whole("0") == 0
+  ex whole("1x") fails
+{
+  if len(text) < 1 || len(text) > 12 { fail "syntax" }
+  var n = 0
+  for i in 0..len(text) {
+    let c = byte(text, i)
+    if c < '0' || c > '9' { fail "syntax" }
+    n = n * 10 + c - '0'
+  }
+  return n
+}

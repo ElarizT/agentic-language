@@ -1,0 +1,573 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 129, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 137, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 61, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "e49a64f9", "after": "e49a64f9", "exit": 0, "ms": 20, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "a6d167eb", "after": "a6d167eb", "exit": 0, "ms": 14, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 20, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 1 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 2 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 3 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 1 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 2 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 3 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 4 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 5 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 6 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 7 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 8 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 9 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 10 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 11 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 12 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 13 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 14 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 15 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 16 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 17 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 18 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 19 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 20 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 21 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 22 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 23 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 24 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 25 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 26 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 27 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 28 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 29 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 32, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 30 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 31 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 32 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 33 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 34 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 35 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 36 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 37 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 38 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 39 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 40 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 1 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 106, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 2 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 657, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 3 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 4 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 102, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 5 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1317, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 6 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 518, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 7 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 168, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 8 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 128, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 9 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 675, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 10 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 11 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 3114, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 12 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 574, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 13 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 961, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 14 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 117, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 15 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 16 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2237, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 17 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 147, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 18 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 479, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 19 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 103, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 20 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 66, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 21 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 22 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 23 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 262, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 24 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 25 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 413, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 26 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 27 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 657, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 28 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 303, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 29 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 108, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 30 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 31 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 401, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 32 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 33 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 34 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 406, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 35 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 64, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 36 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 59, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 37 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 470, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 38 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 856, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 39 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 120, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 40 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1405, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 41 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 794, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 42 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 87, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 43 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 44 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 754, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 45 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 429, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 46 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 47 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 216, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 48 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 275, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 49 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 50 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 344, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 51 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 64, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 52 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 53 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 102, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 54 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 55 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 684, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 56 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 55, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 57 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 300, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 58 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 420, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 59 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 60 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 369, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 14, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 1 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 3951, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 2 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2327, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 3 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 3400, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 4 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1599, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 5 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1089, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 6 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1084, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 7 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 583, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 8 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1537, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 9 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 588, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 10 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 5097, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 11 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2259, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 12 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 4438, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 13 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2195, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 14 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 347, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 15 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2234, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 16 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1296, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 17 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 874, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 18 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1425, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 19 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 792, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 20 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 424, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 21 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2304, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 22 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1289, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 23 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2898, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 24 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2191, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 25 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 610, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 26 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2115, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 27 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 6601, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 28 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 589, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 29 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 730, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 30 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 499, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 31 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2991, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 32 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2294, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 33 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 625, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 34 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1026, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 35 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 4862, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 36 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2762, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 37 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 857, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 38 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 3000, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 39 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 314, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 40 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1001, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 41 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2770, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 42 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 432, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 43 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2464, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 44 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 26, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1000, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 45 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 3938, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 46 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 498, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 47 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 3238, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 48 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1631, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 49 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1204, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 50 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 648, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 51 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 781, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 52 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 743, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 53 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1971, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 54 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1127, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 55 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 659, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 56 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2377, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 57 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 3687, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 58 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2154, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 59 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1010, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 60 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 5580, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "-n main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 2, "ms": 1, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "perf.py 1 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "perf.py 2 ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 27, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 256, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 261, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 2147, "patch": ""}
+{"tool": "python3", "args": "-c  import random L=[] L.append('0 00:00:00 hours mon 00:00-00:01') for w in ['tue','wed','thu','fri','sat','sun']: L.append(f'0 00:00:00 hours {w}') L.append('0 00:00:00 open a 9999999') for i in ran", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 1111, "patch": ""}
+{"tool": "mypy", "args": "--strict clock.py desk.py event.py hours.py main.py report.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 1, "ms": 912, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "4e5b7058", "after": "4e5b7058", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "mypy", "args": "--strict clock.py desk.py event.py hours.py main.py report.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 163, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 100 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 3264, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 101 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 1930, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 102 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 905, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 103 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 235, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 104 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 949, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 105 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 795, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 106 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 2145, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 107 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 1249, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 108 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 429, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 109 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 3781, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 110 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 2960, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 111 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 1815, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 112 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 1821, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 113 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 1452, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 114 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 1932, "patch": ""}
+{"tool": "python3", "args": "/tmp/gen.py 115 ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/brute/main.py ", "before": "fca2027b", "after": "fca2027b", "exit": 0, "ms": 930, "patch": ""}

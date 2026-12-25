@@ -1,0 +1,139 @@
+// The accounts, and what the commands do to them.
+use "command.rat"
+
+// Both in the order in which the accounts were opened. No limit: not in `limits`.
+// Both in the order in which the accounts were opened. No limit: not in `limits`.
+// `holds` by ID, `clock` is the time, `next` the ID of the next hold.
+struct Ledger { balances: {str: int}, limits: {str: int}, holds: {int: Hold}, clock: int, next: int }
+
+fn balance(l: Ledger, name: str) -> int fails {
+  match get(l.balances, name) {
+    none => { fail "account" }
+    some(n) => return n
+  }
+}
+
+// Add to an account, up to its limit.
+fn put(mut l: Ledger, name: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let sum = checked_add(balance(l, name)?, n)
+  match sum {
+    none => { fail "limit" }
+    some(s) => {
+      if s > (get(l.limits, name) ?? s) { fail "limit" }
+      l.balances[name] = s
+    }
+  }
+}
+
+fn take(mut l: Ledger, name: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let has = free_money(l, name)?
+  if has < n { fail "funds" }
+  l.balances[name] = balance(l, name)? - n
+}
+
+fn transfer(mut l: Ledger, source: str, target: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let _ = balance(l, target)?
+  take(mut l, source, n)?
+  put(mut l, target, n)?
+}
+
+// Carry out a command and return the answer. The caller undoes what a refused command has changed.
+// Carry out a command and return the answer. The caller undoes what a refused command has changed.
+fn apply(mut l: Ledger, c: Command) -> str fails
+  pre len(c.args) == (words(c.verb) ?? -1)
+{
+  let name = c.args[0]
+  match c.verb {
+    "open" => {
+      if contains(l.balances, name) { fail "exists" }
+      l.balances[name] = 0
+    }
+    "close" => {
+      if held(l, name) > 0 { fail "holds" }
+      if balance(l, name)? != 0 { fail "funds" }
+      remove(mut l.balances, name)
+      remove(mut l.limits, name)
+    }
+    "deposit" => { put(mut l, name, amount(c.args[1])?)? }
+    "limit" => {
+      let n = amount(c.args[1])?
+      if balance(l, name)? > n { fail "limit" }
+      l.limits[name] = n
+    }
+    "transfer" => { transfer(mut l, name, c.args[1], amount(c.args[2])?)? }
+    "time" => { set_time(mut l, whole(name)?)? }
+    "hold" => {
+      let id = reserve(mut l, name, amount(c.args[1])?, whole(c.args[2])?)?
+      return f"hold {id}"
+    }
+    "capture" => { capture(mut l, amount(name)?)? }
+    "release" => { release(mut l, amount(name)?)? }
+    _ => { fail "unknown" }
+  }
+  return "ok"
+}
+
+// A reservation of money of an account, live until its time.
+struct Hold { name: str, n: int, until: int }
+
+// The money of an account that live holds take.
+fn held(l: Ledger, name: str) -> int {
+  var sum = 0
+  for id, h in l.holds {
+    if h.name == name && h.until > l.clock { sum += h.n }
+  }
+  return sum
+}
+
+// The money of an account that is not held.
+fn free_money(l: Ledger, name: str) -> int fails {
+  return balance(l, name)? - held(l, name)
+}
+
+// Hold an amount of an account until a time; the answer is the ID of the hold.
+fn reserve(mut l: Ledger, name: str, n: int, until: int) -> int fails
+  pre n > 0 && n < 1000000000000
+{
+  if until <= l.clock { fail "time" }
+  if n > free_money(l, name)? { fail "funds" }
+  let id = l.next
+  l.holds[id] = Hold { name: name, n: n, until: until }
+  l.next = id + 1
+  return id
+}
+
+// Move the clock on. It never goes back.
+fn set_time(mut l: Ledger, t: int) fails {
+  if t < l.clock { fail "time" }
+  l.clock = t
+}
+
+// The hold with this ID, if it is still live.
+fn live_hold(l: Ledger, id: int) -> Hold fails {
+  match get(l.holds, id) {
+    none => { fail "hold" }
+    some(h) => {
+      if h.until <= l.clock { fail "hold" }
+      return h
+    }
+  }
+}
+
+// Take the amount of a live hold off the balance and end the hold.
+fn capture(mut l: Ledger, id: int) fails {
+  let h = live_hold(l, id)?
+  remove(mut l.holds, id)
+  l.balances[h.name] = balance(l, h.name)? - h.n
+}
+
+// End a live hold without taking anything.
+fn release(mut l: Ledger, id: int) fails {
+  let _ = live_hold(l, id)?
+  remove(mut l.holds, id)
+}

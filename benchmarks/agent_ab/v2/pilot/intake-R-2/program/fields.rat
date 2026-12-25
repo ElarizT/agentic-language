@@ -1,0 +1,47 @@
+// Splits a line into its fields. An order that can't be taken fails with the reason.
+
+fn fields(line: str) -> [str] fails
+  ex fields("a,b") == ["a", "b"]
+  ex fields("\"a,b\",c") == ["a,b", "c"]
+  ex fields("\"a\"\"b\"") == ["a\"b"]
+  ex fields("a,") == ["a", ""]
+  ex fields("\"a\"b") fails
+  ex fields("a\"b") fails
+  ex fields("\"a") fails
+{
+  var out: [str] = []
+  var i = 0
+  let n = len(line)
+  while true {
+    var field = ""
+    if i < n && byte(line, i) == 34 {
+      i += 1
+      var closed = false
+      while !closed {
+        if i >= n { fail "quote" }
+        if byte(line, i) == 34 {
+          if i + 1 < n && byte(line, i + 1) == 34 {
+            field += "\""
+            i += 2
+          } else {
+            closed = true
+            i += 1
+          }
+        } else {
+          field += slice(line, i, i + 1)
+          i += 1
+        }
+      }
+      if i < n && byte(line, i) != 44 { fail "quote" }
+    } else {
+      let start = i
+      while i < n && byte(line, i) != 44 { i += 1 }
+      field = slice(line, start, i)
+      if contains(field, "\"") { fail "quote" }
+    }
+    push(mut out, field)
+    if i >= n { break }
+    i += 1
+  }
+  return out
+}

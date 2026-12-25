@@ -1,0 +1,165 @@
+@new Logged
+struct Logged { entry: int, seq: int, cmd: Command }
+@new Stamp
+struct Stamp { name: str, at: int }
+@change Shop 388dbb9b6f
+struct Shop {
+  items: {str: Item},          // in the order in which they were first bought
+  sales: {int: Sale},          // by the number of the entry
+  buyers: {str: Buyer},
+  short: {str: bool},          // below their minimum, in the order in which they fell below it
+  entries: int,                // how many there have been
+  logs: {str: [Logged]},       // per item, its accepted changes in order (a minimum has entry 0)
+  owner: {int: str},           // by the number of the entry, its item
+  shortat: {str: int},         // when each short item fell below its minimum
+  seq: int,                    // how many changes have been accepted
+}
+@change words 454a104e41 where verb == "cancel"
+fn words(verb: str) -> int? {
+  match verb {
+    "short" | "value" | "total" => return some(0)
+    "stock" | "sale" | "profit" | "buyer" | "top" => return some(1)
+    "back" | "lose" | "min" => return some(2)
+    "buy" => return some(3)
+    "sell" => return some(4)
+    "cancel" => return some(1)
+    _ => return none
+  }
+}
+@new owner_of
+// The item that a change belongs to: that of the sale, for a back.
+fn owner_of(shop: Shop, c: Command) -> str fails {
+  if c.verb == "back" {
+    let s = sale(shop, number(c.words[0], 1)?)?
+    return s.item
+  }
+  return c.words[0]
+}
+@new record
+// Notes an accepted change, so that cancel can take it back: its entry (0 for a minimum), its place in time, and its item.
+fn record(mut shop: Shop, c: Command) fails {
+  shop.seq += 1
+  var n = 0
+  if c.verb != "min" { n = shop.entries }
+  let name = owner_of(shop, c)?
+  var kept: [Logged] = get(shop.logs, name) ?? []
+  push(mut kept, Logged { entry: n, seq: shop.seq, cmd: c })
+  shop.logs[name] = kept
+  if n > 0 { shop.owner[n] = name }
+  if !contains(shop.short, name) {
+    remove(mut shop.shortat, name)
+  } else if !contains(shop.shortat, name) {
+    shop.shortat[name] = shop.seq
+  }
+}
+@new change
+// Carries out a change, and notes it.
+fn change(mut shop: Shop, c: Command) -> str fails {
+  let out = apply(mut shop, c)?
+  record(mut shop, c)?
+  return out
+}
+@new stamp_key
+fn stamp_key(s: Stamp) -> int { return s.at }
+@new reorder_short
+// The short items in the order in which they fell below their minimum.
+fn reorder_short(mut shop: Shop) {
+  var stamps: [Stamp] = []
+  for name, at in shop.shortat { push(mut stamps, Stamp { name: name, at: at }) }
+  sort_by(mut stamps, stamp_key)
+  var order: {str: bool} = {}
+  for s in stamps { order[s.name] = true }
+  shop.short = order
+}
+@new reorder_items
+// The items in the order in which they were first bought.
+fn reorder_items(mut shop: Shop) {
+  var stamps: [Stamp] = []
+  for name, _ in shop.items {
+    let log: [Logged] = get(shop.logs, name) ?? []
+    let at = if len(log) > 0 { log[0].seq } else { 0 }
+    push(mut stamps, Stamp { name: name, at: at })
+  }
+  sort_by(mut stamps, stamp_key)
+  var order: {str: Item} = {}
+  for s in stamps { order[s.name] = shop.items[s.name] }
+  shop.items = order
+}
+@new cancel
+// Takes back the entry n. Its item is made again from its other entries, in the same order; each of them must still be possible.
+fn cancel(mut shop: Shop, n: int) -> str fails {
+  let name = get(shop.owner, n) ?? ""
+  if name == "" { fail "entry" }
+  let log: [Logged] = get(shop.logs, name) ?? []
+  var trial = Shop { items: {}, sales: {}, buyers: {}, short: {}, entries: 0, logs: {}, owner: {}, shortat: {}, seq: 0 }
+  var gone = Command { verb: "", words: [] }
+  var at = 0
+  attempt {
+    for l in log {
+      if l.entry == n {
+        gone = l.cmd
+      } else {
+        if l.entry > 0 { trial.entries = l.entry - 1 }
+        let was = contains(trial.short, name)
+        let out = apply(mut trial, l.cmd)?
+        if contains(trial.short, name) {
+          if !was { at = l.seq }
+        } else {
+          at = 0
+        }
+      }
+    }
+  } else reason {
+    fail "needed"
+  }
+  if gone.verb == "sell" {
+    let sold = sale(shop, n)?
+    remove(mut shop.sales, n)
+    var who = get(shop.buyers, sold.buyer) ?? Buyer { sales: 0, paid: 0 }
+    who.sales -= 1
+    who.paid -= sold.sold * sold.price
+    shop.buyers[sold.buyer] = who
+  }
+  if gone.verb == "back" {
+    let back_of = sale(shop, number(gone.words[0], 1)?)?
+    let q = number(gone.words[1], 1)?
+    var who = get(shop.buyers, back_of.buyer) ?? Buyer { sales: 0, paid: 0 }
+    who.paid += q * back_of.price
+    shop.buyers[back_of.buyer] = who
+  }
+  for k, v in trial.sales { shop.sales[k] = v }
+  if contains(trial.items, name) { shop.items[name] = trial.items[name] } else { remove(mut shop.items, name) }
+  var kept: [Logged] = []
+  for l in log { if l.entry != n { push(mut kept, l) } }
+  let moved = len(log) > 0 && log[0].entry == n
+  if len(kept) == 0 { remove(mut shop.logs, name) } else { shop.logs[name] = kept }
+  remove(mut shop.owner, n)
+  let old_at = get(shop.shortat, name) ?? 0
+  if at > 0 { shop.shortat[name] = at } else { remove(mut shop.shortat, name) }
+  if at != old_at { reorder_short(mut shop) }
+  if moved && len(kept) > 0 { reorder_items(mut shop) }
+  return "ok"
+}
+@change respond 92f8e8f918 where starts_with(line, "cancel")
+fn respond(mut shop: Shop, line: str) -> [str] fails {
+  let c = parse(line)?
+  if c.verb == "cancel" { return [cancel(mut shop, number(c.words[0], 1)?)?] }
+  if contains(split(CHANGES, " "), c.verb) { return [change(mut shop, c)?] }
+  return answer(shop, c)?
+}
+@change main cb4e760dca where contains(stdin, "cancel")
+fn main() uses io {
+  var shop = Shop { items: {}, sales: {}, buyers: {}, short: {}, entries: 0, logs: {}, owner: {}, shortat: {}, seq: 0 }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in respond(mut shop, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}

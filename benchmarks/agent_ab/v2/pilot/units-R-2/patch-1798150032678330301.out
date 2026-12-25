@@ -1,0 +1,1 @@
+{"ok":true,"applied":true,"claims":[{"claim":"change","name":"charge","cases":2000,"branches":"4/4","changed_cases":"206/2000","smallest_change":{"call":"charge(26)","old":"25","new":"26"},"holds":true}],"hashes":{"charge":"5da87214fa"}}

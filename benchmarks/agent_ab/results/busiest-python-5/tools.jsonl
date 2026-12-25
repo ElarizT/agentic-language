@@ -1,0 +1,10 @@
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "8e9a1ffc", "after": "8e9a1ffc", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py test_main.py ", "before": "8e9a1ffc", "after": "8e9a1ffc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "8e9a1ffc", "after": "8e9a1ffc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "8e9a1ffc", "after": "8e9a1ffc", "exit": 1, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py test_main.py ", "before": "8e9a1ffc", "after": "8e9a1ffc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "8e9a1ffc", "after": "8e9a1ffc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "8e9a1ffc", "after": "8e9a1ffc", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py test_main.py ", "before": "8e9a1ffc", "after": "8e9a1ffc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "8e9a1ffc", "after": "8e9a1ffc", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "8e9a1ffc", "after": "8e9a1ffc", "exit": 0, "patch": ""}

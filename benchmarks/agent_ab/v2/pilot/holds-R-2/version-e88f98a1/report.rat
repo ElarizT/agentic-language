@@ -1,0 +1,8 @@
+// What `show` prints.
+use "ledger.rat"
+
+fn table(l: Ledger) -> [str] {
+  var out: [str] = []
+  for name, n in l.balances { push(mut out, f"{name} {n}") }
+  return out
+}

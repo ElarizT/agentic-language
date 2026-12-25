@@ -1,0 +1,14 @@
+@new accounts_table
+// What `table` prints: each account with its balance and free money, in the order of opening.
+fn accounts_table(l: Ledger) -> [str] {
+  var width = 0
+  for name, n in l.balances {
+    if len(name) > width { width = len(name) }
+  }
+  var out: [str] = []
+  for name, n in l.balances {
+    let padded = name + join(fill(width - len(name), " "), "")
+    push(mut out, f"{padded} {n} {n - held(l, name)}")
+  }
+  return out
+}

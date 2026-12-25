@@ -1,0 +1,20 @@
+{
+ "task": "calc",
+ "lang": "ratchet",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `main.rat` in the work directory implements the calculator, and it matches the spec examples and about 100 edge cases I checked by hand, including overflow, division and exponent errors, error ordering, and 100-deep nesting.",
+ "turns": 6,
+ "seconds": 129.6,
+ "tokens": {
+  "in": 154935,
+  "of which cached": 119432,
+  "out": 30602
+ },
+ "dollars": 0.0236,
+ "own checks": {
+  "check": 1
+ },
+ "started as": "none"
+}

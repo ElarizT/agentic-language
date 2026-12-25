@@ -1,0 +1,25 @@
+{
+ "task": "replicas",
+ "arm": "P+",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The program now runs the 200,000-edit, 100,000-question inputs I tried in about 2 seconds, and it matches the original's output on the existing tests, about 400 random fuzz inputs, 25 medium-size inputs, and 300 boundary cases at the 64-version limit.\nThat background notification is just the earlier `recent` timing run finishing. It was an invalid input that I had already stopped, so it doesn't change my result. The program and my previous DONE stand.",
+ "answers": 2,
+ "turns": 21,
+ "seconds": 1107.0,
+ "tokens": {
+  "in": 401432,
+  "of which cached": 375468,
+  "out": 18800
+ },
+ "dollars": 0.0183,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 19,
+ "never ended": []
+}

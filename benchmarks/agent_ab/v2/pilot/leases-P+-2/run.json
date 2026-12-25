@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "P+",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: Late `done`, `fail` and `beat` now get `error: lease`, expired leases requeue or kill their job in clock order, `add JOB TRIES`, `revive JOB` and 12-character names in `list` are implemented, and all 8 tests pass.",
+ "answers": 1,
+ "turns": 27,
+ "seconds": 1479.2,
+ "tokens": {
+  "in": 696137,
+  "of which cached": 661479,
+  "out": 26018
+ },
+ "dollars": 0.0265,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 26,
+ "never ended": []
+}

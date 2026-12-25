@@ -1,0 +1,407 @@
+@new KEY
+const KEY: int = 200000
+
+@new Epoch
+struct Epoch { start: int, week: [[int]] }
+
+@new Hours
+struct Hours { epochs: [Epoch], closed: {int: bool} }
+
+@new weekday
+fn weekday(text: str) -> int fails
+  ex weekday("mon") == 0
+  ex weekday("sun") == 6
+  ex weekday("Mon") fails
+{
+  match index_of(["mon", "tue", "wed", "thu", "fri", "sat", "sun"], text) {
+    none => { fail "syntax" }
+    some(i) => { return i }
+  }
+}
+
+@new clock_at
+fn clock_at(text: str, is_end: bool) -> int fails
+  ex clock_at("09:30", false) == 9 * HOUR + 30 * MINUTE
+  ex clock_at("24:00", true) == DAY
+  ex clock_at("24:00", false) fails
+{
+  let parts = split(text, ":")
+  if len(parts) != 2 { fail "syntax" }
+  for p in parts { if len(p) != 2 { fail "syntax" } }
+  let hours = number(parts[0], 2)?
+  let minutes = number(parts[1], 2)?
+  if minutes > 59 { fail "syntax" }
+  if is_end && hours == 24 && minutes == 0 { return DAY }
+  if hours > 23 { fail "syntax" }
+  return hours * HOUR + minutes * MINUTE
+}
+
+@new shift
+fn shift(text: str) -> int fails
+  ex shift("08:00-12:00") == 8 * HOUR * KEY + 12 * HOUR
+  ex shift("22:00-02:00") == 22 * HOUR * KEY + DAY + 2 * HOUR
+  ex shift("10:00-10:00") == 10 * HOUR * KEY + DAY + 10 * HOUR
+  ex shift("08:00") fails
+{
+  let ends = split(text, "-")
+  if len(ends) != 2 { fail "syntax" }
+  let start = clock_at(ends[0], false)?
+  let stop = clock_at(ends[1], true)?
+  if stop > start { return start * KEY + stop }
+  return start * KEY + stop + DAY
+}
+
+@new merge
+fn merge(keys: [int]) -> [int]
+  ex merge([9 * HOUR * KEY + 17 * HOUR]) == [9 * HOUR, 17 * HOUR]
+  ex merge([10 * HOUR * KEY + 12 * HOUR, 9 * HOUR * KEY + 11 * HOUR]) == [9 * HOUR, 12 * HOUR]
+{
+  var sorted = keys
+  sort(mut sorted)
+  var out: [int] = [-1, -1]
+  for key in sorted {
+    add_span(mut out, key / KEY, key % KEY)
+  }
+  return slice(out, 2, len(out))
+}
+
+@new add_span
+fn add_span(mut out: [int], s: int, e: int)
+{
+  if s <= out[len(out) - 1] {
+    if e > out[len(out) - 1] { out[len(out) - 1] = e }
+  } else {
+    push(mut out, s)
+    push(mut out, e)
+  }
+}
+
+@new default_hours
+fn default_hours() -> Hours
+  ex default_hours().epochs[0].week[0] == [9 * HOUR, 17 * HOUR]
+{
+  let work = [FROM, TO]
+  let rest: [int] = []
+  return Hours { epochs: [Epoch { start: 0, week: [work, work, work, work, work, rest, rest] }], closed: {} }
+}
+
+@new shifts
+fn shifts(h: Hours, d: int) -> [int] {
+  if d < 0 || contains(h.closed, d) { return [] }
+  var lo = 0
+  var hi = len(h.epochs) - 1
+  while lo < hi {
+    let mid = (lo + hi + 1) / 2
+    if h.epochs[mid].start <= d { lo = mid } else { hi = mid - 1 }
+  }
+  return h.epochs[lo].week[d % 7]
+}
+
+@new day_work
+fn day_work(h: Hours, d: int) -> [int] {
+  var out: [int] = [-1, -1]
+  let before = shifts(h, d - 1)
+  var i = 1
+  while i < len(before) {
+    if before[i] > DAY { add_span(mut out, 0, before[i] - DAY) }
+    i += 2
+  }
+  let own = shifts(h, d)
+  var j = 0
+  while j < len(own) {
+    add_span(mut out, own[j], min(own[j + 1], DAY))
+    j += 2
+  }
+  return slice(out, 2, len(out))
+}
+
+@new span
+fn span(h: Hours, a: int, b: int) -> int
+  ex span(default_hours(), 9 * HOUR, 9 * HOUR + 60) == 60
+  ex span(default_hours(), 17 * HOUR - 1, DAY + 9 * HOUR + 1) == 2
+{
+  var n = 0
+  var d = a / DAY
+  while d * DAY < b {
+    let base = d * DAY
+    let list = day_work(h, d)
+    var i = 0
+    while i < len(list) {
+      let lo = max(list[i], a - base)
+      let hi = min(list[i + 1], b - base)
+      if hi > lo { n += hi - lo }
+      i += 2
+    }
+    d += 1
+  }
+  return n
+}
+
+@new ahead
+fn ahead(h: Hours, t: int, n: int) -> int
+  ex ahead(default_hours(), 0, 60) == 9 * HOUR + 60
+  ex ahead(default_hours(), 17 * HOUR - 60, 60) == 17 * HOUR
+  ex ahead(default_hours(), 0, 0) == 0
+{
+  if n <= 0 { return t }
+  var left = n
+  var d = t / DAY
+  while true {
+    let base = d * DAY
+    let list = day_work(h, d)
+    var i = 0
+    while i < len(list) {
+      let lo = max(list[i], t - base)
+      let hi = list[i + 1]
+      if hi > lo {
+        if left <= hi - lo { return base + lo + left }
+        left -= hi - lo
+      }
+      i += 2
+    }
+    d += 1
+  }
+}
+
+@new set_week
+fn set_week(h: Hours, start: int, w: int, week: [int]) -> Hours fails {
+  var cur = h.epochs[len(h.epochs) - 1].week
+  cur[w] = week
+  var busy = false
+  for x in cur { if len(x) > 0 { busy = true } }
+  if !busy { fail "hours" }
+  var epochs = h.epochs
+  if epochs[len(epochs) - 1].start == start {
+    epochs[len(epochs) - 1] = Epoch { start: start, week: cur }
+  } else {
+    push(mut epochs, Epoch { start: start, week: cur })
+  }
+  return Hours { epochs: epochs, closed: h.closed }
+}
+
+@delete works 34a9a0d7ed
+@delete between f8be2acd2f
+@delete after 0c83e82c3a
+@new redo
+fn redo(h: Hours, k: Ticket) -> Ticket {
+  var out = k
+  match k.since {
+    none => {}
+    some(since) => { out.due = ahead(h, since, k.limit - k.used) }
+  }
+  return out
+}
+
+@new hours_event
+fn hours_event(mut d: Desk, e: Event) -> str fails {
+  let t = e.time
+  if e.verb == "closed" {
+    let day = number(e.words[0], 5)?
+    if day <= t / DAY { fail "day" }
+    d.hours.closed[day] = true
+    return "ok"
+  }
+  let w = weekday(e.words[0])?
+  var keys: [int] = []
+  for s in slice(e.words, 1, len(e.words)) { push(mut keys, shift(s)?) }
+  let h = set_week(d.hours, t / DAY + 1, w, merge(keys))?
+  d.hours = h
+  for name, k in d.tickets { d.tickets[name] = redo(h, k) }
+  return "ok"
+}
+
+@change left 78998d1fec where d.hours != default_hours()
+fn left(d: Desk, k: Ticket, t: int) -> int {
+  match k.since {
+    none => return k.limit - k.used
+    some(since) => return k.limit - k.used - span(d.hours, since, t)
+  }
+}
+
+@change book 7c30f266b0 where d.hours != default_hours()
+fn book(mut d: Desk, mut k: Ticket, t: int) {
+  match k.since {
+    none => {}
+    some(since) => {
+      let n = span(d.hours, since, t)
+      k.used += n
+      k.since = some(t)
+      if k.person != "" { d.spent[k.person] = (get(d.spent, k.person) ?? 0) + n }
+    }
+  }
+}
+
+@change restart 88f165e228 where d.hours != default_hours()
+fn restart(d: Desk, mut k: Ticket, t: int) -> str {
+  k.since = some(t)
+  k.due = ahead(d.hours, t, k.limit - k.used)
+  return f"due {show(k.due)}"
+}
+
+@change apply f83880edd3 where d.hours != default_hours()
+fn apply(mut d: Desk, e: Event) -> str fails
+  pre len(e.words) == (words(e.verb) ?? -1) && len(e.words) > 0
+{
+  let name = e.words[0]
+  let t = e.time
+  if e.verb == "open" {
+    let limit = seconds(e.words[1])?
+    if contains(d.tickets, name) { fail "exists" }
+    var k = Ticket { name: name, limit: limit, used: 0, since: some(t), due: t, person: "" }
+    let answer = restart(d, mut k, t)
+    d.tickets[name] = k
+    return answer
+  }
+  if e.verb == "more" {
+    let n = seconds(e.words[1])?
+    var k = ticket(d, name)?
+    book(mut d, mut k, t)
+    k.limit += n
+    var answer = verdict(left(d, k, t))
+    if is_some(k.since) { answer = restart(d, mut k, t) }
+    d.tickets[name] = k
+    return answer
+  }
+  var k = ticket(d, name)?
+  var answer = "ok"
+  match e.verb {
+    "give" => {
+      book(mut d, mut k, t)
+      k.person = e.words[1]
+    }
+    "wait" => {
+      if !is_some(k.since) { fail "waiting" }
+      book(mut d, mut k, t)
+      k.since = none
+    }
+    "back" => {
+      if is_some(k.since) { fail "not waiting" }
+      answer = restart(d, mut k, t)
+    }
+    "done" => {
+      book(mut d, mut k, t)
+      remove(mut d.tickets, name)
+      d.done += 1
+      if left(d, k, t) < 0 { d.late += 1 }
+      return verdict(left(d, k, t))
+    }
+    _ => { fail "unknown" }
+  }
+  d.tickets[name] = k
+  return answer
+}
+
+@change table 8ab031cfa6 where d.hours != default_hours()
+fn table(d: Desk, t: int) -> [str] {
+  var rows: [str] = []
+  for k in running(d) { push(mut rows, f"{k.name} due {show(k.due)}") }
+  for k in waiting(d) { push(mut rows, f"{k.name} waits, {verdict(left(d, k, t))}") }
+  return rows
+}
+
+@change work 1224265c3d where d.hours != default_hours()
+fn work(d: Desk, person: str, t: int) -> int {
+  var n = get(d.spent, person) ?? 0
+  for _, k in d.tickets {
+    match k.since {
+      none => {}
+      some(since) => { if k.person == person { n += span(d.hours, since, t) } }
+    }
+  }
+  return n
+}
+
+@change answer 56a1c52606 where d.hours != default_hours()
+fn answer(d: Desk, e: Event) -> [str] fails
+  pre len(e.words) == (words(e.verb) ?? -1)
+{
+  match e.verb {
+    "left" => return [verdict(left(d, ticket(d, e.words[0])?, e.time))]
+    "next" => {
+      for k in running(d) { if k.person == e.words[0] { return [k.name] } }
+      return ["none"]
+    }
+    "work" => return [to_str(work(d, e.words[0], e.time))]
+    "sum" => return [f"{d.done} done, {d.late} late, {len(d.tickets)} open"]
+    _ => return table(d, e.time)
+  }
+}
+
+@change Desk e9fa88c73d
+struct Desk {
+  tickets: {str: Ticket},      // those that are open, in the order in which they came
+  spent: {str: int},           // working time that a person has had tickets, up to their `since`
+  done: int,
+  late: int,
+  hours: Hours,
+}
+
+@new reply
+fn reply(mut d: Desk, e: Event) -> [str] fails
+  pre e.verb == "hours" || e.verb == "closed" || len(e.words) == (words(e.verb) ?? -1)
+{
+  if e.verb == "hours" || e.verb == "closed" { return [hours_event(mut d, e)?] }
+  return respond(mut d, e)?
+}
+
+@change parse f21f65c5a4 where contains(split(line, " "), "hours") || contains(split(line, " "), "closed")
+fn parse(line: str) -> Event fails
+  ex parse("0 00:01:00 open mail 7200") == Event { time: 60, verb: "open", words: ["mail", "7200"] }
+  ex parse("0 00:01:00 open mail") fails
+  ex parse("0 00:01:00") fails
+  ex parse("1 09:00:00 hours tue 08:00-12:00") == Event { time: DAY + 9 * HOUR, verb: "hours", words: ["tue", "08:00-12:00"] }
+  ex parse("1 09:00:00 hours") fails
+  ex parse("1 09:00:00 closed 00002") == Event { time: DAY + 9 * HOUR, verb: "closed", words: ["00002"] }
+{
+  let parts = split(line, " ")
+  if len(parts) < 3 || contains(parts, "") { fail "syntax" }
+  let time = moment(parts[0], parts[1])?
+  let rest = slice(parts, 3, len(parts))
+  if parts[2] == "hours" {
+    if len(rest) < 1 { fail "syntax" }
+    assert weekday(rest[0])? >= 0
+    for s in slice(rest, 1, len(rest)) { assert shift(s)? >= 0 }
+    return Event { time: time, verb: parts[2], words: rest }
+  }
+  if parts[2] == "closed" {
+    if len(rest) != 1 { fail "syntax" }
+    assert number(rest[0], 5)? >= 0
+    return Event { time: time, verb: parts[2], words: rest }
+  }
+  match words(parts[2]) {
+    none => { fail "unknown" }
+    some(n) => {
+      if len(rest) != n { fail "syntax" }
+      return Event { time: time, verb: parts[2], words: rest }
+    }
+  }
+}
+
+@change main 1d89697d22 where contains(stdin, "hours") || contains(stdin, "closed")
+fn main() uses io {
+  var desk = Desk { tickets: {}, spent: {}, done: 0, late: 0, hours: default_hours() }
+  var now = 0
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        var event: Event? = none
+        attempt {
+          let e = parse(line)?
+          if e.time < now { fail "time" }
+          event = some(e)
+        } else reason {
+          print(f"error: {reason}")
+        }
+        if is_some(event) {
+          now = unwrap(event).time        // also if the event is refused
+          attempt {
+            for row in reply(mut desk, unwrap(event))? { print(row) }
+          } else reason {
+            print(f"error: {reason}")
+          }
+        }
+      }
+    }
+  }
+}

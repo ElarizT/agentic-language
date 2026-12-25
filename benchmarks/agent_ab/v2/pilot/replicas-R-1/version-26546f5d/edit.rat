@@ -1,0 +1,42 @@
+// Takes the lines of the input apart. A line that can't be read fails with the reason.
+// `gone`: the edit deleted the key.
+struct Edit { time: int, device: str, key: str, gone: bool, value: str }
+
+// A number of 1 to 12 digits.
+fn number(text: str) -> int fails
+  ex number("120") == 120
+  ex number("1x") fails
+{
+  if len(text) < 1 || len(text) > 12 { fail "number" }
+  var n = 0
+  for i in 0..len(text) {
+    let c = byte(text, i)
+    if c < '0' || c > '9' { fail "number" }
+    n = n * 10 + c - '0'
+  }
+  return n
+}
+
+// `TIME DEVICE set KEY VALUE`, where the value can have spaces, or `TIME DEVICE del KEY`.
+fn parse(line: str) -> Edit fails
+  ex parse("5 a set k x y") == Edit { time: 5, device: "a", key: "k", gone: false, value: "x y" }
+  ex parse("5 a del k") == Edit { time: 5, device: "a", key: "k", gone: true, value: "" }
+  ex parse("5 a set k") fails
+{
+  let w = split(line, " ")
+  if len(w) >= 5 && w[2] == "set" {
+    return Edit { time: number(w[0])?, device: w[1], key: w[3], gone: false, value: join(slice(w, 4, len(w)), " ") }
+  }
+  if len(w) == 4 && w[2] == "del" {
+    return Edit { time: number(w[0])?, device: w[1], key: w[3], gone: true, value: "" }
+  }
+  fail "edit"
+}
+
+// Does `a` count more than `b`? At the same time a delete counts more than a set.
+fn newer(a: Edit, b: Edit) -> bool {
+  if a.time != b.time { return a.time > b.time }
+  if a.gone != b.gone { return a.gone }
+  if a.device != b.device { return a.device > b.device }
+  return a.value > b.value
+}

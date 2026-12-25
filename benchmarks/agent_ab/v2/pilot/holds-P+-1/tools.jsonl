@@ -1,0 +1,32 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-c import hypothesis, sys; print(sys.version) ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "9ac63275", "after": "f99cd1a4", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "22ce957a", "after": "6514fc1c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "a88ff72a", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "diff_old.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "diff_old.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "model_new.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "model_new.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-c  import random, collections from hypothesis import given, settings, strategies as st import model_new as m c=collections.Counter() @settings(max_examples=400, deadline=None) @given(st.lists(m.LINE,", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-c  import collections from hypothesis import given, settings, strategies as st import model_new as m c=collections.Counter() @settings(max_examples=400, deadline=None) @given(st.lists(m.LINE, max_siz", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "model_new.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "rand_new.py 0 1500 ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "command.py ledger.py report.py main.py ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q /run/check ", "before": "b9c69b7e", "after": "b9c69b7e", "exit": 5, "patch": ""}

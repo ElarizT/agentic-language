@@ -1,0 +1,33 @@
+@change rows 91992d575e
+fn rows(book: {str: int}) -> [str]
+  ex rows({"a": -10000}) == ["a -10.00 !", "total -10.00"]
+  ex rows({"a": -9999}) == ["a -9.999", "total -9.999"]
+{
+  var out: [str] = []
+  var total = 0
+  for name, balance in book {
+    let mark = if balance <= -10000 { " !" } else { "" }
+    push(mut out, f"{name} {show(balance)}{mark}")
+    total += balance
+  }
+  push(mut out, f"total {show(total)}")
+  return out
+}
+@new exports
+fn exports(book: {str: int}) -> [str]
+  ex exports({"a": 1255, "b": -5}) == ["a 126", "b -1", "rest 0"]
+  ex exports({"a": 4}) == ["a 0", "rest 4"]
+  ex exports({}) == ["rest 0"]
+{
+  var out: [str] = []
+  var total = 0
+  var given = 0
+  for name, tenths in book {
+    let cents = whole_cents(tenths)
+    push(mut out, f"{name} {cents}")
+    total += tenths
+    given += cents * 10
+  }
+  push(mut out, f"rest {total - given}")
+  return out
+}

@@ -1,0 +1,125 @@
+// The items and the sales, and what the commands do to them.
+use "command.rat"
+use "lots.rat"
+
+struct Item { lots: [Lot], minimum: int, profit: int }
+
+struct Sale {
+  item: str,
+  buyer: str,
+  price: int,          // of one piece
+  sold: int,
+  taken: [Taken],      // the pieces that have not come back
+}
+
+struct Buyer { sales: int, paid: int }
+
+struct Shop {
+  items: {str: Item},          // in the order in which they were first bought
+  sales: {int: Sale},          // by the number of the entry
+  buyers: {str: Buyer},
+  short: {str: bool},          // below their minimum, in the order in which they fell below it
+  entries: int,                // how many there have been
+}
+
+fn item(shop: Shop, name: str) -> Item fails {
+  match get(shop.items, name) {
+    none => { fail "item" }
+    some(i) => return i
+  }
+}
+
+fn sale(shop: Shop, n: int) -> Sale fails {
+  match get(shop.sales, n) {
+    none => { fail "entry" }
+    some(s) => return s
+  }
+}
+
+// The number of a new entry: 1, 2, 3 and so on.
+fn entry(mut shop: Shop) -> int {
+  shop.entries += 1
+  return shop.entries
+}
+
+// An item has changed: is it short now?
+fn put(mut shop: Shop, name: str, i: Item) {
+  shop.items[name] = i
+  if left(i.lots) >= i.minimum {
+    remove(mut shop.short, name)
+  } else if !contains(shop.short, name) {
+    shop.short[name] = true
+  }
+}
+
+fn buy(mut shop: Shop, name: str, quantity: int, each: int) -> str {
+  let n = entry(mut shop)
+  var i = get(shop.items, name) ?? Item { lots: [], minimum: 0, profit: 0 }
+  push(mut i.lots, Lot { entry: n, left: quantity, cost: each })
+  put(mut shop, name, i)
+  return f"entry {n}"
+}
+
+fn sell(mut shop: Shop, name: str, quantity: int, price: int, buyer: str) -> str fails {
+  var i = item(shop, name)?
+  if left(i.lots) < quantity { fail "stock" }
+  let n = entry(mut shop)
+  let taken = take(mut i.lots, quantity)
+  shop.sales[n] = Sale { item: name, buyer: buyer, price: price, sold: quantity, taken: taken }
+  i.profit += quantity * price - cost(taken)
+  var who = get(shop.buyers, buyer) ?? Buyer { sales: 0, paid: 0 }
+  who.sales += 1
+  who.paid += quantity * price
+  shop.buyers[buyer] = who
+  put(mut shop, name, i)
+  return f"entry {n}, cost {cost(taken)}"
+}
+
+// Pieces of a sale come back, and the buyer gets the money back.
+fn back(mut shop: Shop, number: int, quantity: int) -> str fails {
+  var s = sale(shop, number)?
+  if count(s.taken) < quantity { fail "quantity" }
+  let n = entry(mut shop)
+  var i = item(shop, s.item)?
+  let worth = put_back(mut i.lots, mut s.taken, quantity)
+  shop.sales[number] = s
+  i.profit -= quantity * s.price - worth
+  var who = get(shop.buyers, s.buyer) ?? Buyer { sales: 0, paid: 0 }
+  who.paid -= quantity * s.price
+  shop.buyers[s.buyer] = who
+  put(mut shop, s.item, i)
+  return f"entry {n}, cost {worth}"
+}
+
+// Pieces are broken or stolen.
+fn lose(mut shop: Shop, name: str, quantity: int) -> str fails {
+  var i = item(shop, name)?
+  if left(i.lots) < quantity { fail "stock" }
+  let n = entry(mut shop)
+  let worth = cost(take(mut i.lots, quantity))
+  i.profit -= worth
+  put(mut shop, name, i)
+  return f"entry {n}, cost {worth}"
+}
+
+// There should always be so many pieces of an item in stock.
+fn keep(mut shop: Shop, name: str, minimum: int) -> str fails {
+  var i = item(shop, name)?
+  i.minimum = minimum
+  put(mut shop, name, i)
+  return "ok"
+}
+
+// Carry out a command that changes something, and return the answer.
+fn apply(mut shop: Shop, c: Command) -> str fails
+  pre len(c.words) == (words(c.verb) ?? -1) && len(c.words) > 1
+{
+  let name = c.words[0]
+  match c.verb {
+    "buy" => return buy(mut shop, name, number(c.words[1], 1)?, number(c.words[2], 0)?)
+    "sell" => return sell(mut shop, name, number(c.words[1], 1)?, number(c.words[2], 0)?, c.words[3])?
+    "back" => return back(mut shop, number(name, 1)?, number(c.words[1], 1)?)?
+    "lose" => return lose(mut shop, name, number(c.words[1], 1)?)?
+    _ => return keep(mut shop, name, number(c.words[1], 0)?)?
+  }
+}

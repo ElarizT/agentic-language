@@ -1,0 +1,1 @@
+{"ok":true,"applied":true,"claims":[{"claim":"change","name":"fields","weakened":["removed: ex fields(\"\\\"a\\\"\") fails"],"cases":2000,"branches":"28/28","changed_cases":"77/2000","smallest_change":{"call":"fields(\"\\\"\\\"\")","old":"fails \"quote\"","new":"[\"\"]"},"holds":true}],"hashes":{"fields":"78d67a43f4"}}

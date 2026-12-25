@@ -1,0 +1,37 @@
+// The file with the balances: `book 2`, then a line `NAME TENTHS` for each; `book 1` holds cents instead.
+use "money.rat"
+
+const FILE: str = "book.txt"
+
+fn read_book(text: str) -> {str: int} fails
+  ex read_book("book 1\na -5\n") == {"a": -50}
+  ex read_book("book 2\na -5\n") == {"a": -5}
+  ex read_book("book 1\na -5") fails
+  ex read_book("book 3\na -5\n") fails
+{
+  var book: {str: int} = {}
+  let lines = split(text, "\n")
+  let version = lines[0]
+  if (version != "book 1" && version != "book 2") || lines[len(lines) - 1] != "" { fail "file" }
+  let factor = if version == "book 1" { 10 } else { 1 }
+  for i in 1..len(lines) - 1 {
+    let gap = index_of(lines[i], " ") ?? 0
+    let name = slice(lines[i], 0, gap)
+    let amount = slice(lines[i], min(gap + 1, len(lines[i])), len(lines[i]))
+    let size = if starts_with(amount, "-") { slice(amount, 1, len(amount)) } else { amount }
+    if !digits(size) || len(amount) > 12 || name == "" || contains(book, name) { fail "file" }
+    book[name] = (parse_int(amount) ?? 0) * factor
+  }
+  return book
+}
+
+fn load() -> {str: int} uses fs fails {
+  if !file_exists(FILE) { return {} }
+  return read_book(read_file(FILE)?)?
+}
+
+fn save(book: {str: int}) uses fs fails {
+  var text = "book 2\n"
+  for name, tenths in book { text += f"{name} {tenths}\n" }
+  write_file(FILE, text)?
+}

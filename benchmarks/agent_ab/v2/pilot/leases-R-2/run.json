@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "R",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: late `done`/`fail`/`beat` are now refused with `error: lease`, expired leases requeue at their end time, TRIES limits and `revive` are in place, and `list` truncates names to 12 characters; the original three tests and six new regression tests in `tests/` all pass.",
+ "answers": 1,
+ "turns": 18,
+ "seconds": 203.5,
+ "tokens": {
+  "in": 753064,
+  "of which cached": 689458,
+  "out": 44402
+ },
+ "dollars": 0.0418,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 17,
+ "never ended": []
+}

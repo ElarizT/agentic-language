@@ -1,0 +1,25 @@
+{
+ "task": "orders",
+ "arm": "P",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: Multi-item orders, the per-order price and rebate, and `merge` are implemented in `command.py`, `people.py`, `orders.py` and `report.py`; the five original tests, mypy and two new scenario tests (`tests/several`, `tests/merging`) pass.\n\nTwo readings I chose that the spec leaves open: `drop N` drops the unsent pieces of every item in the order, and after a merge an old order keeps the rebate it was made with rather than taking the surviving customer's rebate.",
+ "answers": 1,
+ "turns": 9,
+ "seconds": 121.0,
+ "tokens": {
+  "in": 198604,
+  "of which cached": 159731,
+  "out": 29004
+ },
+ "dollars": 0.0239,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 8,
+ "never ended": []
+}

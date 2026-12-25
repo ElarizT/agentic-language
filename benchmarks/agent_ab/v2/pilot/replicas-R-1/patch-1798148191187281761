@@ -1,0 +1,22 @@
+@new by_key
+// The key of a history, for sorting.
+fn by_key(h: History) -> str {
+  return h.key
+}
+@change merge 74e6ce2805
+// The history of each key, in the order of the keys. A map finds the history of a key.
+fn merge(edits: [Edit]) -> [History] {
+  var out: [History] = []
+  var pos: {str: int} = {}
+  for e in edits {
+    let i = get(pos, e.key) ?? -1
+    if i >= 0 {
+      insert_edit(mut out[i], e)
+    } else {
+      pos[e.key] = len(out)
+      push(mut out, History { key: e.key, versions: [e] })
+    }
+  }
+  sort_by(mut out, by_key)
+  return out
+}

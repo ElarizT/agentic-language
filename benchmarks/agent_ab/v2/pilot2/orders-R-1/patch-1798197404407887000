@@ -1,0 +1,334 @@
+@change words 2091294946 where verb == "merge"
+fn words(verb: str) -> int? {
+  match verb {
+    "open" | "customers" => return some(0)
+    "drop" | "show" | "account" | "sales" => return some(1)
+    "item" | "rebate" | "limit" | "pay" | "merge" | "send" | "back" => return some(2)
+    "offer" | "order" => return some(3)
+    _ => return none
+  }
+}
+@change parse 792441c268 where starts_with(line, "order") || starts_with(line, "send") || starts_with(line, "back") || starts_with(line, "merge")
+fn parse(line: str) -> Command fails
+  ex parse("order ann nut 5") == Command { verb: "order", words: ["ann", "nut", "5"] }
+  ex parse("order ann nut 5 pin 2") == Command { verb: "order", words: ["ann", "nut", "5", "pin", "2"] }
+  ex parse("order ann nut") fails
+  ex parse("order ann  5") fails
+  ex parse("order ann nut 5 pin") fails
+  ex parse("send 1 nut 5") == Command { verb: "send", words: ["1", "nut", "5"] }
+  ex parse("steal nut") fails
+{
+  let parts = split(line, " ")
+  if len(parts) == 0 { fail "unknown" }
+  match words(parts[0]) {
+    none => { fail "unknown" }
+    some(_) => {
+      let rest = slice(parts, 1, len(parts))
+      if !fits(parts[0], len(rest)) || contains(rest, "") { fail "syntax" }
+      return Command { verb: parts[0], words: rest }
+    }
+  }
+}
+@new fits
+fn fits(verb: str, count: int) -> bool
+  ex fits("order", 3)
+  ex fits("order", 5)
+  ex !fits("order", 4)
+  ex !fits("order", 1)
+  ex fits("send", 2)
+  ex fits("send", 3)
+  ex !fits("send", 4)
+  ex fits("merge", 2)
+{
+  if verb == "order" { return count >= 3 && count % 2 == 1 }
+  if verb == "send" || verb == "back" { return count == 2 || count == 3 }
+  return count == (words(verb) ?? -1)
+}
+@new Line
+struct Line {
+  item: str,
+  each: int,
+  quantity: int,
+  sent: int,
+  back: int,
+}
+@change Order 9ada92bc86
+struct Order {
+  customer: str,
+  rebate: int,
+  lines: [Line],
+}
+@change Book 111f385933
+struct Book {
+  goods: {str: Item},
+  people: {str: Customer},
+  orders: {int: Order},
+  names: {str: str},
+}
+@new canon
+fn canon(b: Book, who: str) -> str {
+  return get(b.names, who) ?? who
+}
+@new kept_of
+fn kept_of(o: Order) -> [int] {
+  var n: [int] = []
+  for l in o.lines { push(mut n, l.sent - l.back) }
+  return n
+}
+@new wanted
+fn wanted(o: Order) -> [int] {
+  var n: [int] = []
+  for l in o.lines { push(mut n, l.quantity - l.back) }
+  return n
+}
+@new worth_of
+fn worth_of(o: Order, pieces: [int]) -> int fails {
+  var gross = 0
+  for i in 0..len(o.lines) { gross += pieces[i] * o.lines[i].each }
+  return less(gross, o.rebate)
+}
+@change got 43779b21b6 where len(b.orders) > 0
+fn got(b: Book, name: str) -> int fails {
+  var n = 0
+  for _, o in b.orders { if o.customer == name { n += worth_of(o, kept_of(o))? } }
+  return n
+}
+@change will_get e8d3262111 where len(b.orders) > 0
+fn will_get(b: Book, name: str) -> int fails {
+  var n = 0
+  for _, o in b.orders { if o.customer == name { n += worth_of(o, wanted(o))? } }
+  return n
+}
+@new line_of
+fn line_of(o: Order, item: str) -> int fails {
+  for i in 0..len(o.lines) { if o.lines[i].item == item { return i } }
+  fail "item"
+}
+@new only
+fn only(o: Order) -> str fails {
+  if len(o.lines) != 1 { fail "item" }
+  return o.lines[0].item
+}
+@new ordered
+fn ordered(goods: {str: Item}, pairs: [str]) -> [Line] fails {
+  var lines: [Line] = []
+  for k in 0..(len(pairs) / 2) {
+    let name = pairs[2 * k]
+    let quantity = number(pairs[2 * k + 1], 1, 999999)?
+    var at = -1
+    for i in 0..len(lines) { if lines[i].item == name { at = i } }
+    if at < 0 {
+      push(mut lines, Line { item: name, each: 0, quantity: quantity, sent: 0, back: 0 })
+    } else {
+      lines[at].quantity += quantity
+    }
+  }
+  for i in 0..len(lines) { lines[i].each = price(goods, lines[i].item, lines[i].quantity)? }
+  return lines
+}
+@new example_book
+fn example_book() -> Book {
+  return Book {
+    goods: {},
+    people: {},
+    orders: {
+      1: Order { customer: "ann", rebate: 0, lines: [Line { item: "nut", each: 100, quantity: 5, sent: 2, back: 0 }] },
+      2: Order { customer: "bo", rebate: 0, lines: [Line { item: "pin", each: 200, quantity: 3, sent: 3, back: 0 }] }
+    },
+    names: {}
+  }
+}
+@new place
+fn place(mut b: Book, name: str, lines: [Line]) -> str fails {
+  let n = len(b.orders) + 1
+  let who = customer(b.people, name)
+  let o = Order { customer: name, rebate: who.rebate, lines: lines }
+  let cost = worth_of(o, wanted(o))?
+  match who.limit {
+    none => {}
+    some(most) => { if will_get(b, name)? + cost - who.paid > most { fail "limit" } }
+  }
+  b.orders[n] = o
+  return f"order {n}: {euros(cost)}"
+}
+@delete new dd0108c862
+@new dispatch
+fn dispatch(mut b: Book, n: int, item: str, quantity: int) -> str fails {
+  var o = order(b, n)?
+  let i = line_of(o, item)?
+  if quantity > o.lines[i].quantity - o.lines[i].sent { fail "quantity" }
+  let before = worth_of(o, kept_of(o))?
+  o.lines[i].sent += quantity
+  b.orders[n] = o
+  return f"{quantity} sent for {euros(worth_of(o, kept_of(o))? - before)}"
+}
+@delete send dab2c58b59
+@new give_back
+fn give_back(mut b: Book, n: int, item: str, quantity: int) -> str fails {
+  var o = order(b, n)?
+  let i = line_of(o, item)?
+  if quantity > o.lines[i].sent - o.lines[i].back { fail "quantity" }
+  let before = worth_of(o, kept_of(o))?
+  o.lines[i].back += quantity
+  b.orders[n] = o
+  return f"{quantity} back for {euros(before - worth_of(o, kept_of(o))?)}"
+}
+@delete back 09cae4d858
+@delete kept c039b16604
+@delete worth 21853e5cfc
+@new cancel_rest
+fn cancel_rest(mut b: Book, n: int) -> str fails
+  ex { var sample = example_book(); cancel_rest(mut sample, 1) == "3 dropped" }
+{
+  var o = order(b, n)?
+  var rest = 0
+  for i in 0..len(o.lines) {
+    rest += o.lines[i].quantity - o.lines[i].sent
+    o.lines[i].quantity = o.lines[i].sent
+  }
+  if rest == 0 { fail "sent" }
+  b.orders[n] = o
+  return f"{rest} dropped"
+}
+@delete drop 5da5f0402b
+@new merge
+fn merge(mut b: Book, first: str, second: str) -> str fails {
+  let a = canon(b, first)
+  let x = canon(b, second)
+  if a == x { fail "same" }
+  var who = customer(b.people, a)
+  who.paid += customer(b.people, x).paid
+  var people = b.people
+  if contains(people, x) { remove(mut people, x) }
+  people[a] = who
+  b.people = people
+  var names = b.names
+  for k, v in names { if v == x { names[k] = a } }
+  names[x] = a
+  b.names = names
+  for k, o in b.orders {
+    if o.customer == x {
+      var moved = o
+      moved.customer = a
+      b.orders[k] = moved
+    }
+  }
+  return "ok"
+}
+@change apply 1d98c5b0a7 where c.verb == "order" || c.verb == "send" || c.verb == "back" || c.verb == "drop" || c.verb == "merge"
+fn apply(mut b: Book, c: Command) -> str fails
+  pre fits(c.verb, len(c.words)) && len(c.words) > 0
+{
+  let name = c.words[0]
+  let person = canon(b, name)
+  match c.verb {
+    "item" => b.goods[name] = Item { price: amount(c.words[1])?, offers: {} }
+    "offer" => {
+      let quantity = number(c.words[1], 2, 999999)?
+      let each = amount(c.words[2])?
+      var i = item(b.goods, name)?
+      i.offers[quantity] = each
+      b.goods[name] = i
+    }
+    "rebate" => {
+      var who = customer(b.people, person)
+      who.rebate = number(c.words[1], 0, 100)?
+      b.people[person] = who
+    }
+    "limit" => {
+      var who = customer(b.people, person)
+      who.limit = some(amount(c.words[1])?)
+      b.people[person] = who
+    }
+    "pay" => {
+      var who = customer(b.people, person)
+      who.paid += amount(c.words[1])?
+      b.people[person] = who
+    }
+    "order" => {
+      let lines = ordered(b.goods, slice(c.words, 1, len(c.words)))?
+      return place(mut b, person, lines)?
+    }
+    "merge" => return merge(mut b, name, c.words[1])?
+    "drop" => return cancel_rest(mut b, number(name, 1, 999999)?)?
+    _ => {
+      let n = number(name, 1, 999999)?
+      let quantity = number(c.words[len(c.words) - 1], 1, 999999)?
+      var item = c.words[1]
+      if len(c.words) == 2 { item = only(order(b, n)?)? }
+      if c.verb == "send" { return dispatch(mut b, n, item, quantity)? }
+      return give_back(mut b, n, item, quantity)?
+    }
+  }
+  return "ok"
+}
+@new describe
+fn describe(b: Book, n: int) -> [str] fails
+  ex describe(example_book(), 1) == ["ann, rebate 0%: 2.00 of 5.00", "5 nut at 1.00, 2 sent, 0 back"]
+{
+  let o = order(b, n)?
+  var rows: [str] = [f"{o.customer}, rebate {o.rebate}%: {euros(worth_of(o, kept_of(o))?)} of {euros(worth_of(o, wanted(o))?)}"]
+  for l in o.lines { push(mut rows, f"{l.quantity} {l.item} at {euros(l.each)}, {l.sent} sent, {l.back} back") }
+  return rows
+}
+@new open_lines
+fn open_lines(b: Book) -> [str]
+  ex open_lines(example_book()) == ["1 ann: 3 nut"]
+{
+  var rows: [str] = []
+  for n, o in b.orders {
+    for l in o.lines {
+      if l.quantity > l.sent { push(mut rows, f"{n} {o.customer}: {l.quantity - l.sent} {l.item}") }
+    }
+  }
+  return rows
+}
+@new sales_of
+fn sales_of(b: Book, name: str) -> str fails
+  ex sales_of(example_book(), "nut") == "2 for 2.00"
+  ex sales_of(example_book(), "pin") == "3 for 6.00"
+{
+  let _ = item(b.goods, name)?
+  var pieces = 0
+  var total = 0
+  for _, o in b.orders {
+    for l in o.lines {
+      if l.item == name {
+        pieces += l.sent - l.back
+        total += (l.sent - l.back) * l.each
+      }
+    }
+  }
+  return f"{pieces} for {euros(total)}"
+}
+@delete show 542705ecf7
+@delete waiting c40265f3b1
+@delete sales bb69f7efd7
+@change answer 60587c8fa2 where c.verb == "account"
+fn answer(b: Book, c: Command) -> [str] fails
+  pre len(c.words) == (words(c.verb) ?? -1)
+{
+  match c.verb {
+    "show" => return describe(b, number(c.words[0], 1, 999999)?)?
+    "account" => return [account(b, canon(b, c.words[0]))?]
+    "sales" => return [sales_of(b, c.words[0])?]
+    "open" => return open_lines(b)
+    _ => return customers(b)?
+  }
+}
+@change main dcbc38ee8e where contains(stdin, "item") || contains(stdin, "offer") || contains(stdin, "rebate") || contains(stdin, "order") || contains(stdin, "send") || contains(stdin, "back") || contains(stdin, "drop") || contains(stdin, "merge")
+fn main() uses io {
+  var book = Book { goods: {}, people: {}, orders: {}, names: {} }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in respond(mut book, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}

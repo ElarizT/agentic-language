@@ -1,0 +1,19 @@
+{"tool": "ratchet", "args": "spec ", "before": "ed6cd42b", "after": "ed6cd42b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.mM2BGHcDcB/program ", "before": "ed6cd42b", "after": "ed6cd42b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "ed6cd42b", "after": "ed6cd42b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls jobs.rat ", "before": "ed6cd42b", "after": "ed6cd42b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "ed6cd42b", "after": "ed6cd42b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "ed6cd42b", "after": "ed6cd42b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch --help ", "before": "ed6cd42b", "after": "ed6cd42b", "exit": 64, "patch": "1798150172132403568"}
+{"tool": "ratchet", "args": "patch jobs.rat ", "before": "ed6cd42b", "after": "16f67ae4", "exit": 0, "patch": "1798150201097160870"}
+{"tool": "ratchet", "args": "ls event.rat ", "before": "16f67ae4", "after": "16f67ae4", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch event.rat ", "before": "16f67ae4", "after": "16f67ae4", "exit": 1, "patch": "1798150206505110906"}
+{"tool": "ratchet", "args": "patch event.rat ", "before": "16f67ae4", "after": "494dfa39", "exit": 0, "patch": "1798150209802612503"}
+{"tool": "ratchet", "args": "patch report.rat ", "before": "494dfa39", "after": "9ec2c49e", "exit": 0, "patch": "1798150213259120513"}
+{"tool": "ratchet", "args": "patch main.rat ", "before": "9ec2c49e", "after": "5567176b", "exit": 0, "patch": "1798150213337947387"}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.rxTdhT5rw5/program ", "before": "5567176b", "after": "5567176b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "5567176b", "after": "5567176b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build main.rat -o /run/prog ", "before": "5567176b", "after": "5567176b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "5567176b", "after": "5567176b", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.A5qfyBql1J/program ", "before": "bb6680dd", "after": "bb6680dd", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "bb6680dd", "after": "bb6680dd", "exit": 0, "patch": ""}

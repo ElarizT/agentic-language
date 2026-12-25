@@ -1,0 +1,12 @@
+buy nut 5 4
+buy nut 5 6
+lose nut 7
+profit nut
+stock nut
+lose nut 4
+lose nut 3
+stock nut
+profit nut
+value
+buy nut 2 1
+stock nut

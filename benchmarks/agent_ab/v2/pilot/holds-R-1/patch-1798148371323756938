@@ -1,0 +1,15 @@
+@new ledger_rows
+// What `table` prints: the names padded to the longest, then the balance and the free money.
+fn ledger_rows(l: Ledger) -> [str] {
+  var width = 0
+  for name in keys(l.balances) {
+    if len(name) > width { width = len(name) }
+  }
+  var out: [str] = []
+  for name, n in l.balances {
+    var text = name
+    while len(text) < width { text = text + " " }
+    push(mut out, f"{text} {n} {n - held(l, name)}")
+  }
+  return out
+}

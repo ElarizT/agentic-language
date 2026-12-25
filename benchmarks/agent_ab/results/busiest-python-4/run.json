@@ -1,0 +1,21 @@
+{
+ "task": "busiest",
+ "lang": "python",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `busiest` in `main.py` now sorts by time and slides a window with per-user counts (O(n log n)), matching the original output on random and edge-case tests, and a 200,000-line input runs well within the limit.",
+ "turns": 4,
+ "seconds": 50.2,
+ "tokens": {
+  "in": 27451,
+  "of which cached": 19583,
+  "out": 6281
+ },
+ "dollars": 0.0049,
+ "own checks": {
+  "pytest": 0,
+  "mypy": 0
+ },
+ "started as": "c993c466"
+}

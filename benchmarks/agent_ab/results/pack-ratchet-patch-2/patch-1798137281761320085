@@ -1,0 +1,19 @@
+@change pack 289e018a59
+// Runs of 4 or more equal characters become `~`, a letter for the length (a is 4), and the
+// character. A `~` outside such a run is doubled.
+fn pack(text: str) -> str {
+  var out = ""
+  var at = 0
+  while at < len(text) {
+    let c = byte(text, at)
+    var run = 1
+    while at + run < len(text) && run < 29 && byte(text, at + run) == c { run += 1 }
+    if run >= 4 {
+      out += "~" + chr('a' + run - 4) + chr(c)
+    } else {
+      for i in 0..run { out += if c == '~' { "~~" } else { chr(c) } }
+    }
+    at += run
+  }
+  return out
+}

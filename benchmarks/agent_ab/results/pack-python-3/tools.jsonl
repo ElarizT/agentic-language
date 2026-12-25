@@ -1,0 +1,3 @@
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "a28d05fe", "after": "a28d05fe", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "main.py test_main.py ", "before": "a28d05fe", "after": "a28d05fe", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "a28d05fe", "after": "a28d05fe", "exit": 0, "patch": ""}

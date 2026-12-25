@@ -1,0 +1,17 @@
+{"tool": "ratchet", "args": "spec ", "before": "4f348e53", "after": "4f348e53", "exit": 0, "ms": 2, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.6oriQlLBo5/program ", "before": "4f348e53", "after": "4f348e53", "exit": 0, "ms": 1521, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "4f348e53", "after": "4f348e53", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "ratchet", "args": "patch --help ", "before": "4f348e53", "after": "4f348e53", "exit": 0, "ms": 5, "patch": "1798199188962187000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "4f348e53", "after": "4f348e53", "exit": 2, "ms": 16, "patch": "1798199339032862000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "4f348e53", "after": "4f348e53", "exit": 1, "ms": 3161, "patch": "1798199351650748000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "4f348e53", "after": "4f348e53", "exit": 1, "ms": 7764, "patch": "1798199364586505000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "4f348e53", "after": "4f348e53", "exit": 1, "ms": 8076, "patch": "1798199375012878000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "4f348e53", "after": "4f348e53", "exit": 0, "ms": 10307, "patch": "1798199439935118000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change ", "before": "4f348e53", "after": "e4792525", "exit": 0, "ms": 10490, "patch": "1798199453058166000"}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.16EtT03Wr6/program ", "before": "e4792525", "after": "e4792525", "exit": 0, "ms": 2209, "patch": ""}
+{"tool": "ratchet", "args": "build main.rat -o /tmp/ratwork/prog ", "before": "e4792525", "after": "e4792525", "exit": 0, "ms": 2098, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "e4792525", "after": "e4792525", "exit": 0, "ms": 5, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change ", "before": "e4792525", "after": "e4792525", "exit": 1, "ms": 1121, "patch": "1798199569899905000"}
+{"tool": "ratchet", "args": "build main.rat -o /tmp/ratwork/prog ", "before": "e4792525", "after": "e4792525", "exit": 0, "ms": 2154, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.7QSl6fZscv/program ", "before": "e4792525", "after": "e4792525", "exit": 0, "ms": 2241, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "e4792525", "after": "e4792525", "exit": 0, "ms": 235, "patch": ""}

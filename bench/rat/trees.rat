@@ -1,0 +1,27 @@
+enum Tree { Leaf, Node(Tree, Tree) }
+
+fn make(d: int) -> Tree {
+  if d == 0 { return Node(Leaf, Leaf) }
+  return Node(make(d - 1), make(d - 1))
+}
+
+fn count(t: Tree) -> int {
+  match t {
+    Leaf => return 0
+    Node(l, r) => return 1 + count(l) + count(r)
+  }
+}
+
+fn main() uses io {
+  let n = 20
+  let long = make(n)
+  var d = 4
+  while d <= n {
+    let iters = 1 << (n - d + 4)
+    var c = 0
+    for i in 0..iters { c += count(make(d)) }
+    print(f"{iters} trees of depth {d}: {c}")
+    d += 4
+  }
+  print(count(long))
+}

@@ -1,0 +1,84 @@
+// The answers to questions. They change nothing.
+use "command.rat"
+use "goods.rat"
+use "money.rat"
+use "orders.rat"
+use "people.rat"
+
+// An order: what the pieces cost that the customer has, and what it will be when everything has been sent.
+fn show(b: Book, n: int) -> [str] fails {
+  let o = order(b, n)?
+  var rows: [str] = [f"{o.customer}, rebate {o.rebate}%: {euros(price_of(o, kept_of(o))?)} of {euros(price_of(o, wanted(o))?)}"]
+  for l in o.lines {
+    push(mut rows, f"{l.quantity} {l.item} at {euros(l.each)}, {l.sent} sent, {l.back} back")
+  }
+  return rows
+}
+
+// What has still to be sent.
+fn waiting(b: Book) -> [str] {
+  var rows: [str] = []
+  for n, o in b.orders {
+    for l in o.lines {
+      if l.quantity > l.sent { push(mut rows, f"{n} {o.customer}: {l.quantity - l.sent} {l.item}") }
+    }
+  }
+  return rows
+}
+
+fn account(b: Book, given: str) -> str fails {
+  let name = canon(b.people, given)
+  let has = got(b, name)?
+  let paid = customer(b.people, name).paid
+  return f"got {euros(has)}, will get {euros(will_get(b, name)? - has)}, paid {euros(paid)}, owes {euros(has - paid)}"
+}
+
+struct Debt { name: str, cents: int }
+
+fn most(d: Debt) -> int { return 0 - d.cents }
+fn name_of(d: Debt) -> str { return d.name }
+
+// The customers who owe something, the highest amount first; if it is the same, by their names.
+fn customers(b: Book) -> [str] fails {
+  var paid: {str: int} = {}
+  for name, who in b.people { paid[name] = who.paid }
+  for _, o in b.orders { if !contains(paid, o.customer) { paid[o.customer] = 0 } }
+  var debts: [Debt] = []
+  for name, n in paid {
+    let owes = got(b, name)? - n
+    if owes > 0 { push(mut debts, Debt { name: name, cents: owes }) }
+  }
+  sort_by(mut debts, name_of)
+  sort_by(mut debts, most)
+  var rows: [str] = []
+  for d in debts { push(mut rows, f"{d.name} {euros(d.cents)}") }
+  return rows
+}
+
+// How many pieces of an item the customers have, and what they cost without the rebates.
+fn sales(b: Book, name: str) -> str fails {
+  let _ = item(b.goods, name)?
+  var pieces = 0
+  var total = 0
+  for _, o in b.orders {
+    for l in o.lines {
+      if l.item == name {
+        pieces += l.sent - l.back
+        total += (l.sent - l.back) * l.each
+      }
+    }
+  }
+  return f"{pieces} for {euros(total)}"
+}
+
+fn answer(b: Book, c: Command) -> [str] fails
+  pre len(c.words) == (words(c.verb) ?? -1)
+{
+  match c.verb {
+    "show" => return show(b, number(c.words[0], 1, 999999)?)?
+    "account" => return [account(b, c.words[0])?]
+    "sales" => return [sales(b, c.words[0])?]
+    "open" => return waiting(b)
+    _ => return customers(b)?
+  }
+}

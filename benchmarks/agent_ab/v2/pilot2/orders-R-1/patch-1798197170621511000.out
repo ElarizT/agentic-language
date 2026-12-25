@@ -1,0 +1,1 @@
+{"ok":false,"applied":false,"error":"compile","errors":[{"code":"E109","at":"apply line 30","msg":"`b` is modified and also read in the same statement","src":"\"order\" => return new(mut b, person, ordered(b.goods, slice(c.words, 1, len(c.words)))?)?","fn":"apply","hint":"compute the other part into a `let` first"}]}

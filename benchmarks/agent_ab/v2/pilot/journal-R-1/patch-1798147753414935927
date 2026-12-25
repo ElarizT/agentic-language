@@ -1,0 +1,18 @@
+@new prefix_of
+// The text up to and including the last complete `commit` line: the file without an incomplete batch.
+fn prefix_of(content: str) -> str
+  ex prefix_of("") == ""
+  ex prefix_of("set a 1\n") == ""
+  ex prefix_of("set a 1\ncommit 1\n") == "set a 1\ncommit 1\n"
+  ex prefix_of("set a 1\ncommit 1\nset b 2\n") == "set a 1\ncommit 1\n"
+  ex prefix_of("set a 1\ncommit 1\nset b 2\ncommit 1") == "set a 1\ncommit 1\n"
+{
+  let parts = split(content, "\n")
+  var cut = 0
+  var pos = 0
+  for i in 0..len(parts) - 1 {
+    pos += len(parts[i]) + 1
+    if starts_with(parts[i], "commit ") { cut = pos }
+  }
+  return slice(content, 0, cut)
+}

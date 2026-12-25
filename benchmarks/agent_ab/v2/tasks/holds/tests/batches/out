@@ -1,0 +1,10 @@
+ok
+ok 3
+a 3
+b 2
+error: line 3: funds
+a 3
+b 2
+ok 0
+error: line 1: unknown
+error: no end

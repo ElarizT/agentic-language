@@ -1,0 +1,62 @@
+// The answers to questions. They change nothing.
+use "command.rat"
+use "lots.rat"
+use "shop.rat"
+
+struct Row { name: str, profit: int }
+
+fn loss(r: Row) -> int { return 0 - r.profit }
+
+// The items with the highest profit; of two with the same, the one that was bought first.
+fn top(shop: Shop, n: int) -> [str]
+  pre n >= 0
+{
+  var rows: [Row] = []
+  for name, i in shop.items { push(mut rows, Row { name: name, profit: i.profit }) }
+  sort_by(mut rows, loss)
+  var out: [str] = []
+  for r in slice(rows, 0, min(n, len(rows))) { push(mut out, f"{r.name} {r.profit}") }
+  return out
+}
+
+fn answer(shop: Shop, c: Command) -> [str] fails
+  pre len(c.words) == (words(c.verb) ?? -1)
+{
+  match c.verb {
+    "stock" => {
+      var rows: [str] = []
+      for lot in item(shop, c.words[0])?.lots {
+        if lot.left > 0 { push(mut rows, f"entry {lot.entry}: {lot.left} at {lot.cost}") }
+      }
+      return if len(rows) > 0 { rows } else { ["nothing"] }
+    }
+    "sale" => {
+      let s = sale(shop, number(c.words[0], 1)?)?
+      return [f"{s.item} to {s.buyer}: {s.sold} at {s.price}, {s.sold - count(s.taken)} came back, cost {cost(s.taken)}"]
+    }
+    "profit" => return [to_str(item(shop, c.words[0])?.profit)]
+    "buyer" => {
+      let who = get(shop.buyers, c.words[0]) ?? Buyer { sales: 0, paid: 0 }
+      return [f"{who.sales} sales, {who.paid} paid"]
+    }
+    "top" => return top(shop, number(c.words[0], 1)?)
+    "short" => {
+      var rows: [str] = []
+      for name, _ in shop.short {
+        let i = item(shop, name)?
+        push(mut rows, f"{name} {left(i.lots)} of {i.minimum}")
+      }
+      return rows
+    }
+    "value" => {
+      var n = 0
+      for _, i in shop.items { n += value(i.lots) }
+      return [to_str(n)]
+    }
+    _ => {
+      var n = 0
+      for _, i in shop.items { n += i.profit }
+      return [to_str(n)]
+    }
+  }
+}

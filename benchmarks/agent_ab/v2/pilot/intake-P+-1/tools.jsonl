@@ -1,0 +1,17 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "681abb4c", "after": "681abb4c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "681abb4c", "after": "681abb4c", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_orders.py ", "before": "e95da9a7", "after": "e95da9a7", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_orders.py ", "before": "e95da9a7", "after": "e95da9a7", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_orders.py ", "before": "e95da9a7", "after": "e95da9a7", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "e95da9a7", "after": "e95da9a7", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_orders.py ", "before": "e95da9a7", "after": "e95da9a7", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e95da9a7", "after": "e95da9a7", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e95da9a7", "after": "e95da9a7", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py fields.py order.py store.py legacy.py ", "before": "e95da9a7", "after": "e95da9a7", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I /run/cmp/gen.py ", "before": "e95da9a7", "after": "e95da9a7", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/run/keep/main.py ", "before": "e95da9a7", "after": "e95da9a7", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "e95da9a7", "after": "e95da9a7", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-I -c  ins=open(in.txt).read().splitlines(); o=open(out_keep.txt).read().splitlines(); n=open(out_work.txt).read().splitlines() bad=0 for i,(a,b) in enumerate(zip(o,n)):     if a!=b:         f=i", "before": "e95da9a7", "after": "e95da9a7", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-I -c  ins=open(in.txt).read().splitlines(); o=open(out_keep.txt).read().splitlines()[:-1]; n=open(out_work.txt).read().splitlines()[:-1] bad=0 for i,(a,b) in enumerate(zip(o,n)):     if a!=b:  ", "before": "e95da9a7", "after": "e95da9a7", "exit": 0, "patch": ""}

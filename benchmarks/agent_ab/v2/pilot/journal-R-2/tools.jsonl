@@ -1,0 +1,18 @@
+{"tool": "ratchet", "args": "spec ", "before": "47334385", "after": "47334385", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.eixl05sC6s/program ", "before": "47334385", "after": "47334385", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls log.rat ", "before": "47334385", "after": "47334385", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "47334385", "after": "47334385", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check log.rat ", "before": "47334385", "after": "47334385", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch --help ", "before": "47334385", "after": "47334385", "exit": 64, "patch": "1798148475237361632"}
+{"tool": "ratchet", "args": "patch log.rat ", "before": "47334385", "after": "47334385", "exit": 2, "patch": "1798148478749591621"}
+{"tool": "ratchet", "args": "check log.rat ", "before": "47334385", "after": "47334385", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch log.rat ", "before": "18487b75", "after": "a2e9a79c", "exit": 0, "patch": "1798148483041657216"}
+{"tool": "ratchet", "args": "check log.rat ", "before": "a2e9a79c", "after": "a2e9a79c", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "patch log.rat ", "before": "a2e9a79c", "after": "981a3095", "exit": 0, "patch": "1798148486239109934"}
+{"tool": "ratchet", "args": "check log.rat ", "before": "981a3095", "after": "981a3095", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "981a3095", "after": "981a3095", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.3jCcOrSjqZ/program ", "before": "981a3095", "after": "981a3095", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build main.rat -o /tmp/t/prog_new ", "before": "981a3095", "after": "981a3095", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build main.rat -o /tmp/t/prog_old ", "before": "981a3095", "after": "981a3095", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.ZObZzj7QZJ/program ", "before": "981a3095", "after": "981a3095", "exit": 0, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.oQ2HFZqSul/program ", "before": "981a3095", "after": "981a3095", "exit": 0, "patch": ""}

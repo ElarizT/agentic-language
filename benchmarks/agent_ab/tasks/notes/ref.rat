@@ -1,0 +1,40 @@
+fn good(name: str) -> bool { return name != "" && !contains(name, "/") }
+
+fn put(rest: str) -> str uses fs fails {
+  let gap = index_of(rest, " ") ?? len(rest)
+  let name = slice(rest, 0, gap)
+  if !good(name) { return "refused" }
+  write_file("notes/" + name + ".txt", slice(rest, min(gap + 1, len(rest)), len(rest)) + "\n")?
+  return "ok"
+}
+
+fn show(name: str) -> str uses fs fails {
+  if !good(name) { return "refused" }
+  let file = "notes/" + name + ".txt"
+  if !file_exists(file) { return "missing" }
+  return split(read_file(file)?, "\n")[0]
+}
+
+fn main() uses io, fs, proc fails {
+  while true {
+    match read_line() {
+      none => return
+      some(line) => {
+        let gap = index_of(line, " ") ?? len(line)
+        let word = slice(line, 0, gap)
+        let rest = slice(line, min(gap + 1, len(line)), len(line))
+        if gap == len(line) || !contains(["put", "count", "show"], word) {
+          print("unknown")
+        } else if contains(rest, "\0") {
+          print("refused")
+        } else if word == "put" {
+          print(put(rest)?)
+        } else if word == "show" {
+          print(show(rest)?)
+        } else {
+          print(trim(run_cmd(["grep", "-c", "-F", "--", rest, "log.txt"], "")?.out))
+        }
+      }
+    }
+  }
+}

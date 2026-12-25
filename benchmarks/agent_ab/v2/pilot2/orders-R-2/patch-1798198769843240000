@@ -1,0 +1,11 @@
+@change Customer b70ab11d05
+struct Customer {
+  rebate: int,                 // percent
+  limit: int?,                 // they can't order more than this without paying; none: as much as they want
+  paid: int,
+  alias: str,                  // "" for a customer; otherwise the name it was merged into
+}
+@change customer 3632749074
+fn customer(people: {str: Customer}, name: str) -> Customer {
+  return get(people, name) ?? Customer { rebate: 0, limit: none, paid: 0, alias: "" }
+}

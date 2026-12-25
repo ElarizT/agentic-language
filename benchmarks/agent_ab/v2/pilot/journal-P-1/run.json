@@ -1,0 +1,25 @@
+{
+ "task": "journal",
+ "arm": "P",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The program now recovers from a file cut off mid-write by cutting off the incomplete batch and printing `recovered N`, reports other damage as `error: damaged` without changing the file, and all 18 tests (the 4 original and 14 new) pass with mypy clean.",
+ "answers": 1,
+ "turns": 7,
+ "seconds": 67.8,
+ "tokens": {
+  "in": 97361,
+  "of which cached": 77512,
+  "out": 14194
+ },
+ "dollars": 0.0118,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 6,
+ "never ended": []
+}

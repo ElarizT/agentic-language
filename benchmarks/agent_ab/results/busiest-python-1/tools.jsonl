@@ -1,0 +1,10 @@
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "6327258d", "after": "6327258d", "exit": 1, "patch": ""}
+{"tool": "mypy", "args": "main.py test_main.py ", "before": "6327258d", "after": "6327258d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-c  import random r=random.Random(5) print(3000) for _ in range(200000): print(r.randint(0,10**9), 'u%d'%r.randint(0,10**5))  ", "before": "6327258d", "after": "6327258d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6327258d", "after": "6327258d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-c  import random r=random.Random(6) print(10**12) for _ in range(200000): print(r.randint(0,10**9), 'u%d'%r.randint(0,10**5))  ", "before": "6327258d", "after": "6327258d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6327258d", "after": "6327258d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "6327258d", "after": "6327258d", "exit": 0, "patch": ""}
+{"tool": "mypy", "args": "main.py test_main.py ", "before": "6327258d", "after": "6327258d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-c  import random r=random.Random(9) print(1000) for _ in range(200000): print(r.randint(0,10**5), 'u%d'%r.randint(0,30)) ", "before": "6327258d", "after": "6327258d", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6327258d", "after": "6327258d", "exit": 0, "patch": ""}

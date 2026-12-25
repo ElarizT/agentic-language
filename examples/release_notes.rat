@@ -1,0 +1,56 @@
+// A small agent job: gather facts with slow commands, then decide what to do with them.
+// Try it with a session, so that nothing runs twice while you edit:
+//   ratchet run examples/release_notes.rat --session notes
+// Replace the body of `headline` with a hole (`return ?headline`), run it again under a
+// new session, and the run stops there with the live values. Fill the hole, rerun, and
+// it picks up from the recorded commands.
+
+struct Commit { hash: str, kind: str, subject: str }
+
+fn parse_commit(line: str) -> Commit fails
+  ex parse_commit("a1b2c3 fix: handle empty input") == Commit { hash: "a1b2c3", kind: "fix", subject: "handle empty input" }
+  ex parse_commit("a1b2c3 Tidy up") == Commit { hash: "a1b2c3", kind: "other", subject: "Tidy up" }
+  ex parse_commit("") fails
+{
+  let sp = index_of(line, " ") ?? 0
+  if sp == 0 { fail f"not a log line: {line}" }
+  let rest = slice(line, sp + 1, len(line))
+  let colon = index_of(rest, ": ") ?? 0
+  let kind = slice(rest, 0, colon)
+  if colon == 0 || contains(kind, " ") {
+    return Commit { hash: slice(line, 0, sp), kind: "other", subject: rest }
+  }
+  return Commit { hash: slice(line, 0, sp), kind: kind, subject: slice(rest, colon + 2, len(rest)) }
+}
+
+fn group(cs: [Commit]) -> {str: [str]}
+  ex group([]) == {}
+{
+  var out: {str: [str]} = {}
+  for c in cs {
+    if !contains(out, c.kind) { out[c.kind] = [] }
+    push(mut out[c.kind], f"{c.subject} ({c.hash})")
+  }
+  return out
+}
+
+fn headline(groups: {str: [str]}) -> str
+  ex headline({"fix": ["a", "b"], "feat": ["c"]}) == "2 fix, 1 feat"
+{
+  var parts: [str] = []
+  for kind, subjects in groups { push(mut parts, f"{len(subjects)} {kind}") }
+  return join(parts, ", ")
+}
+
+fn main() uses proc, io fails {
+  let log = run_cmd(["git", "log", "-20", "--format=%h %s"], "")?
+  if log.code != 0 { fail f"git: {trim(log.err)}" }
+  var cs: [Commit] = []
+  for line in split(trim(log.out), "\n") { push(mut cs, parse_commit(line)?) }
+  let groups = group(cs)
+  print(headline(groups))
+  for kind, subjects in groups {
+    print(f"\n{kind}")
+    for s in subjects { print(f"- {s}") }
+  }
+}

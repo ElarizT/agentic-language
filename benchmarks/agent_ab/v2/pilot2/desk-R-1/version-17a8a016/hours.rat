@@ -1,0 +1,131 @@
+// The working hours: Monday to Friday, from 09:00 to 17:00.
+use "clock.rat"
+
+const FROM: int = 9 * HOUR
+const TO: int = 17 * HOUR
+
+// Does somebody work in the second that begins at t?
+
+
+// How many seconds of working time there are from a to b.
+fn between(h: Hours, a: int, b: int) -> int
+  ex between(default_hours(), FROM, FROM + 60) == 60
+  ex between(default_hours(), TO - 1, DAY + FROM + 1) == 2
+{
+  var n = 0
+  var day = a / DAY
+  while day * DAY < b {
+    let w = day_work(h, day)
+    var k = 0
+    while k + 1 < len(w) {
+      let s = max(w[k], a)
+      let e = min(w[k + 1], b)
+      if e > s { n += e - s }
+      k += 2
+    }
+    day += 1
+  }
+  return n
+}
+
+// The time at which n seconds of working time have gone by since t.
+fn after(h: Hours, t: int, n: int) -> int
+  ex after(default_hours(), 0, 60) == FROM + 60
+  ex after(default_hours(), TO - 60, 60) == TO
+{
+  var rest_n = n
+  var day = t / DAY
+  var out = t
+  var done = n <= 0
+  while !done {
+    let w = day_work(h, day)
+    var k = 0
+    while k + 1 < len(w) && !done {
+      let s = max(w[k], t)
+      let e = w[k + 1]
+      if e > s {
+        if rest_n <= e - s {
+          out = s + rest_n
+          done = true
+        } else {
+          rest_n -= e - s
+        }
+      }
+      k += 2
+    }
+    day += 1
+  }
+  return out
+}
+
+struct Rule { first: int, weekday: int, shifts: [int] }
+
+struct Hours { rules: [Rule], closed: [int] }
+
+fn default_hours() -> Hours
+  ex default_hours().closed == []
+{
+  var rules: [Rule] = []
+  for w in 0..5 { push(mut rules, Rule { first: 0, weekday: w, shifts: [FROM, TO] }) }
+  return Hours { rules: rules, closed: [] }
+}
+
+fn config(h: Hours, weekday: int, day: int) -> [int] {
+  var i = len(h.rules) - 1
+  while i >= 0 {
+    let r = h.rules[i]
+    if r.weekday == weekday && r.first <= day { return r.shifts }
+    i -= 1
+  }
+  return []
+}
+
+fn shifts_on(h: Hours, day: int) -> [int] {
+  if day < 0 || contains(h.closed, day) { return [] }
+  return config(h, day % 7, day)
+}
+
+fn insert_pair(mut parts: [int], s: int, e: int)
+  pre len(parts) % 2 == 0
+{
+  var k = 0
+  while k < len(parts) && parts[k] < s { k += 2 }
+  insert(mut parts, k, s)
+  insert(mut parts, k + 1, e)
+}
+
+fn day_work(h: Hours, day: int) -> [int] {
+  let lo = day * DAY
+  let hi = lo + DAY
+  var parts: [int] = []
+  let own = shifts_on(h, day)
+  var i = 0
+  while i + 1 < len(own) {
+    let s = lo + own[i]
+    let e = min(lo + own[i + 1], hi)
+    if e > s { insert_pair(mut parts, s, e) }
+    i += 2
+  }
+  let before = shifts_on(h, day - 1)
+  i = 0
+  while i + 1 < len(before) {
+    let s = max(lo - DAY + before[i], lo)
+    let e = min(lo - DAY + before[i + 1], hi)
+    if e > s { insert_pair(mut parts, s, e) }
+    i += 2
+  }
+  var out: [int] = []
+  i = 0
+  while i + 1 < len(parts) {
+    var top = parts[i + 1]
+    var j = i + 2
+    while j + 1 < len(parts) && parts[j] <= top {
+      top = max(top, parts[j + 1])
+      j += 2
+    }
+    push(mut out, parts[i])
+    push(mut out, top)
+    i = j
+  }
+  return out
+}

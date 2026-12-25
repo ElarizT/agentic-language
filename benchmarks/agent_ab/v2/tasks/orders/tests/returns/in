@@ -1,0 +1,13 @@
+item nut 1.25
+rebate ann 10
+order ann nut 8
+send 1 5
+back 1 2
+show 1
+account ann
+send 1 3
+show 1
+back 1 6
+show 1
+sales nut
+account ann

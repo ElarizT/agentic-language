@@ -1,0 +1,25 @@
+{
+ "task": "journal",
+ "arm": "P+",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The program now recovers from a killed write by cutting the incomplete batch off `data.log` and printing `recovered N`, and it still answers `error: damaged` for any other kind of damage without changing the file. The 15 shell tests and 4 pytest tests pass, mypy is clean, and the random comparison against the old reader (kept in `reference/old_log.py`) agrees wherever the old reader accepts a file.",
+ "answers": 1,
+ "turns": 13,
+ "seconds": 173.1,
+ "tokens": {
+  "in": 272205,
+  "of which cached": 245110,
+  "out": 21276
+ },
+ "dollars": 0.0185,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 12,
+ "never ended": []
+}

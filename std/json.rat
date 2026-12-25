@@ -1,0 +1,316 @@
+// JSON as a value, strictly by RFC 8259. Object keys keep their order; a repeated key keeps its last value.
+// Positions here are bytes.
+enum Json {
+  JNull
+  JBool(bool)
+  JNum(float)
+  JStr(str)
+  JArr([Json])
+  JObj({str: Json})
+}
+
+fn json_parse(s: str) -> Json fails
+  ex json_parse("[1, 2.5, \"a\"]")? == JArr([JNum(1.0), JNum(2.5), JStr("a")])
+  ex json_parse("{\"a\": {\"b\": null}}")? == JObj({"a": JObj({"b": JNull})})
+  ex json_parse(" true ")? == JBool(true)
+  ex json_parse("\"\\u00e9\\n\"")? == JStr("é\n")
+  ex json_parse("\"\\ud83d\\ude00\"")? == JStr("😀")
+  ex json_parse("[1,") fails
+  ex json_parse("1 2") fails
+  ex json_parse("{\"a\" : 1 }")? == JObj({"a": JNum(1.0)})
+{
+  var at = 0
+  let v = json_value(s, mut at, 0)?
+  json_space(s, mut at)
+  if at != byte_len(s) { fail f"json: unexpected text at byte {at}" }
+  return v
+}
+
+fn json_space(s: str, mut at: int)
+  pre at >= 0
+{
+  while at < byte_len(s) {
+    let c = byte_at(s, at)
+    if c != ' ' && c != '\n' && c != '\t' && c != '\r' { return }
+    at += 1
+  }
+}
+
+fn json_value(s: str, mut at: int, depth: int) -> Json fails
+  pre at >= 0
+{
+  if depth > 500 { fail "json: nested too deeply" }
+  json_space(s, mut at)
+  if at >= byte_len(s) { fail "json: unexpected end" }
+  let c = byte_at(s, at)
+  if c == '"' {
+    let t = json_string(s, mut at)?
+    return JStr(t)
+  }
+  if c == '[' {
+    at += 1
+    var xs: [Json] = []
+    json_space(s, mut at)
+    if at < byte_len(s) && byte_at(s, at) == ']' {
+      at += 1
+      return JArr(xs)
+    }
+    while true {
+      let v = json_value(s, mut at, depth + 1)?
+      push(mut xs, v)
+      if json_more(s, mut at, ']')? { continue }
+      return JArr(xs)
+    }
+  }
+  if c == '{' {
+    at += 1
+    var m: {str: Json} = {}
+    json_space(s, mut at)
+    if at < byte_len(s) && byte_at(s, at) == '}' {
+      at += 1
+      return JObj(m)
+    }
+    while true {
+      json_space(s, mut at)
+      if at >= byte_len(s) || byte_at(s, at) != '"' { fail f"json: expected a key at byte {at}" }
+      let k = json_string(s, mut at)?
+      json_space(s, mut at)
+      if at >= byte_len(s) || byte_at(s, at) != ':' { fail f"json: expected `:` at byte {at}" }
+      at += 1
+      let v = json_value(s, mut at, depth + 1)?
+      m[k] = v
+      if json_more(s, mut at, '}')? { continue }
+      return JObj(m)
+    }
+  }
+  let start = at
+  while at < byte_len(s) && json_word(byte_at(s, at)) { at += 1 }
+  let w = byte_slice(s, start, at)
+  match w {
+    "null" => return JNull
+    "true" => return JBool(true)
+    "false" => return JBool(false)
+    _ => {}
+  }
+  if !json_number(w) { fail f"json: unexpected text at byte {start}" }
+  let x = parse_float(w) ?? 0.0
+  if x - x != 0.0 { fail f"json: number out of range at byte {start}" }
+  return JNum(x)
+}
+
+// -?(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?
+fn json_number(w: str) -> bool
+  ex json_number("-0.5e+10") && json_number("0") && json_number("120")
+  ex !json_number("01") && !json_number("+1") && !json_number(".5") && !json_number("1.")
+  ex !json_number("") && !json_number("-") && !json_number("1e") && !json_number("1e+") && !json_number("1x")
+{
+  var at = if starts_with(w, "-") { 1 } else { 0 }
+  let whole = at
+  json_digits(w, mut at)
+  if at == whole || (at > whole + 1 && byte_at(w, whole) == '0') { return false }
+  if at < byte_len(w) && byte_at(w, at) == '.' {
+    at += 1
+    let part = at
+    json_digits(w, mut at)
+    if at == part { return false }
+  }
+  if at < byte_len(w) && (byte_at(w, at) == 'e' || byte_at(w, at) == 'E') {
+    at += 1
+    if at < byte_len(w) && (byte_at(w, at) == '+' || byte_at(w, at) == '-') { at += 1 }
+    let part = at
+    json_digits(w, mut at)
+    if at == part { return false }
+  }
+  return at == byte_len(w)
+}
+
+fn json_digits(w: str, mut at: int)
+  pre at >= 0
+{
+  while at < byte_len(w) && byte_at(w, at) >= '0' && byte_at(w, at) <= '9' { at += 1 }
+}
+
+fn json_word(c: int) -> bool {
+  return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || c == '-' || c == '+' || c == '.' || c == 'E'
+}
+
+// After an element: true if a comma follows, false if the container closes.
+fn json_more(s: str, mut at: int, close: int) -> bool fails
+  pre at >= 0
+  pre close == ']' || close == '}'
+{
+  json_space(s, mut at)
+  if at >= byte_len(s) { fail "json: unexpected end" }
+  let c = byte_at(s, at)
+  at += 1
+  if c == ',' { return true }
+  if c == close { return false }
+  fail f"json: expected `,` or `{chr(close)}` at byte {at - 1}"
+}
+
+fn json_string(s: str, mut at: int) -> str fails
+  pre at >= 0 && at < byte_len(s) && byte_at(s, at) == '"'
+{
+  at += 1
+  var out = ""
+  var run = at
+  while at < byte_len(s) {
+    let c = byte_at(s, at)
+    if c == '"' {
+      out += byte_slice(s, run, at)
+      at += 1
+      if !is_utf8(out) { fail f"json: the string before byte {at} is not UTF-8" }
+      return out
+    }
+    if c < 32 { fail f"json: control character at byte {at}" }
+    if c != '\\' {
+      at += 1
+      continue
+    }
+    out += byte_slice(s, run, at)
+    if at + 1 >= byte_len(s) { fail "json: unexpected end" }
+    let e = byte_at(s, at + 1)
+    at += 2
+    match e {
+      'n' => out += "\n"
+      't' => out += "\t"
+      'r' => out += "\r"
+      'b' => out += "\x08"
+      'f' => out += "\x0c"
+      'u' => {
+        var u = json_hex4(s, at)?
+        at += 4
+        if u >= 0xd800 && u < 0xe000 {
+          // Half of a pair stands for no character.
+          let lo = if u < 0xdc00 && at + 2 <= byte_len(s) && byte_slice(s, at, at + 2) == "\\u" { json_hex4(s, at + 2)? } else { 0 }
+          if lo < 0xdc00 || lo >= 0xe000 { fail f"json: half of a surrogate pair at byte {at - 6}" }
+          u = 0x10000 + (u - 0xd800) * 1024 + (lo - 0xdc00)
+          at += 6
+        }
+        out += chr(u)
+      }
+      '"' | '\\' | '/' => out += chr(e)
+      _ => fail f"json: unknown escape at byte {at - 2}"
+    }
+    run = at
+  }
+  fail "json: string is not closed"
+}
+
+fn json_hex4(s: str, at: int) -> int fails
+  pre at >= 0 && at <= byte_len(s)
+  ex json_hex4("00e9", 0)? == 233
+  ex json_hex4("00g9", 0) fails
+{
+  if at + 4 > byte_len(s) { fail "json: unexpected end" }
+  var u = 0
+  for i in at..at + 4 {
+    let c = byte_at(s, i)
+    if c >= '0' && c <= '9' {
+      u = u * 16 + c - '0'
+    } else if c >= 'a' && c <= 'f' {
+      u = u * 16 + c - 'a' + 10
+    } else if c >= 'A' && c <= 'F' {
+      u = u * 16 + c - 'A' + 10
+    } else {
+      fail f"json: bad \\u escape at byte {i}"
+    }
+  }
+  return u
+}
+
+fn is_utf8(s: str) -> bool
+  ex is_utf8("a\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80\xed\x9f\xbf\xf4\x8f\xbf\xbf")
+  ex !is_utf8("\xff") && !is_utf8("\x80") && !is_utf8("\xc3") && !is_utf8("\xc3a") && !is_utf8("\xe2\x82")
+  ex !is_utf8("\xc1\xbf") && !is_utf8("\xe0\x9f\xbf") && !is_utf8("\xf0\x8f\xbf\xbf")
+  ex !is_utf8("\xed\xa0\x80") && !is_utf8("\xf4\x90\x80\x80") && !is_utf8("\xf5\x80\x80\x80")
+{
+  for i in 0..len(s) {
+    let c = code(s, i)
+    // A byte that is no part of a character.
+    if c >= 0xdc80 && c <= 0xdcff { return false }
+  }
+  return true
+}
+
+// JSON has no word for infinity or not-a-number, so they are written as null.
+fn json_text(j: Json) -> str
+  ex json_text(JArr([JNum(1.0), JNum(2.5), JNull])) == "[1,2.5,null]"
+  ex json_text(JNum(1.0e300 * 1.0e300)) == "null"
+  ex json_text(JObj({"a": JStr("x\"y")})) == "{\"a\":\"x\\\"y\"}"
+{
+  var out = ""
+  json_write(j, mut out)
+  return out
+}
+
+fn json_write(j: Json, mut out: str) {
+  match j {
+    JNull => out += "null"
+    JBool(b) => out += to_str(b)
+    JNum(x) => {
+      if x - x != 0.0 {
+        out += "null"
+      } else if floor(x) == x && abs(x) < 1.0e15 {
+        out += to_str(to_int(x))
+      } else {
+        out += to_str(x)
+      }
+    }
+    JStr(s) => json_quote(s, mut out)
+    JArr(xs) => {
+      out += "["
+      for i in 0..len(xs) {
+        if i > 0 { out += "," }
+        json_write(xs[i], mut out)
+      }
+      out += "]"
+    }
+    JObj(m) => {
+      out += "{"
+      var first = true
+      for k, v in m {
+        if !first { out += "," }
+        first = false
+        json_quote(k, mut out)
+        out += ":"
+        json_write(v, mut out)
+      }
+      out += "}"
+    }
+  }
+}
+
+fn json_quote(s: str, mut out: str) {
+  out += "\""
+  var run = 0
+  for i in 0..byte_len(s) {
+    let c = byte_at(s, i)
+    if c >= 32 && c != '"' && c != '\\' { continue }
+    out += byte_slice(s, run, i)
+    run = i + 1
+    match c {
+      '"' => out += "\\\""
+      '\\' => out += "\\\\"
+      '\n' => out += "\\n"
+      '\t' => out += "\\t"
+      '\r' => out += "\\r"
+      _ => {
+        let hex = "0123456789abcdef"
+        out += "\\u00" + byte_slice(hex, c / 16, c / 16 + 1) + byte_slice(hex, c % 16, c % 16 + 1)
+      }
+    }
+  }
+  out += byte_slice(s, run, byte_len(s)) + "\""
+}
+
+// A member of an object, if `j` is an object that has it.
+fn json_get(j: Json, key: str) -> Json?
+  ex json_get(JObj({"a": JNull}), "a") == some(JNull)
+  ex json_get(JNull, "a") == none
+{
+  match j {
+    JObj(m) => return get(m, key)
+    _ => return none
+  }
+}

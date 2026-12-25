@@ -1,0 +1,17 @@
+{
+ "task": "notes",
+ "lang": "ratchet",
+ "rep": 5,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE. `main.rat` in the work folder handles `put`, `show`, `count` and `unknown` as specified, with `refused` for NAMEs containing `/` or empty, and for any request containing a null byte.\nThe background job was the earlier 200 KB-word test that hung; I killed it with `pkill` and then confirmed the program still passes the normal cases. It doesn't change the result: `main.rat` is finished, and my last full edge-case run was clean with `notes/` and the stray test files removed.",
+ "turns": 20,
+ "seconds": 302.0,
+ "tokens": null,
+ "dollars": 0.0259,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "none",
+ "note": "The harness kept only the last of two result messages. Turns and the answers are taken from the transcript, the token count is lost, the cost is right."
+}

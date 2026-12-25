@@ -1,0 +1,73 @@
+// Takes the lines of the input apart.
+
+struct Command { verb: str, words: [str] }
+
+// How many words follow each verb.
+fn words(verb: str) -> int? {
+  match verb {
+    "open" | "customers" => return some(0)
+    "drop" | "show" | "account" | "sales" => return some(1)
+    "item" | "rebate" | "limit" | "pay" | "merge" | "send" | "back" => return some(2)
+    "offer" | "order" => return some(3)
+    _ => return none
+  }
+}
+
+fn parse(line: str) -> Command fails
+  ex parse("order ann nut 5") == Command { verb: "order", words: ["ann", "nut", "5"] }
+  ex parse("order ann nut 5 pin 2") == Command { verb: "order", words: ["ann", "nut", "5", "pin", "2"] }
+  ex parse("order ann nut") fails
+  ex parse("order ann  5") fails
+  ex parse("order ann nut 5 pin") fails
+  ex parse("send 1 nut 5") == Command { verb: "send", words: ["1", "nut", "5"] }
+  ex parse("steal nut") fails
+{
+  let parts = split(line, " ")
+  if len(parts) == 0 { fail "unknown" }
+  match words(parts[0]) {
+    none => { fail "unknown" }
+    some(_) => {
+      let rest = slice(parts, 1, len(parts))
+      if !fits(parts[0], len(rest)) || contains(rest, "") { fail "syntax" }
+      return Command { verb: parts[0], words: rest }
+    }
+  }
+}
+
+// Digits only, and at least one of them.
+fn digits(text: str) -> bool
+  ex digits("042")
+  ex !digits("4 2")
+  ex !digits("")
+{
+  for c in split(text, "") { if !contains("0123456789", c) { return false } }
+  return text != ""
+}
+
+// A whole number of at most 6 digits.
+fn number(text: str, least: int, most: int) -> int fails
+  ex number("042", 1, 999999) == 42
+  ex number("0", 1, 999999) fails
+  ex number("101", 0, 100) fails
+  ex number("1234567", 0, 9999999) fails
+{
+  if len(text) > 6 || !digits(text) { fail "syntax" }
+  let n = parse_int(text) ?? 0
+  if n < least || n > most { fail "syntax" }
+  return n
+}
+
+fn fits(verb: str, count: int) -> bool
+  ex fits("order", 3)
+  ex fits("order", 5)
+  ex !fits("order", 4)
+  ex !fits("order", 1)
+  ex fits("send", 2)
+  ex fits("send", 3)
+  ex !fits("send", 4)
+  ex fits("merge", 2)
+{
+  if verb == "order" { return count >= 3 && count % 2 == 1 }
+  if verb == "send" || verb == "back" { return count == 2 || count == 3 }
+  return count == (words(verb) ?? -1)
+}

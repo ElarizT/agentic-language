@@ -1,0 +1,107 @@
+@new held
+// The money of NAME that live holds keep it back.
+fn held(l: Ledger, name: str) -> int {
+  var total = 0
+  for _, h in l.holds {
+    if h.name == name && h.until > l.clock { total += h.amount }
+  }
+  return total
+}
+
+@new is_live
+// Whether the hold with this ID exists and its time has not come.
+fn is_live(l: Ledger, id: int) -> bool {
+  match get(l.holds, id) {
+    none => return false
+    some(h) => return h.until > l.clock
+  }
+}
+
+@new reserve
+// Reserve N of the money of NAME until the clock reaches UNTIL. Answers the ID of the hold.
+fn reserve(mut l: Ledger, name: str, n: int, until: int) -> int fails
+  pre n > 0 && n < 1000000000000 && until >= 0 && until < 1000000000000
+{
+  if until <= l.clock { fail "time" }
+  let has = balance(l, name)?
+  if has - held(l, name) < n { fail "funds" }
+  let id = l.next
+  l.holds[id] = Hold { name: name, amount: n, until: until }
+  l.next = id + 1
+  return id
+}
+
+@new capture
+// Take the amount of a live hold off the balance, and end the hold.
+fn capture(mut l: Ledger, id: int) fails
+  pre id > 0
+{
+  if !is_live(l, id) { fail "hold" }
+  let h = unwrap(get(l.holds, id))
+  let has = balance(l, h.name)?
+  l.balances[h.name] = has - h.amount
+  remove(mut l.holds, id)
+}
+
+@new release
+// End a live hold without taking anything.
+fn release(mut l: Ledger, id: int) fails
+  pre id > 0
+{
+  if !is_live(l, id) { fail "hold" }
+  remove(mut l.holds, id)
+}
+
+@new set_time
+// Set the clock; it never goes back.
+fn set_time(mut l: Ledger, t: int) fails
+  pre t >= 0 && t < 1000000000000
+{
+  if t < l.clock { fail "time" }
+  l.clock = t
+}
+
+@change take 3e40982c6c
+fn take(mut l: Ledger, name: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let has = balance(l, name)?
+  if has - held(l, name) < n { fail "funds" }
+  l.balances[name] = has - n
+}
+
+@change apply 6e8a2ffd3e
+fn apply(mut l: Ledger, c: Command) -> str fails
+  pre len(c.args) == (words(c.verb) ?? -1)
+{
+  let name = c.args[0]
+  match c.verb {
+    "open" => {
+      if contains(l.balances, name) { fail "exists" }
+      l.balances[name] = 0
+    }
+    "close" => {
+      if held(l, name) > 0 { fail "holds" }
+      if balance(l, name)? != 0 { fail "funds" }
+      remove(mut l.balances, name)
+      remove(mut l.limits, name)
+    }
+    "deposit" => { put(mut l, name, amount(c.args[1])?)? }
+    "limit" => {
+      let n = amount(c.args[1])?
+      if balance(l, name)? > n { fail "limit" }
+      l.limits[name] = n
+    }
+    "transfer" => { transfer(mut l, name, c.args[1], amount(c.args[2])?)? }
+    "time" => { set_time(mut l, count(name)?)? }
+    "hold" => {
+      let n = amount(c.args[1])?
+      let id = reserve(mut l, name, n, count(c.args[2])?)?
+      return f"hold {id}"
+    }
+    "capture" => { capture(mut l, amount(name)?)? }
+    "release" => { release(mut l, amount(name)?)? }
+    _ => { fail "unknown" }
+  }
+  return "ok"
+}

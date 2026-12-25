@@ -1,0 +1,20 @@
+{
+ "task": "pack",
+ "lang": "ratchet-patch",
+ "rep": 5,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The bug was that `pack` capped runs at 30, so a run of 30 was encoded with the letter `{`, which `unpack` rejects; I changed the cap to 29 (the largest run the letters `a`..`z` can encode) via a `@change` patch to `pack`, and all 3,240 test texts now round-trip while the output is unchanged for every input whose runs are all under 30.",
+ "turns": 9,
+ "seconds": 37.7,
+ "tokens": {
+  "in": 107695,
+  "of which cached": 93783,
+  "out": 7197
+ },
+ "dollars": 0.0073,
+ "own checks": {
+  "check": 0
+ },
+ "started as": "708cd3e1"
+}

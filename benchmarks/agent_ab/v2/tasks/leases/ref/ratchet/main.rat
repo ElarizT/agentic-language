@@ -1,0 +1,40 @@
+// Reads the log from standard input and answers each event.
+use "event.rat"
+use "jobs.rat"
+use "report.rat"
+
+fn answer(mut q: Queue, e: Event) -> [str] fails
+  pre len(e.args) >= (words(e.verb) ?? 9) && q.now >= 0 && q.now < 1000000000
+{
+  match e.verb {
+    "add" => return [add(mut q, e.args[0], if len(e.args) == 2 { parse_int(e.args[1]) } else { none })?]
+    "revive" => return [revive(mut q, e.args[0])?]
+    "take" => return [take(mut q, e.args[0])]
+    "done" => return [done(mut q, e.args[0], e.args[1])?]
+    "fail" => return [give_up(mut q, e.args[0], e.args[1])?]
+    "beat" => return [beat(mut q, e.args[0], e.args[1])?]
+    _ => return rows(q)
+  }
+}
+
+fn main() uses io {
+  var q = new_queue()
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        var event: Event? = none
+        attempt { event = some(parse(line)?) } else e { print(f"error: {e}") }
+        if is_some(event) {
+          // Outside the `attempt`: the clock goes on even if the event is refused.
+          tick(mut q, unwrap(event).time)
+          attempt {
+            for row in answer(mut q, unwrap(event))? { print(row) }
+          } else e {
+            print(f"error: {e}")
+          }
+        }
+      }
+    }
+  }
+}

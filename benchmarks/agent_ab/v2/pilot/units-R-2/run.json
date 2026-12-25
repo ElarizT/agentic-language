@@ -1,0 +1,25 @@
+{
+ "task": "units",
+ "arm": "R",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: amounts are now kept in tenths of a cent, with `book 2` saving and both file versions loading, and `export` added; the existing tests and a new `tests/tenths` regression test pass. I changed `LIMIT` and the `checked` bound to tenths, and the header comments in `money.rat` and `store.rat` still say \"cents\".",
+ "answers": 1,
+ "turns": 13,
+ "seconds": 121.3,
+ "tokens": {
+  "in": 351390,
+  "of which cached": 312964,
+  "out": 25202
+ },
+ "dollars": 0.0234,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 12,
+ "never ended": []
+}

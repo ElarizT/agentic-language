@@ -1,0 +1,85 @@
+@new lower_int
+fn lower_int(xs: [int], x: int) -> int {
+  var lo: int = 0
+  var hi: int = len(xs)
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    if xs[mid] < x { lo = mid + 1 } else { hi = mid }
+  }
+  return lo
+}
+@new lower_str
+fn lower_str(xs: [str], x: str) -> int {
+  var lo: int = 0
+  var hi: int = len(xs)
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    if xs[mid] < x { lo = mid + 1 } else { hi = mid }
+  }
+  return lo
+}
+@same busiest f9ba7e72fb
+fn busiest(times: [int], users: [str], window: int) -> Peak
+  pre len(times) == len(users)
+  ex busiest([0, 5], ["a", "b"], 3) == Peak { best: 1, at: 0 }
+  ex busiest([1, 1, 2], ["a", "a", "b"], 1) == Peak { best: 2, at: 2 }
+  ex busiest([], [], 0) == Peak { best: 0, at: -1 }
+{
+  var sorted_times = times
+  sort(mut sorted_times)
+  var dv: [int] = []
+  for x in sorted_times {
+    if len(dv) == 0 || dv[len(dv) - 1] != x { push(mut dv, x) }
+  }
+  // every time value minus the window; traps exactly when the old code did
+  var lows: [int] = []
+  for v in dv {
+    push(mut lows, v - window)
+  }
+  if window < 0 {
+    return Peak { best: 0, at: -1 }
+  }
+  var sorted_users = users
+  sort(mut sorted_users)
+  var du: [str] = []
+  for s in sorted_users {
+    if len(du) == 0 || du[len(du) - 1] != s { push(mut du, s) }
+  }
+  let nu = len(du)
+  var keys: [int] = []
+  for i in 0..len(times) {
+    push(mut keys, lower_int(dv, times[i]) * nu + lower_str(du, users[i]))
+  }
+  sort(mut keys)
+  var cnt: [int] = fill(nu, 0)
+  var distinct: int = 0
+  var p: int = 0
+  var q: int = 0
+  var per_rank: [int] = []
+  for k in 0..len(dv) {
+    while p < len(keys) && keys[p] / nu <= k {
+      let uid = keys[p] % nu
+      if cnt[uid] == 0 { distinct += 1 }
+      cnt[uid] += 1
+      p += 1
+    }
+    let first = lower_int(dv, lows[k])
+    while keys[q] / nu < first {
+      let uid2 = keys[q] % nu
+      cnt[uid2] -= 1
+      if cnt[uid2] == 0 { distinct -= 1 }
+      q += 1
+    }
+    push(mut per_rank, distinct)
+  }
+  var best: int = 0
+  var at: int = -1
+  for i in 0..len(times) {
+    let c = per_rank[lower_int(dv, times[i])]
+    if c > best {
+      best = c
+      at = i
+    }
+  }
+  return Peak { best: best, at: at }
+}

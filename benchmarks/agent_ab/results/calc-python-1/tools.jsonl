@@ -1,0 +1,6 @@
+{"tool": "python3", "args": "main.py ", "before": "33fdaaef", "after": "33fdaaef", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "33fdaaef", "after": "33fdaaef", "exit": 1, "patch": ""}
+{"tool": "python3", "args": "-m mypy main.py test_main.py ", "before": "33fdaaef", "after": "33fdaaef", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q test_main.py ", "before": "33fdaaef", "after": "33fdaaef", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "-m mypy main.py test_main.py ", "before": "33fdaaef", "after": "33fdaaef", "exit": 0, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "33fdaaef", "after": "33fdaaef", "exit": 0, "patch": ""}

@@ -1,0 +1,21 @@
+ok
+ok
+order 1: 40.00
+error: limit
+order 2: 10.00
+3 sent for 30.00
+order 3: 40.00
+4 sent for 40.00
+bo 40.00
+ann 30.00
+got 30.00, will get 20.00, paid 0.00, owes 30.00
+ok
+order 4: 30.00
+got 30.00, will get 50.00, paid 30.00, owes 0.00
+order 5: 50.00
+4 sent for 40.00
+bo 40.00
+cy 40.00
+ok
+got 40.00, will get 0.00, paid 45.50, owes -5.50
+cy 40.00

@@ -1,0 +1,88 @@
+struct Peak { best: int, at: int }
+
+// The most different users seen in any `window` seconds that end with an event, and the
+// position in the log of the first event where that happens (-1 if there is none).
+fn busiest(times: [int], users: [str], window: int) -> Peak
+  pre len(times) == len(users)
+  ex busiest([0, 5, 6], ["a", "b", "a"], 1) == Peak { best: 2, at: 2 }
+{
+  var evs: [Ev] = []
+  // Sort the events by user, number the users, sort by time, then slide a window over the times.
+  // Each event keeps the start of its window, times[i] - window, which may trap as before.
+  for i in 0..len(times) {
+    push(mut evs, Ev { t: times[i], i: i, s: users[i], u: 0, lo: times[i] - window })
+  }
+  if window < 0 {
+    return Peak { best: 0, at: -1 }
+  }
+  let n = len(evs)
+  sort_by(mut evs, user_key)
+  var uid = -1
+  for k in 0..n {
+    if k == 0 {
+      uid += 1
+    } else if evs[k].s != evs[k - 1].s {
+      uid += 1
+    }
+    evs[k].u = uid
+  }
+  sort_by(mut evs, time_key)
+  var seen: [int] = fill(uid + 1, 0)
+  var cnt: [int] = fill(n, 0)
+  var distinct = 0
+  var r = 0
+  var l = 0
+  for k in 0..n {
+    let t = evs[k].t
+    while r < n && evs[r].t <= t {
+      if seen[evs[r].u] == 0 {
+        distinct += 1
+      }
+      seen[evs[r].u] += 1
+      r += 1
+    }
+    while evs[l].t < evs[k].lo {
+      seen[evs[l].u] -= 1
+      if seen[evs[l].u] == 0 {
+        distinct -= 1
+      }
+      l += 1
+    }
+    cnt[evs[k].i] = distinct
+  }
+  var best = 0
+  var at = -1
+  for i in 0..n {
+    if cnt[i] > best {
+      best = cnt[i]
+      at = i
+    }
+  }
+  return Peak { best: best, at: at }
+}
+
+// The first line is the window. Each other line is a time and a user.
+fn main() uses io {
+  let window = unwrap(parse_int(read_line() ?? "0"))
+  var times: [int] = []
+  var users: [str] = []
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        if line == "" { continue }
+        let gap = index_of(line, " ") ?? len(line)
+        push(mut times, unwrap(parse_int(slice(line, 0, gap))))
+        push(mut users, slice(line, min(gap + 1, len(line)), len(line)))
+      }
+    }
+  }
+  let peak = busiest(times, users, window)
+  print(f"{peak.best} {peak.at}")
+}
+
+struct Ev { t: int, i: int, s: str, u: int, lo: int }
+
+fn user_key(e: Ev) -> str { return e.s }
+
+fn time_key(e: Ev) -> int { return e.t }

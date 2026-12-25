@@ -1,0 +1,55 @@
+@new chars
+fn chars(text: str) -> int
+  ex chars("tea") == 3
+  ex chars("") == 0
+  ex chars("é") == 1
+{
+  var n = 0
+  for i in 0..len(text) {
+    let b = byte(text, i)
+    if b < 128 || b >= 192 { n += 1 }
+  }
+  return n
+}
+@change item 407c027353
+fn item(text: str) -> str fails
+  ex item("tea") == "tea"
+  ex item("") fails
+  ex item("abcdefghijklmnopqrstuvwxyz1234") == "abcdefghijklmnopqrstuvwxyz1234"
+  ex item("abcdefghijklmnopqrstuvwxyz12345") fails
+{
+  if text == "" || chars(text) > 30 { fail "item" }
+  return text
+}
+@extend date e3f312ff0d
+fn date(text: str) -> str fails
+  ex date("2024-02-29") == "2024-02-29"
+  ex date("2023-02-29") fails
+  ex date("29.02.2024") == "2024-02-29"
+  ex date("01.12.2026") == "2026-12-01"
+  ex date("29.02.2023") fails
+  ex date("2.12.2026") fails
+  ex date("01.1.2026") fails
+  ex date("01.12.26") fails
+  ex date("0a.12.2026") fails
+  ex date("1.2.3.4") fails
+  ex date("1.2") fails
+  ex date("2024-2-9") fails
+  ex date("2024.02.29") fails
+{
+  var iso = text
+  if contains(text, ".") {
+    let dots = split(text, ".")
+    if len(dots) != 3 || len(dots[0]) != 2 || len(dots[1]) != 2 || len(dots[2]) != 4 { fail "date" }
+    for p in dots { if !only(p, DIGITS) { fail "date" } }
+    iso = dots[2] + "-" + dots[1] + "-" + dots[0]
+  }
+  let parts = split(iso, "-")
+  if len(parts) != 3 || len(parts[0]) != 4 || len(parts[1]) != 2 || len(parts[2]) != 2 { fail "date" }
+  for p in parts { if !only(p, DIGITS) { fail "date" } }
+  let year = parse_int(parts[0]) ?? 0
+  let month = parse_int(parts[1]) ?? 0
+  let day = parse_int(parts[2]) ?? 0
+  if year < 2000 || month < 1 || month > 12 || day < 1 || day > days(year, month) { fail "date" }
+  return iso
+}
