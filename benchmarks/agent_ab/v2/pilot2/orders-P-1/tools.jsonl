@@ -1,0 +1,20 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "mypy", "args": "--strict command.py goods.py main.py money.py orders.py people.py report.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 905, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "mypy", "args": "--strict command.py goods.py main.py money.py orders.py people.py report.py ", "before": "6f96a534", "after": "6f96a534", "exit": 0, "ms": 112, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q -p no:cacheprovider ", "before": "6f96a534", "after": "6f96a534", "exit": 5, "ms": 241, "patch": ""}

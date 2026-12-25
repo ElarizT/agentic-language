@@ -1,0 +1,58 @@
+// The answers to questions. They change nothing.
+use "clock.rat"
+use "event.rat"
+use "hours.rat"
+use "desk.rat"
+
+fn due(k: Ticket) -> int { return k.due }
+fn rest(k: Ticket) -> int { return k.limit - k.used }
+
+// The tickets whose clock runs, the one that is due first at the top; of two at the same time, the older one.
+fn running(d: Desk) -> [Ticket] {
+  var out: [Ticket] = []
+  for _, k in d.tickets { if is_some(k.since) { push(mut out, k) } }
+  sort_by(mut out, due)
+  return out
+}
+
+// The tickets that wait, the one with the least time left at the top; of two with the same, the older one.
+fn waiting(d: Desk) -> [Ticket] {
+  var out: [Ticket] = []
+  for _, k in d.tickets { if !is_some(k.since) { push(mut out, k) } }
+  sort_by(mut out, rest)
+  return out
+}
+
+fn table(d: Desk, t: int) -> [str] {
+  var rows: [str] = []
+  for k in running(d) { push(mut rows, f"{k.name} due {show(k.due)}") }
+  for k in waiting(d) { push(mut rows, f"{k.name} waits, {verdict(left(d.hours, k, t))}") }
+  return rows
+}
+
+// How long this person has had tickets whose clock ran, in seconds of working time.
+fn work(d: Desk, person: str, t: int) -> int {
+  var n = get(d.spent, person) ?? 0
+  for _, k in d.tickets {
+    match k.since {
+      none => {}
+      some(since) => { if k.person == person { n += between(d.hours, since, t) } }
+    }
+  }
+  return n
+}
+
+fn answer(d: Desk, e: Event) -> [str] fails
+  pre len(e.words) == (words(e.verb) ?? -1)
+{
+  match e.verb {
+    "left" => return [verdict(left(d.hours, ticket(d, e.words[0])?, e.time))]
+    "next" => {
+      for k in running(d) { if k.person == e.words[0] { return [k.name] } }
+      return ["none"]
+    }
+    "work" => return [to_str(work(d, e.words[0], e.time))]
+    "sum" => return [f"{d.done} done, {d.late} late, {len(d.tickets)} open"]
+    _ => return table(d, e.time)
+  }
+}

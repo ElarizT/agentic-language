@@ -1,0 +1,4 @@
+@new Hold
+struct Hold { name: str, n: int, until: int }
+@extend Ledger 54e5f1cf72
+struct Ledger { balances: {str: int}, limits: {str: int}, clock: int, next: int, holds: {int: Hold} }

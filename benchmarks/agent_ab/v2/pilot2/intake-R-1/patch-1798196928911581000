@@ -1,0 +1,11 @@
+@change item 407c027353 where len(text) > 30
+// Anything but nothing, at most 30 characters.
+fn item(text: str) -> str fails
+  ex item("a,b \"c\" &") == "a,b \"c\" &"
+  ex item(join(fill(30, "a"), "")) == join(fill(30, "a"), "")
+  ex item(join(fill(31, "a"), "")) fails
+  ex item("") fails
+{
+  if text == "" || len(text) > 30 { fail "item" }
+  return text
+}

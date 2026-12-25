@@ -1,0 +1,16 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "3678c40e", "after": "3678c40e", "exit": 0, "ms": 20, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "mypy", "args": "main.py ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 0, "ms": 902, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 1, "ms": 29, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q -p no:cacheprovider tests ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 5, "ms": 265, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fd7e01b8", "after": "fd7e01b8", "exit": 0, "ms": 36, "patch": ""}

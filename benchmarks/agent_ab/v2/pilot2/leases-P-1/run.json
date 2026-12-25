@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "P",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The lease checks now enforce expiry, expired leases requeue or die in order of their end time on every clock tick, `add` takes an optional TRIES limit, `revive` is added, and `list` cuts names to 12 characters; the original tests and my six new ones pass.",
+ "answers": 1,
+ "turns": 6,
+ "seconds": 69.0,
+ "tokens": {
+  "in": 76459,
+  "of which cached": 56162,
+  "out": 14918
+ },
+ "dollars": 0.0121,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 5,
+ "never ended": []
+}

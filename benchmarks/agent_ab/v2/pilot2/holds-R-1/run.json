@@ -1,0 +1,25 @@
+{
+ "task": "holds",
+ "arm": "R",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented through `ratchet patch`, and all existing and new tests pass, though the `Ledger` type change has no `where` because the tool doesn't accept one on types.",
+ "answers": 1,
+ "turns": 16,
+ "seconds": 165.1,
+ "tokens": {
+  "in": 484290,
+  "of which cached": 437931,
+  "out": 30718
+ },
+ "dollars": 0.029,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 15,
+ "never ended": []
+}

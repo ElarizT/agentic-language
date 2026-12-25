@@ -1,0 +1,1 @@
+{"ok":false,"applied":false,"error":"compile","msg":"the edit breaks definitions that it does not mention; put the edits of those into the same patch, whatever file they are in","errors":[{"code":"E120","at":"main.rat:17:16","msg":"missing fields of Ledger: clock, next, holds","src":"var ledger = Ledger { balances: {}, limits: {} }","fn":"main"}]}

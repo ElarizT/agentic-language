@@ -1,0 +1,17 @@
+{"tool": "ratchet", "args": "spec ", "before": "06ede784", "after": "06ede784", "exit": 0, "ms": 2, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.Pa6axQodn8/program ", "before": "06ede784", "after": "06ede784", "exit": 0, "ms": 552, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "06ede784", "after": "06ede784", "exit": 0, "ms": 2, "patch": ""}
+{"tool": "ratchet", "args": "patch --help ", "before": "06ede784", "after": "06ede784", "exit": 0, "ms": 7, "patch": "1798196915439001000"}
+{"tool": "ratchet", "args": "run --native /work/main.rat ", "before": "06ede784", "after": "06ede784", "exit": 0, "ms": 618, "patch": ""}
+{"tool": "ratchet", "args": "patch --forbid-change main.rat ", "before": "06ede784", "after": "06ede784", "exit": 1, "ms": 8, "patch": "1798196922366823000"}
+{"tool": "ratchet", "args": "patch --forbid-change main.rat ", "before": "06ede784", "after": "7f6738c6", "exit": 0, "ms": 354, "patch": "1798196925856538000"}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "7f6738c6", "after": "7f6738c6", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "ratchet", "args": "patch --forbid-change main.rat ", "before": "7f6738c6", "after": "5d127ec0", "exit": 0, "ms": 511, "patch": "1798196928911581000"}
+{"tool": "ratchet", "args": "patch --forbid-change main.rat ", "before": "5d127ec0", "after": "914f5461", "exit": 0, "ms": 715, "patch": "1798196932616153000"}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.rblKmJsWCx/program ", "before": "914f5461", "after": "914f5461", "exit": 0, "ms": 610, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "914f5461", "after": "914f5461", "exit": 0, "ms": 31, "patch": ""}
+{"tool": "ratchet", "args": "run --native /work/main.rat ", "before": "914f5461", "after": "914f5461", "exit": 0, "ms": 618, "patch": ""}
+{"tool": "ratchet", "args": "run --native /work/main.rat ", "before": "914f5461", "after": "914f5461", "exit": 0, "ms": 611, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.KitfyOdUni/program ", "before": "914f5461", "after": "914f5461", "exit": 0, "ms": 604, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.qFROYL76hO/program ", "before": "914f5461", "after": "914f5461", "exit": 0, "ms": 605, "patch": ""}
+{"tool": "ratchet", "args": "check main.rat ", "before": "914f5461", "after": "914f5461", "exit": 0, "ms": 31, "patch": ""}

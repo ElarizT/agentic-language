@@ -1,0 +1,52 @@
+// Times: in the log a day and a time of day, inside the seconds since day 0 began. Day 0 is a Monday.
+// An event that can't be carried out fails with the reason.
+
+const MINUTE: int = 60
+const HOUR: int = 60 * MINUTE
+const DAY: int = 24 * HOUR
+
+// A whole number with at most so many digits.
+fn number(text: str, digits: int) -> int fails
+  pre digits > 0 && digits <= 9
+  post result >= 0
+  ex number("120", 3) == 120
+  ex number("120", 2) fails
+  ex number("1x", 2) fails
+{
+  if len(text) < 1 || len(text) > digits { fail "syntax" }
+  var n = 0
+  for i in 0..len(text) {
+    let c = code(text, i)
+    if c < '0' || c > '9' { fail "syntax" }
+    n = n * 10 + c - '0'
+  }
+  return n
+}
+
+// The time that is written as `12 09:30:00`.
+fn moment(day: str, time: str) -> int fails
+  post result >= 0 && result < 100000 * DAY
+  ex moment("1", "09:30:05") == DAY + 9 * HOUR + 30 * MINUTE + 5
+  ex moment("1", "24:00:00") fails
+{
+  let parts = split(time, ":")
+  if len(parts) != 3 { fail "syntax" }
+  for p in parts { if len(p) != 2 { fail "syntax" } }
+  let hours = number(parts[0], 2)?
+  let minutes = number(parts[1], 2)?
+  let seconds = number(parts[2], 2)?
+  if hours > 23 || minutes > 59 || seconds > 59 { fail "syntax" }
+  return number(day, 5)? * DAY + hours * HOUR + minutes * MINUTE + seconds
+}
+
+// A number below 100 with two digits.
+fn two(n: int) -> str {
+  return if n < 10 { f"0{n}" } else { to_str(n) }
+}
+
+// A time as it stands in the log.
+fn show(t: int) -> str
+  ex show(DAY + 9 * HOUR + 30 * MINUTE + 5) == "1 09:30:05"
+{
+  return f"{t / DAY} {two(t % DAY / HOUR)}:{two(t % HOUR / MINUTE)}:{two(t % MINUTE)}"
+}

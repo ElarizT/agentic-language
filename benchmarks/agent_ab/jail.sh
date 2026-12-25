@@ -59,7 +59,7 @@ keep; before=$h id= from=${EPOCHREALTIME/./}
 if [ "$name $1" = "ratchet patch" ]; then
   id=${EPOCHREALTIME/./}000
   p=/run/ab/log/patch-$id flags=$(< /run/ab/flags)
-  cat > $p; cp "$2" $p.before 2>/dev/null
+  cat > $p; [ ! -f "$2" ] || cp "$2" $p.before 2>/dev/null
   if [ -n "$flags" ] && [[ " $* " == *" --allow-change"* ]]; then
     echo '{"ok":false,"applied":false,"error":"usage","msg":"`--allow-change` can'"'"'t be used here. Say with `where COND` for which inputs the task asks for something else"}' > $p.out; code=1
   else

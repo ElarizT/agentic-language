@@ -1,0 +1,16 @@
+ratchet: a language for agents. Every edit is a claim; the toolchain checks the claim.
+
+  ratchet spec                              the whole language, for your context window
+  ratchet check FILE [--fix] [--effort N]   types, effects, examples, contracts on generated inputs
+  ratchet run FILE [--native] [--allow io,fs] [--session S [--offline] [--fork N]] [-- ARGS]
+  ratchet build FILE [-o OUT] [--emit-c]    native executable
+  ratchet ls FILE                           every definition: hash and signature
+  ratchet ctx FILE NAME [--tokens N]        what you need to edit NAME, and nothing else
+  ratchet patch FILE [--forbid-change] [--allow-change F,G] [--deny trust,untested] [--dry] [--untested] [--tol X] [--effort N]
+                                            claims and code on stdin; --forbid-change: a `@change` or `@fix` must say
+                                            `where` it changes something, except for F and G
+  ratchet diff OLD NEW [--strict]           behavioural diff; OLD may be GITREV:path
+  ratchet fix FILE                          apply every machine-applicable fix
+
+Exit: 0 ok, 1 check or claim failed, 2 does not compile, 3 reached a hole, 4 bug trapped,
+5 program failed, 6 session stopped, 64 bad usage.

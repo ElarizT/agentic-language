@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "P+",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: late `done`/`fail`/`beat` are now refused once a lease has ended or closed, expired jobs return to the queue at their end time (dead after their last try), and `add JOB TRIES`, `revive JOB` and the 12-character `list` names are in; the existing tests and mypy pass, and differential runs against the original differ only where the task asks.",
+ "answers": 1,
+ "turns": 10,
+ "seconds": 199.7,
+ "tokens": {
+  "in": 176183,
+  "of which cached": 149228,
+  "out": 18935
+ },
+ "dollars": 0.0163,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 9,
+ "never ended": []
+}

@@ -4,3 +4,15 @@ intake-P+-1
 stock-P-1
 intake-R-1
 holds-P-1
+intake-P-1
+orders-R-1
+leases-P-1
+desk-P-1
+stock-R-1
+orders-P+-1
+orders-P-1
+desk-P+-1
+holds-P+-1
+desk-R-1
+holds-R-1
+leases-P+-1

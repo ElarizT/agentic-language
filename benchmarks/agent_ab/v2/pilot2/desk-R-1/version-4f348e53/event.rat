@@ -1,0 +1,32 @@
+// Takes the lines of the log apart: the time, a verb, and the words that belong to it.
+use "clock.rat"
+
+struct Event { time: int, verb: str, words: [str] }
+
+// How many words follow each verb.
+fn words(verb: str) -> int? {
+  match verb {
+    "list" | "sum" => return some(0)
+    "wait" | "back" | "left" | "done" | "next" | "work" => return some(1)
+    "open" | "give" | "more" => return some(2)
+    _ => return none
+  }
+}
+
+fn parse(line: str) -> Event fails
+  ex parse("0 00:01:00 open mail 7200") == Event { time: 60, verb: "open", words: ["mail", "7200"] }
+  ex parse("0 00:01:00 open mail") fails
+  ex parse("0 00:01:00") fails
+{
+  let parts = split(line, " ")
+  if len(parts) < 3 || contains(parts, "") { fail "syntax" }
+  let time = moment(parts[0], parts[1])?
+  let rest = slice(parts, 3, len(parts))
+  match words(parts[2]) {
+    none => { fail "unknown" }
+    some(n) => {
+      if len(rest) != n { fail "syntax" }
+      return Event { time: time, verb: parts[2], words: rest }
+    }
+  }
+}

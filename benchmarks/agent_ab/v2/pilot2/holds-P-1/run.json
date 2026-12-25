@@ -1,0 +1,25 @@
+{
+ "task": "holds",
+ "arm": "P",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented, with the clock and hold IDs rolled back by failed batches, and the existing and two new test folders (`tests/holds`, `tests/holds2`) pass with mypy clean.",
+ "answers": 1,
+ "turns": 11,
+ "seconds": 61.9,
+ "tokens": {
+  "in": 144014,
+  "of which cached": 124644,
+  "out": 13094
+ },
+ "dollars": 0.0117,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 10,
+ "never ended": []
+}

@@ -1,0 +1,1 @@
+{"ok":false,"applied":false,"error":"claim","claims":[{"claim":"extend","name":"words","cases":16,"branches":"13/13","counterexample":{"call":"words(\"cancel\")","old":"none","new":"some(1)"},"holds":false,"reason":"the result differs on an input the old version handled"}]}

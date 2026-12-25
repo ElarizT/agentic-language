@@ -1,0 +1,48 @@
+// Takes the lines of the input apart.
+
+struct Command { verb: str, words: [str] }
+
+// How many words follow each verb.
+fn words(verb: str) -> int? {
+  match verb {
+    "short" | "value" | "total" => return some(0)
+    "stock" | "sale" | "profit" | "buyer" | "top" => return some(1)
+    "back" | "lose" | "min" => return some(2)
+    "buy" => return some(3)
+    "sell" => return some(4)
+    "cancel" => return some(1)
+    _ => return none
+  }
+}
+
+fn parse(line: str) -> Command fails
+  ex parse("buy nut 100 5") == Command { verb: "buy", words: ["nut", "100", "5"] }
+  ex parse("buy nut 100") fails
+  ex parse("buy nut  5") fails
+  ex parse("steal nut") fails
+{
+  let parts = split(line, " ")
+  if len(parts) == 0 { fail "unknown" }
+  match words(parts[0]) {
+    none => { fail "unknown" }
+    some(n) => {
+      let rest = slice(parts, 1, len(parts))
+      if len(rest) != n || contains(rest, "") { fail "syntax" }
+      return Command { verb: parts[0], words: rest }
+    }
+  }
+}
+
+// A whole number of at most 6 digits.
+fn number(text: str, least: int) -> int fails
+  ex number("042", 1) == 42
+  ex number("0", 1) fails
+  ex number("1234567", 0) fails
+  ex number("1x", 0) fails
+{
+  if len(text) < 1 || len(text) > 6 { fail "syntax" }
+  for c in split(text, "") { if !contains("0123456789", c) { fail "syntax" } }
+  let n = parse_int(text) ?? 0
+  if n < least { fail "syntax" }
+  return n
+}

@@ -1,0 +1,105 @@
+// Reads the commands of a shop from standard input and answers each.
+use "command.rat"
+use "shop.rat"
+use "report.rat"
+
+const CHANGES: str = "buy sell back lose min"
+
+// The answer to a command: the lines to print.
+fn respond(mut shop: Shop, line: str) -> [str] fails {
+  let c = parse(line)?
+  if c.verb == "cancel" { return [cancel(mut shop, number(c.words[0], 1)?)?] }
+  if shop.dirty { rebuild(mut shop)? }
+  if contains(split(CHANGES, " "), c.verb) {
+    let out = apply(mut shop, c)?
+    record(mut shop, c)?
+    return [out]
+  }
+  return answer(shop, c)?
+}
+
+fn main() uses io {
+  var shop = Shop { items: {}, sales: {}, buyers: {}, short: {}, entries: 0, log: [], ents: [], events: {}, dirty: false }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in respond(mut shop, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}
+
+fn record(mut shop: Shop, c: Command) fails
+  pre len(c.words) > 1 && len(c.words) == (words(c.verb) ?? -1)
+{
+  let n = if c.verb == "min" { 0 } else { shop.entries }
+  let item = if c.verb == "back" { sale(shop, number(c.words[0], 1)?)?.item } else { c.words[0] }
+  let at = len(shop.log)
+  push(mut shop.log, Rec { n: n, verb: c.verb, words: c.words, item: item, live: true })
+  if c.verb != "min" { push(mut shop.ents, at) }
+  var evs = get(shop.events, item) ?? []
+  push(mut evs, at)
+  shop.events[item] = evs
+}
+
+fn rebuild(mut shop: Shop) fails {
+  shop.items = {}
+  shop.sales = {}
+  shop.buyers = {}
+  shop.short = {}
+  shop.entries = 0
+  for r in shop.log {
+    if r.live {
+      if len(r.words) > 1 && len(r.words) == (words(r.verb) ?? -1) {
+        assert len(apply(mut shop, Command { verb: r.verb, words: r.words })?) > 0
+      }
+    } else if r.verb != "min" {
+      shop.entries += 1
+    }
+  }
+  shop.dirty = false
+}
+
+fn fits(shop: Shop, at: int) -> bool {
+  if at < 0 || at >= len(shop.log) { return false }
+  let gone = shop.log[at]
+  let evs = get(shop.events, gone.item) ?? []
+  var d = 0
+  var buys = 0
+  for j in evs {
+    if j < 0 || j >= len(shop.log) || j == at { continue }
+    let r = shop.log[j]
+    if !r.live || len(r.words) < 2 { continue }
+    if gone.verb == "sell" && r.verb == "back" && (parse_int(r.words[0]) ?? 0) == gone.n { return false }
+    if r.verb == "min" {
+      if buys == 0 { return false }
+    } else {
+      let q = parse_int(r.words[1]) ?? 0
+      if r.verb == "buy" {
+        d += q
+        buys += 1
+      } else if r.verb == "back" {
+        d += q
+      } else {
+        if d < q { return false }
+        d -= q
+      }
+    }
+  }
+  return true
+}
+
+fn cancel(mut shop: Shop, n: int) -> str fails {
+  if n < 1 || n > len(shop.ents) { fail "entry" }
+  let at = shop.ents[n - 1]
+  if at < 0 || at >= len(shop.log) || !shop.log[at].live { fail "entry" }
+  if !fits(shop, at) { fail "needed" }
+  shop.log[at].live = false
+  shop.dirty = true
+  return "ok"
+}

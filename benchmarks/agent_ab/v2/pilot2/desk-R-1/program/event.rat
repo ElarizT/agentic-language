@@ -1,0 +1,95 @@
+// Takes the lines of the log apart: the time, a verb, and the words that belong to it.
+use "clock.rat"
+
+struct Event { time: int, verb: str, words: [str] }
+
+// How many words follow each verb.
+fn words(verb: str) -> int? {
+  match verb {
+    "list" | "sum" => return some(0)
+    "wait" | "back" | "left" | "done" | "next" | "work" => return some(1)
+    "open" | "give" | "more" => return some(2)
+    _ => return none
+  }
+}
+
+fn parse(line: str) -> Event fails
+  ex parse("0 00:01:00 open mail 7200") == Event { time: 60, verb: "open", words: ["mail", "7200"] }
+  ex parse("0 00:01:00 open mail") fails
+  ex parse("0 00:01:00") fails
+  ex parse("4 10:30:00 hours sat 08:00-12:00 13:00-15:30") == Event { time: 4 * DAY + 10 * HOUR + 30 * MINUTE, verb: "hours", words: ["sat", "08:00-12:00", "13:00-15:30"] }
+  ex parse("4 10:30:00 hours xyz 08:00-12:00") fails
+  ex parse("4 10:30:00 closed 9") == Event { time: 4 * DAY + 10 * HOUR + 30 * MINUTE, verb: "closed", words: ["9"] }
+{
+  let parts = split(line, " ")
+  if len(parts) < 3 || contains(parts, "") { fail "syntax" }
+  let time = moment(parts[0], parts[1])?
+  let rest = slice(parts, 3, len(parts))
+  if parts[2] == "hours" {
+    if len(rest) < 1 { fail "syntax" }
+    if weekday_of(rest[0]) < 0 { fail "syntax" }
+    for text in slice(rest, 1, len(rest)) {
+      let pair = clock_pair(text)?
+      if len(pair) != 2 { fail "syntax" }
+    }
+    return Event { time: time, verb: "hours", words: rest }
+  }
+  if parts[2] == "closed" {
+    if len(rest) != 1 { fail "syntax" }
+    let day = number(rest[0], 5)?
+    if day < 0 { fail "syntax" }
+    return Event { time: time, verb: "closed", words: rest }
+  }
+  match words(parts[2]) {
+    none => { fail "unknown" }
+    some(n) => {
+      if len(rest) != n { fail "syntax" }
+      return Event { time: time, verb: parts[2], words: rest }
+    }
+  }
+}
+
+fn weekday_of(name: str) -> int {
+  match name {
+    "mon" => return 0
+    "tue" => return 1
+    "wed" => return 2
+    "thu" => return 3
+    "fri" => return 4
+    "sat" => return 5
+    "sun" => return 6
+    _ => return -1
+  }
+}
+
+// A time of day as HH:MM; the end of a shift may also be 24:00.
+fn hhmm(text: str, is_end: bool) -> int fails
+  ex hhmm("08:00", false) == 8 * HOUR
+  ex hhmm("24:00", true) == DAY
+  ex hhmm("24:00", false) fails
+{
+  let parts = split(text, ":")
+  if len(parts) != 2 { fail "syntax" }
+  for p in parts { if len(p) != 2 { fail "syntax" } }
+  let h = number(parts[0], 2)?
+  let m = number(parts[1], 2)?
+  if m > 59 { fail "syntax" }
+  if h == 24 && m == 0 && is_end { return DAY }
+  if h > 23 { fail "syntax" }
+  return h * HOUR + m * MINUTE
+}
+
+// A shift HH:MM-HH:MM as its begin and end in seconds from the start of its day; an end not later than the begin is on the next day.
+fn clock_pair(text: str) -> [int] fails
+  ex clock_pair("08:00-12:00") == [8 * HOUR, 12 * HOUR]
+  ex clock_pair("22:00-02:00") == [22 * HOUR, DAY + 2 * HOUR]
+  ex clock_pair("09:00-24:00") == [9 * HOUR, DAY]
+  ex clock_pair("09:00") fails
+{
+  let parts = split(text, "-")
+  if len(parts) != 2 { fail "syntax" }
+  let begin = hhmm(parts[0], false)?
+  let stop = hhmm(parts[1], true)?
+  if stop <= begin { return [begin, stop + DAY] }
+  return [begin, stop]
+}

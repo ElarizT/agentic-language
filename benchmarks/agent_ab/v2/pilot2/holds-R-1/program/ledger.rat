@@ -1,0 +1,153 @@
+// The accounts, and what the commands do to them.
+use "command.rat"
+
+// Both in the order in which the accounts were opened. No limit: not in `limits`.
+struct Ledger { balances: {str: int}, limits: {str: int}, clock: int, next: int, holds: {int: Hold} }
+
+fn balance(l: Ledger, name: str) -> int fails {
+  match get(l.balances, name) {
+    none => { fail "account" }
+    some(n) => return n
+  }
+}
+
+// Add to an account, up to its limit.
+fn put(mut l: Ledger, name: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let sum = checked_add(balance(l, name)?, n)
+  match sum {
+    none => { fail "limit" }
+    some(s) => {
+      if s > (get(l.limits, name) ?? s) { fail "limit" }
+      l.balances[name] = s
+    }
+  }
+}
+
+fn take(mut l: Ledger, name: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let bal = balance(l, name)?
+  if bal - held(l, name) < n { fail "funds" }
+  l.balances[name] = bal - n
+}
+
+fn transfer(mut l: Ledger, source: str, target: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let _ = balance(l, target)?
+  take(mut l, source, n)?
+  put(mut l, target, n)?
+}
+
+// Carry out a command and return the answer. The caller undoes what a refused command has changed.
+fn apply(mut l: Ledger, c: Command) -> str fails
+  pre len(c.args) == (words(c.verb) ?? -1)
+  ex { var l = Ledger { balances: { "a": 5 }, limits: {}, clock: 0, next: 1, holds: {} }; let _ = apply(mut l, Command { verb: "hold", args: ["a", "3", "9"] }); apply(mut l, Command { verb: "release", args: ["1"] }) == "ok" }
+  ex { var l = Ledger { balances: { "a": 5 }, limits: {}, clock: 0, next: 1, holds: {} }; apply(mut l, Command { verb: "hold", args: ["a", "3", "9"] }) == "hold 1" }
+{
+  let name = c.args[0]
+  match c.verb {
+    "open" => {
+      if contains(l.balances, name) { fail "exists" }
+      l.balances[name] = 0
+    }
+    "close" => {
+      let has = balance(l, name)?
+      if held(l, name) > 0 { fail "holds" }
+      if has != 0 { fail "funds" }
+      remove(mut l.balances, name)
+      remove(mut l.limits, name)
+    }
+    "deposit" => { put(mut l, name, amount(c.args[1])?)? }
+    "limit" => {
+      let n = amount(c.args[1])?
+      if balance(l, name)? > n { fail "limit" }
+      l.limits[name] = n
+    }
+    "transfer" => { transfer(mut l, name, c.args[1], amount(c.args[2])?)? }
+    "time" => {
+      let t = moment(name)?
+      if t < l.clock { fail "time" }
+      l.clock = t
+    }
+    "hold" => {
+      let n = amount(c.args[1])?
+      let ends = moment(c.args[2])?
+      if ends <= l.clock { fail "time" }
+      let free = balance(l, name)? - held(l, name)
+      if n > free { fail "funds" }
+      let id = l.next
+      l.holds[id] = Hold { name: name, n: n, until: ends }
+      l.next = id + 1
+      return f"hold {id}"
+    }
+    "capture" => {
+      let id = amount(name)?
+      let h = live_hold(l, id)?
+      l.balances[h.name] = balance(l, h.name)? - h.n
+      remove(mut l.holds, id)
+    }
+    "release" => {
+      let id = amount(name)?
+      let _ = live_hold(l, id)?
+      remove(mut l.holds, id)
+    }
+    _ => { fail "unknown" }
+  }
+  return "ok"
+}
+
+struct Hold { name: str, n: int, until: int }
+
+// A number of 1 to 12 digits; 0 is allowed.
+fn moment(text: str) -> int fails
+  ex moment("0") == 0
+  ex moment("120") == 120
+  ex moment("") fails
+  ex moment("1x") fails
+{
+  if len(text) < 1 || len(text) > 12 { fail "syntax" }
+  var n = 0
+  for i in 0..len(text) {
+    let c = code(text, i)
+    if c < '0' || c > '9' { fail "syntax" }
+    n = n * 10 + c - '0'
+  }
+  return n
+}
+
+// The money held by the live holds of an account.
+fn held(l: Ledger, name: str) -> int {
+  var total = 0
+  for h in values(l.holds) {
+    if h.name == name && h.until > l.clock { total += h.n }
+  }
+  return total
+}
+
+// The hold with this ID, if it is still live.
+fn live_hold(l: Ledger, id: int) -> Hold fails {
+  match get(l.holds, id) {
+    none => { fail "hold" }
+    some(h) => {
+      if h.until <= l.clock { fail "hold" }
+      return h
+    }
+  }
+}
+
+// What `table` prints: the name, the balance and the free money of each account.
+fn ledger_table(l: Ledger) -> [str] {
+  var width = 0
+  for name in keys(l.balances) {
+    if len(name) > width { width = len(name) }
+  }
+  var out: [str] = []
+  for name, n in l.balances {
+    let pad = join(fill(width - len(name), " "), "")
+    push(mut out, f"{name}{pad} {n} {n - held(l, name)}")
+  }
+  return out
+}
