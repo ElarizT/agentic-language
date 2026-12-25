@@ -128,9 +128,13 @@ impl<'p> Types<'p> {
     fn rel(&self, t: &Ty) -> String {
         if self.rc(t) { format!("rel_{}", self.n(t)) } else { "NOP".into() }
     }
-    /// A list or a text with nothing in it.
+    /// A list, a map or a text with nothing in it.
     fn empty(&self, t: &Ty) -> String {
-        if *t == Ty::Str { "EMPTY_S".into() } else { format!("({})&r_empty", self.n(t)) }
+        match t {
+            Ty::Str => "EMPTY_S".into(),
+            Ty::Map(..) => format!("new_{}()", self.n(t)),
+            _ => format!("({})&r_empty", self.n(t)),
+        }
     }
     fn cut(&self, t: &Ty) -> String {
         if *t == Ty::Str { "s_cut".into() } else { format!("cut_{}", self.n(t)) }
@@ -404,7 +408,7 @@ enum Kind {
 
 struct Scope {
     kind: Kind,
-    /// Values to release when the scope ends.
+    /// Values to release when the scope ends. `m, mark` is a map that an attempt keeps.
     rel: Vec<(String, Ty)>,
     slots: Vec<usize>,
 }
@@ -637,9 +641,13 @@ impl<'p> Gen<'p> {
     fn pop_scope(&mut self, reachable: bool) {
         let s = self.scopes.pop().unwrap();
         if reachable {
-            for (n, t) in s.rel.iter().rev() {
-                w!(self, "{}({});", self.t.rel(t), n);
-            }
+            self.release(&s.rel);
+        }
+    }
+    fn release(&mut self, all: &[(String, Ty)]) {
+        for (n, t) in all.iter().rev() {
+            let f = if n.contains(',') { format!("done_{}", self.t.n(t)) } else { self.t.rel(t) };
+            w!(self, "{}({});", f, n);
         }
     }
     fn hold(&mut self, n: &str, t: &Ty) {
@@ -693,16 +701,14 @@ impl<'p> Gen<'p> {
     /// Release everything in scopes above `to` (exclusive), committing attempts on the way.
     fn leave(&mut self, to: usize, keep: Option<&str>, result: Option<(&str, &Ty)>) {
         for i in (to..self.scopes.len()).rev() {
-            let rel: Vec<(String, Ty)> = self.scopes[i].rel.iter().rev().filter(|r| Some(r.0.as_str()) != keep).cloned().collect();
+            let rel: Vec<(String, Ty)> = self.scopes[i].rel.iter().filter(|r| Some(r.0.as_str()) != keep).cloned().collect();
             if let Kind::Attempt(k, eff) = self.scopes[i].kind {
                 if eff {
                     let r = result.map_or(String::new(), |(r, t)| format!("{}({}); ", self.t.rel(t), r));
                     w!(self, "if (!r_commit(&err{})) {{ {}goto else{}; }}", k, r, k);
                 }
             }
-            for (n, t) in rel {
-                w!(self, "{}({});", self.t.rel(&t), n);
-            }
+            self.release(&rel);
         }
     }
 
@@ -720,9 +726,7 @@ impl<'p> Gen<'p> {
                 w!(self, "err{} = {}; goto else{};", k, msg, k);
                 return;
             }
-            for (n, t) in self.scopes[i].rel.clone().iter().rev() {
-                w!(self, "{}({});", self.t.rel(t), n);
-            }
+            self.release(&self.scopes[i].rel.clone());
         }
         if let Some(sums) = self.piece.clone() {
             // A sum may have overflowed before this.
@@ -1277,12 +1281,12 @@ impl<'p> Gen<'p> {
                 w!(self, "{{ S err{};", k);
                 self.push_scope(Kind::Block);
                 let mut snaps = vec![];
-                for Keep { slot, grown } in keep {
+                for Keep { slot, parts } in keep {
                     let t = self.f.slots[*slot].ty.clone();
                     let v = self.lvalue(*slot);
-                    // Of lists and texts that only grow, the length is enough. A second owner would
-                    // have them copied.
-                    let ends: Vec<(String, Ty, String)> = grown
+                    // A second owner would have these parts copied. Of a list or a text the length
+                    // is enough, and a map writes down what changes.
+                    let ends: Vec<(String, Ty, String)> = parts
                         .iter()
                         .map(|g| {
                             let (mut at, mut ty) = (String::new(), &t);
@@ -1294,8 +1298,14 @@ impl<'p> Gen<'p> {
                             (at, ty.clone(), self.tmp())
                         })
                         .collect();
-                    for (at, _, len) in &ends {
-                        w!(self, "int64_t {} = {}{}->len;", len, v, at);
+                    for (at, ty, x) in &ends {
+                        if let Ty::Map(..) = ty {
+                            self.features.insert("R_KEEP");
+                            w!(self, "{} {x} = {v}{at}; int64_t {x}_ = keep_{}({x});", self.t.c(ty), self.t.n(ty));
+                            self.scopes.last_mut().unwrap().rel.push((format!("{x}, {x}_"), ty.clone()));
+                        } else {
+                            w!(self, "int64_t {x} = {v}{at}->len;");
+                        }
                     }
                     if ends.first().is_some_and(|e| e.0.is_empty()) {
                         snaps.push((None, v, t, ends));
@@ -1316,17 +1326,23 @@ impl<'p> Gen<'p> {
                 w!(self, "{{");
                 self.block(body, Kind::Block);
                 w!(self, "}}");
+                self.scopes.pop();
+                let held = std::mem::take(&mut self.scopes.last_mut().unwrap().rel);
                 if !crate::check::diverges(body) {
                     if tx {
                         w!(self, "if (!r_commit(&err{})) goto else{};", k, k);
                     }
+                    self.release(&held);
                     w!(self, "goto ok{};", k);
                 }
-                self.scopes.pop();
                 w!(self, "else{}:;", k);
                 for (n, v, t, ends) in &snaps {
-                    for (at, ty, len) in ends {
-                        w!(self, "{}(&{}{}, {});", self.t.cut(ty), v, at, len);
+                    for (at, ty, x) in ends {
+                        if let Ty::Map(..) = ty {
+                            w!(self, "undo_{}(&{v}{at}, {x}, {x}_);", self.t.n(ty));
+                        } else {
+                            w!(self, "{}(&{v}{at}, {x});", self.t.cut(ty));
+                        }
                     }
                     let Some(n) = n else { continue };
                     if !self.t.rc(t) {
@@ -1334,7 +1350,7 @@ impl<'p> Gen<'p> {
                         continue;
                     }
                     let old = self.tmp();
-                    w!(self, "{} {} = {}; {} = {}({});", self.t.c(t), old, v, v, self.t.ret(t), n);
+                    w!(self, "{} {} = {}; {} = {};", self.t.c(t), old, v, v, n);
                     for (at, ty, _) in ends {
                         w!(self, "{v}{at} = {old}{at}; {old}{at} = {};", self.t.empty(ty));
                     }
@@ -1564,6 +1580,7 @@ impl<'p> Gen<'p> {
                     let (s, q) = (self.tmp(), self.tmp());
                     w!(self, "uniq_{}(&{}); int64_t {} = at_{}({}, {});", mt, cur, s, mt, cur, k);
                     w!(self, "if (UNLIKELY({} < 0)) r_trap({}, \"key\", \"key is not in the map; use get(m, k) ?? init\");", s, p.line);
+                    w!(self, "if (KEPT({cur})) note_{mt}({cur}, {s}, true);");
                     w!(self, "{} *{} = &{}->e[{}].v;", self.t.c(after), q, cur, s);
                     cur = format!("(*{})", q);
                 }

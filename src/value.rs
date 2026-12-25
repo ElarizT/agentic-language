@@ -1,6 +1,6 @@
 //! Runtime values: immutable-by-sharing, mutated in place when unshared.
 use crate::hir::{Prog, Ty};
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hash, Hasher};
 use std::rc::Rc;
@@ -256,13 +256,123 @@ impl Hasher for FastHash {
 }
 
 /// Insertion-ordered hash map; removal leaves a gap that is compacted later.
-#[derive(Clone, Debug, Default)]
+#[derive(Debug, Default)]
 pub struct OMap {
     idx: HashMap<Key, usize, BuildHasherDefault<FastHash>>,
     ents: Vec<Option<(Key, Val)>>,
+    /// How many attempts may have to put it back. Then changes are made in place, and `log` holds
+    /// what was there before them.
+    kept: Cell<u32>,
+    log: Vec<(usize, Option<(Key, Val)>)>,
+}
+
+impl Clone for OMap {
+    fn clone(&self) -> OMap {
+        OMap { idx: self.idx.clone(), ents: self.ents.clone(), ..OMap::default() }
+    }
+}
+
+thread_local! {
+    /// Maps that an attempt keeps although its variable has gone on with a copy.
+    static LEFT: RefCell<Vec<Rc<OMap>>> = const { RefCell::new(vec![]) };
+}
+
+/// A map as it was when an attempt began.
+pub enum Kept {
+    /// Others have it too, so a change copies it anyway. It gets no mark, as a trap would leave
+    /// that behind.
+    Shared(Rc<OMap>),
+    /// Which one it was, and how long its log was.
+    Log(*const OMap, usize),
+}
+
+impl Kept {
+    pub fn new(m: &Rc<OMap>, shared: bool) -> Kept {
+        if shared || Rc::strong_count(m) > 1 {
+            return Kept::Shared(m.clone());
+        }
+        m.kept.set(m.kept.get() + 1);
+        Kept::Log(Rc::as_ptr(m), m.log.len())
+    }
+    /// The attempt is over. If it has failed, `m` becomes the map as it was.
+    pub fn end(self, m: &mut Rc<OMap>, failed: bool) {
+        let (at, mark) = match self {
+            Kept::Shared(old) => return if failed { *m = old },
+            Kept::Log(at, mark) => (at, mark),
+        };
+        let here = |x: &Rc<OMap>| Rc::as_ptr(x) == at;
+        let mut was = if here(m) { m.clone() } else { LEFT.with(|l| l.borrow().iter().find(|x| here(x)).cloned()).expect("it was left") };
+        was.kept.set(was.kept.get() - 1);
+        let last = was.kept.get() == 0;
+        if last || failed {
+            LEFT.with(|l| l.borrow_mut().retain(|x| !here(x)));
+        }
+        if !failed {
+            if here(m) && last {
+                drop(was);
+                if let Some(m) = Rc::get_mut(m) {
+                    m.log.clear();
+                    m.tidy();
+                }
+            }
+            return;
+        }
+        *m = Rc::default();
+        if Rc::strong_count(&was) > 1 {
+            // Somebody else has it too, as it is now.
+            let new = OMap { log: was.log.clone(), ..OMap::clone(&was) };
+            let old = std::mem::replace(&mut was, Rc::new(new));
+            if !last {
+                LEFT.with(|l| l.borrow_mut().push(old));
+            }
+        }
+        let now = Rc::get_mut(&mut was).unwrap();
+        now.undo(mark);
+        if last {
+            now.log.clear();
+        }
+        *m = was;
+    }
 }
 
 impl OMap {
+    /// The map to change it: a copy if others have it too, or if its log gets longer than one.
+    pub fn own(m: &mut Rc<OMap>) -> &mut OMap {
+        if Rc::strong_count(m) > 1 || m.log.len() > m.ents.len() / 2 + 8 {
+            let new = Rc::new(OMap::clone(m));
+            let old = std::mem::replace(m, new);
+            if old.kept.get() > 0 {
+                LEFT.with(|l| l.borrow_mut().push(old));
+            }
+        }
+        Rc::get_mut(m).unwrap()
+    }
+    /// The last run may have trapped inside an attempt; nothing will be put back.
+    pub fn forget() {
+        LEFT.with(|l| l.borrow_mut().clear());
+    }
+    /// Is every entry found where it is?
+    #[cfg(debug_assertions)]
+    pub fn sound(&self) -> bool {
+        self.ents.iter().flatten().count() == self.idx.len() && self.ents.iter().enumerate().all(|(i, e)| e.as_ref().is_none_or(|e| self.idx.get(&e.0) == Some(&i)))
+    }
+    fn note(&mut self, i: usize) {
+        if self.kept.get() > 0 {
+            self.log.push((i, self.ents.get(i).cloned().flatten()));
+        }
+    }
+    fn undo(&mut self, mark: usize) {
+        while self.log.len() > mark {
+            let (i, was) = self.log.pop().unwrap();
+            if let Some((k, _)) = &was {
+                self.idx.insert(k.clone(), i);
+                self.ents[i] = was;
+            } else {
+                let (k, _) = self.ents.pop().unwrap().unwrap();
+                self.idx.remove(&k);
+            }
+        }
+    }
     pub fn len(&self) -> usize {
         self.idx.len()
     }
@@ -270,24 +380,32 @@ impl OMap {
         self.idx.get(k).map(|&i| &self.ents[i].as_ref().unwrap().1)
     }
     pub fn get_mut(&mut self, k: &Key) -> Option<&mut Val> {
-        self.idx.get(k).map(|&i| &mut self.ents[i].as_mut().unwrap().1)
+        let i = *self.idx.get(k)?;
+        self.note(i);
+        Some(&mut self.ents[i].as_mut().unwrap().1)
     }
     pub fn insert(&mut self, k: Key, v: Val) {
         if let Some(s) = self.get_mut(&k) {
             *s = v;
             return;
         }
+        self.note(self.ents.len());
         self.idx.insert(k.clone(), self.ents.len());
         self.ents.push(Some((k, v)));
     }
     pub fn remove(&mut self, k: &Key) {
         if let Some(i) = self.idx.remove(k) {
+            self.note(i);
             self.ents[i] = None;
-            if self.ents.len() > 16 && self.idx.len() * 2 < self.ents.len() {
-                self.ents.retain(|e| e.is_some());
-                for (i, e) in self.ents.iter().enumerate() {
-                    *self.idx.get_mut(&e.as_ref().unwrap().0).unwrap() = i;
-                }
+            self.tidy();
+        }
+    }
+    /// Close the gaps, if there are many. The log knows entries by their place, so not while there is one.
+    fn tidy(&mut self) {
+        if self.ents.len() > 16 && self.idx.len() * 2 < self.ents.len() && self.kept.get() == 0 {
+            self.ents.retain(|e| e.is_some());
+            for (i, e) in self.ents.iter().enumerate() {
+                *self.idx.get_mut(&e.as_ref().unwrap().0).unwrap() = i;
             }
         }
     }

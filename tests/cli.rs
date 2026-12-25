@@ -968,6 +968,69 @@ fn growing_in_attempts_copies_nothing() {
     assert!(start.elapsed().as_secs() < 20, "{:?}", start.elapsed());
 }
 
+const CHANGING: &str = r#"struct Item { tags: {str: int}, n: int }
+struct Shop { items: {str: Item}, owner: {int: str}, count: int }
+fn tag(mut i: Item, t: str) fails {
+  i.tags[t] = i.n
+  i.n += 1
+  remove(mut i.tags, "old")
+  if t == "bad" { fail "tag" }
+}
+fn main() uses io {
+  // New, changed and removed entries go back, each to its place.
+  var m = {"a": 1, "b": 2, "c": 3}
+  attempt { m["b"] = 9; remove(mut m, "a"); m["d"] = 4; m["a"] = 5; remove(mut m, "d"); m["b"] += 1; fail to_str(m) } else e { print(e) }
+  print(m)
+  // Series of changes that are shorter and longer than a copy.
+  var big: {int: int} = {}
+  for i in 0..20 { big[i] = i }
+  let all = to_str(big)
+  for n in [1, 5, 15, 30, 100] {
+    attempt { for i in 0..n { big[i * 3] = -1; remove(mut big, i) }; fail f"{n} {len(big)}" } else e { print(e) }
+    print(to_str(big) == all && (get(big, 19) ?? 0) == 19 && !contains(big, 21))
+  }
+  // Through functions, deeper down, and one attempt in another.
+  var s = Shop { items: {"x": Item { tags: {"old": 1}, n: 0 }}, owner: {1: "x"}, count: 1 }
+  let was = to_str(s)
+  attempt { s.owner[2] = "y"; tag(mut s.items["x"], "new")?; tag(mut s.items["x"], "bad")? } else e { print(e) }
+  print(to_str(s) == was)
+  attempt {
+    s.owner[2] = "y"
+    attempt { remove(mut s.owner, 1); s.owner[3] = "z"; tag(mut s.items["x"], "bad")? } else { s.owner[4] = "w" }
+    for k, v in s.owner { if k == 2 { remove(mut s.owner, k) } else { s.owner[k * 10] = v } }
+    if len(s.owner) == 4 { fail to_str(s.owner) }
+  } else e { print(e) }
+  print(to_str(s) == was)
+  // Success keeps the changes, and another name for the map sees none of them.
+  let other = s.owner
+  attempt { s.owner[5] = "v"; tag(mut s.items["x"], "new")? } else { print("no") }
+  print(s)
+  print(other)
+}
+"#;
+
+#[test]
+fn a_failed_attempt_takes_back_what_changed_in_a_map() {
+    let d = Dir::new("undo-maps");
+    d.write("u.rat", CHANGING);
+    let want = "{\"b\": 10, \"c\": 3, \"a\": 5}\n{\"a\": 1, \"b\": 2, \"c\": 3}\n\
+        1 19\ntrue\n5 15\ntrue\n15 13\ntrue\n30 20\ntrue\n100 66\ntrue\ntag\ntrue\n\
+        {1: \"x\", 4: \"w\", 10: \"x\", 40: \"w\"}\ntrue\n\
+        Shop { items: {\"x\": Item { tags: {\"new\": 0}, n: 1 }}, owner: {1: \"x\", 5: \"v\"}, count: 1 }\n{1: \"x\"}\n";
+    assert_eq!(agree(d.0.join("u.rat").to_str().unwrap(), &[], "", None), want);
+}
+
+#[test]
+fn changing_maps_in_attempts_copies_nothing() {
+    let d = Dir::new("undo-maps-fast");
+    // One map has many entries. The other gets short: unless its gaps are closed, every walk
+    // through it takes as long as before.
+    d.write("g.rat", "struct Shop { owner: {int: int}, queue: {int: int} }\nfn step(mut s: Shop, i: int) fails {\n  s.owner[i % 30000] = i\n  remove(mut s.queue, i)\n  if i % 75000 == 3 { fail \"no\" }\n}\nfn main() uses io {\n  var s = Shop { owner: {}, queue: {} }\n  for i in 0..30000 { s.owner[i] = 0 }\n  for i in 0..300000 { s.queue[i] = i }\n  for i in 0..300000 { attempt { step(mut s, i)? } else {} }\n  var seen = 0\n  for _ in 0..300000 { for k, _ in s.queue { seen += k } }\n  print(f\"{len(s.owner)} {len(s.queue)} {seen}\")\n}\n");
+    let start = std::time::Instant::now();
+    assert_eq!(agree(d.0.join("g.rat").to_str().unwrap(), &[], "", None), "30000 4 135003600000\n");
+    assert!(start.elapsed().as_secs() < 20, "{:?}", start.elapsed());
+}
+
 #[test]
 fn names_from_other_languages_can_be_taken() {
     let d = Dir::new("borrowed");

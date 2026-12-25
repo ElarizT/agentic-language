@@ -685,15 +685,24 @@ static RHdr r_empty = {IMMORTAL, 0, 0};
 
 // ---- insertion-ordered hash maps ----
 // Index entries hold 32 bits of hash beside the slot, so probes rarely touch keys.
+// While an `attempt` may have to put a map back (`kept`), changes are made in place and `log` holds
+// what they replaced. A log longer than a copy is no use: then the writer gets a copy.
+#ifdef R_KEEP
+#define KEPT(m) UNLIKELY((m)->kept)
+#else
+#define KEPT(m) false // no `attempt` of this program changes a map
+#endif
 #define MAP_TYPE(N, K, V) \
   typedef struct { K k; V v; bool live; } N##_ent; \
-  struct N##_ { int64_t rc, len, used, cap, mask; N##_ent *e; uint64_t *ix; };
-static struct { int64_t rc, len, used, cap, mask; void *e; uint64_t *ix; } r_empty_m = {IMMORTAL, 0, 0, 0, -1, NULL, NULL};
+  typedef struct { int64_t s; N##_ent was; } N##_old; \
+  struct N##_ { int64_t rc, len, used, cap, mask; uint32_t kept, logged; N##_ent *e; uint64_t *ix; N##_old *log; };
+static struct { int64_t rc, len, used, cap, mask; uint32_t kept, logged; void *e; uint64_t *ix; void *log; } r_empty_m = {IMMORTAL, 0, 0, 0, -1, 0, 0, NULL, NULL, NULL};
 #define MAP(N, K, V, HASH, EQK, RETK, RELK, RETV, RELV) \
   IL N ret_##N(N m) { r_inc(&m->rc); return m; } \
   FN __attribute__((noinline)) void drop_##N(N m) { \
+    if (m->kept) { m->rc = 0; return; } /* an attempt may still need it, and frees it otherwise */ \
     for (int64_t i = 0; i < m->used; i++) if (m->e[i].live) { RELK(m->e[i].k); RELV(m->e[i].v); } \
-    free(m->e); free(m->ix); r_free(m, sizeof(*m)); } \
+    free(m->e); free(m->ix); free(m->log); r_free(m, sizeof(*m)); } \
   IL void rel_##N(N m) { if (r_dec(&m->rc)) drop_##N(m); } \
   FN N new_##N(void) { return (N)&r_empty_m; } \
   FN int64_t at_##N(N m, K k) { \
@@ -707,14 +716,20 @@ static struct { int64_t rc, len, used, cap, mask; void *e; uint64_t *ix; } r_emp
     memset(m->ix, 0, (m->mask + 1) * 8); \
     for (int64_t s = 0; s < m->used; s++) { uint64_t h = HASH(m->e[s].k), i = h & m->mask; while (m->ix[i]) i = (i + 1) & m->mask; m->ix[i] = (h >> 32 << 32) | (uint32_t)(s + 1); } } \
   FN N fresh_##N(int64_t cap) { \
-    N b = r_alloc(sizeof(*b)); b->rc = 1; b->len = b->used = 0; b->cap = cap; b->mask = cap * 2 - 1; \
+    N b = r_alloc(sizeof(*b)); b->rc = 1; b->len = b->used = 0; b->kept = b->logged = 0; b->cap = cap; b->mask = cap * 2 - 1; b->log = NULL; \
     b->e = malloc(cap * sizeof(N##_ent)); b->ix = malloc(cap * 16); if (!b->e || !b->ix) r_oom(); return b; } \
-  FN __attribute__((noinline)) void uniq_slow_##N(N *p) { \
+  FN __attribute__((noinline)) void copy_##N(N *p) { \
     N m = *p; int64_t cap = 8; while (cap < m->len + 1) cap *= 2; \
     N b = fresh_##N(cap); \
     for (int64_t i = 0; i < m->used; i++) if (m->e[i].live) { N##_ent *x = &b->e[b->used++]; x->k = RETK(m->e[i].k); x->v = RETV(m->e[i].v); x->live = true; } \
     b->len = b->used; index_##N(b); *p = b; rel_##N(m); } \
-  IL void uniq_##N(N *p) { if (UNLIKELY(!R_SOLE(*p))) uniq_slow_##N(p); } \
+  FN __attribute__((noinline)) void own_##N(N *p) { if (!R_SOLE(*p) || (*p)->logged > (*p)->used / 2 + 8) copy_##N(p); } \
+  IL void uniq_##N(N *p) { if (UNLIKELY(!R_SOLE(*p) || KEPT(*p))) own_##N(p); } \
+  FN void note_##N(N m, int64_t s, bool had) { /* before a change to the entry s */ \
+    int64_t n = m->logged++; \
+    if (n < 8 ? !m->log : !(n & (n - 1))) { m->log = realloc(m->log, (n < 8 ? 8 : n * 2) * sizeof(N##_old)); if (!m->log) r_oom(); } \
+    N##_ent *x = &m->e[s]; m->log[n].s = s; m->log[n].was.live = had; \
+    if (had) { m->log[n].was.k = RETK(x->k); m->log[n].was.v = RETV(x->v); } } \
   FN __attribute__((noinline)) void grow_##N(N m) { \
     int64_t j = 0; for (int64_t i = 0; i < m->used; i++) if (m->e[i].live) m->e[j++] = m->e[i]; \
     m->used = j; \
@@ -723,18 +738,46 @@ static struct { int64_t rc, len, used, cap, mask; void *e; uint64_t *ix; } r_emp
   FN V *slot_##N(N *p, K k, bool *had) { /* takes ownership of k */ \
     uniq_##N(p); N m = *p; \
     int64_t s = at_##N(m, k); \
-    if (s >= 0) { RELK(k); *had = true; return &m->e[s].v; } \
-    if (m->used == m->cap) grow_##N(m); \
+    if (s >= 0) { if (KEPT(m)) note_##N(m, s, true); RELK(k); *had = true; return &m->e[s].v; } \
+    if (m->used == m->cap) { if (KEPT(m)) { copy_##N(p); m = *p; } else grow_##N(m); } \
+    if (KEPT(m)) note_##N(m, m->used, false); \
     uint64_t h = HASH(k), i = h & m->mask; \
     while (m->ix[i]) i = (i + 1) & m->mask; \
     s = m->used++; m->ix[i] = (h >> 32 << 32) | (uint32_t)(s + 1); \
     m->e[s].k = k; m->e[s].live = true; m->len++; *had = false; return &m->e[s].v; } \
   FN void put_##N(N *p, K k, V v) { bool had; V *s = slot_##N(p, k, &had); if (had) { V o = *s; *s = v; RELV(o); } else *s = v; } \
+  FN void tidy_##N(N m) { /* the log knows entries by their place */ \
+    if (m->used > 16 && m->len * 2 < m->used && !m->kept) { int64_t j = 0; for (int64_t i = 0; i < m->used; i++) if (m->e[i].live) m->e[j++] = m->e[i]; m->used = j; index_##N(m); } } \
   FN void remove_##N(N *p, K k) { \
     if (at_##N(*p, k) < 0) return; \
     uniq_##N(p); N m = *p; int64_t s = at_##N(m, k); \
+    if (KEPT(m)) note_##N(m, s, true); \
     m->e[s].live = false; m->len--; RELK(m->e[s].k); RELV(m->e[s].v); \
-    if (m->used > 16 && m->len * 2 < m->used) { int64_t j = 0; for (int64_t i = 0; i < m->used; i++) if (m->e[i].live) m->e[j++] = m->e[i]; m->used = j; index_##N(m); } }
+    tidy_##N(m); } \
+  FN int64_t keep_##N(N m) { /* an attempt begins; returns what `undo_` and `done_` need */ \
+    if (!R_SOLE(m)) { ret_##N(m); return -1; } /* it is copied before a change anyway */ \
+    if (m->used == m->cap && !m->kept) grow_##N(m); \
+    m->kept++; return m->logged; } \
+  FN void undo_##N(N *p, N m, int64_t mark) { /* it has failed: *p is m again, as it was */ \
+    N now = *p; \
+    if (now != m) { *p = m; if (mark >= 0) ret_##N(m); } \
+    if (now != m || mark < 0) rel_##N(now); \
+    if (mark < 0) return; \
+    m->kept--; \
+    while (m->logged > mark) { \
+      N##_old *o = &m->log[--m->logged]; N##_ent *x = &m->e[o->s]; \
+      if (o->was.live) { \
+        if (x->live) { RELK(x->k); RELV(x->v); } else m->len++; \
+        *x = o->was; \
+      } else { /* the last entry is new, and so is its place in the index */ \
+        uint64_t h = HASH(x->k), i = h & m->mask, c = (h >> 32 << 32) | (uint32_t)(o->s + 1); \
+        while (m->ix[i] != c) i = (i + 1) & m->mask; \
+        m->ix[i] = 0; m->used--; m->len--; RELK(x->k); RELV(x->v); } } } \
+  FN void done_##N(N m, int64_t mark) { /* it has succeeded */ \
+    if (mark < 0) { rel_##N(m); return; } \
+    if (--m->kept) return; \
+    while (m->logged) { N##_old *o = &m->log[--m->logged]; if (o->was.live) { RELK(o->was.k); RELV(o->was.v); } } \
+    if (!m->rc) drop_##N(m); else tidy_##N(m); }
 #define MAP_EQ(N, EQV) \
   FN bool eq_##N(N a, N b) { \
     if (a->len != b->len) return false; \

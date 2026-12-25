@@ -2,7 +2,7 @@
 """Random programs: the interpreter, native code and sanitized native code must agree.
 
 usage: tests/fuzz.py [--n 40] [--seed 0] [--jobs 4] [--undo] [--bin target/release/ratchet]
---undo makes programs full of `attempt`, in which lists and texts grow before something fails.
+--undo makes programs full of `attempt`: lists, texts and maps change before something fails.
 A failing program is kept and its path printed. Needs gcc for the sanitizer build.
 """
 import argparse, concurrent.futures as cf, os, random, subprocess, sys, tempfile
@@ -263,6 +263,105 @@ class Gen:
         out.append("fn main() uses io {\n" + "\n".join("  " + l for l in m) + "\n}\n")
         return "\n".join(out)
 
+class Maps:
+    """A program whose maps change in many ways, also nested, shared and in long series, until something fails."""
+    TYPES = """struct Q { xs: [int], k: {str: int}, n: int }
+struct S { m: {int: int}, t: {str: [int]}, q: {int: Q}, n: int, w: str }
+
+fn rnd(mut r: int, n: int) -> int {
+  r = (r * 48271) % 2147483647
+  return r % n
+}
+"""
+
+    def __init__(self, seed):
+        self.r = random.Random(seed)
+        self.n = 0
+
+    def name(self):
+        self.n += 1
+        return f"v{self.n}"
+
+    # Statements that change a map from int to int, a Q, or an S; `i` is a number that differs from time to time.
+    def ints(self, m, i):
+        r, j, k, v, many = self.r, self.name(), self.name(), self.name(), self.r.choice([3, 9, 40, 70])
+        return r.choice([
+            [f"{m}[{i}] = {i} * {r.randint(2, 9)}"], [f"{m}[{i}] = (get({m}, {i}) ?? 0) + 1"], [f"remove(mut {m}, {i})"], [f"if contains({m}, {i}) {{ {m}[{i}] += 3 }}"],
+            [f"for {j} in 0..{many} {{ {m}[{j} * {r.randint(1, 3)} + {r.randint(0, 9)}] = {j} }}"], [f"for {j} in 0..{many} {{ remove(mut {m}, {j}) }}"], [f"for {j} in {i}..{i} + {r.choice([10, 13, 18, 22])} {{ remove(mut {m}, {j}) }}"],
+            [f"for {k}, {v} in {m} {{", f"  if {k} % {r.randint(2, 4)} == 0 {{ remove(mut {m}, {k}) }} else {{ {m}[{k} + {r.randint(1, 3)}] = {v} }}", "}"],
+            [f"let {k} = {m}", f"{m}[{i}] = len({k})", f"print(len({k}))"], [f"var {k} = {m}", f"{k}[{i}] = 1", f"remove(mut {m}, {i})", f"print(len({k}))"],
+            [f"var {k} = {m}", f"remove(mut {k}, {i})", f"{m} = {k}"], [f"{m} = {{{i}: 1}}"] if r.random() < 0.2 else [f"{m}[{i} + 1] = 0"],
+        ])
+
+    def item(self, q, i):
+        r = self.r
+        return r.choice([[f"push(mut {q}.xs, {i})"], [f"{q}.k[f\"{{{i} % 5}}\"] = {i}"], [f"remove(mut {q}.k, f\"{{{i} % 5}}\")"], [f"{q}.n += {i}"], [f"{q}.k = {{}}"], [f"if len({q}.xs) > 0 {{ {q}.xs[0] = {i} }}"]])
+
+    def state(self, s, i, calls):
+        r, k = self.r, self.name()
+        has = lambda b: [f"if contains({s}.q, {i}) {{", *("  " + l for l in b), "}"]
+        ways = [self.ints(f"{s}.m", i), self.ints(f"{s}.m", i), [f"{s}.q[{i}] = Q {{ xs: [{i}], k: {{\"a\": {i}}}, n: 0 }}"], has(self.item(f"{s}.q[{i}]", i)), has(self.item(f"{s}.q[{i}]", i)),
+                has([f"{s}.q[{i} + 1] = {s}.q[{i}]"]), [f"remove(mut {s}.q, {i})"], [f"let {k} = f\"t{{{i} % 7}}\"", f"if contains({s}.t, {k}) {{ push(mut {s}.t[{k}], {i}) }} else {{ {s}.t[{k}] = [{i}] }}"],
+                [f"remove(mut {s}.t, f\"t{{{i} % 7}}\")"], [f"{s}.n += {i}", f"{s}.w += \"x\""], [f"var {k} = {s}", f"{k}.m[{i}] = 5", f"{s}.n = len({k}.m)"], [f"var {k} = {s}", f"{k}.m[{i}] = 6", f"{s} = {k}"]]
+        if calls:
+            ways += [[f"g(mut {s}.m, mut r)?"], has([f"h(mut {s}.q[{i}], mut r)?"]), [f"if d > 0 {{ f(mut {s}, mut r, d - 1)? }}"]]
+        return r.choice(ways)
+
+    def block(self, one, d, fails, n, inside=True):
+        r, out = self.r, []
+        for _ in range(n):
+            i, k = self.name(), r.random()
+            out.append(f"let {i} = rnd(mut r, {r.choice([4, 12, 40])})")
+            if d > 0 and k < 0.2:
+                e = self.name()
+                out += ["attempt {", *("  " + l for l in self.block(one, d - 1, True, r.randint(1, 4), inside)), f"}} else {e} {{", f"  print({e})", *("  " + l for l in self.block(one, d - 1, fails, 1, inside)), "}"]
+            elif d > 0 and k < 0.3:
+                out += [f"for {self.name()} in 0..{r.randint(2, 5)} {{", *("  " + l for l in self.block(one, d - 1, fails, r.randint(1, 3), inside)), f"  if {i} == 2 {{ {r.choice(['break', 'continue'])} }}", "}"]
+            else:
+                out += one(i, fails)
+            if fails and r.random() < 0.3:
+                out.append(f"if {i} % {r.randint(2, 6)} == 1 {{ " + (f'fail "e{i}"' if not inside or r.random() < 0.8 else "return") + " }")
+        return out
+
+    def program(self):
+        r = self.r
+        put = lambda b: "\n".join("  " + l for l in b)
+        f = self.block(lambda i, c: self.state("s", i, c), 2, True, 6)
+        g = self.block(lambda i, c: self.ints("m", i), 1, True, 4)
+        h = self.block(lambda i, c: self.item("q", i), 1, True, 4)
+        main = self.block(lambda i, c: self.state("s", i, c), 3, True, 7, False)
+        return self.TYPES + f"""
+fn g(mut m: {{int: int}}, mut r: int) uses io fails {{
+{put(g)}
+}}
+
+fn h(mut q: Q, mut r: int) uses io fails {{
+{put(h)}
+}}
+
+fn f(mut s: S, mut r: int, d: int) uses io fails {{
+{put(f)}
+}}
+
+fn main() uses io {{
+  var s = S {{ m: {{}}, t: {{}}, q: {{}}, n: 0, w: "" }}
+  for i in 0..{r.choice([0, 8, 16, 17, 32, 40])} {{ s.m[i] = i }}
+  for i in 0..{r.choice([0, 3, 8, 16, 20])} {{ s.q[i] = Q {{ xs: [i], k: {{"0": 1, "z": i}}, n: i }} }}
+  let d = 2
+  var r = {r.randint(1, 10 ** 6)}
+  for i in 0..{r.randint(5, 25)} {{
+    r = (r + 7919 * i) % 2147483646 + 1        // a failure takes it back too
+    attempt {{
+{put("  " + l for l in main)}
+    }} else e {{
+      print(e)
+    }}
+    print(s)
+  }}
+}}
+"""
+
+
 def balance(s):
     """The `if len(a) < 6 { for ... }` form leaves one brace open; close it."""
     out, stack = [], []
@@ -276,6 +375,9 @@ def balance(s):
             out[-1] += " }"
     return "\n".join(out)
 
+def program(seed, undo):
+    return Maps(seed).program() if undo and seed % 2 else balance(Gen(seed, undo).program())
+
 def run(cmd, seconds=20):
     try:
         p = subprocess.run(cmd, capture_output=True, timeout=seconds, stdin=subprocess.DEVNULL)
@@ -288,7 +390,7 @@ GOOD = ("ok", "trap", "slow", "skipped")
 def one(a, seed, d):
     f = os.path.join(d, f"{seed}.rat")
     with open(f, "w") as h:
-        h.write(balance(Gen(seed, a.undo).program()))
+        h.write(program(seed, a.undo))
     c, out, err = run([a.bin, "run", f], 3)
     if c == 2 and b"E108" in out + err:
         return seed, "skipped", ""  # code after a branch that always leaves

@@ -100,33 +100,93 @@ fn dig<'v>(mut v: &'v mut Val, at: &[usize]) -> &'v mut Val {
     v
 }
 
-/// What an `attempt` keeps of a variable. Lists and texts that only grow are left out: then they
-/// are not shared, so not copied when they grow. Of them it keeps the length.
-fn set_aside(v: &Val, grown: &[Vec<usize>]) -> (Val, Vec<usize>) {
-    let len = |v: &Val| match v {
-        Val::Arr(a) => a.len(),
-        Val::Str(s) => s.len(),
-        _ => unreachable!(),
-    };
-    if grown.first().is_some_and(|g| g.is_empty()) {
-        return (Val::Unit, vec![len(v)]);
-    }
-    let mut v = v.clone();
-    let lens = grown.iter().map(|g| len(&std::mem::replace(dig(&mut v, g), Val::Unit))).collect();
-    (v, lens)
+/// What it takes to go back to an earlier state of a part that is not copied.
+enum Part {
+    Len(usize),
+    Map(Kept),
 }
 
-fn put_back(v: &mut Val, grown: &[Vec<usize>], (mut old, lens): (Val, Vec<usize>)) {
-    for (g, n) in grown.iter().zip(lens) {
-        let mut x = std::mem::replace(dig(v, g), Val::Unit);
-        match &mut x {
-            Val::Arr(a) if a.len() > n => Rc::make_mut(a).truncate(n),
-            Val::Str(s) if s.len() > n => Rc::make_mut(s).truncate(n),
+/// What an `attempt` keeps of a variable. Some parts are left out: then they are not shared, so
+/// not copied when they change.
+fn set_aside(v: &Val, parts: &[Vec<usize>]) -> (Val, Vec<Part>) {
+    let part = |at: &Vec<usize>| {
+        let (mut v, mut shared) = (v, false);
+        for &i in at {
+            let Val::Struct(f) = v else { unreachable!() };
+            shared |= Rc::strong_count(f) > 1;
+            v = &f[i];
+        }
+        match v {
+            Val::Arr(a) => Part::Len(a.len()),
+            Val::Str(s) => Part::Len(s.len()),
+            Val::Map(m) => Part::Map(Kept::new(m, shared)),
+            _ => unreachable!(),
+        }
+    };
+    let kept = parts.iter().map(part).collect();
+    if parts.first().is_some_and(|g| g.is_empty()) {
+        return (Val::Unit, kept);
+    }
+    let mut v = v.clone();
+    parts.iter().for_each(|at| *dig(&mut v, at) = Val::Unit);
+    (v, kept)
+}
+
+fn put_back(v: &mut Val, parts: &[Vec<usize>], (mut old, kept): (Val, Vec<Part>)) {
+    for (at, k) in parts.iter().zip(kept) {
+        let mut x = std::mem::replace(dig(v, at), Val::Unit);
+        match (&mut x, k) {
+            (Val::Arr(a), Part::Len(n)) if a.len() > n => Rc::make_mut(a).truncate(n),
+            (Val::Str(s), Part::Len(n)) if s.len() > n => Rc::make_mut(s).truncate(n),
+            (Val::Map(m), Part::Map(k)) => k.end(m, true),
             _ => {}
         }
-        *dig(&mut old, g) = x;
+        *dig(&mut old, at) = x;
     }
     *v = old;
+}
+
+/// A copy that shares nothing. A shared one would change what happens, as then every change copies.
+#[cfg(debug_assertions)]
+fn deep(v: &Val) -> Val {
+    let all = |v: &[Val]| Rc::new(v.iter().map(deep).collect::<Vec<_>>());
+    match v {
+        Val::Str(s) => Val::Str(Rc::new(Text::clone(s))),
+        Val::Arr(a) => Val::Arr(all(a)),
+        Val::Struct(a) => Val::Struct(all(a)),
+        Val::Enum(t, a) => Val::Enum(*t, a.as_ref().map(|a| all(a))),
+        Val::Some(a) => Val::some(deep(a)),
+        Val::Map(m) => {
+            let mut n = OMap::default();
+            m.iter().for_each(|(k, v)| n.insert(k.clone(), deep(v)));
+            Val::Map(Rc::new(n))
+        }
+        v => v.clone(),
+    }
+}
+
+/// The same value, also in the order of its maps.
+#[cfg(debug_assertions)]
+fn same(a: &Val, b: &Val) -> bool {
+    let all = |a: &[Val], b: &[Val]| a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same(a, b));
+    match (a, b) {
+        (Val::Map(a), Val::Map(b)) => a.sound() && a.len() == b.len() && a.iter().zip(b.iter()).all(|(a, b)| a.0 == b.0 && same(a.1, b.1)),
+        (Val::Arr(a), Val::Arr(b)) | (Val::Struct(a), Val::Struct(b)) => all(a, b),
+        (Val::Enum(t, Some(a)), Val::Enum(u, Some(b))) => t == u && all(a, b),
+        (Val::Some(a), Val::Some(b)) => same(a, b),
+        _ => a.eq_by(b, &|x, y| x.to_bits() == y.to_bits()),
+    }
+}
+
+/// The attempt has succeeded.
+fn let_go(v: &mut Val, parts: &[Vec<usize>], kept: Vec<Part>) {
+    for (at, k) in parts.iter().zip(kept) {
+        if let Part::Map(k) = k {
+            if let Val::Map(m) = dig(v, at) {
+                k.end(m, false);
+            }
+        }
+    }
 }
 
 impl<'p> Vm<'p> {
@@ -155,6 +215,7 @@ impl<'p> Vm<'p> {
 
     pub fn reset(&mut self) {
         self.stack.clear();
+        OMap::forget();
         self.base = 0;
         self.frames.clear();
         self.tx.clear();
@@ -421,7 +482,7 @@ impl<'p> Vm<'p> {
                     if let Some(Ix::Key(k)) = ix.last() {
                         let m = self.walk(p, &ix[..ix.len() - 1])?;
                         let Val::Map(m) = m else { unreachable!() };
-                        Rc::make_mut(m).insert(k.clone(), v);
+                        OMap::own(m).insert(k.clone(), v);
                     } else {
                         *self.walk(p, &ix)? = v;
                     }
@@ -534,15 +595,18 @@ impl<'p> Vm<'p> {
             }
             HS::Attempt { body, err, els, keep, br, .. } => {
                 let bs = self.base;
-                let kept: Vec<_> = keep.iter().map(|k| set_aside(&self.stack[bs + k.slot], &k.grown)).collect();
+                let kept: Vec<_> = keep.iter().map(|k| set_aside(&self.stack[bs + k.slot], &k.parts)).collect();
                 #[cfg(debug_assertions)]
-                let was: Vec<Val> = keep.iter().map(|k| self.stack[bs + k.slot].clone()).collect();
+                let was: Vec<Val> = keep.iter().map(|k| deep(&self.stack[bs + k.slot])).collect();
                 let depth = self.tx.len();
                 self.tx.push(Tx::default());
                 let r = self.block(body);
                 let r = match r {
                     Ok(f) => match self.commit()? {
-                        None => return Ok(f),
+                        None => {
+                            keep.iter().zip(kept).for_each(|(k, v)| let_go(&mut self.stack[bs + k.slot], &k.parts, v.1));
+                            return Ok(f);
+                        }
                         Some(m) => Rc::new(Text::from(m.into_bytes())),
                     },
                     Err(e) => match *e {
@@ -557,10 +621,10 @@ impl<'p> Vm<'p> {
                 };
                 self.cover(*br);
                 for (k, v) in keep.iter().zip(kept) {
-                    put_back(&mut self.stack[bs + k.slot], &k.grown, v);
+                    put_back(&mut self.stack[bs + k.slot], &k.parts, v);
                 }
                 #[cfg(debug_assertions)]
-                keep.iter().zip(was).for_each(|(k, v)| assert!(self.stack[bs + k.slot].eq_by(&v, &|x, y| x.to_bits() == y.to_bits()), "not put back"));
+                keep.iter().zip(was).for_each(|(k, v)| assert!(same(&self.stack[bs + k.slot], &v), "not put back"));
                 if let Some(s) = err {
                     self.stack[bs + s] = Val::Str(r);
                 }
@@ -635,7 +699,7 @@ impl<'p> Vm<'p> {
                     }
                     &mut Rc::make_mut(a)[*i as usize]
                 }
-                (Val::Map(m), Ix::Key(k)) => match Rc::make_mut(m).get_mut(k) {
+                (Val::Map(m), Ix::Key(k)) => match OMap::own(m).get_mut(k) {
                     Some(v) => v,
                     None => {
                         let mut o = vec![];
@@ -942,7 +1006,7 @@ impl<'p> Vm<'p> {
             }
             let t = self.walk(p, &ix)?;
             if let (Remove, Val::Map(m)) = (b, &mut *t) {
-                Rc::make_mut(m).remove(&Key::of(&rest[0]));
+                OMap::own(m).remove(&Key::of(&rest[0]));
                 self.tick(4)?;
                 return Ok(Val::Unit);
             }

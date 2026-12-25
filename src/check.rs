@@ -670,7 +670,7 @@ impl<'a> Checker<'a> {
                 let err = if n == "_" { None } else { Some(self.declare(n, Ty::Str, false, None, s.span)) };
                 let els = self.block(els);
                 self.scopes.pop();
-                let keep = saved.iter().map(|&slot| Keep { slot, grown: vec![] }).collect();
+                let keep = saved.iter().map(|&slot| Keep { slot, parts: vec![] }).collect();
                 HS::Attempt { body, err, els, saved, keep, eff, br }
             }
             StmtKind::Assert(e) => {

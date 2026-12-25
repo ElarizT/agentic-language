@@ -1,5 +1,5 @@
 //! What an `attempt` keeps, to put variables back when its body fails. A copy of each would be
-//! right, but then a list that a loop of attempts pushes to is copied every time.
+//! right, but then a list or a map that a loop of attempts adds to is copied every time.
 use crate::check::{visit, V};
 use crate::hir::*;
 
@@ -7,13 +7,23 @@ use crate::hir::*;
 #[derive(Clone, Debug, PartialEq)]
 pub struct Keep {
     pub slot: usize,
-    /// Lists and texts in it, by the path of fields, that the body only appends to: there the
-    /// length is enough to go back. The empty path is the variable itself.
-    pub grown: Vec<Vec<usize>>,
+    /// Parts of it, by the path of fields, that need no copy. The body only appends to these lists
+    /// and texts: then the length is enough to go back. Or it only changes entries of these maps:
+    /// they write down what was there before. The empty path is the variable itself.
+    pub parts: Vec<Vec<usize>>,
 }
 
-/// How code changes a variable: where, as a path of fields, and whether it only appends there.
-type Change = (Vec<usize>, bool);
+#[derive(Clone, Copy, PartialEq)]
+enum How {
+    /// Something is added at the end of a list or a text.
+    Appends,
+    /// Entries of a map are added, changed or removed.
+    Entries,
+    Else,
+}
+
+/// How code changes a variable, and where: a path of fields.
+type Change = (Vec<usize>, How);
 /// For each function, what it does to each parameter.
 type Sums = Vec<Vec<Vec<Change>>>;
 
@@ -66,7 +76,7 @@ fn fill(b: &mut [HStmt], p: &Prog, sums: &Sums) {
                 *keep = saved
                     .iter()
                     .filter(|s| late || o.found.contains(s))
-                    .map(|&slot| Keep { slot, grown: grown(all.iter().filter(|c| c.0 == slot).map(|c| &c.1)) })
+                    .map(|&slot| Keep { slot, parts: parts(all.iter().filter(|c| c.0 == slot).map(|c| &c.1)) })
                     .collect();
             }
             _ => {}
@@ -74,42 +84,51 @@ fn fill(b: &mut [HStmt], p: &Prog, sums: &Sums) {
     }
 }
 
-/// The places that these changes only append to.
-fn grown<'a>(all: impl Iterator<Item = &'a Change> + Clone) -> Vec<Vec<usize>> {
+/// The places that these changes only append to, or where they only change entries of a map.
+fn parts<'a>(all: impl Iterator<Item = &'a Change> + Clone) -> Vec<Vec<usize>> {
     let apart = |a: &[usize], b: &[usize]| a.iter().zip(b).any(|(x, y)| x != y);
     let mut out: Vec<Vec<usize>> = vec![];
-    for (at, adds) in all.clone() {
-        if *adds && !out.contains(at) && all.clone().all(|(b, adds)| b == at && *adds || apart(at, b)) {
+    for (at, how) in all.clone() {
+        if *how != How::Else && !out.contains(at) && all.clone().all(|(b, h)| b == at && h == how || apart(at, b)) {
             out.push(at.clone());
         }
     }
     out
 }
 
-/// The fields that lead to a place, and whether they lead all the way.
-fn fields(p: &HPlace) -> (Vec<usize>, bool) {
+/// A change to a place: `whole` is how, if fields lead all the way to it.
+fn change(p: &HPlace, whole: How) -> Change {
     let at: Vec<usize> = p.path.iter().map_while(|x| if let HProj::Field(i) = x.0 { Some(i) } else { None }).collect();
-    let all = at.len() == p.path.len();
-    (at, all)
+    let how = match p.path.get(at.len()) {
+        None => whole,
+        Some((HProj::Key(_), _)) => How::Entries,
+        _ => How::Else,
+    };
+    (at, how)
 }
 
 /// Reports every change that this code makes to a variable, also through functions that it calls.
 fn changes(b: &[HStmt], sums: &Sums, f: &mut dyn FnMut(usize, Change)) {
     visit(b, &mut |v| match v {
-        V::Stmt(HStmt { k: HS::Assign(p, _) | HS::OpAssign(p, _, _), .. }) => f(p.root, (fields(p).0, false)),
-        V::Stmt(HStmt { k: HS::Append(p, _), .. }) => f(p.root, fields(p)),
+        V::Stmt(HStmt { k: HS::Assign(p, _) | HS::OpAssign(p, _, _), .. }) => f(p.root, change(p, How::Else)),
+        V::Stmt(HStmt { k: HS::Append(p, _), .. }) => f(p.root, change(p, How::Appends)),
         V::Expr(HExpr { k: HK::Builtin(b, a), .. }) => {
-            for p in a.iter().filter_map(|a| if let HArg::Mut(p) = a { Some(p) } else { None }) {
-                let (at, all) = fields(p);
-                f(p.root, (at, all && *b == B::Push));
-            }
+            let how = match b {
+                B::Push => How::Appends,
+                B::Remove => How::Entries,
+                _ => How::Else,
+            };
+            a.iter().filter_map(|a| if let HArg::Mut(p) = a { Some(p) } else { None }).for_each(|p| f(p.root, change(p, how)));
         }
         V::Expr(HExpr { k: HK::Call(g, a), .. }) => {
             for (k, a) in a.iter().enumerate() {
                 let HArg::Mut(p) = a else { continue };
-                let (at, all) = fields(p);
-                for (more, adds) in &sums[*g][k] {
-                    f(p.root, if all { ([&at[..], more].concat(), *adds) } else { (at.clone(), false) });
+                for (more, how) in &sums[*g][k] {
+                    let (mut at, how) = change(p, *how);
+                    if at.len() == p.path.len() {
+                        at.extend(more);
+                    }
+                    f(p.root, (at, how));
                 }
             }
         }
