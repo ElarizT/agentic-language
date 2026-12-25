@@ -1,0 +1,25 @@
+[project]
+name = "agent-race"
+version = "0.1.0"
+description = "Two real coding agents race side-by-side to fix the same buggy Python app."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=2.25,<3",
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "pytest>=8.3",
+]
+
+[project.scripts]
+agent-race = "agent_race.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_race"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

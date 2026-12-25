@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Race</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2314181c'/><path d='M3 4h4v8H3z' fill='%23f2b33d'/><path d='M9 4h4v8H9z' fill='%233ecf7f'/></svg>">
+<style>
+  :root {
+    /* Everything is in rem, and 1rem is 16px at 1920x1080, so any 16:9 window looks the same. */
+    font-size: min(calc(100vw / 120), calc(100vh / 67.5));
+    --bg: #0e1114; --panel: #161a1f; --inset: #1e242a; --line: #2b323a;
+    --text: #f0f3f5; --muted: #9aa5af;
+    --green: #3ecf7f; --green-deep: #12432a;
+    --red: #ff6f61; --red-deep: #54211d;
+    --amber: #f2b33d; --amber-deep: #46340f;
+    --sans: Inter, "SF Pro Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    height: 100vh; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 1.5rem; padding: 1.75rem 2rem 2rem; overflow: hidden;
+  }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  button:focus-visible { outline: .2rem solid var(--text); outline-offset: .2rem; }
+  button:disabled { opacity: .4; cursor: default; }
+
+  header { display: flex; align-items: center; gap: 1.25rem; height: 5rem; }
+  .title { flex: 1; min-width: 0; }
+  h1 { font-size: 2.5rem; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; display: flex; align-items: center; gap: 1rem; }
+  #meta { color: var(--muted); font-size: 1.4rem; margin-top: .35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #meta.problem { color: var(--amber); }
+  #badge { font-size: 1.4rem; letter-spacing: 0; padding: .25rem .8rem; border-radius: .5rem; background: var(--inset); }
+  #badge:empty { display: none; }
+  #badge.live { background: var(--red-deep); color: #ffd9d4; }
+  .btn { height: 4rem; padding: 0 1.6rem; border-radius: .75rem; background: var(--inset); font-size: 1.55rem; font-weight: 600; white-space: nowrap; }
+  .btn:hover:enabled, .speeds button:hover { background: var(--line); }
+  #start { background: var(--green); color: #06210f; min-width: 11rem; }
+  #start:hover:enabled { background: #5cdd96; }
+  #start.stop, #start.stop:hover:enabled { background: var(--red); color: #2b0703; }
+  .speeds { display: flex; background: var(--inset); border-radius: .75rem; padding: .35rem; height: 4rem; }
+  .speeds button { background: none; padding: 0 1.1rem; border-radius: .5rem; font-size: 1.5rem; font-weight: 600; color: var(--muted); }
+  .speeds button[aria-pressed=true] { background: var(--text); color: var(--bg); }
+  .spend { text-align: right; min-width: 14rem; }
+  .spend b { display: block; font-size: 2.9rem; line-height: 1; font-weight: 700; }
+  .spend span { color: var(--muted); font-size: 1.3rem; white-space: nowrap; }
+  .num { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+
+  main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; min-height: 0; }
+  .lane {
+    background: var(--panel); border-radius: 1.25rem; padding: 1.75rem 2rem 2rem; min-width: 0; min-height: 0;
+    display: grid; grid-template: auto auto auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 1.4rem;
+  }
+  .lane h2 { font-size: 2.4rem; line-height: 1; font-weight: 700; letter-spacing: -.015em; display: flex; justify-content: space-between; align-items: baseline; }
+  .lane h2 small { font-size: 1.4rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+
+  .stats { display: grid; grid-template-columns: 18.8rem 12.8rem 4.2rem 1fr; gap: 2rem; align-items: end; }
+  .stats dt { color: var(--muted); font-size: 1.45rem; margin-bottom: .3rem; }
+  .stats dd { font-size: 3.2rem; line-height: 1; font-weight: 650; }
+  .stats .cost dd { font-size: 4.9rem; font-weight: 750; letter-spacing: -.045em; }
+  .stats div { white-space: nowrap; }
+
+  .suites { display: grid; gap: 1.1rem; }
+  .suite h3 { display: flex; justify-content: space-between; font-size: 1.6rem; line-height: 1; font-weight: 600; margin-bottom: .6rem; }
+  .pills { display: grid; grid-template-columns: repeat(6, 1fr); gap: .6rem; list-style: none; padding: 0; }
+  .pill {
+    height: 4.8rem; border-radius: .75rem; background: var(--inset); color: var(--muted);
+    font-size: 1.4rem; line-height: 1.2; font-weight: 600; text-align: center; padding: 0 .4rem;
+    display: flex; align-items: center; justify-content: center; transition: background-color .25s, color .25s;
+  }
+  .pill.pass { background: var(--green); color: #052511; }
+  .pill.pass span::before { content: "✓ "; }
+  .pill.fail { background: var(--red-deep); color: #ffc2ba; box-shadow: inset 0 0 0 .15rem var(--red); }
+  .pill.fail span::before { content: "✕ "; }
+  .pill.flip { animation: flip .45s ease-out; }
+  .pill.blocked { animation: blocked 1.3s ease-out; }
+  @keyframes flip { from { transform: scale(1.12); } }
+  @keyframes blocked { 0%, 60% { box-shadow: 0 0 0 .35rem var(--amber); } to { box-shadow: 0 0 0 .35rem transparent; } }
+
+  .log { list-style: none; padding: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .log li {
+    flex: none; display: flex; align-items: center; gap: .8rem; height: 2.6rem; padding: 0 .8rem; border-radius: .5rem;
+    font-family: var(--mono); font-size: 1.5rem;
+  }
+  .log li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log li.quiet { color: var(--muted); }
+  .log li.good { color: var(--green); }
+  .log li.warn { color: var(--amber); }
+  .log li.bad { color: var(--red); }
+  .log li.retry { background: var(--amber-deep); color: #ffd88a; margin-top: .2rem; }
+  .log li.retry.hot { background: var(--red-deep); color: #ffc2ba; }
+  .log li em { flex: none; margin-left: auto; font: 700 1.3rem var(--sans); }
+
+  .foot {
+    height: 5rem; border-radius: .9rem; background: var(--inset); color: var(--muted); padding: 0 1.4rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 1.7rem; white-space: nowrap;
+  }
+  .foot span:first-child { overflow: hidden; text-overflow: ellipsis; }
+  .foot.finished { background: var(--green); color: #052511; font-size: 2.3rem; font-weight: 750; }
+  .foot.short { background: var(--amber-deep); color: #ffd88a; font-size: 1.9rem; font-weight: 650; }
+  .foot.error { background: var(--red-deep); color: #ffc2ba; font-weight: 600; }
+
+  /* Taller than wide: stack the lanes and let the page scroll. */
+  @media (max-aspect-ratio: 1/1) {
+    :root { font-size: calc(100vw / 64); }
+    body { height: auto; overflow: auto; grid-template-rows: auto auto; }
+    header { height: auto; flex-wrap: wrap; }
+    .title { flex-basis: 100%; }
+    .spend { margin-left: auto; }
+    main { grid-template-columns: minmax(0, 1fr); }
+    .log { height: 16rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pill { animation: none !important; transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>Agent Race <span id="badge" role="status"></span></h1>
+    <p id="meta"></p>
+  </div>
+  <button class="btn" id="start" disabled>Start Race</button>
+  <button class="btn" id="replay" disabled>Replay Last Race</button>
+  <div class="speeds" role="group" aria-label="Replay speed">
+    <button data-speed="1" aria-pressed="false">1x</button>
+    <button data-speed="4" aria-pressed="false">4x</button>
+    <button data-speed="8" aria-pressed="true">8x</button>
+  </div>
+  <div class="spend"><b class="num" id="spend">$0.0000</b><span id="spend-label">Total spend</span></div>
+</header>
+<main></main>
+
+<template id="lane">
+  <section class="lane">
+    <h2><span class="name"></span><small></small></h2>
+    <dl class="stats">
+      <div class="cost"><dt>Cost</dt><dd class="num" data-stat="cost"></dd></div>
+      <div><dt>Tokens</dt><dd class="num" data-stat="tokens"></dd></div>
+      <div><dt>Turns</dt><dd class="num" data-stat="turns"></dd></div>
+      <div><dt>Time</dt><dd class="num" data-stat="time"></dd></div>
+    </dl>
+    <div class="suites">
+      <div class="suite"><h3>Old tests <span class="num" data-count="old"></span></h3><ul class="pills" data-suite="old"></ul></div>
+      <div class="suite"><h3>New tests <span class="num" data-count="new"></span></h3><ul class="pills" data-suite="new"></ul></div>
+    </div>
+    <ol class="log"></ol>
+    <div class="foot" role="status"><span></span><span class="num"></span></div>
+  </section>
+</template>
+
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+const usd = n => "$" + n.toFixed(4);
+const clockText = s => {
+  const tenths = Math.floor(s * 10);
+  return `${Math.floor(tenths / 600)}:${String(Math.floor(tenths / 10) % 60).padStart(2, "0")}.${tenths % 10}`;
+};
+const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+
+/* ---------- lanes ---------- */
+
+class Lane {
+  constructor(name, blurb) {
+    this.el = $("#lane").content.firstElementChild.cloneNode(true);
+    $(".name", this.el).textContent = name;
+    $("small", this.el).textContent = blurb;
+    this.stat = Object.fromEntries([...this.el.querySelectorAll("[data-stat]")].map(e => [e.dataset.stat, e]));
+    this.log = $(".log", this.el);
+    [this.footText, this.footSide] = $(".foot", this.el).children;
+    $("main").append(this.el);
+  }
+
+  reset(tests) {
+    this.target = { cost: 0, tokens: 0 };
+    this.shown = { cost: 0, tokens: 0 };
+    this.turns = 0;
+    this.endedAt = null;
+    this.pills = {};
+    for (const suite of ["old", "new"]) {
+      $(`[data-suite=${suite}]`, this.el).replaceChildren(...tests[suite].map(t => {
+        const li = document.createElement("li");
+        li.className = "pill";
+        li.append(document.createElement("span"));
+        li.firstChild.textContent = t.label;
+        return this.pills[t.id] = li;
+      }));
+      $(`[data-count=${suite}]`, this.el).textContent = `–/${tests[suite].length}`;
+    }
+    this.log.replaceChildren();
+    this.foot("", "Waiting to start");
+  }
+
+  foot(kind, text, side = "") {
+    this.footText.parentElement.className = `foot ${kind}`;
+    setText(this.footText, text);
+    setText(this.footSide, side);
+  }
+
+  apply(ev) {
+    this["on_" + ev.type]?.(ev);
+  }
+
+  on_usage(ev) {
+    this.target = { cost: ev.cost, tokens: ev.tokens };
+    this.turns = ev.turns;
+  }
+
+  on_status(ev) {
+    this.foot("", ev.text[0].toUpperCase() + ev.text.slice(1) + "…");
+  }
+
+  on_tests(ev) {
+    for (const suite of ["old", "new"]) {
+      const results = Object.entries(ev[suite]);
+      for (const [id, ok] of results) {
+        const pill = this.pills[id], cls = ok ? "pass" : "fail";
+        if (pill.classList.contains(cls)) continue;
+        pill.className = `pill ${cls}`;
+        if (ev.source !== "baseline") this.animate(pill, "flip");
+      }
+      $(`[data-count=${suite}]`, this.el).textContent = `${results.filter(r => r[1]).length}/${results.length}`;
+    }
+  }
+
+  on_action(ev) {
+    const li = document.createElement("li");
+    li.className = ev.tone;
+    const span = document.createElement("span");
+    span.textContent = ev.text;
+    li.append(span);
+    if (ev.streak >= 2) {
+      li.classList.add("retry");
+      li.classList.toggle("hot", ev.streak >= 3);
+      const em = document.createElement("em");
+      em.textContent = `${ev.streak} fails in a row`;
+      li.append(em);
+    }
+    this.log.append(li);
+    if (this.log.children.length > 30) this.log.firstChild.remove();
+    for (const id of ev.blocked ?? []) this.animate(this.pills[id], "blocked");
+  }
+
+  on_lane_end(ev) {
+    this.on_usage(ev);
+    this.endedAt = ev.t;
+    const side = `${clockText(ev.t)}  ·  ${usd(ev.cost)}`;
+    if (ev.outcome === "finished") this.foot("finished", "✓ 12/12 tests pass", side);
+    else this.foot(ev.outcome === "error" ? "error" : "short", `${ev.passed}/12 · ${ev.text}`, side);
+  }
+
+  animate(pill, cls) {
+    pill.classList.remove("flip", "blocked");
+    void pill.offsetWidth; // restart the animation
+    pill.classList.add(cls);
+  }
+
+  draw(now, ease) {
+    for (const key of ["cost", "tokens"]) {
+      const gap = this.target[key] - this.shown[key];
+      this.shown[key] = Math.abs(gap) < (key === "cost" ? 5e-5 : 1) ? this.target[key] : this.shown[key] + gap * ease;
+    }
+    setText(this.stat.cost, usd(this.shown.cost));
+    setText(this.stat.tokens, Math.round(this.shown.tokens).toLocaleString("en-US"));
+    setText(this.stat.turns, String(this.turns));
+    setText(this.stat.time, clockText(this.endedAt ?? now));
+  }
+}
+
+const lanes = {
+  plain: new Lane("Plain Agent", "Every edit is saved"),
+  guard: new Lane("Diff-Guard Agent", "Edits that break old tests are rejected"),
+};
+
+/* ---------- player: the same events drive a live race and a replay ---------- */
+
+let state;                       // from /api/state
+let mode = "idle";               // idle | live | replay | done
+let clock = 0;                   // race time in seconds
+let queue = [], next = 0;        // replay events
+let speed = 8;
+let source = null;               // EventSource of a live race
+let lastFrame = performance.now();
+
+function reset(tests) {
+  clock = 0;
+  for (const lane of Object.values(lanes)) lane.reset(tests);
+}
+
+function describe(ev) {
+  const parts = [ev.model];
+  if (ev.effort) parts.push(`${ev.effort} effort`);
+  parts.push(`$${ev.lane_cap.toFixed(2)} cap per lane`);
+  if (ev.api_host && ev.api_host !== "api.anthropic.com") parts.push(`API at ${ev.api_host}`);
+  if (mode === "replay") parts.push(`recorded ${new Date(ev.started_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`);
+  setMeta(parts.join("  ·  "));
+}
+
+function setMeta(text, problem = false) {
+  $("#meta").textContent = text;
+  $("#meta").classList.toggle("problem", problem);
+}
+
+function apply(ev) {
+  if (ev.type === "race_start") { reset(ev.tests); describe(ev); }
+  else if (ev.type === "race_end") finish();
+  else lanes[ev.lane]?.apply(ev);
+}
+
+function frame(ts) {
+  const dt = Math.min((ts - lastFrame) / 1000, 0.25);
+  lastFrame = ts;
+  if (mode === "live") clock = (performance.now() - liveStart) / 1000;
+  if (mode === "replay") {
+    clock += dt * speed;
+    while (mode === "replay" && next < queue.length && queue[next].t <= clock) apply(queue[next++]);
+  }
+  const ease = 1 - Math.exp(-dt * (mode === "replay" ? 5 + speed : 6));
+  let total = 0;
+  for (const lane of Object.values(lanes)) { lane.draw(clock, ease); total += lane.shown.cost; }
+  setText($("#spend"), usd(total));
+  requestAnimationFrame(frame);
+}
+
+/* ---------- controls ---------- */
+
+let liveStart = 0;
+let replayed = false;
+
+function controls() {
+  const live = mode === "live";
+  const start = $("#start");
+  start.textContent = live ? "Stop Race" : "Start Race";
+  start.classList.toggle("stop", live);
+  start.disabled = !live && !state.has_key;
+  $("#replay").disabled = live || !state.has_replay;
+  const badge = $("#badge");
+  badge.className = live ? "live" : "";
+  badge.textContent = live ? "Live" : replayed ? `Replay ${speed}x` : "";
+}
+
+async function refresh() {
+  state = await (await fetch("/api/state")).json();
+  $("#spend-label").textContent = `Total spend  ·  $${state.recorded_spend.toFixed(2)} all races`;
+  controls();
+}
+
+function finish() {
+  source?.close();
+  source = null;
+  mode = "done";
+  refresh();
+}
+
+async function post(path) {
+  const res = await fetch(path, { method: "POST", headers: { "X-Agent-Race": "1" } });
+  if (!res.ok) throw new Error((await res.json()).detail);
+}
+
+function follow(elapsed) {
+  mode = "live";
+  replayed = false;
+  liveStart = performance.now() - elapsed * 1000;
+  source = new EventSource("/api/live");
+  source.onmessage = m => apply(JSON.parse(m.data));
+  source.onerror = () => {
+    if (source?.readyState !== EventSource.CLOSED) return; // the browser is already reconnecting
+    source = null;
+    mode = "done";
+    setMeta("Lost the connection to the server. Reload the page.", true);
+  };
+  controls();
+}
+
+$("#start").onclick = async () => {
+  const button = $("#start");
+  button.disabled = true;
+  try {
+    if (mode === "live") {
+      button.textContent = "Stopping…";
+      return await post("/api/stop");
+    }
+    mode = "idle";
+    replayed = false;
+    reset(state.tests);
+    controls();
+    button.disabled = $("#replay").disabled = true;
+    button.textContent = "Starting…";
+    await post("/api/race");
+    follow(0);
+  } catch (e) {
+    controls();
+    setMeta(e.message, true);
+  }
+};
+
+$("#replay").onclick = async () => {
+  try {
+    const res = await fetch("/api/replay");
+    if (!res.ok) throw new Error((await res.json()).detail);
+    queue = await res.json();
+    next = 0;
+    replayed = true;
+    mode = "replay";
+    reset(state.tests);
+    controls();
+  } catch (e) {
+    setMeta(e.message, true);
+  }
+};
+
+for (const button of document.querySelectorAll("[data-speed]")) {
+  button.onclick = () => {
+    speed = Number(button.dataset.speed);
+    for (const b of document.querySelectorAll("[data-speed]")) b.setAttribute("aria-pressed", b === button);
+    controls();
+  };
+}
+
+(async () => {
+  await refresh();
+  reset(state.tests);
+  if (state.has_key) setMeta(`${state.model}  ·  $${state.lane_cap.toFixed(2)} cap per lane`);
+  else setMeta("Set ANTHROPIC_API_KEY and restart to run a race", true);
+  if (state.running) follow(state.elapsed);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
