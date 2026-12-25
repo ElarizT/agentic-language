@@ -4,11 +4,15 @@
 usage: gate.py [--bin target/release/ratchet] [--logs 1200]
 
 Runs tests/mutants.py on every program in results/ that passes `ratchet check`: planted bugs and
-harmless rewrites, both under `@same`. Then it looks at the planted bugs that were accepted. Each is
+harmless rewrites, both under `@same`. The programs are older than the rule that text counts characters:
+copies of them are brought up to date. Then it looks at the planted bugs that were accepted. Each is
 built natively and compared with the original on random inputs, which the gate had no part in: is it
 a miss, or a program that does the same? A few bugs that must show are planted as a control.
 """
 import argparse, concurrent.futures as cf, glob, os, random, re, subprocess, sys, tempfile
+
+sys.dont_write_bytecode = True
+from translate import renamed
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -18,9 +22,16 @@ p.add_argument("--logs", type=int, default=1200)
 a = p.parse_args()
 a.bin = os.path.abspath(a.bin)
 
-files = [f for t in ("busiest", "calc", "notes", "pack") for f in sorted(glob.glob(f"{HERE}/results/{t}-ratchet*/main.rat"))]
+copies = tempfile.TemporaryDirectory(prefix="ab-gate-")
+files = []
+for f in (f for t in ("busiest", "calc", "notes", "pack") for f in sorted(glob.glob(f"{HERE}/results/{t}-ratchet*/main.rat"))):
+    files.append(f"{copies.name}/{os.path.basename(os.path.dirname(f))}/main.rat")
+    os.mkdir(os.path.dirname(files[-1]))
+    with open(files[-1], "w") as g:
+        g.write(renamed(open(f).read()))
+recorded = len(files)
 files = [f for f in files if subprocess.run([a.bin, "check", f], capture_output=True).returncode == 0]
-print(f"{len(files)} programs pass `ratchet check`")
+print(f"{len(files)} of {recorded} programs pass `ratchet check`")
 accepted = []
 for more in ([], ["--honest"]):
     out = subprocess.run([sys.executable, f"{ROOT}/tests/mutants.py", "--bin", a.bin, "--show", *more, *files], capture_output=True, text=True).stdout.splitlines()
@@ -63,7 +74,7 @@ def differs(job):
         return sum(run("a", t) != run("b", t) for t in tests)
 
 def spot(run, text, x, y):
-    f = f"{HERE}/results/{run}/main.rat"
+    f = f"{copies.name}/{run}/main.rat"
     n, line = next((n, l) for n, l in enumerate(open(f).read().splitlines(), 1) if text in l)
     return f, n, line.index(text) + text.index(x), x, y
 control = [spot("busiest-ratchet-1", "if distinct > 0 {", ">", "<"), spot("busiest-ratchet-1", "uid += 1", "1", "0"), spot("busiest-ratchet-1", "for p in 0..n {", "0", "2"),
@@ -79,4 +90,4 @@ seen = seen[len(control):]
 print(f"accepted planted bugs: {len(jobs)}, of which {sum(bool(n) for n in seen)} are misses or not compared")
 for (f, line, col, x, y), n in zip(jobs, seen):
     if n != 0:
-        print(f"  {os.path.relpath(f, ROOT)}:{line}: `{x}` -> `{y}`: {n if isinstance(n, str) else f'differs on {n} inputs'}")
+        print(f"  {os.path.relpath(f, copies.name)}:{line}: `{x}` -> `{y}`: {n if isinstance(n, str) else f'differs on {n} inputs'}")

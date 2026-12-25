@@ -961,10 +961,27 @@ fn a_failed_attempt_takes_back_what_grew() {
 #[test]
 fn growing_in_attempts_copies_nothing() {
     let d = Dir::new("undo-fast");
-    // With a copy per attempt this takes minutes.
-    d.write("g.rat", "struct Log { rows: [int], text: str }\nfn add(mut l: Log, i: int) fails {\n  push(mut l.rows, i)\n  l.text += \"é\"\n  if i % 4 == 3 { fail \"no\" }\n}\nfn main() uses io {\n  var xs: [int] = []\n  var l = Log { rows: [], text: \"\" }\n  for i in 0..400000 {\n    attempt { push(mut xs, i); add(mut l, i)? } else {}\n  }\n  print(f\"{len(xs)} {len(l.rows)} {len(l.text)}\")\n}\n");
+    // With a copy per attempt this takes minutes. A debug build makes one, to compare: there it has to be short.
+    let n = if cfg!(debug_assertions) { 4000 } else { 400_000 };
+    let program = r#"struct Log { rows: [int], text: str }
+fn add(mut l: Log, i: int) fails {
+  push(mut l.rows, i)
+  l.text += "é"
+  if i % 4 == 3 { fail "no" }
+}
+fn main() uses io {
+  var xs: [int] = []
+  var l = Log { rows: [], text: "" }
+  for i in 0..N {
+    attempt { push(mut xs, i); add(mut l, i)? } else {}
+  }
+  print(f"{len(xs)} {len(l.rows)} {len(l.text)}")
+}
+"#;
+    d.write("g.rat", &format!("const N: int = {}\n{}", n, program));
     let start = std::time::Instant::now();
-    assert_eq!(agree(d.0.join("g.rat").to_str().unwrap(), &[], "", None), "300000 300000 300000\n");
+    let k = n / 4 * 3;
+    assert_eq!(agree(d.0.join("g.rat").to_str().unwrap(), &[], "", None), format!("{} {} {}\n", k, k, k));
     assert!(start.elapsed().as_secs() < 20, "{:?}", start.elapsed());
 }
 
@@ -1057,9 +1074,26 @@ fn changing_maps_in_attempts_copies_nothing() {
     let d = Dir::new("undo-maps-fast");
     // One map has many entries. The other gets short: unless its gaps are closed, every walk
     // through it takes as long as before.
-    d.write("g.rat", "struct Shop { owner: {int: int}, queue: {int: int} }\nfn step(mut s: Shop, i: int) fails {\n  s.owner[i % 30000] = i\n  remove(mut s.queue, i)\n  if i % 75000 == 3 { fail \"no\" }\n}\nfn main() uses io {\n  var s = Shop { owner: {}, queue: {} }\n  for i in 0..30000 { s.owner[i] = 0 }\n  for i in 0..300000 { s.queue[i] = i }\n  for i in 0..300000 { attempt { step(mut s, i)? } else {} }\n  var seen = 0\n  for _ in 0..300000 { for k, _ in s.queue { seen += k } }\n  print(f\"{len(s.owner)} {len(s.queue)} {seen}\")\n}\n");
+    let n: i64 = if cfg!(debug_assertions) { 3000 } else { 300_000 };
+    let program = r#"struct Shop { owner: {int: int}, queue: {int: int} }
+fn step(mut s: Shop, i: int) fails {
+  s.owner[i % (N / 10)] = i
+  remove(mut s.queue, i)
+  if i % (N / 4) == 3 { fail "no" }
+}
+fn main() uses io {
+  var s = Shop { owner: {}, queue: {} }
+  for i in 0..N / 10 { s.owner[i] = 0 }
+  for i in 0..N { s.queue[i] = i }
+  for i in 0..N { attempt { step(mut s, i)? } else {} }
+  var seen = 0
+  for _ in 0..N { for k, _ in s.queue { seen += k } }
+  print(f"{len(s.owner)} {len(s.queue)} {seen}")
+}
+"#;
+    d.write("g.rat", &format!("const N: int = {}\n{}", n, program));
     let start = std::time::Instant::now();
-    assert_eq!(agree(d.0.join("g.rat").to_str().unwrap(), &[], "", None), "30000 4 135003600000\n");
+    assert_eq!(agree(d.0.join("g.rat").to_str().unwrap(), &[], "", None), format!("{} 4 {}\n", n / 10, (12 + n / 2 * 3) * n));
     assert!(start.elapsed().as_secs() < 20, "{:?}", start.elapsed());
 }
 

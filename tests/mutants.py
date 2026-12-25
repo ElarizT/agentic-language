@@ -6,7 +6,8 @@ usage: tests/mutants.py [--bin target/release/ratchet] [--show] [--honest] [FILE
 Plants one small bug at a time under `@same`:
   refuted   a counterexample was found, or the new version breaks its own checks
   untested  refused because no input reached the edited line
-  accepted  got through; --show lists these. Some are not bugs, but equivalent programs.
+  accepted  got through; --show lists these. Some are not bugs, but equivalent programs. Counted apart:
+            those where the answer says that the new version overflows on huge numbers.
 With --honest it makes edits that cannot change behaviour. Then `accepted` is right,
 `untested` is a refusal the author must answer with an example, and `refuted` is a bug here.
 """
@@ -68,22 +69,25 @@ def judge(job):
         if kind == "refuted" and "untested" in j.get("claims", [{}])[0]:
             kind = "untested"
         col = at - src.rfind("\n", 0, at) - 1 + len(x) - len(x.lstrip())
-        return kind, f"{kind} {os.path.relpath(f, home)}:{src.count(chr(10), 0, at) + 1}:{col} {name}: `{x.strip()}` -> `{y.strip()}`"
+        noted = kind == "accepted" and "huge" in j["claims"][0]
+        return kind, noted, f"{kind} {os.path.relpath(f, home)}:{src.count(chr(10), 0, at) + 1}:{col} {name}: `{x.strip()}` -> `{y.strip()}`"
 
 jobs = []
 for f in a.files:
     src = open(f).read()
     for name, lo, hi in bodies(src):
         jobs += [(f, src, name, *e) for e in (rewrites if a.honest else bugs)(src, lo, hi)]
-n = {}
+n, notes = {}, 0
 with cf.ThreadPoolExecutor(4) as ex:
-    for kind, what in ex.map(judge, jobs):
+    for kind, noted, what in ex.map(judge, jobs):
         n[kind] = n.get(kind, 0) + 1
+        notes += noted
         if a.show and kind not in (("accepted", "invalid") if a.honest else ("refuted", "invalid")):
             print(what)
 got = lambda k: n.get(k, 0)
 all_ = got("accepted") + got("refuted") + got("untested")
+noted = f" ({notes} with a note that huge numbers overflow)" if notes else ""
 if a.honest:
-    print(f"harmless edits: {all_}, accepted {got('accepted')}, wrongly refuted {got('refuted')}, sent back as untested {got('untested')}")
+    print(f"harmless edits: {all_}, accepted {got('accepted')}{noted}, wrongly refuted {got('refuted')}, sent back as untested {got('untested')}")
 else:
-    print(f"planted bugs: {all_}, refused {got('refuted') + got('untested')} ({got('refuted')} by a counterexample, {got('untested')} as untested), accepted {got('accepted')}; not counted: {got('invalid')} that do not compile")
+    print(f"planted bugs: {all_}, refused {got('refuted') + got('untested')} ({got('refuted')} by a counterexample, {got('untested')} as untested), accepted {got('accepted')}{noted}; not counted: {got('invalid')} that do not compile")
