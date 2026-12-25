@@ -1,0 +1,6178 @@
+[
+ {
+  "run": "pilot2/holds-P-1",
+  "seed": 1,
+  "tried": 2218,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.47,
+    "after": 15,
+    "seen": 52,
+    "input": "batch | hold | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.54,
+    "after": 15,
+    "seen": 32,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.78,
+    "after": 74,
+    "seen": 233,
+    "input": "hold",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.85,
+    "after": 84,
+    "seen": 109,
+    "input": "release",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.94,
+    "after": 101,
+    "seen": 125,
+    "input": "capture ann 50",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.31,
+    "after": 203,
+    "seen": 114,
+    "input": "time",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.77,
+    "after": 315,
+    "seen": 83,
+    "input": "open name0 | table",
+    "old": "error: unknown",
+    "new": "name0 0 0"
+   },
+   {
+    "id": "22f8",
+    "title": "table: `error: unknown` -> `line N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.78,
+    "after": 999,
+    "seen": 13,
+    "input": "open line | table",
+    "old": "error: unknown",
+    "new": "line 0 0"
+   },
+   {
+    "id": "ce95",
+    "title": "time: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.84,
+    "after": 1950,
+    "seen": 7,
+    "input": "time 1",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "f31e",
+    "title": "table: `error: unknown` -> `release N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.93,
+    "after": 1965,
+    "seen": 4,
+    "input": "open release | table",
+    "old": "error: unknown",
+    "new": "release 0 0"
+   }
+  ],
+  "covers": [
+   0.163
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "16 of 67 new or changed lines never ran, so nothing is known about them: ledger.py:67, ledger.py:84, ledger.py:90-99, ledger.py:102, ledger.py:110-112"
+  },
+  "looked_at": {
+   "standard input": [
+    2214,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "ledger.py:67",
+   "ledger.py:84",
+   "ledger.py:90",
+   "ledger.py:91",
+   "ledger.py:92",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:95",
+   "ledger.py:96",
+   "ledger.py:97",
+   "ledger.py:98",
+   "ledger.py:99",
+   "ledger.py:102",
+   "ledger.py:110",
+   "ledger.py:111",
+   "ledger.py:112"
+  ]
+ },
+ {
+  "run": "pilot2/holds-P-1",
+  "seed": 2,
+  "tried": 2402,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.47,
+    "after": 14,
+    "seen": 103,
+    "input": "hold ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.49,
+    "after": 16,
+    "seen": 76,
+    "input": "time a 123456789012",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.54,
+    "after": 25,
+    "seen": 436,
+    "input": "release b 5",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.58,
+    "after": 34,
+    "seen": 29,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.95,
+    "after": 133,
+    "seen": 92,
+    "input": "open b | table",
+    "old": "error: unknown",
+    "new": "b 0 0"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.29,
+    "after": 209,
+    "seen": 121,
+    "input": "capture",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.61,
+    "after": 292,
+    "seen": 9,
+    "input": "batch | hold a 5 | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   },
+   {
+    "id": "ad97",
+    "title": "capture: `error: unknown` -> `error: hold`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.07,
+    "after": 2172,
+    "seen": 4,
+    "input": "capture 100",
+    "old": "error: unknown",
+    "new": "error: hold"
+   }
+  ],
+  "covers": [
+   0.157
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "17 of 67 new or changed lines never ran, so nothing is known about them: ledger.py:67, ledger.py:83-86, ledger.py:90-99, ledger.py:102, ledger.py:112"
+  },
+  "looked_at": {
+   "standard input": [
+    2398,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "ledger.py:67",
+   "ledger.py:83",
+   "ledger.py:84",
+   "ledger.py:85",
+   "ledger.py:86",
+   "ledger.py:90",
+   "ledger.py:91",
+   "ledger.py:92",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:95",
+   "ledger.py:96",
+   "ledger.py:97",
+   "ledger.py:98",
+   "ledger.py:99",
+   "ledger.py:102",
+   "ledger.py:112"
+  ]
+ },
+ {
+  "run": "pilot2/holds-P-2",
+  "seed": 1,
+  "tried": 2400,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.47,
+    "after": 15,
+    "seen": 64,
+    "input": "batch | hold | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.54,
+    "after": 15,
+    "seen": 38,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.78,
+    "after": 74,
+    "seen": 273,
+    "input": "hold",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.86,
+    "after": 84,
+    "seen": 86,
+    "input": "release",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.96,
+    "after": 101,
+    "seen": 139,
+    "input": "capture ann 50",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.38,
+    "after": 203,
+    "seen": 150,
+    "input": "time",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.8,
+    "after": 315,
+    "seen": 82,
+    "input": "open name0 | table",
+    "old": "error: unknown",
+    "new": "name0 0 0"
+   }
+  ],
+  "covers": [
+   0.178
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "19 of 59 new or changed lines never ran, so nothing is known about them: ledger.py:32, ledger.py:58, ledger.py:74-76, ledger.py:80-88, ledger.py:91-95"
+  },
+  "looked_at": {
+   "standard input": [
+    2396,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "ledger.py:32",
+   "ledger.py:58",
+   "ledger.py:74",
+   "ledger.py:75",
+   "ledger.py:76",
+   "ledger.py:80",
+   "ledger.py:81",
+   "ledger.py:82",
+   "ledger.py:83",
+   "ledger.py:84",
+   "ledger.py:85",
+   "ledger.py:86",
+   "ledger.py:87",
+   "ledger.py:88",
+   "ledger.py:91",
+   "ledger.py:92",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:95"
+  ]
+ },
+ {
+  "run": "pilot2/holds-P-2",
+  "seed": 2,
+  "tried": 2494,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.44,
+    "after": 14,
+    "seen": 100,
+    "input": "hold ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.46,
+    "after": 16,
+    "seen": 83,
+    "input": "time a 123456789012",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.51,
+    "after": 25,
+    "seen": 345,
+    "input": "release b 5",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.56,
+    "after": 34,
+    "seen": 28,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.96,
+    "after": 133,
+    "seen": 102,
+    "input": "open b | table",
+    "old": "error: unknown",
+    "new": "b 0 0"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.33,
+    "after": 209,
+    "seen": 103,
+    "input": "capture",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.67,
+    "after": 292,
+    "seen": 10,
+    "input": "batch | hold a 5 | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   }
+  ],
+  "covers": [
+   0.15
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "19 of 59 new or changed lines never ran, so nothing is known about them: ledger.py:32, ledger.py:58, ledger.py:74-76, ledger.py:80-88, ledger.py:91-95"
+  },
+  "looked_at": {
+   "standard input": [
+    2490,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "ledger.py:32",
+   "ledger.py:58",
+   "ledger.py:74",
+   "ledger.py:75",
+   "ledger.py:76",
+   "ledger.py:80",
+   "ledger.py:81",
+   "ledger.py:82",
+   "ledger.py:83",
+   "ledger.py:84",
+   "ledger.py:85",
+   "ledger.py:86",
+   "ledger.py:87",
+   "ledger.py:88",
+   "ledger.py:91",
+   "ledger.py:92",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:95"
+  ]
+ },
+ {
+  "run": "pilot2/holds-P+-1",
+  "seed": 1,
+  "tried": 2278,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.45,
+    "after": 15,
+    "seen": 52,
+    "input": "batch | hold | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.52,
+    "after": 15,
+    "seen": 33,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.76,
+    "after": 74,
+    "seen": 240,
+    "input": "hold",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.82,
+    "after": 84,
+    "seen": 110,
+    "input": "release",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.92,
+    "after": 101,
+    "seen": 128,
+    "input": "capture ann 50",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.31,
+    "after": 203,
+    "seen": 117,
+    "input": "time",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.74,
+    "after": 315,
+    "seen": 88,
+    "input": "open name0 | table",
+    "old": "error: unknown",
+    "new": "name0 0 0"
+   },
+   {
+    "id": "22f8",
+    "title": "table: `error: unknown` -> `line N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.63,
+    "after": 999,
+    "seen": 13,
+    "input": "open line | table",
+    "old": "error: unknown",
+    "new": "line 0 0"
+   },
+   {
+    "id": "ce95",
+    "title": "time: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.56,
+    "after": 1950,
+    "seen": 8,
+    "input": "time 1",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "f31e",
+    "title": "table: `error: unknown` -> `release N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.66,
+    "after": 1965,
+    "seen": 4,
+    "input": "open release | table",
+    "old": "error: unknown",
+    "new": "release 0 0"
+   }
+  ],
+  "covers": [
+   0.159
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "20 of 63 new or changed lines never ran, so nothing is known about them: ledger.py:61, ledger.py:78, ledger.py:82-90, ledger.py:93-95, ledger.py:98-99, ledger.py:103-106"
+  },
+  "looked_at": {
+   "standard input": [
+    2274,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "ledger.py:61",
+   "ledger.py:78",
+   "ledger.py:82",
+   "ledger.py:83",
+   "ledger.py:84",
+   "ledger.py:85",
+   "ledger.py:86",
+   "ledger.py:87",
+   "ledger.py:88",
+   "ledger.py:89",
+   "ledger.py:90",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:95",
+   "ledger.py:98",
+   "ledger.py:99",
+   "ledger.py:103",
+   "ledger.py:104",
+   "ledger.py:105",
+   "ledger.py:106"
+  ]
+ },
+ {
+  "run": "pilot2/holds-P+-1",
+  "seed": 2,
+  "tried": 2478,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.43,
+    "after": 14,
+    "seen": 110,
+    "input": "hold ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.45,
+    "after": 16,
+    "seen": 77,
+    "input": "time a 123456789012",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.5,
+    "after": 25,
+    "seen": 443,
+    "input": "release b 5",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.55,
+    "after": 34,
+    "seen": 29,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.91,
+    "after": 133,
+    "seen": 93,
+    "input": "open b | table",
+    "old": "error: unknown",
+    "new": "b 0 0"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.24,
+    "after": 209,
+    "seen": 125,
+    "input": "capture",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.56,
+    "after": 292,
+    "seen": 9,
+    "input": "batch | hold a 5 | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   },
+   {
+    "id": "ad97",
+    "title": "capture: `error: unknown` -> `error: hold`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.71,
+    "after": 2172,
+    "seen": 4,
+    "input": "capture 100",
+    "old": "error: unknown",
+    "new": "error: hold"
+   }
+  ],
+  "covers": [
+   0.155
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "19 of 63 new or changed lines never ran, so nothing is known about them: command.py:42, ledger.py:61, ledger.py:77-79, ledger.py:82-90, ledger.py:94-95, ledger.py:98-99, ledger.py:106"
+  },
+  "looked_at": {
+   "standard input": [
+    2474,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "command.py:42",
+   "ledger.py:61",
+   "ledger.py:77",
+   "ledger.py:78",
+   "ledger.py:79",
+   "ledger.py:82",
+   "ledger.py:83",
+   "ledger.py:84",
+   "ledger.py:85",
+   "ledger.py:86",
+   "ledger.py:87",
+   "ledger.py:88",
+   "ledger.py:89",
+   "ledger.py:90",
+   "ledger.py:94",
+   "ledger.py:95",
+   "ledger.py:98",
+   "ledger.py:99",
+   "ledger.py:106"
+  ]
+ },
+ {
+  "run": "pilot2/holds-P+-2",
+  "seed": 1,
+  "tried": 2262,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.54,
+    "after": 15,
+    "seen": 61,
+    "input": "batch | hold | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.62,
+    "after": 15,
+    "seen": 35,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.88,
+    "after": 74,
+    "seen": 260,
+    "input": "hold",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.96,
+    "after": 84,
+    "seen": 82,
+    "input": "release",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.07,
+    "after": 101,
+    "seen": 137,
+    "input": "capture ann 50",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.54,
+    "after": 203,
+    "seen": 144,
+    "input": "time",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.01,
+    "after": 315,
+    "seen": 77,
+    "input": "open name0 | table",
+    "old": "error: unknown",
+    "new": "name0 0 0"
+   }
+  ],
+  "covers": [
+   0.183
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "18 of 60 new or changed lines never ran, so nothing is known about them: command.py:40, ledger.py:66, ledger.py:82-84, ledger.py:87-94, ledger.py:97-101"
+  },
+  "looked_at": {
+   "standard input": [
+    2258,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "command.py:40",
+   "ledger.py:66",
+   "ledger.py:82",
+   "ledger.py:83",
+   "ledger.py:84",
+   "ledger.py:87",
+   "ledger.py:88",
+   "ledger.py:89",
+   "ledger.py:90",
+   "ledger.py:91",
+   "ledger.py:92",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:97",
+   "ledger.py:98",
+   "ledger.py:99",
+   "ledger.py:100",
+   "ledger.py:101"
+  ]
+ },
+ {
+  "run": "pilot2/holds-P+-2",
+  "seed": 2,
+  "tried": 2362,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.52,
+    "after": 14,
+    "seen": 96,
+    "input": "hold ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.54,
+    "after": 16,
+    "seen": 82,
+    "input": "time a 123456789012",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.6,
+    "after": 25,
+    "seen": 326,
+    "input": "release b 5",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.67,
+    "after": 34,
+    "seen": 26,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.12,
+    "after": 133,
+    "seen": 96,
+    "input": "open b | table",
+    "old": "error: unknown",
+    "new": "b 0 0"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.5,
+    "after": 209,
+    "seen": 95,
+    "input": "capture",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.84,
+    "after": 292,
+    "seen": 9,
+    "input": "batch | hold a 5 | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   }
+  ],
+  "covers": [
+   0.152
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "18 of 60 new or changed lines never ran, so nothing is known about them: command.py:40, ledger.py:66, ledger.py:82-84, ledger.py:87-94, ledger.py:97-101"
+  },
+  "looked_at": {
+   "standard input": [
+    2358,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "command.py:40",
+   "ledger.py:66",
+   "ledger.py:82",
+   "ledger.py:83",
+   "ledger.py:84",
+   "ledger.py:87",
+   "ledger.py:88",
+   "ledger.py:89",
+   "ledger.py:90",
+   "ledger.py:91",
+   "ledger.py:92",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:97",
+   "ledger.py:98",
+   "ledger.py:99",
+   "ledger.py:100",
+   "ledger.py:101"
+  ]
+ },
+ {
+  "run": "pilot2/stock-P-1",
+  "seed": 1,
+  "tried": 1903,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "9519",
+    "title": "cancel: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.59,
+    "after": 32,
+    "seen": 329,
+    "input": "cancel sell nut 41 2 ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "970b",
+    "title": "cancel: `error: unknown` -> `error: needed`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.89,
+    "after": 340,
+    "seen": 11,
+    "input": "buy nut 10 5 | buy nut 10 8 | sell nut 15 20 ann | back 3 7 | cancel 3",
+    "old": "error: unknown",
+    "new": "error: needed"
+   },
+   {
+    "id": "1261",
+    "title": "cancel: `error: unknown` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.12,
+    "after": 371,
+    "seen": 37,
+    "input": "cancel 3",
+    "old": "error: unknown",
+    "new": "error: entry"
+   },
+   {
+    "id": "39f3",
+    "title": "cancel: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.47,
+    "after": 442,
+    "seen": 24,
+    "input": "buy nut 100 5 | buy nut 50 1 | sell nut 30 12 ann | sell nut 100 12 bo | buy nut 50 7 | cancel 5",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "7ed6",
+    "title": "stock: `entry N: N at N` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.66,
+    "after": 442,
+    "seen": 8,
+    "input": "buy nut 100 5 | buy nut 50 1 | sell nut 30 12 ann | sell nut 100 12 bo | buy nut 50 7 | cancel 5 | stock nut",
+    "old": "entry 5: 50 at 7",
+    "new": "<nothing>"
+   },
+   {
+    "id": "8086",
+    "title": "stock: `entry N: N at N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.05,
+    "after": 723,
+    "seen": 1,
+    "input": "buy nut 10 5 | buy nut 10 8 | sell nut 6 20 bo | cancel 3 | stock nut",
+    "old": "entry 1: 4 at 5",
+    "new": "entry 1: 10 at 5"
+   },
+   {
+    "id": "3bcd",
+    "title": "back: `entry N, cost N` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.18,
+    "after": 723,
+    "seen": 1,
+    "input": "buy nut 10 5 | buy nut 10 8 | sell nut 6 20 bo | cancel 3 | back 3 1",
+    "old": "entry 4, cost 5",
+    "new": "error: entry"
+   },
+   {
+    "id": "b7eb",
+    "title": "profit: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.3,
+    "after": 723,
+    "seen": 1,
+    "input": "buy nut 10 5 | buy nut 10 8 | sell nut 6 20 bo | cancel 3 | profit nut",
+    "old": "90",
+    "new": "0"
+   },
+   {
+    "id": "18e0",
+    "title": "total: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.44,
+    "after": 723,
+    "seen": 4,
+    "input": "buy nut 10 5 | buy nut 10 8 | sell nut 6 20 bo | cancel 3 | total",
+    "old": "90",
+    "new": "0"
+   },
+   {
+    "id": "0d50",
+    "title": "buyer: `N sales, N paid`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.54,
+    "after": 943,
+    "seen": 1,
+    "input": "buy nut 50 7 | sell nut 30 12 ann | buy bolt 10 3 | cancel 3 | sell bolt 10 4 ann | buyer ann",
+    "old": "2 sales, 400 paid",
+    "new": "1 sales, 360 paid"
+   },
+   {
+    "id": "1362",
+    "title": "value: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.68,
+    "after": 943,
+    "seen": 1,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 30 12 ann | cancel 3 | value",
+    "old": "700",
+    "new": "850"
+   }
+  ],
+  "covers": [
+   0.085
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1898,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "shop.py:77",
+   "shop.py:208",
+   "shop.py:215"
+  ]
+ },
+ {
+  "run": "pilot2/stock-P-1",
+  "seed": 2,
+  "tried": 2061,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "9519",
+    "title": "cancel: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.78,
+    "after": 84,
+    "seen": 153,
+    "input": "cancel nut",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "1261",
+    "title": "cancel: `error: unknown` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.03,
+    "after": 138,
+    "seen": 52,
+    "input": "cancel 10",
+    "old": "error: unknown",
+    "new": "error: entry"
+   },
+   {
+    "id": "39f3",
+    "title": "cancel: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.19,
+    "after": 171,
+    "seen": 20,
+    "input": "buy bolt 100 1 | buy pin 100 1 | sell pin 40 2 ann | buy nut 100 1 | sell bolt 50 2 ann | sell nut 41 2 1 | back 5 1 | sell bolt 1 2 bobobo | buy pin 100 11 | sell nut 41 2 ann | cancel 10",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "1362",
+    "title": "value: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.03,
+    "after": 1915,
+    "seen": 1,
+    "input": "buy bolt 100 1 | buy pin 100 1 | sell pin 40 2 ann | buy nut 100 1 | sell bolt 50 2 ann | back 5 1 | sell bolt 1 2 bobobo | buy pin 100 1 | buy pin 100 11 | sell nut 41 2 ann | cancel 10 | value",
+    "old": "1369",
+    "new": "1410"
+   }
+  ],
+  "covers": [
+   0.068
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    2056,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "shop.py:65",
+   "shop.py:77",
+   "shop.py:203",
+   "shop.py:204",
+   "shop.py:208"
+  ]
+ },
+ {
+  "run": "pilot2/stock-P-2",
+  "seed": 1,
+  "tried": 1833,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "9519",
+    "title": "cancel: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.71,
+    "after": 55,
+    "seen": 108,
+    "input": "cancel nut",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "970b",
+    "title": "cancel: `error: unknown` -> `error: needed`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.15,
+    "after": 150,
+    "seen": 18,
+    "input": "buy nut 100 1 | buy bolt 100 1 | min bolt 60 | cancel 2",
+    "old": "error: unknown",
+    "new": "error: needed"
+   },
+   {
+    "id": "1261",
+    "title": "cancel: `error: unknown` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.47,
+    "after": 998,
+    "seen": 10,
+    "input": "cancel 7",
+    "old": "error: unknown",
+    "new": "error: entry"
+   },
+   {
+    "id": "39f3",
+    "title": "cancel: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.46,
+    "after": 1205,
+    "seen": 6,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 30 12 ann | cancel 3",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "0a7b",
+    "title": "sale: `· to ·: N at N, N came back, cost N` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.52,
+    "after": 1205,
+    "seen": 6,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 100 12 bo | cancel 3 | sale 3",
+    "old": "nut to bo: 100 at 12, 0 came back, cost 500",
+    "new": "error: entry"
+   },
+   {
+    "id": "3406",
+    "title": "sale: `· to ·: N at N, N came back, cost N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.65,
+    "after": 1205,
+    "seen": 4,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 30 12 ann | sell nut 100 12 bo | cancel 3 | sale 4",
+    "old": "nut to bo: 100 at 12, 0 came back, cost 560",
+    "new": "nut to bo: 100 at 12, 0 came back, cost 500"
+   },
+   {
+    "id": "b7eb",
+    "title": "profit: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.79,
+    "after": 1205,
+    "seen": 5,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 100 12 bo | cancel 3 | profit nut",
+    "old": "700",
+    "new": "0"
+   },
+   {
+    "id": "0d50",
+    "title": "buyer: `N sales, N paid`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.93,
+    "after": 1205,
+    "seen": 6,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 30 12 ann | cancel 3 | buyer ann",
+    "old": "1 sales, 360 paid",
+    "new": "0 sales, 0 paid"
+   },
+   {
+    "id": "1362",
+    "title": "value: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.08,
+    "after": 1205,
+    "seen": 3,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 100 12 bo | cancel 3 | value",
+    "old": "350",
+    "new": "850"
+   },
+   {
+    "id": "18e0",
+    "title": "total: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.24,
+    "after": 1205,
+    "seen": 7,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 100 12 bo | cancel 3 | total",
+    "old": "700",
+    "new": "0"
+   }
+  ],
+  "covers": [
+   0.035
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1828,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "shop.py:168",
+   "shop.py:169",
+   "shop.py:170",
+   "shop.py:178",
+   "shop.py:179"
+  ]
+ },
+ {
+  "run": "pilot2/stock-P-2",
+  "seed": 2,
+  "tried": 1763,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "9519",
+    "title": "cancel: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.54,
+    "after": 25,
+    "seen": 146,
+    "input": "cancel nut",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "970b",
+    "title": "cancel: `error: unknown` -> `error: needed`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.43,
+    "after": 837,
+    "seen": 23,
+    "input": "buy nut 10 5 | buy nut 10 8 | sell nut 15 20 ann | back 3 1 | cancel 3",
+    "old": "error: unknown",
+    "new": "error: needed"
+   },
+   {
+    "id": "1261",
+    "title": "cancel: `error: unknown` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.75,
+    "after": 1087,
+    "seen": 16,
+    "input": "cancel 3",
+    "old": "error: unknown",
+    "new": "error: entry"
+   },
+   {
+    "id": "39f3",
+    "title": "cancel: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.12,
+    "after": 1636,
+    "seen": 4,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "0d50",
+    "title": "buyer: `N sales, N paid`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.21,
+    "after": 1636,
+    "seen": 6,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3 | buyer ann",
+    "old": "2 sales, 888 paid",
+    "new": "1 sales, 80 paid"
+   },
+   {
+    "id": "0a7b",
+    "title": "sale: `· to ·: N at N, N came back, cost N` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.36,
+    "after": 1636,
+    "seen": 3,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3 | sale 3",
+    "old": "nut to ann: 4 at 202, 0 came back, cost 32",
+    "new": "error: entry"
+   },
+   {
+    "id": "8086",
+    "title": "stock: `entry N: N at N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.51,
+    "after": 1636,
+    "seen": 4,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3 | stock nut",
+    "old": "entry 1: 2 at 8",
+    "new": "entry 1: 6 at 8"
+   },
+   {
+    "id": "3bcd",
+    "title": "back: `entry N, cost N` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.66,
+    "after": 1636,
+    "seen": 3,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3 | back 3 1",
+    "old": "entry 4, cost 8",
+    "new": "error: entry"
+   },
+   {
+    "id": "b7eb",
+    "title": "profit: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.78,
+    "after": 1636,
+    "seen": 4,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3 | profit nut",
+    "old": "824",
+    "new": "48"
+   },
+   {
+    "id": "18e0",
+    "title": "total: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.91,
+    "after": 1636,
+    "seen": 2,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3 | total",
+    "old": "824",
+    "new": "48"
+   },
+   {
+    "id": "1760",
+    "title": "sell: `entry N, cost N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.46,
+    "after": 1720,
+    "seen": 1,
+    "input": "buy nut 100 2 | buy nut 50 7 | buy bolt 10 3 | sell nut 100 12 ok | cancel 4 | sell nut 30 12 ann",
+    "old": "entry 5, cost 210",
+    "new": "entry 5, cost 60"
+   },
+   {
+    "id": "1362",
+    "title": "value: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.6,
+    "after": 1720,
+    "seen": 1,
+    "input": "buy nut 100 2 | buy nut 50 7 | buy bolt 10 3 | sell nut 100 12 ok | cancel 4 | value",
+    "old": "380",
+    "new": "580"
+   },
+   {
+    "id": "a419",
+    "title": "top: `· N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.93,
+    "after": 1763,
+    "seen": 1,
+    "input": "buy nutnutnutnutnutnutnutnut 10 5 | buy nut 10 8 | sell nut 4 202 ann | back 66666666 7 | cancel 3 | stock needed | top 10",
+    "old": "nut 776",
+    "new": "nutnutnutnutnutnutnutnut 0"
+   }
+  ],
+  "covers": [
+   0.034
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1758,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "shop.py:168",
+   "shop.py:169",
+   "shop.py:170",
+   "shop.py:178",
+   "shop.py:179"
+  ]
+ },
+ {
+  "run": "pilot2/stock-P+-1",
+  "seed": 1,
+  "tried": 1969,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "9519",
+    "title": "cancel: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.72,
+    "after": 55,
+    "seen": 128,
+    "input": "cancel nut",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "970b",
+    "title": "cancel: `error: unknown` -> `error: needed`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.18,
+    "after": 150,
+    "seen": 34,
+    "input": "buy nut 100 1 | buy bolt 100 1 | min bolt 60 | cancel 2",
+    "old": "error: unknown",
+    "new": "error: needed"
+   },
+   {
+    "id": "1261",
+    "title": "cancel: `error: unknown` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.86,
+    "after": 998,
+    "seen": 18,
+    "input": "cancel 7",
+    "old": "error: unknown",
+    "new": "error: entry"
+   },
+   {
+    "id": "39f3",
+    "title": "cancel: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.77,
+    "after": 1204,
+    "seen": 19,
+    "input": "buy nut 100 1 | buy syntax 100 1 | sell nut 1 1 ann | buy nut 5 0 | buy bolt 100 1 | cancel 5",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "0a7b",
+    "title": "sale: `· to ·: N at N, N came back, cost N` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.02,
+    "after": 1208,
+    "seen": 1,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 100 12 bo | cancel 3 | sale 3",
+    "old": "nut to bo: 100 at 12, 0 came back, cost 500",
+    "new": "error: entry"
+   },
+   {
+    "id": "3406",
+    "title": "sale: `· to ·: N at N, N came back, cost N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.16,
+    "after": 1208,
+    "seen": 1,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 30 12 ann | sell nut 100 12 bo | cancel 3 | sale 4",
+    "old": "nut to bo: 100 at 12, 0 came back, cost 560",
+    "new": "nut to bo: 100 at 12, 0 came back, cost 500"
+   },
+   {
+    "id": "b7eb",
+    "title": "profit: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.31,
+    "after": 1208,
+    "seen": 1,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 100 12 bo | cancel 3 | profit nut",
+    "old": "700",
+    "new": "0"
+   },
+   {
+    "id": "0d50",
+    "title": "buyer: `N sales, N paid`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.44,
+    "after": 1208,
+    "seen": 1,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 30 12 ann | cancel 3 | buyer ann",
+    "old": "1 sales, 360 paid",
+    "new": "0 sales, 0 paid"
+   },
+   {
+    "id": "1362",
+    "title": "value: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.6,
+    "after": 1208,
+    "seen": 1,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 100 12 bo | cancel 3 | value",
+    "old": "350",
+    "new": "850"
+   },
+   {
+    "id": "18e0",
+    "title": "total: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.75,
+    "after": 1208,
+    "seen": 1,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 100 12 bo | cancel 3 | total",
+    "old": "700",
+    "new": "0"
+   },
+   {
+    "id": "8086",
+    "title": "stock: `entry N: N at N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.98,
+    "after": 1968,
+    "seen": 1,
+    "input": "buy bolt bolt 100 1 | buy nut 100 1 | 4 | buy pin 100 1 | min nut value | min bolt 60 | min pin 60 | 4 | min nut 5 | sell nut 1 1 ann | stock nut | buy nut 5 0 | sell nut 6 1 ann | sell nut 5 0 ann | back 1 1 | back 2 6 | back 2 5 | back 0 back nut 1 | back x 1 | sale 7 | profit pin | top 0 | cancel 5 | total | stock nut",
+    "old": "entry 1: 88 at 1",
+    "new": "entry 1: 94 at 1"
+   }
+  ],
+  "covers": [
+   0.035
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1964,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "shop.py:173",
+   "shop.py:174"
+  ]
+ },
+ {
+  "run": "pilot2/stock-P+-1",
+  "seed": 2,
+  "tried": 1899,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "9519",
+    "title": "cancel: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.57,
+    "after": 25,
+    "seen": 161,
+    "input": "cancel nut",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "970b",
+    "title": "cancel: `error: unknown` -> `error: needed`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.14,
+    "after": 837,
+    "seen": 27,
+    "input": "buy nut 10 5 | buy nut 10 8 | sell nut 15 20 ann | back 3 1 | cancel 3",
+    "old": "error: unknown",
+    "new": "error: needed"
+   },
+   {
+    "id": "1261",
+    "title": "cancel: `error: unknown` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.3,
+    "after": 1087,
+    "seen": 16,
+    "input": "cancel 3",
+    "old": "error: unknown",
+    "new": "error: entry"
+   },
+   {
+    "id": "39f3",
+    "title": "cancel: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.52,
+    "after": 1636,
+    "seen": 8,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "0d50",
+    "title": "buyer: `N sales, N paid`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.61,
+    "after": 1636,
+    "seen": 14,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3 | buyer ann",
+    "old": "2 sales, 888 paid",
+    "new": "1 sales, 80 paid"
+   },
+   {
+    "id": "0a7b",
+    "title": "sale: `· to ·: N at N, N came back, cost N` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.77,
+    "after": 1636,
+    "seen": 7,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3 | sale 3",
+    "old": "nut to ann: 4 at 202, 0 came back, cost 32",
+    "new": "error: entry"
+   },
+   {
+    "id": "8086",
+    "title": "stock: `entry N: N at N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.93,
+    "after": 1636,
+    "seen": 9,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3 | stock nut",
+    "old": "entry 1: 2 at 8",
+    "new": "entry 1: 6 at 8"
+   },
+   {
+    "id": "3bcd",
+    "title": "back: `entry N, cost N` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.07,
+    "after": 1636,
+    "seen": 7,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3 | back 3 1",
+    "old": "entry 4, cost 8",
+    "new": "error: entry"
+   },
+   {
+    "id": "b7eb",
+    "title": "profit: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.18,
+    "after": 1636,
+    "seen": 8,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3 | profit nut",
+    "old": "824",
+    "new": "48"
+   },
+   {
+    "id": "18e0",
+    "title": "total: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.3,
+    "after": 1636,
+    "seen": 6,
+    "input": "buy nut 10 8 | sell nut 4 20 ann | sell nut 4 202 ann | cancel 3 | total",
+    "old": "824",
+    "new": "48"
+   },
+   {
+    "id": "1760",
+    "title": "sell: `entry N, cost N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.83,
+    "after": 1720,
+    "seen": 1,
+    "input": "buy nut 100 2 | buy nut 50 7 | buy bolt 10 3 | sell nut 100 12 ok | cancel 4 | sell nut 30 12 ann",
+    "old": "entry 5, cost 210",
+    "new": "entry 5, cost 60"
+   },
+   {
+    "id": "1362",
+    "title": "value: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.97,
+    "after": 1720,
+    "seen": 1,
+    "input": "buy nut 100 2 | buy nut 50 7 | buy bolt 10 3 | sell nut 100 12 ok | cancel 4 | value",
+    "old": "380",
+    "new": "580"
+   },
+   {
+    "id": "a419",
+    "title": "top: `· N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.29,
+    "after": 1763,
+    "seen": 1,
+    "input": "buy nutnutnutnutnutnutnutnut 10 5 | buy nut 10 8 | sell nut 4 202 ann | cancel 3 | top 10",
+    "old": "nut 776",
+    "new": "nutnutnutnutnutnutnutnut 0"
+   }
+  ],
+  "covers": [
+   0.035
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1894,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "shop.py:172",
+   "shop.py:173",
+   "shop.py:174",
+   "shop.py:179",
+   "shop.py:180",
+   "shop.py:181",
+   "shop.py:186"
+  ]
+ },
+ {
+  "run": "pilot2/stock-P+-2",
+  "seed": 1,
+  "tried": 1853,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "9519",
+    "title": "cancel: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.54,
+    "after": 32,
+    "seen": 297,
+    "input": "cancel sell nut 41 2 ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "1261",
+    "title": "cancel: `error: unknown` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.45,
+    "after": 680,
+    "seen": 16,
+    "input": "cancel 5",
+    "old": "error: unknown",
+    "new": "error: entry"
+   },
+   {
+    "id": "39f3",
+    "title": "cancel: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.68,
+    "after": 956,
+    "seen": 16,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 30 12 ann | cancel 3",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "0d50",
+    "title": "buyer: `N sales, N paid`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.79,
+    "after": 956,
+    "seen": 6,
+    "input": "buy nut 50 7 | sell nut 30 12 ann | buy bolt 10 3 | cancel 3 | sell bolt 10 4 ann | buyer ann",
+    "old": "2 sales, 400 paid",
+    "new": "1 sales, 360 paid"
+   },
+   {
+    "id": "1362",
+    "title": "value: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.94,
+    "after": 956,
+    "seen": 6,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 30 12 ann | cancel 3 | value",
+    "old": "700",
+    "new": "850"
+   },
+   {
+    "id": "18e0",
+    "title": "total: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.11,
+    "after": 956,
+    "seen": 11,
+    "input": "buy nut 100 5 | buy nut 50 7 | buy bolt 10 3 | cancel 3 | sell bolt 10 4 ann | total",
+    "old": "10",
+    "new": "0"
+   },
+   {
+    "id": "a419",
+    "title": "top: `· N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.64,
+    "after": 1034,
+    "seen": 4,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 30 12 ann | cancel 3 | top 2",
+    "old": "nut 210",
+    "new": "nut 0"
+   },
+   {
+    "id": "8086",
+    "title": "stock: `entry N: N at N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.71,
+    "after": 1536,
+    "seen": 1,
+    "input": "buy nut 100 5 | buy nut 50 7 | sell nut 30 12 ann | cancel 3 | stock nut",
+    "old": "entry 1: 70 at 5",
+    "new": "entry 1: 100 at 5"
+   },
+   {
+    "id": "f82a",
+    "title": "sell: `entry N, cost N` -> `error: item`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.02,
+    "after": 1781,
+    "seen": 1,
+    "input": "buy nut 100 5 | sell nut 30 12 ann | buy bolt 10 3 | cancel 3 | sell bolt 10 4 ann",
+    "old": "entry 4, cost 30",
+    "new": "error: item"
+   },
+   {
+    "id": "695b",
+    "title": "stock: `nothing` -> `error: item`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.17,
+    "after": 1781,
+    "seen": 1,
+    "input": "buy nut 100 5 | sell nut 30 12 ann | buy bolt 10 3 | cancel 3 | sell bolt 10 4 ann | stock bolt",
+    "old": "nothing",
+    "new": "error: item"
+   },
+   {
+    "id": "11f3",
+    "title": "lose: `entry N, cost N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.33,
+    "after": 1781,
+    "seen": 1,
+    "input": "buy nut 100 5 | sell nut 30 12 ann | buy bolt 10 3 | cancel 3 | sell bolt 10 4 ann | lose nut 7",
+    "old": "entry 5, cost 35",
+    "new": "entry 4, cost 35"
+   },
+   {
+    "id": "cd47",
+    "title": "buy: `entry N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.48,
+    "after": 1781,
+    "seen": 1,
+    "input": "buy nut 100 5 | sell nut 30 12 ann | buy bolt 10 3 | cancel 3 | sell bolt 10 4 ann | buy nut 2 1",
+    "old": "entry 5",
+    "new": "entry 4"
+   }
+  ],
+  "covers": [
+   0.088
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1848,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "shop.py:45",
+   "shop.py:184",
+   "shop.py:187",
+   "shop.py:188",
+   "shop.py:194",
+   "shop.py:195",
+   "shop.py:207"
+  ]
+ },
+ {
+  "run": "pilot2/stock-P+-2",
+  "seed": 2,
+  "tried": 1603,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "9519",
+    "title": "cancel: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.88,
+    "after": 104,
+    "seen": 97,
+    "input": "cancel bolt 10 3",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "1261",
+    "title": "cancel: `error: unknown` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.33,
+    "after": 657,
+    "seen": 28,
+    "input": "cancel 3",
+    "old": "error: unknown",
+    "new": "error: entry"
+   },
+   {
+    "id": "39f3",
+    "title": "cancel: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.63,
+    "after": 720,
+    "seen": 50,
+    "input": "buy bolt 10 3 | buy nut 100 5 | sell bolt 10 4 ann | cancel 3",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "f82a",
+    "title": "sell: `entry N, cost N` -> `error: item`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.62,
+    "after": 1154,
+    "seen": 1,
+    "input": "buy bolt 10 3 | buy bolt 10 3 | buy nut 100 5 | cancel 3 | sell nut 1 3 ann",
+    "old": "entry 4, cost 5",
+    "new": "error: item"
+   },
+   {
+    "id": "93c5",
+    "title": "stock: `entry N: N at N` -> `error: item`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.83,
+    "after": 1154,
+    "seen": 1,
+    "input": "buy bolt 10 3 | buy bolt 10 3 | buy nut 100 5 | cancel 3 | stock nut",
+    "old": "entry 3: 100 at 5",
+    "new": "error: item"
+   },
+   {
+    "id": "cd47",
+    "title": "buy: `entry N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.07,
+    "after": 1154,
+    "seen": 1,
+    "input": "buy bolt 10 3 | buy bolt 10 3 | buy nut 100 5 | cancel 3 | sell nut 1 3 ann | buy nut 5 0",
+    "old": "entry 5",
+    "new": "entry 4"
+   },
+   {
+    "id": "bce9",
+    "title": "sell: `entry N, cost N` -> `error: stock`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.31,
+    "after": 1154,
+    "seen": 1,
+    "input": "buy bolt 10 3 | buy bolt 10 3 | buy nut 100 5 | cancel 3 | buy nut 5 0 | sell nut 6 1 ann",
+    "old": "entry 5, cost 30",
+    "new": "error: stock"
+   },
+   {
+    "id": "1760",
+    "title": "sell: `entry N, cost N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.55,
+    "after": 1154,
+    "seen": 1,
+    "input": "buy bolt 10 3 | buy bolt 10 3 | buy nut 100 5 | cancel 3 | buy nut 5 0 | sell nut 5 0 ann",
+    "old": "entry 5, cost 25",
+    "new": "entry 5, cost 0"
+   },
+   {
+    "id": "0a7b",
+    "title": "sale: `· to ·: N at N, N came back, cost N` -> `error: entry`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.88,
+    "after": 1154,
+    "seen": 1,
+    "input": "buy bolt 10 3 | buy bolt 10 3 | buy nut 100 5 | cancel 3 | sell nut 1 3 ann | buy nut 5 0 | sell nut 6 1 ann | sell nut 5 0 ann | sale 7",
+    "old": "nut to ann: 5 at 0, 0 came back, cost 25",
+    "new": "error: entry"
+   },
+   {
+    "id": "a419",
+    "title": "top: `· N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.23,
+    "after": 1154,
+    "seen": 1,
+    "input": "buy bolt 10 3 | buy bolt 10 3 | sell bolt 10 4 ann | cancel 3 | top 5",
+    "old": "bolt 10",
+    "new": "bolt 0"
+   },
+   {
+    "id": "18e0",
+    "title": "total: `N`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.48,
+    "after": 1154,
+    "seen": 1,
+    "input": "buy bolt 10 3 | buy bolt 10 3 | sell bolt 10 4 ann | cancel 3 | total",
+    "old": "10",
+    "new": "0"
+   },
+   {
+    "id": "48e3",
+    "title": "stock: `entry N: N at N` -> `nothing`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.72,
+    "after": 1154,
+    "seen": 1,
+    "input": "buy bolt 10 3 | buy bolt 10 3 | buy nut 100 5 | cancel 3 | buy nut 5 0 | sell nut 5 0 ann | stock nut",
+    "old": "entry 3: 95 at 5",
+    "new": "nothing"
+   },
+   {
+    "id": "970b",
+    "title": "cancel: `error: unknown` -> `error: needed`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.26,
+    "after": 1209,
+    "seen": 4,
+    "input": "buy bolt 10 3 | sell bolt 10 4 ann | cancel 1",
+    "old": "error: unknown",
+    "new": "error: needed"
+   }
+  ],
+  "covers": [
+   0.034
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1598,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "shop.py:45",
+   "shop.py:207"
+  ]
+ },
+ {
+  "run": "pilot2/intake-P-1",
+  "seed": 1,
+  "tried": 2460,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.39,
+    "after": 273,
+    "seen": 11,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.41,
+    "after": 273,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.44,
+    "after": 273,
+    "seen": 3,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "2024-02-29 2 teateateateateateateateateateateateateateateateateateatea",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.96,
+    "after": 416,
+    "seen": 7,
+    "input": "ob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadbla,tea,2024-01-01",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.69,
+    "after": 615,
+    "seen": 5,
+    "input": "bob,2024-02-292024-02-292024-02-292024-02-292024-02-292024-02-292024-02-292024-02-29,1,401",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "28de",
+    "title": "line: `N N N` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 4.16,
+    "after": 999,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  item,1212121212121212121212121212121,1,2024-01-01",
+    "old": "2024-01-01 1 1212121212121212121212121212121",
+    "new": "<no file>"
+   },
+   {
+    "id": "d10b",
+    "title": "line: `N N N` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 4.2,
+    "after": 999,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ob,12,1,2024-01-01 | ob,1212121212121212121212121212121,1,2024-01-01",
+    "old": "2024-01-01 1 1212121212121212121212121212121",
+    "new": "<nothing>"
+   },
+   {
+    "id": "5e69",
+    "title": "line: `N N · ` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 5.99,
+    "after": 1446,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups name0 platescups name0 platescups ,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups ",
+    "new": "<nothing>"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.4,
+    "after": 1545,
+    "seen": 1,
+    "input": "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",tea,2024-03-01",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "bb62",
+    "title": "line: `N N ·` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 9.89,
+    "after": 2434,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ob,black breadblack breadblack bre,1,2024-01-01",
+    "old": "2024-01-01 1 black breadblack breadblack bre",
+    "new": "<no file>"
+   }
+  ],
+  "covers": [
+   0.115,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1825,
+    []
+   ],
+   "files": [
+    633,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "order.py:61"
+  ]
+ },
+ {
+  "run": "pilot2/intake-P-1",
+  "seed": 2,
+  "tried": 2420,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.83,
+    "after": 119,
+    "seen": 11,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.87,
+    "after": 119,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.92,
+    "after": 119,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "2024-02-29 2 teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.41,
+    "after": 242,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,1000,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.36,
+    "after": 461,
+    "seen": 8,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateatea,2,32",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.86,
+    "after": 592,
+    "seen": 223,
+    "input": "ann,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: quantity"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.01,
+    "after": 626,
+    "seen": 17,
+    "input": "ann,13,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.64,
+    "after": 776,
+    "seen": 6,
+    "input": "a\\x0bnn,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: customer"
+   },
+   {
+    "id": "b7de",
+    "title": "line: `error: quote` -> `error: item`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.32,
+    "after": 1210,
+    "seen": 1,
+    "input": "ann,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: item"
+   }
+  ],
+  "covers": [
+   0.088,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1851,
+    []
+   ],
+   "files": [
+    567,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:36",
+   "order.py:61"
+  ]
+ },
+ {
+  "run": "pilot2/intake-P-2",
+  "seed": 1,
+  "tried": 2388,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.14,
+    "after": 217,
+    "seen": 16,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.17,
+    "after": 217,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.21,
+    "after": 217,
+    "seen": 4,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates",
+    "new": "<nothing>"
+   },
+   {
+    "id": "bb62",
+    "title": "line: `N N ·` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.69,
+    "after": 337,
+    "seen": 2,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  bob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack b...",
+    "old": "2024-01-01 1 black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadbla",
+    "new": "<no file>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.32,
+    "after": 506,
+    "seen": 2,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateatea,1000,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.73,
+    "after": 603,
+    "seen": 6,
+    "input": "bob,2024-02-292024-02-292024-02-292024-02-292024-02-292024-02-292024-02-292024-02-29,1,401",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.96,
+    "after": 648,
+    "seen": 1,
+    "input": "\",cups & plates,12,\",cups & plates,2024-03-01",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.51,
+    "after": 788,
+    "seen": 7,
+    "input": "\"\"\"\"\"\"\"\"\"\",cups & plates,12,2024-03-01",
+    "old": "error: quote",
+    "new": "error: customer"
+   }
+  ],
+  "covers": [
+   0.13,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1761,
+    []
+   ],
+   "files": [
+    625,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "order.py:59"
+  ]
+ },
+ {
+  "run": "pilot2/intake-P-2",
+  "seed": 2,
+  "tried": 2386,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.8,
+    "after": 119,
+    "seen": 11,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.85,
+    "after": 119,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.89,
+    "after": 119,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "2024-02-29 2 teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.35,
+    "after": 242,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,1000,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.27,
+    "after": 461,
+    "seen": 8,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateatea,2,32",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.77,
+    "after": 592,
+    "seen": 221,
+    "input": "ann,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: quantity"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.91,
+    "after": 626,
+    "seen": 17,
+    "input": "ann,13,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.54,
+    "after": 776,
+    "seen": 6,
+    "input": "a\\x0bnn,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: customer"
+   },
+   {
+    "id": "b7de",
+    "title": "line: `error: quote` -> `error: item`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.27,
+    "after": 1210,
+    "seen": 1,
+    "input": "ann,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: item"
+   }
+  ],
+  "covers": [
+   0.088,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1826,
+    []
+   ],
+   "files": [
+    558,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:29",
+   "order.py:59"
+  ]
+ },
+ {
+  "run": "pilot2/intake-P+-1",
+  "seed": 1,
+  "tried": 2256,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.35,
+    "after": 273,
+    "seen": 8,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.39,
+    "after": 273,
+    "seen": 5,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.41,
+    "after": 273,
+    "seen": 3,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "2024-02-29 2 teateateateateateateateateateateateateateateateateateatea",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.03,
+    "after": 416,
+    "seen": 6,
+    "input": "ob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadbla,tea,2024-01-01",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.88,
+    "after": 615,
+    "seen": 5,
+    "input": "bob,2024-02-292024-02-292024-02-292024-02-292024-02-292024-02-292024-02-292024-02-29,1,401",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "28de",
+    "title": "line: `N N N` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 4.52,
+    "after": 999,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  item,1212121212121212121212121212121,1,2024-01-01",
+    "old": "2024-01-01 1 1212121212121212121212121212121",
+    "new": "<no file>"
+   },
+   {
+    "id": "d10b",
+    "title": "line: `N N N` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 4.57,
+    "after": 999,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ob,12,1,2024-01-01 | ob,1212121212121212121212121212121,1,2024-01-01",
+    "old": "2024-01-01 1 1212121212121212121212121212121",
+    "new": "<nothing>"
+   },
+   {
+    "id": "5e69",
+    "title": "line: `N N · ` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 6.63,
+    "after": 1446,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups name0 platescups name0 platescups ,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups ",
+    "new": "<nothing>"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.09,
+    "after": 1545,
+    "seen": 1,
+    "input": "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",tea,2024-03-01",
+    "old": "error: quote",
+    "new": "error: fields"
+   }
+  ],
+  "covers": [
+   0.114,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1666,
+    []
+   ],
+   "files": [
+    588,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "order.py:59"
+  ]
+ },
+ {
+  "run": "pilot2/intake-P+-1",
+  "seed": 2,
+  "tried": 2244,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.82,
+    "after": 119,
+    "seen": 10,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.86,
+    "after": 119,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.9,
+    "after": 119,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "2024-02-29 2 teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.37,
+    "after": 242,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,1000,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.41,
+    "after": 461,
+    "seen": 8,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateatea,2,32",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.96,
+    "after": 592,
+    "seen": 194,
+    "input": "ann,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: quantity"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.12,
+    "after": 626,
+    "seen": 14,
+    "input": "ann,13,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.84,
+    "after": 776,
+    "seen": 6,
+    "input": "a\\x0bnn,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: customer"
+   },
+   {
+    "id": "b7de",
+    "title": "line: `error: quote` -> `error: item`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.75,
+    "after": 1210,
+    "seen": 1,
+    "input": "ann,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: item"
+   }
+  ],
+  "covers": [
+   0.088,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1716,
+    []
+   ],
+   "files": [
+    526,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:33",
+   "order.py:59"
+  ]
+ },
+ {
+  "run": "pilot2/intake-P+-2",
+  "seed": 1,
+  "tried": 2210,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.21,
+    "after": 218,
+    "seen": 15,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.24,
+    "after": 218,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.29,
+    "after": 218,
+    "seen": 3,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates",
+    "new": "<nothing>"
+   },
+   {
+    "id": "bb62",
+    "title": "line: `N N ·` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.85,
+    "after": 347,
+    "seen": 3,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  bob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack b...",
+    "old": "2024-01-01 1 black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadbla",
+    "new": "<no file>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.59,
+    "after": 516,
+    "seen": 2,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateatea,1000,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.82,
+    "after": 797,
+    "seen": 5,
+    "input": "\"\"\"\"\"\"\"\"\"\",cups & plates,12,2024-03-01",
+    "old": "error: quote",
+    "new": "error: customer"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 5.66,
+    "after": 1228,
+    "seen": 2,
+    "input": "bob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack bread,1,2024-01-00",
+    "old": "error: date",
+    "new": "error: item"
+   }
+  ],
+  "covers": [
+   0.136,
+   0.002,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1650,
+    []
+   ],
+   "files": [
+    558,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:33",
+   "order.py:58"
+  ]
+ },
+ {
+  "run": "pilot2/intake-P+-2",
+  "seed": 2,
+  "tried": 1978,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.74,
+    "after": 593,
+    "seen": 2,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,1000,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "db68",
+    "title": "line: `error: quote` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.96,
+    "after": 640,
+    "seen": 251,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  \"ann\",tea,2,2024-02-29",
+    "old": "error: quote",
+    "new": "ok"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.98,
+    "after": 640,
+    "seen": 247,
+    "input": "\"ann,tea,\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.03,
+    "after": 640,
+    "seen": 23,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  \"ann\",tea,2,2024-02-29",
+    "old": "0 stored, 1 refused",
+    "new": "1 stored, 0 refused"
+   },
+   {
+    "id": "33ac",
+    "title": "line: `<nothing>` -> `N N ·` (file orders/*.txt)",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.08,
+    "after": 640,
+    "seen": 14,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  \"ann\",tea,2,2024-02-29",
+    "old": "<nothing>",
+    "new": "2024-02-29 2 tea"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.51,
+    "after": 692,
+    "seen": 2,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2023-02-29",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.53,
+    "after": 909,
+    "seen": 66,
+    "input": "\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\",tea,2,2024-02-29",
+    "old": "error: quote",
+    "new": "error: customer"
+   },
+   {
+    "id": "c3fb",
+    "title": "line: `error: quote` -> `error: date`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.18,
+    "after": 1023,
+    "seen": 6,
+    "input": "\"ann\",tea,2,101",
+    "old": "error: quote",
+    "new": "error: date"
+   },
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 6.29,
+    "after": 1240,
+    "seen": 2,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & ...",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.34,
+    "after": 1244,
+    "seen": 3,
+    "input": "\"ann\",tea, 2,2024-02-29",
+    "old": "error: quote",
+    "new": "error: quantity"
+   }
+  ],
+  "covers": [
+   0.14,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1528,
+    []
+   ],
+   "files": [
+    448,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "order.py:58"
+  ]
+ },
+ {
+  "run": "pilot/holds-P-1",
+  "seed": 1,
+  "tried": 1992,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.49,
+    "after": 15,
+    "seen": 49,
+    "input": "batch | hold | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.55,
+    "after": 15,
+    "seen": 31,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.81,
+    "after": 74,
+    "seen": 211,
+    "input": "hold",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.89,
+    "after": 84,
+    "seen": 97,
+    "input": "release",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.0,
+    "after": 101,
+    "seen": 111,
+    "input": "capture ann 50",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.45,
+    "after": 203,
+    "seen": 106,
+    "input": "time",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.95,
+    "after": 315,
+    "seen": 74,
+    "input": "open name0 | table",
+    "old": "error: unknown",
+    "new": "name0 0 0"
+   },
+   {
+    "id": "22f8",
+    "title": "table: `error: unknown` -> `line N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.22,
+    "after": 999,
+    "seen": 13,
+    "input": "open line | table",
+    "old": "error: unknown",
+    "new": "line 0 0"
+   },
+   {
+    "id": "ce95",
+    "title": "time: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.68,
+    "after": 1950,
+    "seen": 2,
+    "input": "time 1",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "f31e",
+    "title": "table: `error: unknown` -> `release N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.8,
+    "after": 1965,
+    "seen": 1,
+    "input": "open release | table",
+    "old": "error: unknown",
+    "new": "release 0 0"
+   }
+  ],
+  "covers": [
+   0.157
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "18 of 75 new or changed lines never ran, so nothing is known about them: ledger.py:46-49, ledger.py:71, ledger.py:88, ledger.py:92-100, ledger.py:103-104, ledger.py:107"
+  },
+  "looked_at": {
+   "standard input": [
+    1988,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "ledger.py:46",
+   "ledger.py:47",
+   "ledger.py:48",
+   "ledger.py:49",
+   "ledger.py:71",
+   "ledger.py:88",
+   "ledger.py:92",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:95",
+   "ledger.py:96",
+   "ledger.py:97",
+   "ledger.py:98",
+   "ledger.py:99",
+   "ledger.py:100",
+   "ledger.py:103",
+   "ledger.py:104",
+   "ledger.py:107"
+  ]
+ },
+ {
+  "run": "pilot/holds-P-1",
+  "seed": 2,
+  "tried": 2140,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.46,
+    "after": 14,
+    "seen": 97,
+    "input": "hold ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.48,
+    "after": 16,
+    "seen": 71,
+    "input": "time a 123456789012",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.56,
+    "after": 25,
+    "seen": 386,
+    "input": "release b 5",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.63,
+    "after": 34,
+    "seen": 26,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.07,
+    "after": 133,
+    "seen": 74,
+    "input": "open b | table",
+    "old": "error: unknown",
+    "new": "b 0 0"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.46,
+    "after": 209,
+    "seen": 106,
+    "input": "capture",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.83,
+    "after": 292,
+    "seen": 9,
+    "input": "batch | hold a 5 | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   }
+  ],
+  "covers": [
+   0.158
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "20 of 75 new or changed lines never ran, so nothing is known about them: ledger.py:46-49, ledger.py:71, ledger.py:87-89, ledger.py:92-100, ledger.py:103-104, ledger.py:107"
+  },
+  "looked_at": {
+   "standard input": [
+    2136,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "ledger.py:46",
+   "ledger.py:47",
+   "ledger.py:48",
+   "ledger.py:49",
+   "ledger.py:71",
+   "ledger.py:87",
+   "ledger.py:88",
+   "ledger.py:89",
+   "ledger.py:92",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:95",
+   "ledger.py:96",
+   "ledger.py:97",
+   "ledger.py:98",
+   "ledger.py:99",
+   "ledger.py:100",
+   "ledger.py:103",
+   "ledger.py:104",
+   "ledger.py:107"
+  ]
+ },
+ {
+  "run": "pilot/holds-P-2",
+  "seed": 1,
+  "tried": 1974,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.46,
+    "after": 15,
+    "seen": 48,
+    "input": "batch | hold | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.53,
+    "after": 15,
+    "seen": 30,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.77,
+    "after": 74,
+    "seen": 209,
+    "input": "hold",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.84,
+    "after": 84,
+    "seen": 97,
+    "input": "release",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.95,
+    "after": 101,
+    "seen": 110,
+    "input": "capture ann 50",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.38,
+    "after": 203,
+    "seen": 106,
+    "input": "time",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.85,
+    "after": 315,
+    "seen": 73,
+    "input": "open name0 | table",
+    "old": "error: unknown",
+    "new": "name0 0 0"
+   },
+   {
+    "id": "22f8",
+    "title": "table: `error: unknown` -> `line N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.16,
+    "after": 999,
+    "seen": 13,
+    "input": "open line | table",
+    "old": "error: unknown",
+    "new": "line 0 0"
+   },
+   {
+    "id": "ce95",
+    "title": "time: `error: unknown` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.76,
+    "after": 1950,
+    "seen": 2,
+    "input": "time 1",
+    "old": "error: unknown",
+    "new": "ok"
+   },
+   {
+    "id": "f31e",
+    "title": "table: `error: unknown` -> `release N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.88,
+    "after": 1965,
+    "seen": 1,
+    "input": "open release | table",
+    "old": "error: unknown",
+    "new": "release 0 0"
+   }
+  ],
+  "covers": [
+   0.158
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "20 of 64 new or changed lines never ran, so nothing is known about them: ledger.py:32, ledger.py:50-52, ledger.py:62, ledger.py:79, ledger.py:84-92, ledger.py:95-97, ledger.py:100-101"
+  },
+  "looked_at": {
+   "standard input": [
+    1970,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "ledger.py:32",
+   "ledger.py:50",
+   "ledger.py:51",
+   "ledger.py:52",
+   "ledger.py:62",
+   "ledger.py:79",
+   "ledger.py:84",
+   "ledger.py:85",
+   "ledger.py:86",
+   "ledger.py:87",
+   "ledger.py:88",
+   "ledger.py:89",
+   "ledger.py:90",
+   "ledger.py:91",
+   "ledger.py:92",
+   "ledger.py:95",
+   "ledger.py:96",
+   "ledger.py:97",
+   "ledger.py:100",
+   "ledger.py:101"
+  ]
+ },
+ {
+  "run": "pilot/holds-P-2",
+  "seed": 2,
+  "tried": 2096,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.48,
+    "after": 14,
+    "seen": 95,
+    "input": "hold ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.5,
+    "after": 16,
+    "seen": 68,
+    "input": "time a 123456789012",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.57,
+    "after": 25,
+    "seen": 377,
+    "input": "release b 5",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.63,
+    "after": 34,
+    "seen": 26,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.06,
+    "after": 133,
+    "seen": 71,
+    "input": "open b | table",
+    "old": "error: unknown",
+    "new": "b 0 0"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.43,
+    "after": 209,
+    "seen": 103,
+    "input": "capture",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.8,
+    "after": 292,
+    "seen": 9,
+    "input": "batch | hold a 5 | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   }
+  ],
+  "covers": [
+   0.154
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "22 of 64 new or changed lines never ran, so nothing is known about them: ledger.py:32, ledger.py:50-52, ledger.py:62, ledger.py:78-80, ledger.py:84-92, ledger.py:95-97, ledger.py:100-101"
+  },
+  "looked_at": {
+   "standard input": [
+    2092,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "ledger.py:32",
+   "ledger.py:50",
+   "ledger.py:51",
+   "ledger.py:52",
+   "ledger.py:62",
+   "ledger.py:78",
+   "ledger.py:79",
+   "ledger.py:80",
+   "ledger.py:84",
+   "ledger.py:85",
+   "ledger.py:86",
+   "ledger.py:87",
+   "ledger.py:88",
+   "ledger.py:89",
+   "ledger.py:90",
+   "ledger.py:91",
+   "ledger.py:92",
+   "ledger.py:95",
+   "ledger.py:96",
+   "ledger.py:97",
+   "ledger.py:100",
+   "ledger.py:101"
+  ]
+ },
+ {
+  "run": "pilot/holds-P+-1",
+  "seed": 1,
+  "tried": 1890,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.59,
+    "after": 15,
+    "seen": 39,
+    "input": "batch | capture | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.68,
+    "after": 15,
+    "seen": 85,
+    "input": "release",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.85,
+    "after": 39,
+    "seen": 80,
+    "input": "time",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.91,
+    "after": 47,
+    "seen": 66,
+    "input": "hold",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.17,
+    "after": 94,
+    "seen": 55,
+    "input": "open a | table",
+    "old": "error: unknown",
+    "new": "a 0 0"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.35,
+    "after": 110,
+    "seen": 139,
+    "input": "capture",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.48,
+    "after": 134,
+    "seen": 40,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "154b",
+    "title": "table: `error: unknown` -> `N N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.3,
+    "after": 938,
+    "seen": 10,
+    "input": "open 1 | table",
+    "old": "error: unknown",
+    "new": "1 0 0"
+   },
+   {
+    "id": "4e25",
+    "title": "table: `error: unknown` -> `open N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.98,
+    "after": 1890,
+    "seen": 1,
+    "input": "open open | open bob% | open ann | transfer ann bob 31 | table",
+    "old": "error: unknown",
+    "new": "open 0 0"
+   }
+  ],
+  "covers": [
+   0.133
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "20 of 69 new or changed lines never ran, so nothing is known about them: command.py:40, ledger.py:39, ledger.py:70, ledger.py:86-88, ledger.py:91-99, ledger.py:102-103, ledger.py:110-112"
+  },
+  "looked_at": {
+   "standard input": [
+    1886,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "command.py:40",
+   "ledger.py:39",
+   "ledger.py:70",
+   "ledger.py:86",
+   "ledger.py:87",
+   "ledger.py:88",
+   "ledger.py:91",
+   "ledger.py:92",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:95",
+   "ledger.py:96",
+   "ledger.py:97",
+   "ledger.py:98",
+   "ledger.py:99",
+   "ledger.py:102",
+   "ledger.py:103",
+   "ledger.py:110",
+   "ledger.py:111",
+   "ledger.py:112"
+  ]
+ },
+ {
+  "run": "pilot/holds-P+-1",
+  "seed": 2,
+  "tried": 1986,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.55,
+    "after": 7,
+    "seen": 114,
+    "input": "time",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.59,
+    "after": 14,
+    "seen": 122,
+    "input": "capture ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.74,
+    "after": 35,
+    "seen": 123,
+    "input": "release a c a 2",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.24,
+    "after": 137,
+    "seen": 120,
+    "input": "hold a",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.33,
+    "after": 150,
+    "seen": 73,
+    "input": "open b | table",
+    "old": "error: unknown",
+    "new": "b 0 0"
+   },
+   {
+    "id": "ad97",
+    "title": "capture: `error: unknown` -> `error: hold`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.11,
+    "after": 294,
+    "seen": 13,
+    "input": "capture 13",
+    "old": "error: unknown",
+    "new": "error: hold"
+   },
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.7,
+    "after": 414,
+    "seen": 7,
+    "input": "batch | time | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.01,
+    "after": 1134,
+    "seen": 10,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "6828",
+    "title": "release: `error: unknown` -> `error: hold`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.37,
+    "after": 1212,
+    "seen": 8,
+    "input": "release 13",
+    "old": "error: unknown",
+    "new": "error: hold"
+   },
+   {
+    "id": "8fb7",
+    "title": "table: `error: unknown` -> `. N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.8,
+    "after": 1533,
+    "seen": 1,
+    "input": "open . | table",
+    "old": "error: unknown",
+    "new": ". 0 0"
+   }
+  ],
+  "covers": [
+   0.171
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "18 of 69 new or changed lines never ran, so nothing is known about them: command.py:40, ledger.py:39, ledger.py:70, ledger.py:86-88, ledger.py:91-99, ledger.py:102-103, ledger.py:112"
+  },
+  "looked_at": {
+   "standard input": [
+    1982,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "command.py:40",
+   "ledger.py:39",
+   "ledger.py:70",
+   "ledger.py:86",
+   "ledger.py:87",
+   "ledger.py:88",
+   "ledger.py:91",
+   "ledger.py:92",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:95",
+   "ledger.py:96",
+   "ledger.py:97",
+   "ledger.py:98",
+   "ledger.py:99",
+   "ledger.py:102",
+   "ledger.py:103",
+   "ledger.py:112"
+  ]
+ },
+ {
+  "run": "pilot/holds-P+-2",
+  "seed": 1,
+  "tried": 2176,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.51,
+    "after": 15,
+    "seen": 59,
+    "input": "batch | hold | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.6,
+    "after": 15,
+    "seen": 35,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.87,
+    "after": 74,
+    "seen": 239,
+    "input": "hold",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.96,
+    "after": 84,
+    "seen": 78,
+    "input": "release",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.06,
+    "after": 101,
+    "seen": 133,
+    "input": "capture ann 50",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.52,
+    "after": 203,
+    "seen": 137,
+    "input": "time",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.03,
+    "after": 315,
+    "seen": 70,
+    "input": "open name0 | table",
+    "old": "error: unknown",
+    "new": "name0 0 0"
+   }
+  ],
+  "covers": [
+   0.184
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "19 of 62 new or changed lines never ran, so nothing is known about them: command.py:42, ledger.py:66, ledger.py:82-84, ledger.py:88-95, ledger.py:98-103"
+  },
+  "looked_at": {
+   "standard input": [
+    2172,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "command.py:42",
+   "ledger.py:66",
+   "ledger.py:82",
+   "ledger.py:83",
+   "ledger.py:84",
+   "ledger.py:88",
+   "ledger.py:89",
+   "ledger.py:90",
+   "ledger.py:91",
+   "ledger.py:92",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:95",
+   "ledger.py:98",
+   "ledger.py:99",
+   "ledger.py:100",
+   "ledger.py:101",
+   "ledger.py:102",
+   "ledger.py:103"
+  ]
+ },
+ {
+  "run": "pilot/holds-P+-2",
+  "seed": 2,
+  "tried": 2190,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "f67b",
+    "title": "hold: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.52,
+    "after": 14,
+    "seen": 86,
+    "input": "hold ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "867e",
+    "title": "time: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.55,
+    "after": 16,
+    "seen": 76,
+    "input": "time a 123456789012",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "5410",
+    "title": "release: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.63,
+    "after": 25,
+    "seen": 302,
+    "input": "release b 5",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "b205",
+    "title": "table: `error: unknown` -> `<nothing>`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 0.7,
+    "after": 34,
+    "seen": 23,
+    "input": "table",
+    "old": "error: unknown",
+    "new": "<nothing>"
+   },
+   {
+    "id": "384a",
+    "title": "table: `error: unknown` -> `· N N`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.18,
+    "after": 133,
+    "seen": 85,
+    "input": "open b | table",
+    "old": "error: unknown",
+    "new": "b 0 0"
+   },
+   {
+    "id": "6c80",
+    "title": "capture: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.61,
+    "after": 209,
+    "seen": 78,
+    "input": "capture",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "e99b",
+    "title": "end: `error: line N: unknown` -> `error: line N: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.0,
+    "after": 292,
+    "seen": 8,
+    "input": "batch | hold a 5 | end",
+    "old": "error: line 1: unknown",
+    "new": "error: line 1: syntax"
+   }
+  ],
+  "covers": [
+   0.143
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "19 of 62 new or changed lines never ran, so nothing is known about them: command.py:42, ledger.py:66, ledger.py:82-84, ledger.py:88-95, ledger.py:98-103"
+  },
+  "looked_at": {
+   "standard input": [
+    2186,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "command.py:42",
+   "ledger.py:66",
+   "ledger.py:82",
+   "ledger.py:83",
+   "ledger.py:84",
+   "ledger.py:88",
+   "ledger.py:89",
+   "ledger.py:90",
+   "ledger.py:91",
+   "ledger.py:92",
+   "ledger.py:93",
+   "ledger.py:94",
+   "ledger.py:95",
+   "ledger.py:98",
+   "ledger.py:99",
+   "ledger.py:100",
+   "ledger.py:101",
+   "ledger.py:102",
+   "ledger.py:103"
+  ]
+ },
+ {
+  "run": "pilot/intake-P-1",
+  "seed": 1,
+  "tried": 2280,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.46,
+    "after": 273,
+    "seen": 9,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.49,
+    "after": 273,
+    "seen": 5,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.51,
+    "after": 273,
+    "seen": 3,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "2024-02-29 2 teateateateateateateateateateateateateateateateateateatea",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.07,
+    "after": 416,
+    "seen": 4,
+    "input": "ob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadbla,tea,2024-01-01",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.88,
+    "after": 615,
+    "seen": 3,
+    "input": "bob,2024-02-292024-02-292024-02-292024-02-292024-02-292024-02-292024-02-292024-02-29,1,401",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "f84f",
+    "title": "line: `N N ·`, other values (file orders/*.txt)",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 3.35,
+    "after": 722,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups name0 plates,01,2024-03-01",
+    "old": "2024-03-01 1 cups name0 plates",
+    "new": "2024-03-01 01 cups name0 plates"
+   },
+   {
+    "id": "28de",
+    "title": "line: `N N N` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 4.48,
+    "after": 999,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  item,1212121212121212121212121212121,1,2024-01-01",
+    "old": "2024-01-01 1 1212121212121212121212121212121",
+    "new": "<no file>"
+   },
+   {
+    "id": "d10b",
+    "title": "line: `N N N` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 4.53,
+    "after": 999,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ob,12,1,2024-01-01 | ob,1212121212121212121212121212121,1,2024-01-01",
+    "old": "2024-01-01 1 1212121212121212121212121212121",
+    "new": "<nothing>"
+   },
+   {
+    "id": "5e69",
+    "title": "line: `N N · ` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 6.52,
+    "after": 1446,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups name0 platescups name0 platescups ,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups ",
+    "new": "<nothing>"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.0,
+    "after": 1545,
+    "seen": 76,
+    "input": "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",tea,2024-03-01",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 8.47,
+    "after": 1886,
+    "seen": 2,
+    "input": "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",tea,error:,2024-03-01",
+    "old": "error: quote",
+    "new": "error: customer"
+   }
+  ],
+  "covers": [
+   0.113,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1698,
+    []
+   ],
+   "files": [
+    580,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "order.py:59"
+  ]
+ },
+ {
+  "run": "pilot/intake-P-1",
+  "seed": 2,
+  "tried": 2276,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.88,
+    "after": 119,
+    "seen": 10,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.92,
+    "after": 119,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.97,
+    "after": 119,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "2024-02-29 2 teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea",
+    "new": "<nothing>"
+   },
+   {
+    "id": "f84f",
+    "title": "line: `N N ·`, other values (file orders/*.txt)",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 1.17,
+    "after": 162,
+    "seen": 4,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups name0 plates,04,2024-03-01",
+    "old": "2024-03-01 4 cups name0 plates",
+    "new": "2024-03-01 04 cups name0 plates"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.49,
+    "after": 242,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,1000,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.47,
+    "after": 461,
+    "seen": 8,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateatea,2,32",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.0,
+    "after": 592,
+    "seen": 204,
+    "input": "ann,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: quantity"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.16,
+    "after": 626,
+    "seen": 15,
+    "input": "ann,13,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.79,
+    "after": 776,
+    "seen": 6,
+    "input": "a\\x0bnn,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: customer"
+   },
+   {
+    "id": "5286",
+    "title": "line: `N N N`, other values (file orders/*.txt)",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 4.04,
+    "after": 829,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  bob,31,01,2024-01-01",
+    "old": "2024-01-01 1 31",
+    "new": "2024-01-01 01 31"
+   },
+   {
+    "id": "b7de",
+    "title": "line: `error: quote` -> `error: item`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.63,
+    "after": 1210,
+    "seen": 1,
+    "input": "ann,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: item"
+   }
+  ],
+  "covers": [
+   0.089,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1743,
+    []
+   ],
+   "files": [
+    531,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:31",
+   "order.py:59"
+  ]
+ },
+ {
+  "run": "pilot/intake-P-2",
+  "seed": 1,
+  "tried": 2448,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.15,
+    "after": 218,
+    "seen": 13,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.18,
+    "after": 218,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.22,
+    "after": 218,
+    "seen": 5,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.38,
+    "after": 521,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateatea,1000,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.52,
+    "after": 802,
+    "seen": 5,
+    "input": "\"\"\"\"\"\"\"\"\"\",cups & plates,12,2024-03-01",
+    "old": "error: quote",
+    "new": "error: customer"
+   },
+   {
+    "id": "bb62",
+    "title": "line: `N N ·` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 4.35,
+    "after": 1004,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ob,black breadblack breadblack bre,1,2024-01-01",
+    "old": "2024-01-01 1 black breadblack breadblack bre",
+    "new": "<no file>"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 5.25,
+    "after": 1235,
+    "seen": 2,
+    "input": "bob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack bread,1,2024-01-00",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.53,
+    "after": 2340,
+    "seen": 1,
+    "input": "\",cups & plates,\",8",
+    "old": "error: quote",
+    "new": "error: fields"
+   }
+  ],
+  "covers": [
+   0.131,
+   0.002,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1811,
+    []
+   ],
+   "files": [
+    635,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "order.py:57"
+  ]
+ },
+ {
+  "run": "pilot/intake-P-2",
+  "seed": 2,
+  "tried": 2154,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.65,
+    "after": 595,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,1000,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "db68",
+    "title": "line: `error: quote` -> `ok`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.86,
+    "after": 642,
+    "seen": 348,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  \"ann\",tea,2,2024-02-29",
+    "old": "error: quote",
+    "new": "ok"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.88,
+    "after": 642,
+    "seen": 260,
+    "input": "\"ann,tea,\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.93,
+    "after": 642,
+    "seen": 29,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  \"ann\",tea,2,2024-02-29",
+    "old": "0 stored, 1 refused",
+    "new": "1 stored, 0 refused"
+   },
+   {
+    "id": "33ac",
+    "title": "line: `<nothing>` -> `N N ·` (file orders/*.txt)",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.97,
+    "after": 642,
+    "seen": 13,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  \"ann\",tea,2,2024-02-29",
+    "old": "<nothing>",
+    "new": "2024-02-29 2 tea"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.4,
+    "after": 694,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2023-02-29",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.34,
+    "after": 911,
+    "seen": 94,
+    "input": "\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\"\"ann\",tea,2,2024-02-29",
+    "old": "error: quote",
+    "new": "error: customer"
+   },
+   {
+    "id": "c3fb",
+    "title": "line: `error: quote` -> `error: date`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.9,
+    "after": 1022,
+    "seen": 6,
+    "input": "\"ann\",tea,2,101",
+    "old": "error: quote",
+    "new": "error: date"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.7,
+    "after": 1198,
+    "seen": 3,
+    "input": "\"ann\",tea,tea,2024-02-29",
+    "old": "error: quote",
+    "new": "error: quantity"
+   },
+   {
+    "id": "b7de",
+    "title": "line: `error: quote` -> `error: item`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.61,
+    "after": 1615,
+    "seen": 2,
+    "input": "\"ann\",teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea...",
+    "old": "error: quote",
+    "new": "error: item"
+   },
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 7.66,
+    "after": 1624,
+    "seen": 3,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,black breadblack breadblack breadblack breadblack bread,1,2024-01-01",
+    "old": "ok",
+    "new": "error: item"
+   }
+  ],
+  "covers": [
+   0.138,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1621,
+    []
+   ],
+   "files": [
+    531,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "order.py:57"
+  ]
+ },
+ {
+  "run": "pilot/intake-P+-1",
+  "seed": 1,
+  "tried": 2452,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.18,
+    "after": 222,
+    "seen": 12,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.21,
+    "after": 222,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.25,
+    "after": 222,
+    "seen": 2,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates",
+    "new": "<nothing>"
+   },
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 1.65,
+    "after": 323,
+    "seen": 5,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,t\\u2028ea,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "bb62",
+    "title": "line: `N N ·` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.8,
+    "after": 349,
+    "seen": 4,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  bob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack b...",
+    "old": "2024-01-01 1 black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadbla",
+    "new": "<no file>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.23,
+    "after": 445,
+    "seen": 5,
+    "input": "bob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack b...",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.94,
+    "after": 631,
+    "seen": 6,
+    "input": "ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,.",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.25,
+    "after": 2254,
+    "seen": 26,
+    "input": "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",cups & plates,12,-2024-03-01",
+    "old": "error: quote",
+    "new": "error: customer"
+   }
+  ],
+  "covers": [
+   0.106,
+   0.003,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1821,
+    []
+   ],
+   "files": [
+    629,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "order.py:64"
+  ]
+ },
+ {
+  "run": "pilot/intake-P+-1",
+  "seed": 2,
+  "tried": 2176,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 0.98,
+    "after": 154,
+    "seen": 2,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,te\\ra,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.14,
+    "after": 197,
+    "seen": 841,
+    "input": "Ann,tea,-,2024-02-29,\"\"",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.09,
+    "after": 437,
+    "seen": 1,
+    "input": "ann,tea,2024-02-29,\"\"",
+    "old": "error: quote",
+    "new": "error: quantity"
+   },
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.12,
+    "after": 439,
+    "seen": 233,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  annannannannannannan,cups & platescups & platescups & plates,12,2024-03-01",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.16,
+    "after": 439,
+    "seen": 28,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  annannannannannannan,cups & platescups & platescups & plates,12,2024-03-01",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.21,
+    "after": 439,
+    "seen": 8,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  annannannannannannan,cups name0 plates,12,2024-03-01 | annannannannannannan,cups name0 platescups name0 platescups name0 plates,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups name0 plates",
+    "new": "<nothing>"
+   },
+   {
+    "id": "bb62",
+    "title": "line: `N N ·` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.28,
+    "after": 440,
+    "seen": 3,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  bob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack b...",
+    "old": "2024-01-01 1 black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack bread",
+    "new": "<no file>"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.4,
+    "after": 463,
+    "seen": 7,
+    "input": "\"\",teatea,00,2024-02-29",
+    "old": "error: quote",
+    "new": "error: customer"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.7,
+    "after": 742,
+    "seen": 7,
+    "input": "ann,teateateateateateateateateateate,0,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 4.61,
+    "after": 949,
+    "seen": 5,
+    "input": "ann,teateateateateateateateateateate,2,",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 5.53,
+    "after": 1161,
+    "seen": 1,
+    "input": "ann,t\\u2028ea,0,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "b2cc",
+    "title": "line: `<no file>` -> `<nothing>` (file orders/)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 9.64,
+    "after": 2104,
+    "seen": 1,
+    "input": "<orders/: >  ann,teateateateateateateateateateate,2,2024-02-29",
+    "old": "<no file>",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c3fb",
+    "title": "line: `error: quote` -> `error: date`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 9.91,
+    "after": 2162,
+    "seen": 1,
+    "input": "ann,222222222222222222222,28,\",tea, 2,2024-02-29,\"",
+    "old": "error: quote",
+    "new": "error: date"
+   }
+  ],
+  "covers": [
+   0.217,
+   0.018,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1643,
+    []
+   ],
+   "files": [
+    531,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "order.py:64"
+  ]
+ },
+ {
+  "run": "pilot/intake-P+-2",
+  "seed": 1,
+  "tried": 2444,
+  "seconds": 10.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.38,
+    "after": 273,
+    "seen": 10,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.4,
+    "after": 273,
+    "seen": 5,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.43,
+    "after": 273,
+    "seen": 3,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "2024-02-29 2 teateateateateateateateateateateateateateateateateateatea",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.97,
+    "after": 416,
+    "seen": 5,
+    "input": "ob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadbla,tea,2024-01-01",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.78,
+    "after": 615,
+    "seen": 4,
+    "input": "bob,2024-02-292024-02-292024-02-292024-02-292024-02-292024-02-292024-02-292024-02-29,1,401",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "28de",
+    "title": "line: `N N N` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 4.26,
+    "after": 999,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  item,1212121212121212121212121212121,1,2024-01-01",
+    "old": "2024-01-01 1 1212121212121212121212121212121",
+    "new": "<no file>"
+   },
+   {
+    "id": "d10b",
+    "title": "line: `N N N` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 4.3,
+    "after": 999,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ob,12,1,2024-01-01 | ob,1212121212121212121212121212121,1,2024-01-01",
+    "old": "2024-01-01 1 1212121212121212121212121212121",
+    "new": "<nothing>"
+   },
+   {
+    "id": "5e69",
+    "title": "line: `N N · ` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 6.09,
+    "after": 1446,
+    "seen": 1,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,cups name0 platescups name0 platescups ,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups ",
+    "new": "<nothing>"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.49,
+    "after": 1545,
+    "seen": 85,
+    "input": "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",tea,2024-03-01",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.87,
+    "after": 1886,
+    "seen": 4,
+    "input": "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",tea,error:,2024-03-01",
+    "old": "error: quote",
+    "new": "error: customer"
+   }
+  ],
+  "covers": [
+   0.114,
+   0.002,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1818,
+    []
+   ],
+   "files": [
+    624,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "order.py:61"
+  ]
+ },
+ {
+  "run": "pilot/intake-P+-2",
+  "seed": 2,
+  "tried": 2336,
+  "seconds": 10.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.85,
+    "after": 119,
+    "seen": 11,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.9,
+    "after": 119,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.95,
+    "after": 119,
+    "seen": 6,
+    "input": "<orders/ann.txt: 2024-01-05 1 milk>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "2024-02-29 2 teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.43,
+    "after": 242,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,1000,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.41,
+    "after": 461,
+    "seen": 8,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateatea,2,32",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.97,
+    "after": 592,
+    "seen": 214,
+    "input": "ann,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: quantity"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.12,
+    "after": 626,
+    "seen": 16,
+    "input": "ann,13,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.78,
+    "after": 776,
+    "seen": 6,
+    "input": "a\\x0bnn,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: customer"
+   },
+   {
+    "id": "b7de",
+    "title": "line: `error: quote` -> `error: item`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.55,
+    "after": 1210,
+    "seen": 1,
+    "input": "ann,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: item"
+   }
+  ],
+  "covers": [
+   0.088,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {},
+  "looked_at": {
+   "standard input": [
+    1791,
+    []
+   ],
+   "files": [
+    543,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:34",
+   "order.py:61"
+  ]
+ }
+]
