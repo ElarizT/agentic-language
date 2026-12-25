@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Rule 6: do the two starting programs of each task do the same? Random inputs, compared byte for byte.
 
-usage: same.py [--n 10000] [--tasks holds,leases] [--ref]      --ref compares the two reference solutions
+usage: same.py [--n 10000] [--tasks holds,leases] [--ref]      --ref compares the two reference solutions, and
+                                                               gives them many of the new commands as well
 """
-import argparse, concurrent.futures as cf, glob, io, os, random, shutil, subprocess, sys, tempfile, types
+import argparse, concurrent.futures as cf, glob, io, os, random, re, shutil, subprocess, sys, tempfile, types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RATCHET = os.path.dirname(os.path.dirname(os.path.dirname(HERE))) + "/target/release/ratchet"
@@ -92,6 +93,34 @@ def intake(r):
 GEN = {f.__name__: f for f in (holds, leases, desk, stock, orders, intake)}
 
 
+def with_new(task, r):
+    """Random input with many lines about what is new. For the other three tasks, GEN has enough of them."""
+    lines, files = GEN[task](r)
+    out, made = [], 0
+    for l in lines:
+        w = l.split(" ")
+        out.append(l)
+        if task == "desk" and re.match(r"\d+ \d\d:\d\d:\d\d ", l) and r.random() < .25:
+            time = lambda: f"{r.randrange(24):02}:{r.choice(['00', '00', '30', '59'])}"
+            shifts = [f"{time()}-{r.choice([time(), time(), time(), '24:00'])}" for _ in range(r.choice([0, 0, 1, 1, 1, 2, 3]))]
+            new = [f"closed {max(0, int(w[0]) + r.randrange(-1, 12))}", *[" ".join(["hours", r.choice(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]), *shifts])] * 3]
+            odd = ["hours", "hours mo 08:00-09:00", "hours mon 24:00-08:00", "hours mon 8:00-09:00", "hours mon 08:00", "hours mon 08:60-09:00", "hours mon  08:00-09:00", "hours mon 08:00-25:00", "hours mon 08:00-24:01", "closed", "closed x", "closed 9 9"]
+            out.append(f"{w[0]} {w[1]} {r.choice(new) if r.random() < .93 else r.choice(odd)}")
+        elif task == "stock":
+            made += w[0] in ("buy", "sell", "back", "lose")
+            if r.random() < .3:
+                out.append(f"cancel {r.randrange(1, made + 2)}" if r.random() < .93 else r.choice(["cancel", "cancel 0", "cancel x", "cancel 1 1", "cancel 007", "cancel ٣"]))
+        elif task == "orders":
+            item = lambda: r.choice(["nut", "nut", "pin", "né", "a-long-item"])
+            if w[0] == "order" and len(w) == 4 and r.random() < .6:
+                out[-1] += "".join(f" {item()} {r.randrange(1, 20) if r.random() < .95 else r.choice(['0', 'x', ''])}" for _ in range(r.choice([1, 1, 2, 3])))
+            elif w[0] in ("send", "back") and len(w) == 3 and r.random() < .7:
+                out[-1] = f"{w[0]} {w[1]} {item()} {w[2]}"
+            if r.random() < .05:
+                out.append(f"merge {r.choice(['ann', 'bo', 'é', 'a-long-name'])} {r.choice(['ann', 'bo', 'é', 'a-long-name', 'cy'])}")
+    return out, files
+
+
 code = {}
 
 
@@ -149,8 +178,8 @@ def once(run, stdin, files):
 
 
 def compare(job):
-    task, seed, py, rat = job
-    lines, files = GEN[task](random.Random(seed))
+    task, seed, py, rat, ref = job
+    lines, files = (with_new if ref else lambda t, r: GEN[t](r))(task, random.Random(seed))
     stdin = "".join(l + "\n" for l in lines).encode()
     a, b = once(py, stdin, files), once(rat, stdin, files)
     return None if a[:3] == b[:3] else (task, seed, lines, files, a, b)
@@ -168,7 +197,7 @@ def main():
                 if a.ref:
                     shutil.copytree(f"{HERE}/tasks/{task}/ref/{lang}", f"{d}/{task}/{lang}", dirs_exist_ok=True)
             subprocess.run([RATCHET, "build", f"{d}/{task}/ratchet/main.rat", "-o", f"{d}/{task}/program"], check=True, stdout=subprocess.DEVNULL)
-            odd = [x for x in ex.map(compare, [(task, s, f"{d}/{task}/python", f"{d}/{task}/program") for s in range(a.n)], chunksize=50) if x]
+            odd = [x for x in ex.map(compare, [(task, s, f"{d}/{task}/python", f"{d}/{task}/program", a.ref) for s in range(a.n)], chunksize=50) if x]
             bad += bool(odd)
             print(f"{task}: {a.n} inputs, {len(odd)} differ", flush=True)
             for _, seed, lines, files, x, y in odd[:1]:

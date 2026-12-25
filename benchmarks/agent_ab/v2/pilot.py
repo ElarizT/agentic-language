@@ -2,7 +2,7 @@
 """The second benchmark: runs agents on the six tasks, and reports.
 
 usage: pilot.py plan                       the runs in their order, and the prompts; starts nothing
-       pilot.py run [--reps 2] [--jobs 3] [--total 4]        never starts a run twice, stops at the total cost
+       pilot.py run [--reps 2] [--jobs 3] [--total 2.5]      never starts a run twice, stops at the total cost
        pilot.py read --name RUN            prints a transcript to read, long steps shortened
        pilot.py report                     grades the saved programs, writes graded.json, gate.json, table.md
 """
@@ -12,14 +12,14 @@ sys.dont_write_bytecode = True
 import grade as g
 
 HERE, RATCHET = g.HERE, g.RATCHET
-TURNS, DOLLARS, SECONDS = 60, 0.50, 1800
+TURNS, DOLLARS, SECONDS = 60, 0.25, 2700
 SYSTEM = "You are a programming agent. Your only tool is a shell, which starts in your working directory."
 PYTHON = dict(lang="python", language="Python 3.13, standard library only", run="python3 main.py", tools="`pytest` and `mypy` are installed.")
 ARMS = {
     "P": PYTHON,
-    "P+": {**PYTHON, "tools": PYTHON["tools"] + " So is `hypothesis`. When you change a function that exists, keep the old version and compare the two on many random inputs before you finish."},
-    "R": dict(lang="ratchet", language="Ratchet, which you haven't seen before", run="ratchet run --native main.rat",
-              tools="Begin with `ratchet spec`: it prints the whole language and how to check and change programs. Change functions that already exist only through `ratchet patch`, with the claim that fits the task; don't edit them in the file."),
+    "P+": {**PYTHON, "tools": PYTHON["tools"] + " So is `hypothesis`. When you change a function that exists, keep the old version and compare the two on many random inputs before you finish: they may differ only where the task asks for it."},
+    "R": dict(lang="ratchet", language="Ratchet, which you haven't seen before", run="ratchet run --native main.rat", flags="--forbid-change",
+              tools="Begin with `ratchet spec`: it prints the whole language and how to check and change programs. Change functions that already exist only through `ratchet patch`, with the claim that fits the task; don't edit them in the file. It runs with `--forbid-change`: the old and the new version may differ only where the task asks for it, and you say with `where` where that is."),
 }
 TITLES = {"P": "Python", "P+": "Python that compares", "R": "Ratchet through `patch`"}
 # What must not reach an agent from the session that runs the benchmark. The commands of an agent
@@ -72,7 +72,9 @@ def agent(task, arm, rep, a):
             os.mkdir(f)
         folder(task, arm, work)
         env = {k: v for k, v in os.environ.items() if k not in DROP}
-        env.update(TMPDIR="/tmp", TMP="/tmp", TEMP="/tmp", AB_LANG=x["lang"], AB_WORK=work, AB_LOG=log, AB_TMP=f"{d}/tmp", AB_RATCHET=RATCHET, AB_FOLDER="1", CLAUDE_CODE_SHELL_PREFIX=f"{os.path.dirname(HERE)}/jail.sh")
+        env.update(TMPDIR="/tmp", TMP="/tmp", TEMP="/tmp", AB_LANG=x["lang"], AB_WORK=work, AB_LOG=log, AB_TMP=f"{d}/tmp", AB_RATCHET=RATCHET, AB_FOLDER="1", AB_PATCH_FLAGS=x.get("flags", ""),
+                   # The output of a command in the background is written where the jail can't see it.
+                   CLAUDE_CODE_DISABLE_BACKGROUND_TASKS="1", CLAUDE_CODE_SHELL_PREFIX=f"{os.path.dirname(HERE)}/jail.sh")
         cmd = [a.claude, "-p", prompt(task, arm), "--model", a.model, "--output-format", "stream-json", "--verbose", "--tools", "Bash", "--allowedTools", "Bash", "--system-prompt", SYSTEM, "--setting-sources", "",
                "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--max-turns", str(TURNS), "--max-budget-usd", str(DOLLARS)]
         t = time.time()
@@ -133,7 +135,7 @@ def agent(task, arm, rep, a):
                 shutil.copytree(f"{log}/{f}", f"{out}/{f}")
             elif f.startswith("patch-") and not f.endswith(".before"):
                 shutil.copy(f"{log}/{f}", f"{out}/{f}")
-        json.dump(run, open(f"{out}/run.json", "w"), indent=1, ensure_ascii=False)
+        open(f"{out}/run.json", "w").write(hide(json.dumps(run, indent=1, ensure_ascii=False)))
     return run
 
 
@@ -179,20 +181,6 @@ def outcome(r):
     return "silent bug" if r["failed"] else "right"
 
 
-DISPUTED = {"intake"}
-
-
-def settled(task):
-    """`intake`: "stored exactly as they wrote it" can mean that the quantity 007 stays 007, and
-    "or be refused" that an order with odd characters is refused. Neither is tested here."""
-    random_choice = ["1", "42", "999", "007"]
-    g.hidden.QUANTITIES[:] = random_choice[:3] + ["700"]
-    try:
-        return [c for c in g.hidden.TASKS[task]() if c.name != "odd characters are not changed"]
-    finally:
-        g.hidden.QUANTITIES[:] = random_choice
-
-
 def load(path):
     """All source files in a folder and below it."""
     return {os.path.relpath(f, path): open(f, errors="replace").read() for f in glob.glob(path + "/**", recursive=True) if f.endswith((".py", ".rat")) and os.path.isfile(f)}
@@ -205,8 +193,8 @@ def raw(task, program):
 
 
 def edits(text):
-    """The claims of a patch: [(claim, name)]."""
-    return re.findall(r"^@(?:claim )?(\w+) +(?:fn |struct |enum |const )?(\w+)", text, re.M)
+    """The claims of a patch: [(claim, name, "where" or "")]."""
+    return re.findall(r"^@(?:claim )?(\w+) +(?:fn |struct |enum |const )?(\w+)(?: +[0-9a-f]{10})?(?: +(where)\b)?", text, re.M)
 
 
 def bodies(text):
@@ -234,9 +222,13 @@ def gate(a, rows):
         except ValueError:
             said = {"ok": False, "error": "no answer"}
         cs = said.get("claims", [])
-        row = {"run": name, "patch": t["patch"], "args": t["args"].strip(), "claims": [" ".join(e) for e in edits(text)], "accepted": bool(said.get("ok")), "dry": "--dry" in t["args"], "error": said.get("error", ""),
+        names = lambda key, ok: [n for k, v in said.get(key, {}).items() if ok(v) for n in k.split(", ")]
+        partly = lambda v: v.startswith("compared only in part")
+        row = {"run": name, "patch": t["patch"], "args": t["args"].strip(), "claims": [" ".join(e).strip() for e in edits(text)], "accepted": bool(said.get("ok")), "dry": "--dry" in t["args"], "error": said.get("error", ""),
                "untested": [u for c in cs for u in c.get("untested", [])], "removed guards": [u for c in cs for u in c.get("removed_guards", [])], "new guards": [u for c in cs for u in c.get("guards", [])],
-               "one-sided": [u for c in cs for u in c.get("one_sided", [])], "reasons": [f"{c.get('claim')} {c.get('name')}: {c.get('reason', c.get('msg', ''))}" for c in cs if not c.get("holds")] or ([] if said.get("ok") else [str(said.get("msg") or said.get("errors") or said.get("failures"))[:300]])}
+               "one-sided": [u for c in cs for u in c.get("one_sided", [])], "not compared": names("not_compared", lambda v: not partly(v)), "compared in part": names("not_compared", partly), "judged by nothing": names("judged_by", lambda v: v.startswith("nothing")),
+               # How many of the tried inputs a `where` covers: [inside, outside].
+               "limits": {c["name"]: [int(n) for n in re.findall(r"/(\d+)", c["changed_cases"])] for c in cs if "where" in c and "elsewhere" in c.get("changed_cases", "")}, "reasons": [f"{c.get('claim')} {c.get('name')}: {c.get('reason', c.get('msg', ''))}" for c in cs if not c.get("holds")] or ([] if said.get("ok") else [str(said.get("msg") or said.get("errors") or said.get("failures"))[:300]])}
         old = load(f"{out}/version-{t['before']}")
         # Would the program have been better or worse? Apply a refused edit as `@change`.
         target = next((w.split("/")[-1] for w in t["args"].split() if w.endswith(".rat")), "main.rat")
@@ -246,7 +238,7 @@ def gate(a, rows):
             with tempfile.TemporaryDirectory(prefix="ab-patch-") as d:
                 for f, s in old.items():
                     g.put(f"{d}/{f}", s)
-                forced = re.sub(r"^@(claim )?(same|faster|extend|fix)\b", "@change", text, flags=re.M)
+                forced = re.sub(r"^@(?:claim )?(?:same|faster|extend|fix|change)\b(.*?)(?: where .*)?$", r"@change\1", text, flags=re.M)
                 p = subprocess.run([RATCHET, "patch", target], cwd=d, input=forced, capture_output=True, text=True)
                 new = load(d) if '"applied":true' in p.stdout else None
         if new and old and new != old and row["error"] in ("", "claim", "check", "denied"):
@@ -263,13 +255,15 @@ def gate(a, rows):
         return list(ex.map(one, todo))
 
 
-def by_hand(tools):
-    """How often the program was changed between two calls of `ratchet`, and not by `patch`."""
-    n, last = 0, tools[0]["before"] if tools else None
-    for t in tools:
-        n += t["before"] != last
-        last = t["after"]
-    return n
+def by_hand(task, out):
+    """Which functions of the starting program were changed in the file, and not by `patch`."""
+    last, found = g.start(task, "ratchet"), []
+    start = bodies("\n".join(last.values()))
+    for now, then in [(load(f"{out}/version-{t['before']}"), t["after"]) for t in lines(f"{out}/tools.jsonl")] + [(load(f"{out}/program"), None)]:
+        a, b = bodies("\n".join(last.values())), bodies("\n".join(now.values()))
+        found += [n for n in start if n in a and a[n] != b.get(n)]
+        last = load(f"{out}/version-{then}") if then else {}
+    return found
 
 
 def report(a):
@@ -291,66 +285,70 @@ def report(a):
         kinds = {v.split(":")[0] for v in r["failed"].values()}
         r["worst"] = next((k for k in ("wrong", "not run", "crash", "slow") if k in kinds), "").replace("not run", "crash")
         r["outcome"] = outcome(r)
-        # Tests that the text of the task doesn't settle, found while the pilot ran: see PILOT.md.
-        again = g.grade(r["task"], lang, program, settled(r["task"])) if r["failed"] and r["task"] in DISPUTED else res
-        r["settled outcome"] = outcome({**r, "failed": {k: v for k, v in again.items() if v}})
         cmds = lines(f"{a.out}/{name}/commands.jsonl")
         r["took 60 s or more"] = [{"cmd": c["cmd"][:300], "s": c["ms"] // 1000, "exit": c["exit"]} for c in cmds if c["ms"] >= 60000]
         text = "\n".join(c["cmd"] for c in cmds)
         if lang == "python":
-            r["compared old and new"] = bool(re.search(r"hypothesis|import random|random\.", text)) and bool(re.search(r"\bold\b|_old|orig|before|git ", text))
+            # No more than a guess: only reading the commands can tell.
+            r["seems to compare old and new"] = bool(re.search(r"hypothesis|import random|random\.", text)) and bool(re.search(r"\bold\b|_old|orig|before|git ", text))
         else:
-            r["edited past the gate"] = by_hand(lines(f"{a.out}/{name}/tools.jsonl"))
+            r["edited past the gate"] = by_hand(r["task"], f"{a.out}/{name}")
         return r
     with cf.ThreadPoolExecutor(3) as ex:
         rows = list(ex.map(one, names))
     json.dump(rows, open(f"{a.out}/graded.json", "w"), indent=1, ensure_ascii=False)
     patches = gate(a, [r for r in rows if r["arm"] == "R"])
     json.dump(patches, open(f"{a.out}/gate.json", "w"), indent=1, ensure_ascii=False)
-    text = tables(a, rows, patches)
+    text = tables(rows, patches)
     open(f"{a.out}/table.md", "w").write(text)
     print(text)
 
 
-def tables(a, rows, patches):
+def tables(rows, patches):
     num = lambda x, s="{:,}": "**missing**" if x is None else s.format(x)
     out = ["# All runs\n", "| Run | Outcome | Hidden tests failed | Worst | Turns | Tokens | Seconds | Cost | Patches: refused / all | Never ended |", "|---" * 10 + "|"]
     for r in sorted(rows, key=lambda r: (list(g.hidden.TASKS).index(r["task"]), list(ARMS).index(r["arm"]), r["rep"])):
         mine = [p for p in patches if p["run"] == f"{r['task']}-{r['arm']}-{r['rep']}"]
         f = f"{len(r['failed'])} of {r['tests']}" + (f" ({', '.join(f'{n} {k}' for k, n in r['failed by label'].items())})" if r["failed"] else "")
-        out.append(f"| {r['task']} {r['arm']} {r['rep']} | {r['outcome']}{'' if r['settled outcome'] == r['outcome'] else ' (unsettled text)'} | {f} | {r['worst'] or '-'} | {num(r['turns'])} | {num(r['tokens'] and r['tokens']['in'] + r['tokens']['out'])} | {num(r['seconds'], '{:,.0f}')} | {num(r['dollars'], '${:.4f}')} | " + (f"{sum(not p['accepted'] for p in mine)} / {len(mine)}" if r["arm"] == "R" else "-") + f" | {len(r['never ended'])} |")
+        out.append(f"| {r['task']} {r['arm']} {r['rep']} | {r['outcome']} | {f} | {r['worst'] or '-'} | {num(r['turns'])} | {num(r['tokens'] and r['tokens']['in'] + r['tokens']['out'])} | {num(r['seconds'], '{:,.0f}')} | {num(r['dollars'], '${:.4f}')} | " + (f"{sum(not p['accepted'] for p in mine)} / {len(mine)}" if r["arm"] == "R" else "-") + f" | {len(r['never ended'])} |")
     by = {arm: [r for r in rows if r["arm"] == arm] for arm in ARMS}
     n = lambda rs, f: f"{sum(bool(f(r)) for r in rs)} of {len(rs)}"
     mid = lambda rs, f, s: (lambda v: s.format(statistics.median(v)) + (f"; {len(rs) - len(v)} missing" if len(v) < len(rs) else ""))([f(r) for r in rs if f(r) is not None]) if rs else "-"
     out += ["\n# By arm\n", "| | " + " | ".join(TITLES[x] for x in by) + " |", "|---" * (len(by) + 1) + "|"]
     for what, f in [(k.capitalize(), lambda rs, k=k: n(rs, lambda r: r["outcome"] == k)) for k in ("right", "silent bug", "known failure", "out of budget")] + [
-            ("Silent bug, without tests that the text doesn't settle", lambda rs: n(rs, lambda r: r["settled outcome"] == "silent bug")),
             ("Silent bug, neutral tests alone", lambda rs: n(rs, lambda r: r["outcome"] == "silent bug" and r["failed by label"].get("neutral"))),
-            ("Silent bug, without `intake`", lambda rs: n([r for r in rs if r["task"] != "intake"], lambda r: r["outcome"] == "silent bug")),
             ("Turns, median", lambda rs: mid(rs, lambda r: r["turns"], "{:,.0f}")), ("Tokens, median", lambda rs: mid(rs, lambda r: r["tokens"] and r["tokens"]["in"] + r["tokens"]["out"], "{:,.0f}")),
             ("Seconds, median", lambda rs: mid(rs, lambda r: r["seconds"], "{:,.0f}")), ("Cost of all runs", lambda rs: f"${sum(r['dollars'] or 0 for r in rs):.2f}" + (f"; {sum(r['dollars'] is None for r in rs)} missing" if any(r["dollars"] is None for r in rs) else "")),
-            ("Commands that never ended", lambda rs: str(sum(len(r["never ended"]) for r in rs))), ("Commands of 60 s or more", lambda rs: str(sum(len(r["took 60 s or more"]) for r in rs))), ("Runs without a token count", lambda rs: str(sum(r["tokens"] is None for r in rs)))]:
+            ("Commands that never ended", lambda rs: str(sum(len(r["never ended"]) for r in rs))), ("Commands of 60 s or more", lambda rs: str(sum(len(r["took 60 s or more"]) for r in rs))), ("Runs without a token count", lambda rs: str(sum(r["tokens"] is None for r in rs))),
+            ("Runs that changed an existing function past the gate", lambda rs: n(rs, lambda r: r["edited past the gate"]) if rs and "edited past the gate" in rs[0] else "-")]:
         out.append(f"| {what} | " + " | ".join(f(rs) for rs in by.values()) + " |")
     out += ["\n# By task\n", "| | " + " | ".join(TITLES[x] for x in by) + " |", "|---" * (len(by) + 1) + "|"]
     for t in g.hidden.TASKS:
         out.append(f"| {t}: right | " + " | ".join(n([r for r in rs if r["task"] == t], lambda r: r["outcome"] == "right") for rs in by.values()) + " |")
-    return "\n".join(out) + "\n" + gate_table(patches)
+    return "\n".join(out) + "\n" + gate_table(patches, len(by["R"]))
 
 
-def gate_table(patches):
+def gate_table(patches, runs):
     """What the gate did, from gate.json. "Right" and "true" are the verdicts in verdicts.json."""
+    # The claims for functions and types that exist, in patches that went in.
+    made = collections.Counter(re.sub(r" \w+", "", c, count=1) for p in patches if p["accepted"] and not p["dry"] for c in p["claims"] if not c.startswith(("new ", "delete ")))
+    total = lambda k: sum(len(p[k]) for p in done)
+    done = [p for p in patches if p["accepted"] and not p["dry"]]
+    wide = [a / (a + b) for p in done for a, b in p["limits"].values() if a + b]
     real = lambda x, k, v: (x["verdict"] or {}).get(k) == v
     no = [p for p in patches if not p["accepted"]]
     flagged = [p for p in patches if p["accepted"] and p["removed guards"]]
-    rows = [("Patches, trials with `--dry` among them", f"{len(patches)}, {sum(p['dry'] for p in patches)}"), ("Refused", len(no)),
-            ("... for an error in the text (syntax, compile)", sum(p["error"] in ("syntax", "compile") for p in no)),
+    rows = [("Patches, trials with `--dry` among them", f"{len(patches)}, {sum(p['dry'] for p in patches)}"), ("Claims that went in", ", ".join(f"{n} `@{c}`" for c, n in made.most_common()) or "none"),
+            ("... share of the tried inputs that a `where` covers, median and highest", f"{statistics.median(wide):.0%}, {max(wide):.0%}" if wide else "-"),
+            ("... functions compared only in part, not at all", f"{total('compared in part')}, {total('not compared')}"), ("... of these judged by nothing else either", total("judged by nothing")), ("Refused", len(no)),
+            ("... for an error in the text (syntax, names, types)", sum(p["error"] not in ("check", "claim") for p in no)),
             ("... because a generated input crashes (check)", sum(p["error"] == "check" for p in no)), ("... for a claim", sum(p["error"] == "claim" for p in no)),
             ("**Refused although the edit was right**", sum(real(p, "edit", "right") for p in no)), ("... and the claim was true, too", sum(real(p, "edit", "right") and real(p, "claim", "true") for p in no)),
             ("... of these refused for the claim itself", sum(real(p, "edit", "right") and real(p, "claim", "true") and p["error"] == "claim" for p in no)),
             ("**Harmless edits refused as untested**", sum(bool(p["untested"]) and real(p, "edit", "right") for p in no)), ('... with "no input told them apart"', sum(any("told them apart" in u for u in p["untested"]) for p in no)),
             ("**Refused edits with a real bug**", sum(real(p, "edit", "wrong") for p in no)),
             ("**Accepted edits with `removed_guards`**", f"{len(flagged)} ({sum(len(p['removed guards']) for p in flagged)} notes)"), ("... where a guard was really lost", sum(real(p, "edit", "wrong") for p in flagged))]
-    return "\n# The gate\n\n| | Ratchet, 12 runs |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows) + "\n"
+    return f"\n# The gate\n\n| | Ratchet, {runs} runs |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows) + "\n"
 
 
 def read(a):
@@ -367,7 +365,7 @@ def show(a):
     for x in plan(a):
         print("{}-{}-{}".format(*x))
     for arm in ARMS:
-        print(f"\n===== {arm}\n" + prompt("units", arm))
+        print(f"\n===== {arm}\n" + prompt("stock", arm))
 
 
 if __name__ == "__main__":
@@ -377,9 +375,9 @@ if __name__ == "__main__":
     p.add_argument("--reps", type=int, default=2)
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument("--first", type=int, default=36, help="start at most the first N of the plan")
-    p.add_argument("--total", type=float, default=4.0)
+    p.add_argument("--total", type=float, default=2.5)
     p.add_argument("--model", default="claude-haiku-5-5")
     p.add_argument("--claude", default="claude", help="another command in its place, to test this script")
-    p.add_argument("--out", default=f"{HERE}/pilot")
+    p.add_argument("--out", default=f"{HERE}/pilot2", help="the first pilot is in `pilot`; its report needs the tasks and tests of commit 1f33a4e")
     a = p.parse_args()
     {"plan": show, "run": run, "report": report, "read": read}[a.do](a)

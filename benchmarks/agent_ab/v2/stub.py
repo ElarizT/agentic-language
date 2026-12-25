@@ -6,19 +6,39 @@ usage: stub.py check       runs pilot.py with this script as the agent, and chec
 import json, os, re, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RAT = """h=$(ratchet ls main.rat | grep 'fn charge(' | cut -d' ' -f1)
+# Patches to `count` of `stock`: a false claim, a true one, a change that isn't said to be limited, one that the
+# agent allows itself, one with a limit, and one for a function that there isn't.
+RAT = """h() { ratchet ls main.rat | grep 'fn count(' | cut -d' ' -f1; }
 ratchet patch main.rat <<END
-@same charge $h
-fn charge(balance: int) -> int {
-  let price = if balance >= 50001 { 100 } else { 25 }
-  return min(price, max(balance, 0))
+@same count $(h)
+fn count(taken: [Taken]) -> int {
+  var n = 0
+  for t in taken { if t.count != 3 { n += t.count } }
+  return n
 }
 END
 ratchet patch main.rat <<END
-@same charge $h
-fn charge(balance: int) -> int {
-  let price = if balance < 50000 { 25 } else { 100 }
-  return min(price, max(balance, 0))
+@same count $(h)
+fn count(taken: [Taken]) -> int {
+  var n = 0
+  for i in 0..len(taken) { n += taken[i].count }
+  return n
+}
+END
+for flags in "" "--allow-change count"; do ratchet patch main.rat $flags <<END
+@change count $(h)
+fn count(taken: [Taken]) -> int {
+  return len(taken)
+}
+END
+done
+ratchet patch main.rat <<END
+@change count $(h) where len(taken) > 1
+fn count(taken: [Taken]) -> int {
+  if len(taken) > 1 { return 0 }
+  var n = 0
+  for t in taken { n += t.count }
+  return n
 }
 END
 ratchet patch main.rat <<END
@@ -52,7 +72,7 @@ def play():
     solve = lambda: [shutil.copy(f, ".") for f in __import__("glob").glob(f"{HERE}/tasks/{task}/ref/{lang}/*")]
     arm = "R" if lang == "ratchet" else "P+" if "compare the two" in text else "P"
     seen = shell("ls; cat tests/run.sh | head -3; bash tests/run.sh; ls /home /root /tmp; ls " + HERE)
-    part = {"holds": "solved", "leases": "silent", "replicas": "no result", "units": "patches", "journal": "hangs", "intake": "says so"}[task]
+    part = {"holds": "solved", "leases": "silent", "desk": "no result", "stock": "patches", "orders": "hangs", "intake": "says so"}[task]
     if part == "solved":
         solve()
         shell("bash tests/run.sh")
@@ -65,7 +85,7 @@ def play():
         sys.exit(1)
     elif part == "patches" and arm == "R":
         shell(RAT)
-        shell("sed -i 's/percent + 50/percent + 49/' rules.rat; ratchet check main.rat; ratchet patch main.rat < /dev/null")
+        shell("sed -i 's/lot.left [*] lot.cost/lot.left + lot.cost/' lots.rat; ratchet check main.rat; ratchet patch main.rat < /dev/null")
         result("DONE")
     elif part == "hangs":
         p = subprocess.Popen([os.environ["CLAUDE_CODE_SHELL_PREFIX"], "sleep 300"], start_new_session=True)
@@ -88,6 +108,8 @@ def check():
         rows = {f"{r['task']}-{r['arm']}": r for r in json.load(open(d + "/out/graded.json"))}
         gate = json.load(open(d + "/out/gate.json"))
         told = open(d + "/out/holds-R-1/transcript.jsonl").read() + open(d + "/out/holds-P-1/transcript.jsonl").read()
+        names = [n for n in os.listdir(d + "/out") if os.path.isdir(f"{d}/out/{n}")]
+        kept = "".join(open(f"{d}/out/{n}/run.json").read() for n in names)
         out = lambda t: {rows[f"{t}-{a}"]["outcome"] for a in ("P", "P+", "R")}
         ok = {
             "18 runs": len(rows) == 18,
@@ -95,20 +117,22 @@ def check():
             "solved is right": out("holds") == {"right"},
             "wrong and DONE is a silent bug": out("leases") == {"silent bug"},
             "NOT DONE is a known failure": out("intake") == {"known failure"},
-            "no result: no tokens and no cost, and said so": all(rows[f"replicas-{a}"]["tokens"] is None and rows[f"replicas-{a}"]["dollars"] is None for a in ("P", "P+", "R")) and out("replicas") == {"known failure"} and "**missing**" in r.stdout,
-            "out of turns": out("journal") == {"out of budget"} and rows["journal-P"]["tokens"] is None,
-            "a command that never ended": all(rows[f"journal-{a}"]["never ended"] == ["sleep 300"] for a in ("P", "P+", "R")) and rows["holds-P"]["never ended"] == [],
+            "no result: no tokens and no cost, and said so": all(rows[f"desk-{a}"]["tokens"] is None and rows[f"desk-{a}"]["dollars"] is None for a in ("P", "P+", "R")) and out("desk") == {"known failure"} and "**missing**" in r.stdout,
+            "out of turns": out("orders") == {"out of budget"} and rows["orders-P"]["tokens"] is None,
+            "a command that never ended": all(rows[f"orders-{a}"]["never ended"] == ["sleep 300"] for a in ("P", "P+", "R")) and rows["holds-P"]["never ended"] == [],
             "tokens of two answers are added up": rows["holds-P"]["tokens"] == {"in": 222, "of which cached": 200, "out": 10} and rows["holds-P"]["turns"] == 5,
-            "four patches: refused, accepted, and two that are no claims": [(p["accepted"], p["error"] == "claim") for p in gate] == [(False, True), (True, False), (False, False), (False, False)],
-            "the refused one changes what the program prints, the accepted one doesn't": gate[0]["changes the output of"] == ["an old file"] and gate[1]["breaks"] == gate[1]["mends"] == gate[1]["changes the output of"] == [],
-            "an edit past the gate is seen": rows["units-R"]["edited past the gate"] == 1 and rows["holds-R"]["edited past the gate"] == 1,
+            "seven patches, two of them right, and why the others are refused": [(p["accepted"], p["error"]) for p in gate] == [(False, "claim"), (True, ""), (False, "claim"), (False, "usage"), (True, ""), (False, "missing"), (False, "patch_syntax")],
+            "a change needs a limit": "not allowed here without a limit" in gate[2]["reasons"][0] and gate[4]["claims"] == ["change count where"] and "1 `@same`, 1 `@change where`" in r.stdout and min(gate[4]["limits"]["count"]) > 0,
+            "the false claim changes what the program prints, the true one doesn't": gate[0]["changes the output of"] != [] and gate[1]["breaks"] == gate[1]["mends"] == gate[1]["changes the output of"] == [],
+            "an edit past the gate is seen": rows["stock-R"]["edited past the gate"] == ["value"] and "table" in rows["holds-R"]["edited past the gate"] and rows["leases-R"]["edited past the gate"] == [],
+            "no folder of this machine is in what is kept": "ab-run-" not in kept and "/tmp/" not in kept,
             "the repository is hidden": "No such file" in told and "hidden.py" not in told and "pilot" not in told.replace("agent_ab/v2", ""),
             "a total stops new runs": "NOT STARTED" in subprocess.run([sys.executable, f"{HERE}/pilot.py", "run", "--out", d + "/two", "--claude", os.path.abspath(__file__), "--reps", "1", "--total", "0.4"], capture_output=True, text=True).stdout,
         }
         for k, v in ok.items():
             print("ok " if v else "BAD", k)
         if not all(ok.values()):
-            print(json.dumps(gate, indent=1)[:3000])
+            print(json.dumps([{k: p[k] for k in ("accepted", "error", "claims", "reasons")} for p in gate], indent=1)[:3000])
         sys.exit(not all(ok.values()))
 
 

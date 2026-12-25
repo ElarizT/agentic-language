@@ -83,7 +83,7 @@ def main():
     by = collections.defaultdict(list)
     for x in rows:
         by[x["arm"]].append(x)
-    for what, f in (("silent bugs", lambda x: x["outcome"] == "silent bug"), ("silent bugs, without tests that the text doesn't settle", lambda x: x["settled outcome"] == "silent bug"), ("failures of any kind", lambda x: x["outcome"] != "right")):
+    for what, f in (("silent bugs", lambda x: x["outcome"] == "silent bug"), ("silent bugs, without tests that the text doesn't settle", lambda x: x.get("settled outcome", x["outcome"]) == "silent bug"), ("failures of any kind", lambda x: x["outcome"] != "right")):
         k = {arm: (sum(map(f, rs)), len(rs)) for arm, rs in by.items()}
         print(f"\n{what}: " + ", ".join(f"{arm} {x} of {n} (95%: {interval(x, n)[0]:.0%} to {interval(x, n)[1]:.0%})" for arm, (x, n) in k.items()))
         for one in ("P+", "P"):

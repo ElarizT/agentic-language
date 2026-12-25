@@ -1,6 +1,8 @@
 # Pilot: 36 runs, 24 December 2026
 
-Six tasks, three arms, two runs each, `claude-haiku-5-5`. Cost: $0.74. No full batch was started. The rules were fixed before in [V2.md](../V2.md); raw data in `pilot/`.
+Six tasks, three arms, two runs each, `claude-haiku-5-5`. Cost: $0.74. No full batch was started. The rules were fixed before the runs; raw data in `pilot/`.
+
+**This is the report of 24 December, for commit `1f33a4e`.** Its causes were fixed since, and three tasks were replaced: see [V2.md](../V2.md#what-has-changed-since-pilot-1). `pilot.py report --out pilot` gives these tables only at that commit.
 
 ## Result
 

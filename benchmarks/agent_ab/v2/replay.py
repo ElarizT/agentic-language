@@ -2,6 +2,7 @@
 """Submits the patches of the pilot to today's gate, and says what it would do now. No model.
 
 usage: replay.py [--ratchet PATH] [--forbid-change] [--show TEXT]
+       replay.py --blind         what becomes of the functions that were changed and not compared in the pilot
 
 Each patch meets the program that the agent had at that moment. If that did not compile, the gate knows the last
 version that did, as it would have if it had been there. `--forbid-change` submits them as an agent would
@@ -55,13 +56,54 @@ def submit(ratchet, versions, target, text, *options):
         return json.loads(out), known
 
 
+def definitions(text):
+    """The parts of a patch: {name: [claim line, text]}."""
+    out, name = {}, None
+    for l in text.split("\n"):
+        m = re.match(r"@(?:claim )?\w+ +(?:fn |struct |enum |const )?(\w+)", l)
+        if m:
+            name = m[1]
+            out[name] = [l, ""]
+        elif name:
+            out[name][1] += l + "\n"
+    return out
+
+
+def not_compared_then(ratchet):
+    """A patch that left another file broken was accepted then. Such a one is joined with the next patches of
+    the agent until the program compiles: the first claim and hash of each function, and its last text."""
+    n, all_patches = collections.Counter(), [x for x in patches(ratchet) if not x[3]]
+    for i, (run, name, target, _, version, text, out) in enumerate(all_patches):
+        then = json.loads(out)
+        if not then["ok"]:
+            continue
+        now, known = submit(ratchet, version, target, text)
+        parts, later = definitions(text), [x for x in all_patches[i + 1:] if x[0] == run]
+        while now.get("error") == "compile" and later:
+            for f, (claim, body) in definitions(later.pop(0)[5]).items():
+                parts[f] = [parts[f][0] if f in parts else claim, body]
+            now, _ = submit(ratchet, version, target, "".join(c + "\n" + b for c, b in parts.values()))
+        named = {f: why for fs, why in now.get("not_compared", {}).items() for f in fs.split(", ")}
+        compared = {c["name"] for c in now.get("claims", []) if c.get("cases")}
+        for c in then["claims"]:
+            if c["claim"] == "change" and "cases" not in c and re.search(rf"^\w+ fn {c['name']}\(", known, re.M):
+                what = "named: " + named[c["name"]] if c["name"] in named else "compared" if c["name"] in compared else "IN SILENCE"
+                n["said so then" if "note" in c else "silent then", what.split(":")[0]] += 1
+                print(f"{run} {c['name']}: {'said so' if 'note' in c else 'silent'} then, now {what}")
+    for (then, now), k in sorted(n.items()):
+        print(f"{k:4} {then}, now {now}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ratchet", default=os.path.dirname(os.path.dirname(os.path.dirname(HERE))) + "/target/release/ratchet")
     ap.add_argument("--forbid-change", action="store_true")
+    ap.add_argument("--blind", action="store_true")
     ap.add_argument("--show")
     a = ap.parse_args()
     a.ratchet = os.path.abspath(a.ratchet)
+    if a.blind:
+        return not_compared_then(a.ratchet)
     n = collections.Counter()
     def one(x):
         run, name, target, dry, version, text, out = x
@@ -79,7 +121,7 @@ def main():
                 why = now.get("claims") or now.get("failures") or now.get("errors") or [now]
                 why = [f"@{c['claim']} {c['name']}: {c['reason']}" for c in why if not c.get("holds", True)] or [str(w)[:300] for w in why[:2]]
                 print(f"{run}/{name[-6:]} {'accepted' if now['ok'] else 'refused'} now:", *why, sep="\n    ")
-            blind = now.get("not_compared", {})
+            blind = [n for names in now.get("not_compared", {}) for n in names.split(", ")]
             for c in now.get("claims", []):
                 if c["claim"] != "change" or not re.search(rf"^\w+ fn {c['name']}\(", known, re.M):
                     continue

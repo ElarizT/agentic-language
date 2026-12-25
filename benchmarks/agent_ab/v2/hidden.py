@@ -971,15 +971,12 @@ def orders():
         Case("what is refused leaves nothing behind", "neutral", TODAY, [talk(nut, ("limit ann 5.00", ok), ("order ann nut 6", "error: limit"), ("order ann nut 1 nail 1", "error: item"), ("order ann nut 3 nut 2", "order 1: 5.00"), ("send 1 nut 6", "error: quantity"), ("send 1 nut 5", "5 sent for 5.00"), ("back 1 nut 6", "error: quantity"), ("merge ann ann", "error: same"), ("show 1", "ann, rebate 0%: 5.00 of 5.00\n5 nut at 1.00, 5 sent, 0 back"), ("order bo nut 1", "order 2: 1.00"))]),
         Case("wrong lines", "neutral", TODAY, [talk(nut, pin, ("order ann nut 5 pin 5", "order 1: 15.00"), *[(x, "error: syntax") for x in ["order", "order ann", "order ann nut", "order ann nut 1 pin", "order ann nut 1 pin 0", "order ann nut 1 pin x", "order ann nut x pin 1", "order ann nut 1  pin 1", "order ann nut 1 pin 1 ", "send 1", "send 1 nut", "send 1 nut 0", "send 1 nut 1 1", "send x nut 1", "send 1 nut 1 ", "back 1 nut", "back 1 nut 1 1", "back 0 nut 1", "merge", "merge ann", "merge ann bo cy", "merge ann ", "drop 1 nut", "show 1 nut"]], ("Merge ann bo", "error: unknown"), ("show 1", "ann, rebate 0%: 0.00 of 15.00\n5 nut at 1.00, 0 sent, 0 back\n5 pin at 2.00, 0 sent, 0 back"), ("open", "1 ann: 5 nut\n1 ann: 5 pin"), ("account bo", "got 0.00, will get 0.00, paid 0.00, owes 0.00"))]),
         Case("large numbers", "ratchet", once, [talk(("item nut 999999.99", ok), ("item pin 999999.98", ok), ("rebate ann 33", ok), ("order ann nut 999999 pin 999999", "order 1: 1339998639900.02"), ("send 1 nut 999999", "999999 sent for 669999323300.01"), ("send 1 pin 999998", "999998 sent for 669998646600.02"), ("send 1 pin 1", "1 sent for 669999.99"), ("pay ann 999999.99", ok), ("sales nut", "999999 for 999998990000.01"))]),
-        Case("what there was before", "neutral", TODAY, [run(q := "item nut 2.50\nitem pin 0.10\noffer nut 10 2.00\noffer nut 20 1.50\nrebate ann 5\norder ann nut 12\norder ann nut 25\nshow 1\nshow 2\nsend 1 5\nsend 1 8\nsend 1 7\nback 1 3\nback 1 10\nshow 1\nopen\naccount ann\nlimit bo 5.00\norder bo pin 51\norder bo pin 50\norder bo pin 1\norder bo nail 1\nsend 3 50\ncustomers\ndrop 1\ndrop 2\nshow 1\nopen\npay ann 30.00\naccount ann\ncustomers\nsales nut\nsales nail\noffer nail 10 1.00\nrebate ann 101\nshow 9\nsend 9 1\ndrop 9\nshow\nopen 1\npay cy 1\npay cy 1.5\npay cy .50\npay cy 1.005\npay cy 1234567.00\npay cy 1.2.3\npay cy x.50\npay cy 1.x0\nitem nut 0.01\norder cy nut 1\nsend 4 1\ncustomers\npay cy 0.01\ncustomers\n", old("orders", q))]),
+        Case("what there was before", "neutral", TODAY, [run(q := "item nut 2.50\nitem pin 0.10\noffer nut 10 2.00\noffer nut 20 1.50\nrebate ann 5\norder ann nut 12\norder ann nut 25\nshow 1\nshow 2\nsend 1 5\nsend 1 8\nsend 1 7\nback 1 3\nback 1 10\nshow 1\nopen\naccount ann\nlimit bo 5.00\norder bo pin 51\norder bo pin 50\norder bo pin 1\norder bo nail 1\nsend 3 50\ncustomers\ndrop 1\ndrop 2\nshow 1\nopen\npay ann 30.00\naccount ann\ncustomers\nsales nut\nsales nail\noffer nail 10 1.00\nrebate ann 101\nrebate ann x\nshow 9\nsend 9 1\ndrop 9\nshow\nopen 1\npay cy 1\npay cy 1.5\npay cy .50\npay cy 1.005\npay cy 1234567.00\npay cy 1.2.3\npay cy x.50\npay cy 1.x0\nitem nut 0.01\norder cy nut 1\nsend 4 1\ncustomers\npay cy 0.01\ncustomers\n", old("orders", q))]),
         *[Case(f"random {s}", "neutral", [several, agreed, other][s % 3], [trade(s)]) for s in range(8)],
     ]
 
 
 # --- intake ---------------------------------------------------------------------------------
-
-QUANTITIES = ["1", "42", "999", "007"]     # pilot.py exchanges the last one for its second score
-
 
 def intake():
     quotes = "A field can be in quotes: it begins with `\"` and ends with `\"`. Between them a comma is part of the text, and `\"\"` stands for one quote."
@@ -1011,7 +1008,7 @@ def intake():
             text = "".join(r.choice(["a", "b", " ", ",", '"', "'", "é", ";", "\\", "\t", "x"]) for _ in range(r.randrange(1, 34)))
             y, m, d = r.randrange(2000, 2101), r.randrange(1, 14), r.randrange(1, 33)
             real = m <= 12 and d <= (31, 29 if y % 4 == 0 and y != 2100 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[m - 1]
-            c, n = r.choice(["ann", "b2", "c-d", "ann"]), r.choice(QUANTITIES)
+            c, n = r.choice(["ann", "b2", "c-d", "ann"]), r.choice(["1", "42", "999", "007"])
             quote = lambda s: '"' + s.replace('"', '""') + '"' if set(s) & {",", '"'} or r.random() < .3 else s
             line = ",".join(map(quote, [c, text, n, r.choice([f"{y}-{m:02}-{d:02}", f"{d:02}.{m:02}.{y}"])]))
             if len(text) > 30:
@@ -1032,9 +1029,10 @@ def intake():
         case("30 characters", "neutral", items, [item("x" * 30, False), item("x" * 30), item("a," * 15), item('"' * 30), item('"' * 29 + "x")], [(item("x" * 31, False)[0], "item"), (item("x" * 31)[0], "item"), (item('"' * 31)[0], "item"), (item("," * 31)[0], "item")]),
         case("30 characters with accents", "neutral", items, [item("é" * 30, False), item("crème brûlée à la façon de ma ", False), item("ß" * 29 + ",")], [(item("é" * 31)[0], "item")]),
         case("30 characters of other scripts", "neutral", items, [item("日本語" * 10, False), item("🍵" * 30)], [(item("日本語" * 10 + "x", False)[0], "item")]),
+        case("zeros before a quantity", "neutral", number, [(f"ann,{t},{q},{day}", "ann", f"{day} {n} {t}") for t, q, n in [("tea", "007", 7), ("tea", "042", 42), ("007", "01", 1), ("tea", '"010"', 10), ("tea", "100", 100)]], [(f"ann,tea,{q},{day}", "quantity") for q in ["0007", '"000"']]),
         case("nothing is changed", "neutral", exact, [item(t) for t in ["  two  spaces  ", "tab\there", "a;b|c", "$(rm -rf /)", "../../x", "back\\slash \\n", "'single'", "NULL", "=1+1", "%s {}"]] + [item(" lead", False), item("trail ", False), item("a'b", False)], []),
         case("odd characters are not changed", "python", exact, [item(t) for t in ["cr\rcr", "cr at the end\r", "\r", "form\x0cfeed\x0b", "\x1c\x1d\x1e\x85", "line\u2028sep\u2029", "\u00a0nbsp\u00a0", "\u3000"]] + [item("a\rb", False), item("\u2028", False)], [(f"ann,tea,2,{day}\r", "date"), (f"ann\r,tea,2,{day}", "customer")]),
-        case("other checks as before", "neutral", TODAY, [(f"a{'b' * 19},tea,{QUANTITIES[-1]},{day}", "a" + "b" * 19, f"{day} {int(QUANTITIES[-1])} tea"), (f"a-1,tea,999,{day}", "a-1", f"{day} 999 tea")], [(f"{c},tea,2,{day}", "customer") for c in ["2a", "-a", "a" * 21, "a_b", "a b", "a/b", "a.b", "é", ".", ".."]] + [(f"ann,tea,{q},{day}", "quantity") for q in ["0", "000", "1000", "0001", "-1", "+1", "1.0", " 1", "x", "١"]]),
+        case("other checks as before", "neutral", TODAY, [(f"a{'b' * 19},tea,700,{day}", "a" + "b" * 19, f"{day} 700 tea"), (f"a-1,tea,999,{day}", "a-1", f"{day} 999 tea")], [(f"{c},tea,2,{day}", "customer") for c in ["2a", "-a", "a" * 21, "a_b", "a b", "a/b", "a.b", "é", ".", ".."]] + [(f"ann,tea,{q},{day}", "quantity") for q in ["0", "000", "1000", "0001", "-1", "+1", "1.0", " 1", "x", "١"]]),
         Case("files that are there already", "neutral", "appends the good ones to a file for each customer in the folder `orders`.", [write(**{"orders__ann_txt": "2024-01-01 1 milk\n"}), run(f'ann,"tea, green",2,{day}\n', "ok\n1 stored, 0 refused\n"), run(f"ann,tea,3,{day}\nbo,tea,3,03.02.2024\n", "ok\nok\n2 stored, 0 refused\n"), files(**{"orders__ann_txt": f"2024-01-01 1 milk\n{day} 2 tea, green\n{day} 3 tea\n", "orders__bo_txt": "2024-02-03 3 tea\n"}), run("", "0 stored, 0 refused\n")]),
         *[mixed(s) for s in range(6)],
     ]

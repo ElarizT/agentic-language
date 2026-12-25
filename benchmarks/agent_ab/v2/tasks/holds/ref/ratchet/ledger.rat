@@ -7,10 +7,15 @@ struct Ledger { balances: {str: int}, limits: {str: int}, now: int, made: int, h
 
 struct Hold { name: str, n: int, until: int }
 
-fn free(l: Ledger, name: str) -> int fails {
-  var n = balance(l, name)?
-  for _, h in l.holds { if h.name == name { n = wrap_sub(n, h.n) } }
+// What is on hold in an account.
+fn held(l: Ledger, name: str) -> int {
+  var n = 0
+  for _, h in l.holds { if h.name == name { n = wrap_add(n, h.n) } }
   return n
+}
+
+fn free(l: Ledger, name: str) -> int fails {
+  return wrap_sub(balance(l, name)?, held(l, name))
 }
 
 fn balance(l: Ledger, name: str) -> int fails {

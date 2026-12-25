@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Runs the hidden tests on a program, and checks the tests themselves. No model.
 
-usage: grade.py selftest [--tasks holds,units]     rules 2 to 5 and 7 of V2.md, without the planted bugs
-       grade.py mutants  [--tasks holds,units]     rules 5 and 7: one planted bug at a time in the reference solutions
+usage: grade.py selftest [--tasks holds,stock]     rules 2, 3, 4 and 7 of V2.md
+       grade.py mutants  [--tasks holds,stock]     rules 5 and 7: one planted bug at a time in the reference solutions.
+                                                   One that no hidden test notices is tried on 300 random inputs
 """
-import argparse, concurrent.futures as cf, functools, glob, os, re, shutil, signal, subprocess, sys, tempfile
+import argparse, concurrent.futures as cf, functools, glob, os, random, re, shutil, signal, subprocess, sys, tempfile
 
 sys.dont_write_bytecode = True
-import hidden
+import hidden, same
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RATCHET = os.path.dirname(os.path.dirname(os.path.dirname(HERE))) + "/target/release/ratchet"
@@ -165,6 +166,15 @@ OWN = {"ratchet": [("&&", "||"), ("||", "&&"), (" / ", " * "), ("0..", "1.."), (
        "python": [(" and ", " or "), (" or ", " and "), (" // ", " * "), ("range(", "range(1, "), ("True", "False"), ("False", "True"), ("startswith", "endswith"), ("max(", "min("), ("min(", "max("), ("if not ", "if ")]}
 
 
+def fixed(program):
+    """What `ratchet patch` makes of it: `a || b && c` gets its parentheses."""
+    with tempfile.TemporaryDirectory(prefix="ab-fix-") as d:
+        for f, s in program.items():
+            put(f"{d}/{f}", s)
+        subprocess.run([RATCHET, "fix", f"{d}/main.rat"], capture_output=True)
+        return {f: open(f"{d}/{f}").read() for f in program}
+
+
 def planted(program, lang):
     """One small bug at a time: (file, line, what, program)."""
     for f, src in sorted(program.items()):
@@ -179,10 +189,62 @@ def planted(program, lang):
                 bare = re.sub(r'"[^"]*"', "", line)
                 if line.count('"') % 2 or ("#" if lang == "python" else "//") in bare or lang == "ratchet" and re.match(r"\s*(ex|pre|post|cost|const \w+: str) ", line):
                     continue
-                yield f, src.count("\n", 0, a) + 1, f"`{x.strip()}` -> `{y.strip()}`", {**program, f: src[:a] + y + src[a + len(x):]}
+                bug = {**program, f: src[:a] + y + src[a + len(x):]}
+                yield f, src.count("\n", 0, a) + 1, f"`{x.strip()}` -> `{y.strip()}`", fixed(bug) if x in ("&&", "||") else bug
+
+
+def fate(t, l, program):
+    """Is a planted bug "caught" by a hidden test? And do all the visible tests pass?"""
+    quick = [c for c in cases(t) if not c.name.startswith("fast")]
+    r = grade(t, l, program, quick, jailed=False, limit=3, stop=True)
+    if not any(r.values()):
+        r = grade(t, l, program, jailed=False, limit=20, stop=True)
+    if not any(r.values()):
+        return "survived", False
+    return "caught", not any(grade(t, l, program, visible(t), jailed=False, limit=3, stop=True).values())
+
+
+def ready(program, lang, folder):
+    """Puts a program into a folder. Returns the command that runs it."""
+    for f, s in program.items():
+        put(f"{folder}/{f}", s)
+    if lang == "python":
+        return ["python3", "-B", f"{folder}/main.py"]
+    subprocess.run([RATCHET, "build", f"{folder}/main.rat", "-o", f"{folder}/program"], capture_output=True)
+    return [f"{folder}/program"]
+
+
+def does(command, lines, files):
+    """What it prints and the files that it leaves."""
+    with tempfile.TemporaryDirectory(prefix="ab-does-") as d:
+        for f, s in files.items():
+            put(f"{d}/{f}", s)
+        try:
+            p = subprocess.run(command, input="".join(l + "\n" for l in lines).encode(), capture_output=True, cwd=d, timeout=5)
+        except (subprocess.TimeoutExpired, OSError) as e:
+            return type(e).__name__
+        left = [f for f in sorted(glob.glob(f"{d}/**", recursive=True)) if files and os.path.isfile(f)]
+        return p.returncode, p.stdout, [(os.path.relpath(f, d), open(f, "rb").read()) for f in left]
+
+
+@functools.lru_cache(None)
+def expected(task, lang, n=300):
+    """Random inputs, and what the reference solution does with them."""
+    with tempfile.TemporaryDirectory(prefix="ab-does-") as d:
+        command = ready(reference(task, lang), lang, d)
+        inputs = [same.with_new(task, random.Random(seed)) for seed in range(n)]
+        return [(lines, files, does(command, lines, files)) for lines, files in inputs]
+
+
+def shows(task, lang, program):
+    """The first random input on which it does something else than the reference solution."""
+    with tempfile.TemporaryDirectory(prefix="ab-does-") as d:
+        command = ready(program, lang, d)
+        return next((lines for lines, files, want in expected(task, lang) if does(command, lines, files) != want), None)
 
 
 def mutants(tasks):
+    bad = 0
     def one(job):
         t, l, (f, line, what, program) = job
         if l == "ratchet":
@@ -190,21 +252,17 @@ def mutants(tasks):
                 for g, s in program.items():
                     put(f"{d}/{g}", s)
                 if subprocess.run([RATCHET, "ls", f"{d}/main.rat"], capture_output=True).returncode or '"code"' in subprocess.run([RATCHET, "check", f"{d}/main.rat"], capture_output=True, text=True).stdout:
-                    return "invalid", False
+                    return "invalid", False, None
         else:
             try:
                 compile(program[f], f, "exec")
             except SyntaxError:
-                return "invalid", False
-        quick = [c for c in cases(t) if not c.name.startswith("fast")]
-        r = grade(t, l, program, quick, jailed=False, limit=3, stop=True)
-        if not any(r.values()):
-            r = grade(t, l, program, jailed=False, limit=20, stop=True)
-        if not any(r.values()):
-            return "survived", False
-        return "caught", not any(grade(t, l, program, visible(t), jailed=False, limit=3, stop=True).values())
+                return "invalid", False, None
+        end, silent = fate(t, l, program)
+        return end, silent, shows(t, l, program) if end == "survived" else None
     for t in tasks:
         for l in EXT:
+            expected(t, l)
             jobs = [(t, l, m) for m in planted(reference(t, l), l)]
             with cf.ThreadPoolExecutor(4) as ex:
                 got = list(ex.map(one, jobs))
@@ -213,6 +271,10 @@ def mutants(tasks):
             for (_, _, (f, line, what, program)), g in zip(jobs, got):
                 if g[0] == "survived":
                     print(f"   survived {f}:{line} {what}   {program[f].splitlines()[line - 1].strip()[:110]}", flush=True)
+                if g[2]:
+                    bad += 1
+                    print("      BAD: no hidden test notices it, but this input does:", " / ".join(g[2]), flush=True)
+    return bad
 
 
 if __name__ == "__main__":

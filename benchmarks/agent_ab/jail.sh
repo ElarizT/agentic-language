@@ -3,6 +3,7 @@
 # the tools of its language, and nothing else: no network, no home folders, no other runs.
 #   AB_LANG=python|ratchet  AB_WORK=its folder  AB_LOG=folder for the logs  AB_TMP=its /tmp
 #   AB_RATCHET=the binary  AB_FOLDER=1: the program is all source files in the folder, not one (v2)
+#   AB_PATCH_FLAGS=what each `ratchet patch` gets as well, such as --forbid-change
 # usage: jail.sh 'command'
 if [ -z "$AB_INSIDE" ]; then
   start=$(date +%s%N)
@@ -23,41 +24,57 @@ mount --bind "$AB_WORK" $b/work
 [ -z "$AB_LOG" ] || mount --bind "$AB_LOG" $b/log
 [ -z "$AB_TMP" ] || mount --bind "$AB_TMP" $b/tmp
 [ ! -d /root/.claude/shell-snapshots ] || cp -r /root/.claude/shell-snapshots $b/snap/ 2>/dev/null || true
+echo "$AB_PATCH_FLAGS" > $b/flags
 cat > $b/keep <<'END'
-# Saves this version of the program under its hash, and prints the hash.
-f=$(ls /run/ab/work/main.py /run/ab/work/main.rat 2>/dev/null | head -1)
-[ -n "$f" ] || { echo none; exit; }
-h=$(md5sum < "$f" | cut -c1-8)
-[ ! -d /run/ab/log ] || cp -n "$f" /run/ab/log/version-$h 2>/dev/null
-echo $h
+# Saves this version of the program under its hash.
+save() {
+  f=$(ls /run/ab/work/main.py /run/ab/work/main.rat 2>/dev/null | head -1)
+  [ -n "$f" ] || { h=none; return; }
+  h=$(md5sum < "$f" | cut -c1-8)
+  [ ! -d /run/ab/log ] || cp -n "$f" /run/ab/log/version-$h 2>/dev/null
+}
 END
 [ -z "$AB_FOLDER" ] || cat > $b/keep <<'END'
 # Saves this version of all source files, tests left out, in a folder named after its hash.
-cd /run/ab/work
-fs=$(ls *.py *.rat 2>/dev/null | grep -v test)
-[ -n "$fs" ] || { echo none; exit; }
-h=$(md5sum $fs | md5sum | cut -c1-8)
-[ ! -d /run/ab/log ] || [ -d /run/ab/log/version-$h ] || { mkdir -p /run/ab/log/version-$h && cp $fs /run/ab/log/version-$h; }
-echo $h
+save() {
+  fs=$(cd /run/ab/work; ls *.py *.rat 2>/dev/null | grep -v test)
+  [ -n "$fs" ] || { h=none; return; }
+  h=$(cd /run/ab/work; md5sum $fs | md5sum | cut -c1-8)
+  [ ! -d /run/ab/log ] || [ -d /run/ab/log/version-$h ] || (mkdir -p /run/ab/log/version-$h && cd /run/ab/work && cp $fs /run/ab/log/version-$h)
+}
 END
 cat > $b/shim <<'END'
-# shim NAME REAL ARGS...: like REAL, but notes the call, the program before and after it, and the exit code.
-name=$1 real=$2; shift 2
-before=$(bash /run/ab/keep) id=
+# Like `real`, but notes the call, the program before and after it, and the exit code. An agent may start its
+# program a thousand times, so few others run here, and what a Python program changes is seen at the next start.
+. /run/ab/keep
+# Sets `h` to the hash of the program. It is worked out again only if a file is not as it was.
+keep() {
+  look=$(stat -c '%n %z %s %i' /run/ab/work/*.py /run/ab/work/*.rat 2>/dev/null)
+  [ -z "$look" ] || { [ -f /run/ab/look ] && [ "$look" = "$(< /run/ab/look)" ] && h=$(< /run/ab/hash) && return; }
+  save
+  echo "$look" > /run/ab/look
+  echo $h > /run/ab/hash
+}
+keep; before=$h id=
 if [ "$name $1" = "ratchet patch" ]; then
-  id=$(date +%s%N)
-  p=/run/ab/log/patch-$id
+  id=${EPOCHREALTIME/./}000
+  p=/run/ab/log/patch-$id flags=$(< /run/ab/flags)
   cat > $p; cp "$2" $p.before 2>/dev/null
-  "$real" "$@" < $p > $p.out; code=$?
+  if [ -n "$flags" ] && [[ " $* " == *" --allow-change"* ]]; then
+    echo '{"ok":false,"applied":false,"error":"usage","msg":"`--allow-change` can'"'"'t be used here. Say with `where COND` for which inputs the task asks for something else"}' > $p.out; code=1
+  else
+    "$real" "$@" $flags < $p > $p.out; code=$?
+  fi
   cat $p.out
 else
   "$real" "$@"; code=$?
 fi
-args=$(printf '%s ' "$@" | head -c 200 | tr -d '\\"' | tr -c '[:print:]' ' ')
-printf '{"tool": "%s", "args": "%s", "before": "%s", "after": "%s", "exit": %d, "patch": "%s"}\n' "$name" "$args" "$before" "$(bash /run/ab/keep)" $code "$id" >> /run/ab/log/tools.jsonl
+args="$* "; args=${args:0:200}; args=${args//[\\\"]/}; args=${args//[^[:print:]]/ }
+[ $name != ratchet ] || keep
+printf '{"tool": "%s", "args": "%s", "before": "%s", "after": "%s", "exit": %d, "patch": "%s"}\n' "$name" "$args" "$before" "$h" $code "$id" >> /run/ab/log/tools.jsonl
 exit $code
 END
-shim() { printf '#!/bin/bash\nexec bash /run/ab/shim %s %s "$@"\n' "$1" "$2" > $b/bin/$1; chmod +x $b/bin/$1; }
+shim() { printf '#!/bin/bash\nname=%s real=%s\n. /run/ab/shim\n' "$1" "$2" > $b/bin/$1; chmod +x $b/bin/$1; }
 if [ "$AB_LANG" = ratchet ]; then
   cp "$AB_RATCHET" $b/real/ratchet
   shim ratchet $b/real/ratchet
