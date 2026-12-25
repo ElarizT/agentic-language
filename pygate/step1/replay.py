@@ -105,11 +105,17 @@ def gate(t, new, claims, seconds, seed, files=True, extra=False, stop=None, limi
         return Check(put(old(t), f"{d}/old"), put(new, f"{d}/new"), seeds(t, files, extra), claims, seconds, seed, limit, stop).run()
 
 
+class Unread(list):
+    """The list of somebody who accepts every kind without looking at it."""
+    def __contains__(self, kind):
+        return True
+
+
 def scoped(t, listed=()):
     """The claims of a careful author. `listed`: (claim, kind) pairs that were looked at and accepted."""
     c = Claims.load(f"{HERE}/claims/{t}.toml")
     for i, x in enumerate(c.change):
-        x.kinds = [k for n, k in listed if n == i]
+        x.kinds = listed if isinstance(listed, Unread) else [k for n, k in listed if n == i]
     return c
 
 
@@ -167,7 +173,7 @@ def stays(t, n=300):
 def bug(job):
     """One planted bug: does it break what had to stay, do the visible tests notice, and what does the gate say?"""
     t, base, (f, line, what, new), listed, inputs, a = job
-    ids = {k for _, k in listed}
+    ids = () if a.unread else {k for _, k in listed}
     try:
         compile(new[f], f, "exec")
     except SyntaxError:
@@ -198,7 +204,7 @@ def bug(job):
             if k.diff.id not in ids:
                 found["blanket"] = round(k.seconds, 2)
             return found["blanket"] is not None
-        gate(t, new, scoped(t, listed), a.seconds, 1, extra=a.extra, stop=stop, limit=.5)
+        gate(t, new, scoped(t, Unread() if a.unread else listed), a.seconds, 1, extra=a.extra, stop=stop, limit=.5)
     finally:
         j.close()
     return {"task": t, "at": f"{f}:{line}", "what": what, "breaks": breaks, "of": tried, "silent": silent, **found}
@@ -214,7 +220,7 @@ def planted(a):
         jobs = [(t, base, m, listed, inputs, a) for m in grade.planted(base, "python")]
         with cf.ProcessPoolExecutor(a.jobs) as ex:
             out = [x for x in ex.map(bug, jobs) if x]
-        write(f"planted-{t}" + ("-extra" if a.extra else ""), out)
+        write(f"planted-{t}" + ("-extra" if a.extra else "") + ("-unread" if a.unread else ""), out)
         bad = [x for x in out if x["breaks"]]
         for name, some in (("all", bad), ("that the tests don't notice", [x for x in bad if x["silent"]])):
             print(f"{t}: {len(some)} bugs {name}: narrow claims catch {sum(x['scope'] is not None for x in some)}, one claim for everything {sum(x['blanket'] is not None for x in some)}", flush=True)
@@ -231,6 +237,7 @@ if __name__ == "__main__":
     p.add_argument("--jobs", type=int, default=1)
     p.add_argument("--tasks", default=",".join(BASES), type=lambda s: s.split(","))
     p.add_argument("--extra", action="store_true")
+    p.add_argument("--unread", action="store_true", help="planted: the conditions stay, but every kind inside of them is accepted")
     p.add_argument("--name", help="write to results/NAME.json")
     a = p.parse_args()
     a.tasks = a.tasks.split(",") if isinstance(a.tasks, str) else a.tasks
