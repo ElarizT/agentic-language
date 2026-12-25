@@ -1,0 +1,17 @@
+0 09:00:00 open printer 14400
+0 10:00:00 wait printer
+0 10:00:00 wait printer
+0 16:00:00 left printer
+1 09:00:00 list
+1 10:00:00 back printer
+1 10:00:01 back printer
+1 11:00:00 left printer
+1 11:00:00 wait printer
+2 12:00:00 more printer 3600
+2 12:00:00 open mail 600
+2 12:00:00 wait mail
+2 12:30:00 list
+2 15:30:00 back printer
+2 16:00:00 done mail
+3 10:30:00 done printer
+3 10:30:00 sum

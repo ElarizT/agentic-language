@@ -1,0 +1,25 @@
+entry 1
+entry 2
+entry 3
+ok
+ok
+ok
+entry 4, cost 50
+entry 5, cost 41
+entry 6, cost 40
+bolt 50 of 60
+nut 59 of 60
+entry 7, cost 9
+entry 8, cost 1
+bolt 59 of 60
+entry 9, cost 1
+bolt 58 of 60
+ok
+ok
+bolt 58 of 60
+pin 60 of 61
+bolt 42
+nut 40
+bolt 42
+nut 40
+pin 40

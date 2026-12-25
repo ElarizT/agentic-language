@@ -1,0 +1,19 @@
+entry 1
+entry 2
+entry 3, cost 150
+entry 1: 70 at 5
+entry 2: 50 at 7
+entry 4, cost 560
+entry 2: 20 at 7
+nut to ann: 30 at 12, 0 came back, cost 150
+nut to bo: 100 at 12, 0 came back, cost 560
+850
+entry 5
+entry 6, cost 30
+nothing
+10
+2 sales, 400 paid
+1 sales, 1200 paid
+0 sales, 0 paid
+140
+860

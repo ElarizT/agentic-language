@@ -1,0 +1,25 @@
+buy nut 0 5
+buy nut 5
+buy nut 5 -1
+buy nut 1234567 1
+buy  5 1
+steal nut 5
+
+min nut 5
+sell nut 1 1 ann
+stock nut
+buy nut 5 0
+sell nut 6 1 ann
+sell nut 5 0 ann
+back 1 1
+back 2 6
+back 2 5
+back 0 1
+back x 1
+sale 1
+sale 7
+profit pin
+top 0
+top 5
+total
+stock nut

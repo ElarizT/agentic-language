@@ -1,0 +1,16 @@
+buy nut 10 5
+buy nut 10 8
+sell nut 15 20 ann
+back 3 7
+sale 3
+stock nut
+profit nut
+buyer ann
+sell nut 6 20 bo
+back 3 8
+sale 3
+stock nut
+back 3 1
+buyer ann
+profit nut
+total

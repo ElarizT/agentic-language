@@ -1,0 +1,18 @@
+entry 1
+entry 2
+entry 3, cost 90
+entry 4, cost 50
+nut to ann: 15 at 20, 7 came back, cost 40
+entry 1: 2 at 5
+entry 2: 10 at 8
+120
+1 sales, 160 paid
+entry 5, cost 42
+entry 6, cost 40
+nut to ann: 15 at 20, 15 came back, cost 0
+entry 1: 8 at 5
+entry 2: 6 at 8
+error: quantity
+1 sales, 0 paid
+78
+78

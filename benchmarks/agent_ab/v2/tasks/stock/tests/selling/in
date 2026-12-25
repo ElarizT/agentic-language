@@ -1,0 +1,18 @@
+buy nut 100 5
+buy nut 50 7
+sell nut 30 12 ann
+stock nut
+sell nut 100 12 bo
+stock nut
+sale 3
+sale 4
+profit nut
+buy bolt 10 3
+sell bolt 10 4 ann
+stock bolt
+profit bolt
+buyer ann
+buyer bo
+buyer cy
+value
+total

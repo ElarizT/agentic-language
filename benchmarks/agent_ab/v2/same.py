@@ -31,33 +31,37 @@ def leases(r):
     return out, {}
 
 
-def replicas(r):
-    keys = ["a", "b", "é", "key"][:r.randrange(1, 5)]
-    one = lambda: f"{r.randrange(r.choice([5, 200]))} {r.choice('xyz')} " + r.choice([f"set {r.choice(keys)} {r.choice(['1', '2', 'v w', ' '])}", f"set {r.choice(keys)} {r.randrange(9)}", f"del {r.choice(keys)}"])
-    ask = lambda: r.choice([f"get {r.choice(keys)}", f"at {r.choice(keys)} {r.randrange(200)}", f"at {r.choice(keys)} {r.randrange(9)}", f"recent {r.randrange(5)}", "get", "recent x"])
-    out = [one() for _ in range(r.choice([3, 20, 150, 400]))]
-    if r.random() < .2:
-        out.insert(r.randrange(len(out)), r.choice(["", "x a set k v", "5 a set k", "5 a del k v"]))
-    return out + (["---"] if r.random() < .95 else []) + [ask() for _ in range(20)], {}
+def desk(r):
+    t, out, there = r.randrange(7) * 86400 + r.randrange(8, 17) * 3600, [], []
+    who = lambda: r.choice(["ann", "bo", "é"])
+    n = lambda: r.choice(["1", "60", "3600", "28800", "0", "", "x", "٣", "007", "12345678"]) if r.random() < .3 else str(r.randrange(1, 20000))
+    for _ in range(r.randrange(1, 35)):
+        t = max(0, t + r.choice([0, 0, 1, 59, 600, 1800, 3600, 7000, 16 * 3600] if r.random() < .97 else [-1]))
+        at = f"{t // 86400} {t % 86400 // 3600:02}:{t % 3600 // 60:02}:{t % 60:02}"
+        v = r.choice(["open"] * 5 + ["give"] * 3 + ["wait", "wait", "back", "back", "more", "left", "left", "done", "list", "list", "next", "work", "sum"])
+        name = r.choice(there) if there and v != "open" and r.random() < .9 else r.choice(["a", "b", "c", "d", "né", "a-long-name"])
+        words = {"open": [name, n()], "more": [name, n()], "give": [name, who()], "next": [who()], "work": [who()], "list": [], "sum": []}.get(v, [name])
+        there = there + [name] if v == "open" else [x for x in there if x != name] if v == "done" else there
+        out.append(" ".join([at, v, *words]))
+        if r.random() < .05:
+            out.append(r.choice(["", " ", "x", at, f"{at} ", f"{at} fly", f"{at}  list", f"{at} list ", f"{at} list x", f"{at} open a 5\r", f"{at} hours mon 08:00-12:00", f"{at} closed 9", "9 10:00 list", "9 24:00:00 list", "9 10:60:00 list",
+                                 "9 10:00:60 list", "9 1:00:00 list", "123456 10:00:00 list", "x 10:00:00 list", "٣ 10:00:00 list", "9 10:00:00:00 list"]))
+    return out, {}
 
 
-def units(r):
-    amount = lambda: r.choice(["-", ""]) + r.choice([f"{r.randrange(30)}", f"{r.randrange(3)}.{r.randrange(100):02}", f"{r.randrange(1200)}.{r.randrange(10)}", "999999.99", "0.5", "1.", "0.125", "9999999999", f"{r.randrange(20)}.{r.randrange(1000):03}"])
-    def one():
-        n, v = r.choice(["a", "b", "né"]), r.choice(["add"] * 5 + ["interest", "interest", "charge", "shares", "shares", "show", "save", "export"])
-        return {"add": f"add {n} {amount()}", "interest": f"interest {n} {r.choice([0, 1, 3, 5, 33, 50, 100, 101, 'x'])}", "charge": f"charge {n}", "shares": f"shares {n} {r.choice([1, 2, 3, 7, 100, 0])}"}.get(v, v)
-    book = r.choice([None, None, "book 1\n", "book 1\na 5\nb -1250\n", "book 1\na 5", "book 1\na x\n", "book 2\na 5\n", "", "book 1\na 5\na 5\n", "book 1\nc 1234567890123\n"])
-    return [one() for _ in range(r.randrange(1, 40))], {} if book is None else {"book.txt": book}
-
-
-def journal(r):
-    k, v = lambda: r.choice(["a", "b", "né", "a"]), lambda: r.choice(["1", "x y", "", " ", "commit 1", "é", "a\rb", "c\r"])
-    def one():
-        x = r.choice(["set"] * 4 + ["del", "del", "get", "get", "list", "begin", "end", "bad"])
-        return {"set": f"set {k()} {v()}", "del": f"del {k()}", "get": f"get {k()}", "bad": r.choice(["", "set", "set a", "del a b", "fly", "commit 1"])}.get(x, x)
-    whole = "set a 1\ncommit 1\nset b x y\nset né é\ndel a\ncommit 3\nset a é\rx\ncommit 1\n"
-    file = r.choice([None, whole, whole.replace("3", "2"), whole + "set a 1\n", whole.replace("del a", "del c"), "\n", "", "commit 0\n"])
-    return [one() for _ in range(r.randrange(1, 40))], {} if file is None else {"data.log": file}
+def stock(r):
+    n = lambda a, b: r.choice(["0", "", "x", "٣", "007", "999999", "1234567"]) if r.random() < .06 else str(r.randrange(a, b))
+    out, made, sold, bought = [], 0, ["1"], ["nut"]
+    for _ in range(r.randrange(1, 70)):
+        who, entry = r.choice(["ann", "bo", "é"]), r.choice(sold[-5:]) if r.random() < .9 else str(r.randrange(15))
+        v = "buy" if not out else r.choice(["buy"] * 4 + ["sell"] * 5 + ["back"] * 4 + ["lose", "min", "min", "stock", "stock", "sale", "sale", "profit", "buyer", "top", "short", "short", "value", "total", "odd"])
+        item = r.choice(["nut", "nut", "pin", "né", "a-long-item"]) if v == "buy" or r.random() < .1 else r.choice(bought)
+        bought += [item] * (v == "buy")
+        out.append({"buy": f"buy {item} {n(1, 40)} {n(0, 30)}", "sell": f"sell {item} {n(1, 12)} {n(0, 30)} {who}", "back": f"back {entry} {n(1, 7)}", "lose": f"lose {item} {n(1, 7)}", "min": f"min {item} {n(0, 40)}", "stock": f"stock {item}", "profit": f"profit {item}",
+                    "sale": f"sale {entry}", "buyer": f"buyer {who}", "top": f"top {n(1, 5)}", "odd": r.choice(["", " ", "buy", "fly 1", "stock  nut", "short x", "value ", "cancel 1", "stock nut\r", "Buy nut 1 1", "sell nut 1 1"])}.get(v, v))
+        made += v in ("buy", "sell", "back", "lose")
+        sold += [str(made)] * (v == "sell")
+    return out, {}
 
 
 def intake(r):
@@ -70,7 +74,7 @@ def intake(r):
     return [one() for _ in range(r.randrange(1, 30))], {"orders/ann.txt": "2024-01-05 1 milk\n"}
 
 
-GEN = {f.__name__: f for f in (holds, leases, replicas, units, journal, intake)}
+GEN = {f.__name__: f for f in (holds, leases, desk, stock, intake)}
 
 
 code = {}

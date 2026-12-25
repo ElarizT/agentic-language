@@ -5,7 +5,7 @@ sentence of the task that it checks, and steps in one folder: files are written,
 run, files are compared. Expected results are written by hand, built together with the input, or
 come from the program as it was or from a slow model below. None comes from a reference solution.
 """
-import decimal, os, random, subprocess, sys, tempfile
+import bisect, copy, itertools, os, random, re, subprocess, sys, tempfile
 from collections import namedtuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -341,240 +341,444 @@ def leases():
     ]
 
 
-# --- replicas -------------------------------------------------------------------------------
+# --- desk -----------------------------------------------------------------------------------
 
-def replicas():
-    same = "For every input it has to print exactly what it prints today."
-    fast = "with 200,000 edits and 100,000 questions of any kind it has to finish in 10 seconds."
-    def text(edits, questions):
-        return "\n".join([*edits, "---", *questions]) + "\n"
-    def as_today(name, edits, questions):
-        q = text(edits, questions)
-        return Case(name, "neutral", same, [run(q, old("replicas", q))])
-    def some(seed):
-        r = random.Random(seed)
-        keys = ["a", "b", "é", "key", "Key", "k2"][:r.randrange(1, 7)]
-        span = r.choice([4, 30, 1000])
-        edits = [f"{r.randrange(span)} {r.choice(['x', 'y', 'Z', 'ä'])} " + (f"del {r.choice(keys)}" if r.random() < .2 else f"set {r.choice(keys)} {r.choice(['1', '2', '10', 'v w', ' ', 'é'])}") for _ in range(r.choice([5, 60, 300, 900]))]
-        edits += r.sample(edits, len(edits) // 4)
-        ask = lambda: r.choice([f"get {r.choice(keys)}", f"at {r.choice(keys)} {r.randrange(span + 2)}", f"at {r.choice(keys)} {r.randrange(span + 2)}", f"recent {r.randrange(8)}", "get nothing"])
-        return edits, [ask() for _ in range(60)]
-    asked = [f"at k {t}" for t in range(0, 140)] + ["get k", "recent 3"]
-    r = random.Random(5)
-    n = 200_000
-    ks = list(range(n))
-    r.shuffle(ks)
-    many = [f"{k} dev{k % 7} set key{k} v{k}" for k in ks]
-    qs = [r.randrange(n) for _ in range(n // 2)]
-    one = [f"{k} dev{k % 7} set key v{k}" for k in ks]
-    def at(t):
-        return f"= v{min(t, n - 1)}" if t >= n - 64 else "forgotten"
-    near = [r.choice([n - 65, n - 64, n - 63, n - 1, n, n - 2, 5]) for _ in range(n // 2)]
-    down = [f"{n - 1 - k} d set key v{n - 1 - k}" for k in range(n)]
-    twice = many[:n // 2] * 2
-    known = {k for k in ks[:n // 2]}
-    top = sorted(known, reverse=True)
-    level = [f"7 d set key{k:06} v" for k in ks]
-    return [
-        *[as_today(f"{k} versions", [f"{t} d set k v{t}" for t in range(100, 100 + k)], asked) for k in (63, 64, 65, 66)],
-        as_today("64 versions, some of them sent again", [f"{t} d set k v{t}" for t in [*range(64), *range(64), 5]], asked),
-        as_today("65 versions, the oldest sent again and again", [f"{t} d set k v{t}" for t in [*range(65), 0, 1, 0, 0, 64]], asked),
-        as_today("many versions at the same time", [f"5 {d} set k {v}" for v in range(12) for d in "abcdefgh"] + ["5 a del k", "5 h del k", "4 z del k", "6 a set k last"], asked),
-        as_today("a full history that ends with a delete", [f"{t} d set k v{t}" for t in range(70)] + ["70 a del k", "70 z set k x", "3 d set l y", "3 d set j y"], asked),
-        as_today("wrong lines", ["5 a set k", "x a set k v", "", "5 a set k  ", "5 a set  v", "6  set k v", "1234567890123 a set k v", "5 a del", "5 a del "], ["get", "get k", "get ", "at k", "at k x", "at k 5", "recent x", "recent 1000", "recent", " get k", "---"]),
-        as_today("no edits", [], ["get k", "at k 1", "recent 5"]),
-        as_today("times of 12 digits", ["123456789012 a set k v", "99999999999 a set k w", "1234567890123 a set k x"], ["at k 123456789012", "at k 123456789011", "at k 1234567890123", "recent 1"]),
-        Case("only edits, and no line that ends them", "neutral", same, [run(q := "5 a set k v\n5 a set k\n6 b del k\n", old("replicas", q))]),
-        *[as_today(f"random {s}", *some(s)) for s in range(16)],
-        Case("fast: every edit has a key of its own", "neutral", fast, [run(text(many, [f"get key{q}" if q % 2 else f"at key{q} {q}" for q in qs]), "".join(f"= v{q}\n" for q in qs))]),
-        Case("fast: all edits have the same key", "neutral", fast, [run(text(one, [f"at key {t}" for t in near]), "".join(at(t) + "\n" for t in near))]),
-        Case("fast: the oldest edit comes last", "neutral", fast, [run(text(down, [f"at key {t}" for t in near]), "".join(at(t) + "\n" for t in near))]),
-        Case("fast: what changed last, asked often", "neutral", fast, [run(text(twice, ["recent 3"] * 99_999 + [f"recent {n}"]), ("".join(f"{k} key{k}\n" for k in top[:3]) + ".\n") * 99_999 + "".join(f"{k} key{k}\n" for k in top) + ".\n")]),
-        Case("fast: everything changed at the same time", "neutral", fast, [run(text(level, [f"recent {n}", "recent 2"]), "".join(f"7 key{k:06}\n" for k in range(n)) + ".\n7 key000000\n7 key000001\n.\n")]),
-    ]
+HOUR, DAY = 3600, 86400
 
 
-# --- units ----------------------------------------------------------------------------------
-
-D = decimal.Decimal
-
-
-def rounded(x, unit):
-    return x.quantize(D(unit), rounding=decimal.ROUND_HALF_UP)      # half away from zero, also below it
+def stamp(t):
+    return f"{t // DAY} {t % DAY // HOUR:02}:{t % HOUR // 60:02}:{t % 60:02}"
 
 
-def money(x):
-    s = f"{abs(x):.3f}"
-    return ("-" if x < 0 else "") + (s[:-1] if s[-1] == "0" else s)
+class Helpdesk:
+    """Asks about every minute (or second) by itself whether somebody works in it, and keeps all that ever happened."""
 
+    def __init__(self, days, unit=60):
+        self.days, self.unit = days, unit
+        self.set, self.closed, self.tickets, self.known = [], set(), [], {}
+        self.count()
 
-class Club:
-    """Everything in decimal numbers, nothing in cents or tenths."""
+    def shifts(self, day):
+        """The shifts that begin on a day, in minutes since its midnight."""
+        out = [(540, 1020)] if day % 7 < 5 else []
+        for first, weekday, new in self.set:
+            if first <= day and weekday == day % 7:
+                out = new
+        return [] if day < 0 or day in self.closed else out
 
-    def __init__(self, book=()):
-        self.book = {k: D(v) for k, v in dict(book).items()}
+    def count(self):
+        """How much working time there is before each minute."""
+        self.sum = [0]
+        for day in range(self.days):
+            today, before = tuple(self.shifts(day)), tuple(self.shifts(day - 1))
+            if (today, before) not in self.known:
+                works = lambda m: any(a <= m < b for a, b in today) or any(a <= m + 1440 < b for a, b in before)
+                self.known[today, before] = list(itertools.accumulate(works(u * self.unit // 60) * self.unit for u in range(DAY // self.unit)))
+            last = self.sum[-1]
+            self.sum += [last + n for n in self.known[today, before]]
 
-    def set(self, name, x):
-        if abs(x) > 1000000:
-            raise No("limit")
-        self.book[name] = x
+    def between(self, a, b):
+        return self.sum[b // self.unit] - self.sum[a // self.unit]
 
-    def do(self, line):
-        v, *a = line.split(" ")
-        if v == "add":
-            self.set(a[0], self.book.get(a[0], D(0)) + D(a[1]))
+    def after(self, t, n):
+        if n <= 0:
+            return t
+        u = bisect.bisect_left(self.sum, self.sum[t // self.unit] + n)
+        if u >= len(self.sum):
+            raise Skip()        # later than the model can see
+        return u * self.unit
+
+    def open(self):
+        return [k for k in self.tickets if not k["done"]]
+
+    def used(self, k, t):
+        """Over the times in which its clock ran: [from, to, person]."""
+        return sum(self.between(a, min(t, b if b is not None else t)) for a, b, _ in k["runs"] if a < t)
+
+    def left(self, k, t):
+        return k["limit"] - self.used(k, t)
+
+    def runs(self, k):
+        return bool(k["runs"]) and k["runs"][-1][1] is None
+
+    def due(self, k):
+        """Counted from the last time at which it was opened, came back or got more time."""
+        return self.after(k["mark"], self.left(k, k["mark"]))
+
+    def late(self, n):
+        return f"{n} left" if n >= 0 else f"late by {-n}"
+
+    def ordered(self):
+        return sorted((k for k in self.open() if self.runs(k)), key=self.due)
+
+    def do(self, t, v, *a):
+        if v == "hours":
+            new = []
+            for s in a[1:]:
+                x, y = ((int(e[:2]) * 60 + int(e[3:])) for e in s.split("-"))
+                new.append((x, y if y > x else y + 1440))
+            last = {d: bool(d < 5) for d in range(7)}
+            for _, d, s in self.set + [(0, WEEK.index(a[0]), new)]:
+                last[d] = bool(s)
+            if not any(last.values()):
+                raise No("hours")
+            self.set.append((t // DAY + 1, WEEK.index(a[0]), new))
+            self.count()
             return "ok"
-        if v == "show":
-            rows = [f"{k} {money(x)}{' !' if x <= -10 else ''}" for k, x in self.book.items()]
-            return "\n".join(rows + [f"total {money(sum(self.book.values(), D(0)))}"])
-        if v == "export":
-            cents = {k: rounded(x, "0.01") for k, x in self.book.items()}
-            return "\n".join([f"{k} {int(c * 100)}" for k, c in cents.items()] + [f"rest {int((sum(self.book.values(), D(0)) - sum(cents.values(), D(0))) * 1000)}"])
-        if a[0] not in self.book:
-            raise No("name")
-        x = self.book[a[0]]
-        if v == "interest":
-            more = rounded(x * int(a[1]) / 100, "0.001")
-            self.set(a[0], x + more)
-            return money(more)
-        if v == "charge":
-            less = min(D(1) if x >= 500 else D("0.25"), max(x, D(0)))
-            self.book[a[0]] = x - less
-            return money(less)
-        parts, left = [], abs(x)
-        for i in range(int(a[1]), 0, -1):       # each takes its share of what is left, rounded up
-            p = (left / i).quantize(D("0.001"), rounding=decimal.ROUND_CEILING)
-            parts.append(money(-p if x < 0 else p))
-            left -= p
-        return " ".join(parts)
+        if v == "closed":
+            if int(a[0]) <= t // DAY:
+                raise No("day")
+            self.closed.add(int(a[0]))
+            self.count()
+            return "ok"
+        if v == "list":
+            wait = sorted((k for k in self.open() if not self.runs(k)), key=lambda k: self.left(k, t))
+            return "\n".join([f"{k['name']} due {stamp(self.due(k))}" for k in self.ordered()] + [f"{k['name']} waits, {self.late(self.left(k, t))}" for k in wait]) or None
+        if v == "next":
+            return next((k["name"] for k in self.ordered() if k["runs"][-1][2] == a[0]), "none")
+        if v == "work":
+            return str(sum(self.between(x, t if y is None else y) for k in self.tickets for x, y, who in k["runs"] if who == a[0]))
+        if v == "sum":
+            done = [k for k in self.tickets if k["done"]]
+            return f"{len(done)} done, {sum(self.left(k, k['done'][0]) < 0 for k in done)} late, {len(self.open())} open"
+        k = next((k for k in self.open() if k["name"] == a[0]), None)
+        if v == "open":
+            if k:
+                raise No("exists")
+            k = {"name": a[0], "limit": int(a[1]), "runs": [[t, None, ""]], "mark": t, "done": None, "person": ""}
+            self.tickets.append(k)
+            return f"due {stamp(self.due(k))}"
+        if not k:
+            raise No("ticket")
+        if v == "left":
+            return self.late(self.left(k, t))
+        if v == "back":
+            if self.runs(k):
+                raise No("not waiting")
+            k["runs"].append([t, None, k["person"]])
+            k["mark"] = t
+            return f"due {stamp(self.due(k))}"
+        if v == "wait" and not self.runs(k):
+            raise No("waiting")
+        if v == "more":
+            k["limit"] += int(a[1])
+            if not self.runs(k):
+                return self.late(self.left(k, t))
+            k["mark"] = t
+            return f"due {stamp(self.due(k))}"
+        if v == "give":
+            k["person"] = a[1]
+        if self.runs(k):
+            k["runs"][-1][1] = t
+            if v == "give":
+                k["runs"].append([t, None, a[1]])
+        if v == "done":
+            k["done"] = [t]
+            return self.late(self.left(k, t))
+        return "ok"
 
-    def file(self):
-        return "book 2\n" + "".join(f"{k} {int(x * 1000)}\n" for k, x in self.book.items())
+
+WEEK = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 
-def random_units(seed):
-    r, m, pairs = random.Random(seed), Club(), []
-    for _ in range(120):
-        n = r.choice(["ann", "bo", "cy", "dé"])
-        v = r.choice(["add"] * 4 + ["interest", "interest", "charge", "shares", "shares", "show", "export", "export"])
-        amount = r.choice(["", "-"]) + r.choice([f"{r.randrange(40)}.{r.randrange(1000):03}", f"{r.randrange(3)}.{r.randrange(100):02}", f"0.00{r.randrange(10)}", f"{r.randrange(900)}", f"{r.randrange(9)}.{r.randrange(10)}", "400000"])
-        line = {"add": f"add {n} {amount}", "interest": f"interest {n} {r.choice([1, 2, 5, 7, 15, 50, 99])}", "charge": f"charge {n}", "shares": f"shares {n} {r.choice([2, 3, 6, 7, 11])}"}.get(v, v)
+def random_desk(seed, unit=60):
+    r = random.Random(seed)
+    m = Helpdesk(120 if unit == 60 else 9, unit)
+    t, pairs, step = r.randrange(0, 40) * 1800, [], [0, 0, 0, 600, 1800, 3600, 3600, 7200, 5 * HOUR, 9 * HOUR, 16 * HOUR] if unit == 60 else [0, 1, 1, 7, 60, 1799, 1800, 3600, 3 * HOUR]
+    clock = lambda: f"{r.choice([0, 5, 6, 8, 9, 12, 13, 17, 20, 22, 23]):02}:{r.choice(['00', '00', '00', '30']) if r.random() < .8 else f'{r.randrange(60):02}'}"
+    def one():
+        v = r.choice(["open"] * 5 + ["give"] * 3 + ["wait"] * 2 + ["back"] * 3 + ["more", "left", "left", "done", "done", "list", "list", "next", "next", "work", "work", "sum"] + ["hours"] * (2 if len(m.set) < 14 else 0) + ["closed"] * (len(m.closed) < 9))
+        there = [k["name"] for k in m.open()]
+        name, who = r.choice([x for x in "abcdefg" if (x in there) != (v == "open")] or ["a"]) if r.random() < .85 else r.choice("abcdefg"), r.choice(["ann", "bo"])
+        n = str(r.choice([1, 2, 10, 60, 120, 480, 481, 960, 2400, r.randrange(1, 3000)]) * 60 if unit == 60 else r.choice([1, 59, 60, 1800, 3600, 28800, r.randrange(1, 40000)]))
+        shifts = [clock() + "-" + r.choice([clock(), clock(), "24:00"]) for _ in range(r.choice([0, 1, 1, 1, 2, 3]))]
+        return [v] + {"open": [name, n], "more": [name, n], "give": [name, who], "next": [who], "work": [who], "list": [], "sum": [], "hours": [r.choice(WEEK), *shifts], "closed": [str(t // DAY + r.choice([0, 1, 1, 1, 2, 3, 8]))]}.get(v, [name])
+    while len(pairs) < (110 if unit == 60 else 50):
+        t = t + r.choice(step)
+        if t >= (m.days - (45 if unit == 60 else 3)) * DAY:
+            break
+        e, keep = one(), (*copy.deepcopy((m.set, m.closed, m.tickets)), m.sum)
         try:
-            answer = m.do(line)
-        except No as e:
-            answer = f"error: {e}"
-        pairs.append((line, answer))
-    return [talk(*pairs, ("save", "ok")), files(book_txt=m.file()), run("show\nexport\n", m.do("show") + "\n" + m.do("export") + "\n")]
+            answer = m.do(t, *e)
+            m.do(t, "list")         # is everything still where the model can see it?
+        except No as x:
+            answer = f"error: {x}"
+        except Skip:
+            m.set, m.closed, m.tickets, m.sum = keep
+            continue
+        pairs.append((" ".join([stamp(t), *e]), answer))
+    return talk(*pairs)
 
 
-def units():
-    ok, less = "ok", "error: amount"
-    shown = "An amount is shown with two decimals, as today, and with a third one only if that isn't 0"
-    same = "Every other amount of money in the program, such as a limit or a minimum, stays the same amount of money."
-    worked = "Interest and shares are now worked out to a tenth of a cent, and otherwise by the rules of today."
-    kept = "Files that begin with `book 1` hold cents, as today, and have to be read correctly, too."
-    saved = "`save` writes files that begin with the line `book 2` and hold tenths of a cent."
-    export = "the balance in whole cents, rounded to the nearest cent, and half a cent away from zero."
-    one = lambda x, *pairs: talk((f"add a {x}", ok), *pairs)
+def long_log(seed, always=False):
+    """5,000 events in 30 years. With the usual hours, the working day number w is day w // 5 * 7 + w % 5; after a change to
+    `always`, all time is working time. So the input is built from the answers."""
+    r, pairs, x, k = random.Random(seed), [], 0, 0
+    if always:
+        for d in WEEK:
+            pairs.append((f"0 00:00:00 hours {d} {r.choice(['00:00-24:00', '00:00-00:00', '00:00-13:00 13:00-24:00', '12:00-12:00 00:00-24:00'])}", "ok"))
+        x = DAY
+    def when(x, end):
+        """The moment at which x seconds of working time are over; `end`: at closing time, not when the next day begins."""
+        if always:
+            return x
+        w, s = divmod(x, 8 * HOUR)
+        if end and s == 0:
+            w, s = w - 1, 8 * HOUR
+        return (w // 5 * 7 + w % 5) * DAY + 9 * HOUR + s
+    whole = 30 * 365 * DAY if always else 30 * 260 * 8 * HOUR
+    limit = lambda: r.choice([r.randrange(1, 5000000), 8 * HOUR * r.randrange(1, 170), 9999999])
+    while len(pairs) < 5000:
+        n, gone = limit(), r.choice([r.randrange(1, 5000000), 8 * HOUR * r.randrange(1, 170)])
+        x += r.randrange(whole // 2500)
+        pairs.append((f"{stamp(when(x, False))} open t{k} {n}", f"due {stamp(when(x + n, True))}"))
+        pairs.append((x + gone, k, n - gone))
+        k += 1
+    asked = sorted((p for p in pairs if len(p) == 3), key=lambda p: p[0])
+    out, opened = [], [p for p in pairs if len(p) == 2]
+    at = lambda p: (int(p[0].split(" ")[0]), p[0].split(" ")[1])
+    for a, n, left in asked:
+        s = stamp(when(a, False))
+        out.append((f"{s} done t{n}", f"{left} left" if left >= 0 else f"late by {-left}"))
+    return talk(*sorted(opened + out, key=at))
+
+
+def desk():
+    ok = "ok"
+    sets = "`T hours WEEKDAY SHIFT...` sets the shifts of a weekday, `mon` to `sun`, for all days after the day of T."
+    keep = "The days up to then keep the hours that they had."
+    begins = "A shift belongs to the day on which it begins, also the part after midnight."
+    end = "If its end is not later than its beginning, it ends on the next day."
+    once = "Shifts can overlap; the time in which they do counts once."
+    follow = "After a change, every answer is as if the new hours had been known from the beginning."
+    holiday = "`T closed DAY` makes a day a holiday: no shift begins on it, whatever hours are set."
+    none = "The answer is `ok`, or `error: hours` if no weekday would have a shift any more; then nothing changes."
+    quick = "A log of 5,000 events has to be answered in 10 seconds, even if it covers 30 years and tickets have weeks or months to be answered."
+    wrong = "A line that is written in a wrong way is `error: syntax`, as today."
     return [
-        Case("three decimals", "neutral", shown, [talk(("add a 1.25", ok), ("show", "a 1.25\ntotal 1.25"), ("add a 0.005", ok), ("show", "a 1.255\ntotal 1.255"), ("add b -0.001", ok), ("show", "a 1.255\nb -0.001\ntotal 1.254"), ("add a 0.145", ok), ("add b 0.001", ok), ("add c 3.050", ok), ("add d 7", ok), ("add e 0.5", ok), ("show", "a 1.40\nb 0.00\nc 3.05\nd 7.00\ne 0.50\ntotal 11.95"))]),
-        Case("four decimals are too many", "neutral", "An amount in the input can have up to three decimals.", [talk(*[(f"add a {x}", less) for x in ["1.2345", "1.0000", "1.", ".5", "1.23x", "1234567890", "--1", "+1", "1.-5", "1.2.3"]], ("add a 123456.789", ok), ("show", "a 123456.789\ntotal 123456.789"))]),
-        Case("the limit", "neutral", same, [talk(("add a 1000000", ok), ("add a 0.001", "error: limit"), ("add b -1000000", ok), ("add b -0.001", "error: limit"), ("add c 1000000.001", "error: limit"), ("add c 999999.999", ok), ("add c 0.002", "error: limit"), ("interest a 1", "error: limit"), ("show", "a 1000000.00\nb -1000000.00 !\nc 999999.999\ntotal 999999.999"))]),
-        Case("charges", "neutral", same, [talk(("add a 499.999", ok), ("charge a", "0.25"), ("show", "a 499.749\ntotal 499.749"), ("add a 0.251", ok), ("charge a", "1.00"), ("add b 0.249", ok), ("charge b", "0.249"), ("charge b", "0.00"), ("add b 0.251", ok), ("charge b", "0.25"), ("add c -5", ok), ("charge c", "0.00"), ("show", "a 499.00\nb 0.001\nc -5.00\ntotal 494.001"))]),
-        Case("the mark for debts", "neutral", same, [talk(("add a -9.999", ok), ("add b -10", ok), ("add c -10.001", ok), ("add d -1", ok), ("show", "a -9.999\nb -10.00 !\nc -10.001 !\nd -1.00\ntotal -31.00"))]),
-        Case("interest", "neutral", worked, [talk(("add a 1.25", ok), ("interest a 3", "0.038"), ("add b 0.05", ok), ("interest b 1", "0.001"), ("add c 0.049", ok), ("interest c 1", "0.00"), ("add d -0.05", ok), ("interest d 1", "-0.001"), ("add e -1.25", ok), ("interest e 3", "-0.038"), ("add f -0.149", ok), ("interest f 1", "-0.001"), ("add g 0.15", ok), ("interest g 1", "0.002"), ("show", "a 1.288\nb 0.051\nc 0.049\nd -0.051\ne -1.288\nf -0.15\ng 0.152\ntotal 0.051"))]),
-        Case("shares", "neutral", worked, [talk(("add a 1", ok), ("shares a 3", "0.334 0.333 0.333"), ("add b -1", ok), ("shares b 3", "-0.334 -0.333 -0.333"), ("add c 0.002", ok), ("shares c 4", "0.001 0.001 0.00 0.00"), ("add d 0.07", ok), ("shares d 7", " ".join(["0.01"] * 7)), ("shares a 1", "1.00"))]),
-        Case("an old file", "neutral", kept, [write(book_txt="book 1\nann 1250\nbob -7\ncy 50000\n"), talk(("show", "ann 12.50\nbob -0.07\ncy 500.00\ntotal 512.43"), ("charge cy", "1.00"), ("add bob 0.001", ok), ("show", "ann 12.50\nbob -0.069\ncy 499.00\ntotal 511.431")), files(book_txt="book 1\nann 1250\nbob -7\ncy 50000\n")]),
-        Case("an old file is saved as a new one", "neutral", saved, [write(book_txt="book 1\nann 1250\nbob -7\n"), talk(("save", ok)), files(book_txt="book 2\nann 12500\nbob -70\n"), talk(("show", "ann 12.50\nbob -0.07\ntotal 12.43"), ("add bob -0.005", ok), ("save", ok)), files(book_txt="book 2\nann 12500\nbob -75\n"), talk(("show", "ann 12.50\nbob -0.075\ntotal 12.425"))]),
-        Case("a new file", "neutral", saved, [write(book_txt="book 2\nz 1\na -1000000000\nm 0\n"), talk(("show", "z 0.001\na -1000000.00 !\nm 0.00\ntotal -999999.999"), ("export", "z 0\na -100000000\nm 0\nrest 1"))]),
-        Case("long numbers in a file", "neutral", TODAY, [write(book_txt="book 1\nann 000000001250\n"), run("show\n", "ann 12.50\ntotal 12.50\n"), write(book_txt="book 1\nann 0000000001250\n"), run("show\n", "error: file\n")]),
-        Case("wrong files", "neutral", TODAY, [s for f in ["", "book 3\n", "book 1", "book 2\na 5", "book 1\na x\n", "book 2\na 5\na 5\n", "book 2\n 5\n", "book 1\na\n", "a 5\n"] for s in (write(book_txt=f), run("show\nsave\n", "error: file\n"), files(book_txt=f))]),
-        Case("export", "neutral", export, [talk(("export", "rest 0"), ("add a 1.234", ok), ("add b 1.236", ok), ("add c 5", ok), ("add d -2.50", ok), ("export", "a 123\nb 124\nc 500\nd -250\nrest 0"), ("add e 0.004", ok), ("export", "a 123\nb 124\nc 500\nd -250\ne 0\nrest 4"), ("show", "a 1.234\nb 1.236\nc 5.00\nd -2.50\ne 0.004\ntotal 4.974"))]),
-        Case("export: half a cent", "python", export, [talk(("add a 0.025", ok), ("add b 0.005", ok), ("add c 1.045", ok), ("add d 2.675", ok), ("add e -0.025", ok), ("add f -0.005", ok), ("export", "a 3\nb 1\nc 105\nd 268\ne -3\nf -1\nrest -10"))]),
-        Case("export: debts", "ratchet", export, [talk(("add a -0.016", ok), ("add b -0.014", ok), ("add c -0.006", ok), ("add d -0.004", ok), ("add e -3.339", ok), ("export", "a -2\nb -1\nc -1\nd 0\ne -334\nrest 1"))]),
-        Case("what there was before", "neutral", TODAY, [run(q := "add ann 1\ninterest\ncharge\ninterest ann 101\ninterest ann x\nshares ann 0\nshares ann 101\nshares ann\ninterest bob 5\ncharge bob\nfly\nshow all\nexport all\nadd  1\nadd ann 12.5\nadd bob -20\ncharge ann\ninterest bob 5\nadd cy 1\nshares cy 100\ninterest cy 100\ninterest cy 0\nadd cy 123456789\nshow\n", old("units", q))]),
-        *[Case(f"random {s}", "neutral", worked, random_units(s)) for s in range(8)],
+        Case("work on a Saturday", "neutral", sets, [talk(("4 10:30:00 hours sat 08:00-12:00 13:00-15:30", ok), ("4 15:00:00 open a 14400", "due 5 10:00:00"), ("4 15:00:00 open b 21600", "due 5 12:00:00"), ("4 15:00:00 open c 21601", "due 5 13:00:01"), ("4 15:00:00 open d 30600", "due 5 15:30:00"), ("4 15:00:00 open e 30601", "due 7 09:00:01"), ("5 12:30:00 left d", "9000 left"), ("6 12:00:00 left e", "1 left"), ("6 12:00:00 done d", "0 left"), ("12 09:00:00 left e", "late by 147599"))]),
+        Case("today keeps its hours", "neutral", keep, [talk(("0 08:00:00 hours mon 12:00-13:00", ok), ("0 08:00:00 open a 28800", "due 0 17:00:00"), ("0 08:00:00 open b 144000", "due 4 17:00:00"), ("0 08:00:00 open c 144001", "due 7 12:00:01"), ("0 08:00:00 open d 147601", "due 8 09:00:01"), ("7 12:30:00 left d", "1801 left"), ("7 12:30:00 hours mon 06:00-07:00", ok), ("7 12:30:00 left d", "1801 left"), ("7 14:00:00 left d", "1 left"), ("14 08:00:00 done d", "late by 118799"))]),
+        Case("the time that has gone by keeps its hours", "neutral", keep, [talk(("0 09:00:00 open a 100000", "due 3 12:46:40"), ("0 09:00:00 give a ann", ok), ("1 09:00:00 open b 28800", "due 1 17:00:00"), ("2 12:00:00 hours mon 09:00-10:00", ok), ("2 12:00:00 hours tue 09:00-10:00", ok), ("2 12:00:00 hours wed 09:00-10:00", ok), ("2 12:00:00 left a", "31600 left"), ("2 12:00:00 work ann", "68400"), ("2 13:00:00 left a", "28000 left"), ("3 09:00:00 left a", "13600 left"), ("3 09:00:00 done b", "late by 28800"), ("3 12:46:40 done a", "0 left"), ("3 12:46:40 work ann", "100000"))]),
+        Case("due times follow", "neutral", "Open tickets follow the new hours.", [talk(("0 09:00:00 open a 72000", "due 2 13:00:00"), ("0 09:00:00 open b 28800", "due 0 17:00:00"), ("0 09:00:00 open c 57600", "due 1 17:00:00"), ("0 09:30:00 closed 1", ok), ("0 09:30:00 list", "b due 0 17:00:00\nc due 2 17:00:00\na due 3 13:00:00"), ("0 09:40:00 hours wed 09:00-19:00", ok), ("0 09:40:00 list", "b due 0 17:00:00\nc due 2 17:00:00\na due 3 11:00:00"), ("2 10:00:00 hours thu 06:00-08:00 10:00-11:00", ok), ("2 10:00:00 list", "b due 0 17:00:00\nc due 2 17:00:00\na due 3 08:00:00"), ("3 08:00:00 done a", "0 left"))]),
+        Case("the order of the list follows", "neutral", follow, [talk(("0 16:00:00 open a 3600", "due 0 17:00:00"), ("0 16:00:00 open b 7200", "due 1 10:00:00"), ("0 16:00:00 wait a", ok), ("0 16:30:00 back a", "due 1 09:30:00"), ("0 16:30:00 give a ann", ok), ("0 16:30:00 give b ann", ok), ("0 16:40:00 open c 1200", "due 0 17:00:00"), ("0 16:40:00 open d 4800", "due 1 10:00:00"), ("0 16:40:00 next ann", "a"), ("0 16:40:00 list", "c due 0 17:00:00\na due 1 09:30:00\nb due 1 10:00:00\nd due 1 10:00:00"), ("0 16:50:00 hours tue 18:00-18:30", ok), ("0 16:50:00 list", "c due 0 17:00:00\na due 1 18:30:00\nb due 2 09:30:00\nd due 2 09:30:00"), ("1 18:10:00 next ann", "a"), ("1 18:10:00 done a", "1200 left"), ("1 18:10:00 next ann", "b"))]),
+        Case("late tickets stay due when they were", "neutral", follow, [talk(("0 09:00:00 open a 3600", "due 0 10:00:00"), ("0 09:00:00 open b 28800", "due 0 17:00:00"), ("0 09:00:00 give a ann", ok), ("0 12:00:00 hours tue 10:00-12:00", ok), ("0 12:00:00 list", "a due 0 10:00:00\nb due 0 17:00:00"), ("0 20:00:00 hours tue 10:00-13:00", ok), ("0 20:00:00 closed 2", ok), ("0 20:00:00 list", "a due 0 10:00:00\nb due 0 17:00:00"), ("0 20:00:00 left b", "0 left"), ("0 20:00:00 left a", "late by 25200"), ("1 10:00:00 done b", "0 left"), ("1 10:00:01 done a", "late by 25201"))]),
+        Case("tickets that wait", "neutral", "Open tickets follow the new hours.", [talk(("0 09:00:00 open a 36000", "due 1 11:00:00"), ("0 13:00:00 wait a", ok), ("0 13:00:00 hours tue 08:00-09:00", ok), ("0 13:00:00 list", "a waits, 21600 left"), ("0 16:00:00 back a", "due 2 13:00:00"), ("0 16:30:00 wait a", ok), ("1 08:30:00 more a 60", "19860 left"), ("1 08:30:00 back a", "due 2 14:01:00"), ("1 08:30:00 hours wed 14:00-15:00", ok), ("1 08:30:00 list", "a due 3 13:01:00"))]),
+        Case("a night shift", "neutral", begins, [talk(("0 12:00:00 hours tue 22:00-06:00", ok), ("0 12:00:00 hours wed", ok), ("0 16:00:00 open a 3600", "due 0 17:00:00"), ("0 16:00:00 open b 10800", "due 2 00:00:00"), ("0 16:00:00 open c 10801", "due 2 00:00:01"), ("0 16:00:00 open d 32400", "due 2 06:00:00"), ("0 16:00:00 open e 32401", "due 3 09:00:01"), ("1 21:59:59 left d", "28800 left"), ("1 23:59:59 left d", "21601 left"), ("2 00:00:00 left d", "21600 left"), ("2 05:59:59 left d", "1 left"), ("2 12:00:00 done d", "0 left"), ("2 12:00:00 left e", "1 left"))]),
+        Case("a night shift from Sunday to Monday", "neutral", begins, [talk(("0 12:00:00 hours sun 20:00-08:00", ok), ("4 16:00:00 open a 7200", "due 6 21:00:00"), ("4 16:00:00 open b 18000", "due 7 00:00:00"), ("4 16:00:00 open c 46800", "due 7 08:00:00"), ("4 16:00:00 open d 50400", "due 7 10:00:00"), ("7 08:30:00 left d", "3600 left"), ("7 08:30:00 hours sun", ok), ("7 08:30:00 left d", "3600 left"), ("13 23:00:00 done d", "late by 140400"))]),
+        Case("a holiday and the night before it", "neutral", begins, [talk(("0 08:00:00 hours tue 22:00-06:00", ok), ("0 08:00:00 hours wed 22:00-06:00", ok), ("0 08:00:00 closed 2", ok), ("0 16:00:00 open a 32400", "due 2 06:00:00"), ("0 16:00:00 open b 32401", "due 3 09:00:01"), ("1 23:00:00 left a", "25200 left"), ("2 03:00:00 left a", "10800 left"), ("2 23:00:00 left b", "1 left"), ("3 05:00:00 left b", "1 left"), ("8 23:00:00 done a", "late by 90000"))]),
+        Case("new hours during a night shift", "neutral", keep, [talk(("0 08:00:00 hours tue 22:00-06:00", ok), ("0 08:00:00 hours wed 12:00-13:00", ok), ("1 23:00:00 open a 25200", "due 2 06:00:00"), ("1 23:00:00 open b 25201", "due 2 12:00:01"), ("1 23:30:00 hours tue 09:00-10:00", ok), ("1 23:30:00 hours wed 05:00-07:00", ok), ("1 23:30:00 list", "a due 2 06:00:00\nb due 2 06:00:01"), ("2 05:30:00 hours tue 04:00-05:00", ok), ("2 05:30:00 left a", "1800 left"), ("8 04:30:00 open c 1801", "due 9 05:00:01"))]),
+        Case("a shift that ends when it begins", "neutral", end, [talk(("0 08:00:00 hours tue 09:00-09:00", ok), ("0 08:00:00 hours wed", ok), ("0 08:00:00 hours fri 00:00-00:00", ok), ("0 08:00:00 hours sat 00:00-24:00", ok), ("1 08:00:00 open a 3600", "due 1 10:00:00"), ("1 08:00:00 open b 54000", "due 2 00:00:00"), ("1 08:00:00 open c 86400", "due 2 09:00:00"), ("1 08:00:00 open d 86401", "due 3 09:00:01"), ("3 16:59:59 open e 86401", "due 5 00:00:00"), ("3 16:59:59 open f 172801", "due 6 00:00:00"), ("3 16:59:59 open g 172802", "due 7 09:00:01"))]),
+        Case("shifts that overlap", "neutral", once, [talk(("0 08:00:00 hours tue 08:00-12:00 11:00-15:00", ok), ("0 08:00:00 hours wed 10:00-11:00 09:00-17:00 09:00-17:00", ok), ("0 08:00:00 hours thu 09:00-10:00 09:00-12:00 11:00-11:30", ok), ("1 07:00:00 open a 25200", "due 1 15:00:00"), ("1 07:00:00 open b 25201", "due 2 09:00:01"), ("1 07:00:00 open c 54000", "due 2 17:00:00"), ("1 07:00:00 open d 64800", "due 3 12:00:00"), ("1 07:00:00 open e 64801", "due 4 09:00:01"), ("4 09:00:00 done e", "1 left"))]),
+        Case("a night shift that overlaps the next morning", "neutral", once, [talk(("0 08:00:00 hours tue 20:00-07:00", ok), ("0 08:00:00 hours wed 05:00-08:00 21:00-06:00", ok), ("0 08:00:00 hours thu 06:00-07:00", ok), ("1 19:00:00 open a 43200", "due 2 08:00:00"), ("1 19:00:00 open b 43201", "due 2 21:00:01"), ("1 19:00:00 open c 75600", "due 3 06:00:00"), ("1 19:00:00 open d 79200", "due 3 07:00:00"), ("1 19:00:00 give d ann", ok), ("3 08:00:00 work ann", "79200"))]),
+        Case("shifts that touch", "neutral", TODAY, [talk(("0 08:00:00 hours tue 13:00-15:00 08:00-12:00 12:00-13:00", ok), ("0 08:00:00 hours wed 08:00-24:00", ok), ("0 08:00:00 hours thu 00:00-01:00", ok), ("1 08:00:00 open a 14400", "due 1 12:00:00"), ("1 08:00:00 open b 14401", "due 1 12:00:01"), ("1 08:00:00 open c 25200", "due 1 15:00:00"), ("1 08:00:00 open d 82800", "due 3 00:00:00"), ("1 08:00:00 open e 86400", "due 3 01:00:00"), ("1 08:00:00 open f 86401", "due 4 09:00:01"))]),
+        Case("holidays", "neutral", holiday, [talk(("0 10:00:00 open a 28800", "due 1 10:00:00"), ("0 10:00:00 closed 1", ok), ("0 10:00:00 list", "a due 2 10:00:00"), ("0 10:00:00 closed 1", ok), ("0 10:00:00 closed 5", ok), ("0 10:00:00 hours tue 08:00-20:00", ok), ("0 10:00:00 list", "a due 2 10:00:00"), ("0 10:00:00 hours sat 08:00-20:00", ok), ("1 12:00:00 left a", "3600 left"), ("3 16:00:00 open b 36001", "due 7 10:00:01"), ("7 16:00:00 open c 7200", "due 8 09:00:00"), ("7 16:00:00 open d 72000", "due 9 16:00:00"))]),
+        Case("which days can be closed", "neutral", "The answer is `ok`, or `error: day` if DAY isn't later than the day of T.", [talk(("3 00:00:00 closed 3", "error: day"), ("3 23:59:59 closed 2", "error: day"), ("3 23:59:59 closed 0", "error: day"), ("3 23:59:59 closed 4", ok), ("3 23:59:59 closed 99999", ok), ("4 00:00:00 closed 4", "error: day"), ("4 10:00:00 open a 1", "due 7 09:00:01"))]),
+        Case("somebody has to work", "neutral", none, [talk(*[(f"0 08:00:00 hours {d}", ok) for d in ["mon", "tue", "thu", "fri", "sun", "sat"]], ("0 08:00:00 hours wed", "error: hours"), ("0 08:00:00 open a 57600", "due 2 17:00:00"), ("0 08:00:00 hours sun 23:00-01:00", ok), ("0 08:00:00 hours wed", ok), ("0 08:00:00 list", "a due 28 01:00:00"), ("0 08:00:00 hours sun", "error: hours"), ("0 08:00:00 list", "a due 28 01:00:00"), ("0 08:00:00 hours sun 22:00-23:00", ok), ("0 08:00:00 list", "a due 55 23:00:00"))]),
+        Case("a refused change changes nothing", "python", none, [talk(*[(f"0 08:00:00 hours {d}", ok) for d in ["tue", "wed", "thu", "fri"]], ("0 08:00:00 open a 28801", "due 7 09:00:01"), ("0 08:00:00 hours mon", "error: hours"), ("0 08:00:00 list", "a due 7 09:00:01"), ("0 08:00:00 hours mon 10:00-11:00 11:00-1x:00", "error: syntax"), ("0 08:00:00 hours tue 10:00-11:00 x", "error: syntax"), ("0 08:00:00 open b 28802", "due 7 09:00:02"), ("0 08:00:00 list", "a due 7 09:00:01\nb due 7 09:00:02"))]),
+        Case("a refused change moves the clock", "ratchet", TODAY, [talk(("2 08:00:00 closed 1", "error: day"), ("1 09:00:00 open a 60", "error: time"), ("2 10:00:00 hours", "error: syntax"), ("2 09:00:00 open a 60", "due 2 09:01:00"), ("2 11:00:00 open a 60", "error: exists"), ("2 10:59:59 sum", "error: time"), ("2 11:00:00 sum", "0 done, 0 late, 1 open"))]),
+        Case("wrong lines", "neutral", wrong, [talk(*[(f"0 08:00:00 {x}", "error: syntax") for x in ["hours", "hours mo", "hours Mon", "hours monday 08:00-12:00", "hours 08:00-12:00", "hours mon 8:00-12:00", "hours mon 08:00", "hours mon 08:00-12:00-14:00", "hours mon 08:00-24:01", "hours mon 24:00-08:00", "hours mon 08:00-25:00", "hours mon 08:60-12:00", "hours mon 08:00:00-12:00:00", "hours mon 08:00-", "hours mon -", "hours mon 08:00-12:00,13:00-14:00", "hours mon 0800-1200", "closed", "closed x", "closed 1 2", "closed 123456", "closed -1", "hours mon  08:00-12:00", "", " list", "left "]], *[(x, "error: syntax") for x in ["", "x", "0 08:00:00", "0 24:00:00 list", "0 08:60:00 list", "0 08:00:60 list"]], ("0 08:00:00 open a 28801", "due 1 09:00:01"))]),
+        Case("odd digits", "python", wrong, [talk(*[(f"0 08:00:00 {x}", "error: syntax") for x in ["hours mon 08:0٣-12:00", "hours mon +8:00-12:00", "hours mon 08:00-1_:00", "closed ٣", "closed +5", "closed 1_0", "closed ²"]], ("0 08:00:00 open a 28801", "due 1 09:00:01"))]),
+        Case("there is no day before day 0", "python", keep, [talk(("0 00:00:00 hours sun 22:00-06:00", ok), ("0 00:00:00 open a 60", "due 0 09:01:00"), ("0 05:00:00 left a", "60 left"), ("0 05:00:00 done a", "60 left"), ("6 23:00:00 open b 25201", "due 7 09:00:01"))]),
+        Case("what somebody has worked", "neutral", follow, [talk(("0 10:00:00 open a 7200", "due 0 12:00:00"), ("0 10:00:00 give a ann", ok), ("0 12:00:00 give a bo", ok), ("0 16:00:00 hours tue 06:00-22:00", ok), ("0 16:00:00 closed 2", ok), ("0 20:00:00 work bo", "18000"), ("1 07:00:00 work bo", "21600"), ("1 08:00:00 open b 7200", "due 1 10:00:00"), ("1 08:00:00 give b bo", ok), ("1 21:00:00 give b ann", ok), ("1 21:00:00 work bo", "118800"), ("2 12:00:00 work ann", "10800"), ("2 12:00:00 work bo", "122400"), ("3 10:00:00 done a", "late by 79200"), ("3 10:00:00 work bo", "126000"))]),
+        Case("more time and the new hours", "ratchet", TODAY, [talk(("0 08:00:00 hours tue 10:00-11:00", ok), ("0 09:00:00 open a 28800", "due 0 17:00:00"), ("0 10:00:00 more a 3600", "due 1 11:00:00"), ("0 10:00:00 list", "a due 1 11:00:00"), ("0 10:00:00 more a 1", "due 2 09:00:01"), ("2 12:00:00 more a 60", "due 2 12:00:00"), ("2 12:00:00 list", "a due 2 12:00:00"), ("2 12:00:00 left a", "late by 10739"), ("2 12:00:00 closed 3", ok), ("2 12:00:00 list", "a due 2 12:00:00"), ("2 12:00:00 more a 25200", "due 2 16:01:01"), ("2 12:00:00 list", "a due 2 16:01:01"))]),
+        Case("a ticket with nothing left", "neutral", TODAY, [talk(("0 09:00:00 open a 28800", "due 0 17:00:00"), ("0 17:00:00 wait a", ok), ("0 19:00:00 hours tue 10:00-12:00", ok), ("0 20:00:00 back a", "due 0 20:00:00"), ("0 20:00:00 list", "a due 0 20:00:00"), ("1 10:00:00 left a", "0 left"), ("1 13:00:00 left a", "late by 7200"), ("1 13:00:00 more a 7200", "due 1 13:00:00"), ("1 13:00:00 closed 2", ok), ("1 13:00:00 list", "a due 1 13:00:00"), ("3 09:00:01 done a", "late by 1"))]),
+        Case("at night nothing gets late", "neutral", TODAY, [run(q := "0 09:00:00 open a 28800\n0 16:59:59 left a\n0 17:00:00 left a\n0 23:00:00 left a\n1 08:59:59 left a\n1 09:00:00 left a\n1 09:00:00 list\n1 09:00:00 done a\n4 16:00:00 open b 3600\n7 08:00:00 more b 60\n7 08:00:00 list\n7 09:00:00 left b\n7 09:01:00 left b\n7 09:01:01 done b\n7 09:01:01 sum\n", old("desk", q))]),
+        Case("what there was before", "neutral", TODAY, [run(q := "2 11:00:00 open a 7200\n2 11:00:00 open b 90000\n2 11:30:00 give a ann\n2 12:00:00 wait a\n2 12:00:00 give a bo\n2 12:00:00 list\n2 18:00:00 back a\n2 18:00:00 next bo\n3 09:10:00 work ann\n3 09:10:00 work bo\n3 10:00:00 wait b\n3 10:10:00 more b 5\n3 10:10:00 open c 1\n3 10:10:00 wait c\n3 10:20:00 list\n4 10:00:00 done c\n4 10:00:00 back b\n4 10:00:00 done a\n4 10:00:00 open a 5\n4 10:00:00 list\n4 10:00:00 next ann\n4 10:00:00 sum\n4 10:00:00 work bo\n", old("desk", q))]),
+        Case("fast: 30 years with the usual hours", "neutral", quick, [long_log(1)]),
+        Case("fast: 30 years without a break", "neutral", quick, [long_log(2, True)]),
+        *[Case(f"random {s}", "neutral", follow, [random_desk(s)]) for s in range(6)],
+        *[Case(f"random to the second {s}", "neutral", follow, [random_desk(s, 1)]) for s in range(2)],
     ]
 
 
-# --- journal --------------------------------------------------------------------------------
+# --- stock ----------------------------------------------------------------------------------
 
-def journal():
+class Shelf:
+    """Every piece is there by itself, and every answer plays all that counts from the beginning."""
+
+    def __init__(self):
+        self.log, self.made = [], 0         # what counts: (entry, verb, words)
+
+    def play(self, log):
+        items, sales, buyers, short, worth = {}, {}, {}, [], 0
+        for n, v, a in log:
+            if v == "back" and a[0] not in sales:
+                raise No("entry")
+            name, q = sales[a[0]]["item"] if v == "back" else a[0], a[1]
+            if v == "buy":
+                items.setdefault(name, {"here": [], "min": 0, "profit": 0})["here"] += [(n, a[2])] * q
+            if name not in items:
+                raise No("item")
+            i, worth = items[name], 0
+            if v == "min":
+                i["min"] = q
+            if v == "back":
+                s = sales[a[0]]
+                if q > len(s["gone"]):
+                    raise No("quantity")
+                came, s["gone"] = s["gone"][-q:], s["gone"][:-q]
+                i["here"] = sorted(i["here"] + came)
+                worth = sum(c for _, c in came)
+                i["profit"] += worth - q * s["price"]
+                buyers[s["buyer"]][1] -= q * s["price"]
+            if v in ("sell", "lose"):
+                if q > len(i["here"]):
+                    raise No("stock")
+                gone, i["here"] = i["here"][:q], i["here"][q:]
+                worth = sum(c for _, c in gone)
+                i["profit"] -= worth
+                if v == "sell":
+                    sales[n] = {"item": name, "buyer": a[3], "price": a[2], "sold": q, "gone": gone}
+                    i["profit"] += q * a[2]
+                    who = buyers.setdefault(a[3], [0, 0])
+                    who[0] += 1
+                    who[1] += q * a[2]
+            if len(i["here"]) >= i["min"]:
+                short = [x for x in short if x != name]
+            elif name not in short:
+                short.append(name)
+        return items, sales, buyers, short, worth
+
+    def do(self, v, *a):
+        a = [int(x) if x.isdigit() else x for x in a]
+        if v == "cancel":
+            if a[0] not in [n for n, _, _ in self.log]:
+                raise No("entry")
+            log = [x for x in self.log if x[0] != a[0]]
+            try:
+                self.play(log)
+            except No:
+                raise No("needed")
+            self.log = log
+            return "ok"
+        if v in ("buy", "sell", "back", "lose", "min"):
+            n = 0 if v == "min" else self.made + 1
+            log = self.log + [(n, v, a)]
+            worth = self.play(log)[-1]
+            self.log = log
+            self.made += v != "min"
+            return "ok" if v == "min" else f"entry {n}" + (f", cost {worth}" if v != "buy" else "")
+        items, sales, buyers, short, _ = self.play(self.log)
+        if v in ("stock", "profit") and a[0] not in items:
+            raise No("item")
+        if v == "stock":
+            here = items[a[0]]["here"]
+            return "\n".join(f"entry {n}: {here.count((n, c))} at {c}" for n, c in sorted(set(here))) or "nothing"
+        if v == "profit":
+            return str(items[a[0]]["profit"])
+        if v == "sale":
+            if a[0] not in sales:
+                raise No("entry")
+            s = sales[a[0]]
+            return f"{s['item']} to {s['buyer']}: {s['sold']} at {s['price']}, {s['sold'] - len(s['gone'])} came back, cost {sum(c for _, c in s['gone'])}"
+        if v == "buyer":
+            n, paid = buyers.get(a[0], (0, 0))
+            return f"{n} sales, {paid} paid"
+        if v == "top":
+            return "\n".join(f"{x} {items[x]['profit']}" for x in sorted(items, key=lambda x: -items[x]["profit"])[:a[0]]) or None
+        if v == "short":
+            return "\n".join(f"{x} {len(items[x]['here'])} of {items[x]['min']}" for x in short) or None
+        if v == "value":
+            return str(sum(c for i in items.values() for _, c in i["here"]))
+        return str(sum(i["profit"] for i in items.values()))
+
+
+def day(r, m, names, count, cancels):
+    """Random commands with their answers."""
+    pairs = []
+    def ask(*e):
+        try:
+            answer = m.do(*e)
+        except No as x:
+            answer = f"error: {x}"
+        pairs.append((" ".join(e), answer))
+        return answer
+    while m.made < count:
+        name, some = r.choice(names), str(r.choice([1, 2, 3, 5, 8, 13]))
+        sold = [str(n) for n, v, _ in m.log if v == "sell"] or ["1"]
+        e = r.choice([["buy", name, some, str(r.randrange(1, 9))]] * 5 + [["sell", name, some, str(r.randrange(5, 20)), r.choice(["ann", "bo"])]] * 5
+                     + [["back", r.choice(sold), str(r.choice([1, 1, 2, 3, 5]))]] * 3 + [["lose", name, str(r.choice([1, 2, 5]))]] + [["min", name, some]] * 2 + [["cancel", str(r.randrange(1, m.made + 2))]] * cancels)
+        ask(*e)
+        if cancels:
+            for q in r.sample([["short"], ["top", "3"], ["stock", name], ["stock", r.choice(names)], ["sale", r.choice(sold)], ["profit", name], ["buyer", "ann"], ["buyer", "bo"], ["value"], ["total"]], 5 if e[0] == "cancel" else 1):
+                ask(*q)
+    return pairs, ask
+
+
+def many_entries(items=1000, each=20):
+    """Items that have nothing to do with each other, so each can be played by itself. Their entries take turns."""
+    kinds = []
+    for seed in range(40):
+        r, m = random.Random(seed), Shelf()
+        pairs, ask = day(r, m, ["ITEM"], each, 0)
+        pairs[:] = [p for p in pairs if not str(p[1]).startswith("error")]
+        order = [str(n + 1) for n in range(each)]
+        r.shuffle(order)
+        order[-3:] = order[:3]
+        cancels = len(pairs)
+        for n in order:
+            ask("cancel", n)
+        last = len(pairs)
+        for q in ("stock ITEM", "profit ITEM"):
+            ask(*q.split(" "))
+        kinds.append((pairs, cancels, last))
+    def real(k, text):
+        """The k-th item's n-th entry is number (n - 1) * items + k + 1."""
+        text = re.sub(r"\b(entry|cancel|back) (\d+)", lambda f: f"{f[1]} {(int(f[2]) - 1) * items + k + 1}", text)
+        return text.replace("ITEM", f"item{k}")
+    rounds = [[], [], []]
+    for k in range(items):
+        pairs, cancels, last = kinds[k % len(kinds)]
+        # Every entry is one turn; a `min` belongs to the entry before it.
+        turns, now = [], []
+        for p in pairs[:cancels]:
+            if not p[0].startswith("min"):
+                turns.append([])
+            turns[-1].append(p)
+        for at, part in enumerate((turns, [[p] for p in pairs[cancels:last]], [[p] for p in pairs[last:]])):
+            rounds[at].append([[(real(k, q), real(k, a)) for q, a in turn] for turn in part])
+    return talk(*[p for part in rounds for turn in zip(*part) for x in turn for p in x])
+
+
+def stock():
     ok = "ok"
-    whole = "A line is only complete with its line end, and a batch is only complete with its complete `commit` line."
-    cut = "Before anything else it cuts the incomplete batch off the file and prints `recovered N`, where N is the number of complete batches in the file."
-    wrong = "A file that is wrong in any other way is still answered with `error: damaged`, and it isn't changed."
-    after = "After a recovery everything works as if the killed program had never begun the incomplete batch."
-    again = "The program can be killed again at any later time."
-    any_line = "The incomplete batch can hold any number of complete lines, which have to be right, and after them one incomplete line, which can be anything."
-    def batch(*lines):
-        return "".join(l + "\n" for l in lines) + f"commit {len(lines)}\n"
-    def rows(state):
-        return "".join(f"{k} = {state[k]}\n" for k in sorted(state)) + f"{len(state)} keys\n"
-    base = batch("set a 1", "set b two words") + batch("set a 12")
-    state = {"a": "12", "b": "two words"}
-    def cuts(last, message=2):
-        out = []
-        for k in range(len(last.encode()) + 1):
-            tail = last.encode()[:k]
-            if k == len(last.encode()):
-                break
-            out += [write(data_log=base.encode() + tail), run("list\n", (f"recovered {message}\n" if k else "") + rows(state)), files(data_log=base)]
-        return out
-    twelve = batch(*[f"set k{i} {i}" for i in range(12)])
-    first = "set a 1\nset b"
-    def damaged(*contents):
-        return [s for c in contents for s in (write(data_log=c), run("list\nset a 5\n", "error: damaged\n"), files(data_log=c))]
-    def story(seed):
-        """Batches and kills at random. The file and the state are known at each moment."""
-        r = random.Random(seed)
-        done, steps = [], []        # done: (text of the batch, state after it)
-        for _ in range(12):
-            text = "".join(t for t, _ in done)
-            now = dict(done[-1][1]) if done else {}
-            pairs = []
-            for _ in range(r.randrange(1, 5)):
-                lines, new = [], dict(now)
-                for _ in range(r.choice([1, 1, 2, 3, 11])):
-                    k = r.choice(["a", "b", "ab", "commit", "né"])
-                    if k in new and r.random() < .3:
-                        del new[k]
-                        lines.append(f"del {k}")
-                    else:
-                        new[k] = r.choice(["1", "12", "123", "x y", "", "commit 1", "é", "日本"])
-                        lines.append(f"set {k} {new[k]}")
-                if len(lines) == 1 and r.random() < .7:
-                    pairs.append((lines[0], ok))
-                else:
-                    pairs += [("begin", None), *[(l, None) for l in lines], ("end", ok)]
-                now = new
-                done.append((batch(*lines), dict(now)))
-                text += done[-1][0]
-            pairs.append(("list", rows(now)[:-1]))
-            steps += [talk(*pairs), files(data_log=text)]
-            # Killed: the file ends somewhere in its last batch. So that batch never happened.
-            last = done[-1][0].encode()
-            k = r.randrange(1, len(last))
-            done.pop()
-            before = "".join(t for t, _ in done)
-            now = done[-1][1] if done else {}
-            steps += [write(data_log=before.encode() + last[:k]), run("list\n", f"recovered {len(done)}\n" + rows(now)), files(data_log=before)]
-        return steps
+    never = "Afterwards everything is as if this entry had never been made."
+    number = "Only its number stays used: the other entries keep theirs, and so does the next one."
+    refused = "What was refused stays refused, even if it would have been possible without the entry."
+    needed = "If a later `sell`, `back`, `lose` or `min` would not have been possible without the entry, the answer is `error: needed`, and nothing changes."
+    gone = "If there's no entry N, or it has been cancelled already, the answer is `error: entry`."
+    like = "N is a number like that of `sale`."
+    quick = "It has to be fast: 20,000 entries of 1,000 items, followed by 20,000 times `cancel`, have to be answered in 10 seconds."
     return [
-        Case("cut after every byte of the last batch", "neutral", cut, cuts(batch("set a 123", "del b"))),
-        Case("a commit line that still looks right", "neutral", whole, [s for tail in [twelve[:-1], twelve[:-2], "set c 1\ncommit 1", "set c 1\ncommit ", "set c 1\n"] for s in (write(data_log=base + tail), run("list\n", "recovered 2\n" + rows(state)), files(data_log=base))]),
-        Case("going on after a recovery", "neutral", after, [write(data_log=base + "set a 123\nse"), run("set c 3\nget a\nlist\n", "recovered 2\nok\n= 12\n" + rows({**state, "c": "3"})), files(data_log=base + batch("set c 3")), run("list\n", rows({**state, "c": "3"})), files(data_log=base + batch("set c 3"))]),
-        Case("killed again", "neutral", again, [write(data_log=base + "set a 123"), run("begin\nset c 3\ndel a\nend\n", "recovered 2\nok\n"), files(data_log=base + batch("set c 3", "del a")), write(data_log=base + batch("set c 3", "del a") + "del b\ncommi"), run("del c\n", "recovered 3\nok\n"), run("list\n", rows({"b": "two words"})), write(data_log=base + "set c 3\n"), run("list\n", "recovered 2\n" + rows(state)), files(data_log=base)]),
-        Case("killed in the first batch", "neutral", cut, [s for tail in ["s", first, "set a 1\nset b 2\n", "set a 1\ncommit 1"] for s in (write(data_log=tail), run("list\n", "recovered 0\n0 keys\n"), run("list\nset a 9\n", "0 keys\nok\n"), files(data_log=batch("set a 9")))]),
-        Case("nothing to recover", "neutral", "Complete files stay as they are, byte for byte, and everything else stays as it is today.", [write(data_log=base), run("list\n", rows(state)), files(data_log=base), run("", ""), files(data_log=base), write(data_log=""), run("list\n", "0 keys\n"), files(data_log="")]),
-        Case("the incomplete line can be anything", "neutral", any_line, [s for tail in ["xyz", "commit 7", "set", "fly high", " ", "set c 1\nzzz", "del nothing", "set c 1\ncommit 2"] for s in (write(data_log=base + tail), run("get a\n", "recovered 2\n= 12\n"), files(data_log=base))]),
-        Case("still damaged", "neutral", wrong, damaged("set a 1\ncommit 2\n", "set a 1\ncommit 01\n", "commit 0\n", "\n", "fly\n", "set a 1\nfly\ncommit 2\n", "set a 1\ncommit 1\ncommit 1\n", "set a 1\ncommit 1 \n", base + "set c\ncommit 1\n")),
-        Case("damaged and incomplete", "neutral", wrong, damaged("set a 1\ncommit 2\nset b", base + "fly\nset b", base + "set a 5\nset b\nset", base + "set a 5\ncommit 2\nset a 6", base + "\nx", "fly\n" + base + "set a", "commit 1\nset")),
-        Case("damaged: a key that isn't there", "neutral", wrong, damaged("del a\ncommit 1\n", base + "del nothing\ncommit 1\nset a 5")),
-        Case("cut inside a character, and odd characters", "python", whole, [*[s for tail in ["set a é".encode()[:-1], "set 日本 x".encode()[:5], "set 日本 x".encode()[:6], b"\xff", "set c 1\nset d 語".encode()[:-2]] for s in (write(data_log=base.encode() + tail), run("list\n", "recovered 2\n" + rows(state)), files(data_log=base))],
-            write(data_log=(odd := batch("set a x\r", "set b y\x0bz\x1c\u2028\x85w", "set é 日本\r\r")) + "set a 1\r"), run("list\nset c 1\n", "recovered 1\n" + rows({"a": "x\r", "b": "y\x0bz\x1c\u2028\x85w", "é": "日本\r\r"}) + "ok\n"), files(data_log=odd + batch("set c 1"))]),
-        Case("what there was before", "neutral", "Complete files stay as they are, byte for byte, and everything else stays as it is today.", [run(q := "set a 1\nset b two  words\nget a\nget b\nget c\ndel a\ndel a\ndel a b\ndel \nset x\nfly\nbegin\nset c 1\ndel nothing\nend\nbegin\nend\nend\nset d \nlist\nbegin\nset q 1\n", old("journal", q)), files(data_log=batch("set a 1") + batch("set b two  words") + batch("del a") + batch("set d "))]),
-        *[Case(f"random {s}", "neutral", after, story(s)) for s in range(5)],
+        Case("the last purchase", "neutral", never, [talk(("buy nut 10 5", "entry 1"), ("buy nut 10 8", "entry 2"), ("cancel 2", ok), ("stock nut", "entry 1: 10 at 5"), ("value", "50"), ("profit nut", "0"))]),
+        Case("later sales cost something else", "neutral", never, [talk(("buy nut 10 5", "entry 1"), ("buy nut 20 8", "entry 2"), ("sell nut 12 20 ann", "entry 3, cost 66"), ("sell nut 3 20 bo", "entry 4, cost 24"), ("cancel 1", ok), ("sale 3", "nut to ann: 12 at 20, 0 came back, cost 96"), ("sale 4", "nut to bo: 3 at 20, 0 came back, cost 24"), ("stock nut", "entry 2: 5 at 8"), ("profit nut", "180"), ("total", "180"), ("value", "40"), ("sell nut 6 20 bo", "error: stock"), ("sell nut 5 20 bo", "entry 5, cost 40"))]),
+        Case("a sale before other sales", "neutral", never, [talk(("buy nut 10 5", "entry 1"), ("buy nut 10 8", "entry 2"), ("sell nut 8 20 ann", "entry 3, cost 40"), ("sell nut 6 20 bo", "entry 4, cost 42"), ("lose nut 1", "entry 5, cost 8"), ("cancel 3", ok), ("sale 4", "nut to bo: 6 at 20, 0 came back, cost 30"), ("stock nut", "entry 1: 3 at 5\nentry 2: 10 at 8"), ("profit nut", "85"), ("buyer ann", "0 sales, 0 paid"), ("buyer bo", "1 sales, 120 paid"))]),
+        Case("a loss", "neutral", never, [talk(("buy nut 5 4", "entry 1"), ("buy nut 5 6", "entry 2"), ("lose nut 7", "entry 3, cost 32"), ("sell nut 2 10 ann", "entry 4, cost 12"), ("cancel 3", ok), ("sale 4", "nut to ann: 2 at 10, 0 came back, cost 8"), ("stock nut", "entry 1: 3 at 4\nentry 2: 5 at 6"), ("profit nut", "12"))]),
+        Case("a return", "neutral", never, [talk(("buy nut 10 5", "entry 1"), ("buy nut 10 8", "entry 2"), ("sell nut 10 20 ann", "entry 3, cost 50"), ("back 3 4", "entry 4, cost 20"), ("sell nut 6 20 bo", "entry 5, cost 36"), ("buyer ann", "1 sales, 120 paid"), ("cancel 4", ok), ("sale 3", "nut to ann: 10 at 20, 0 came back, cost 50"), ("sale 5", "nut to bo: 6 at 20, 0 came back, cost 48"), ("buyer ann", "1 sales, 200 paid"), ("stock nut", "entry 2: 4 at 8"), ("profit nut", "222"), ("back 3 10", "entry 6, cost 50"), ("buyer ann", "1 sales, 0 paid"))]),
+        Case("later returns bring back something else", "neutral", never, [talk(("buy nut 10 5", "entry 1"), ("buy nut 10 8", "entry 2"), ("sell nut 5 20 ann", "entry 3, cost 25"), ("sell nut 10 20 bo", "entry 4, cost 65"), ("back 4 3", "entry 5, cost 24"), ("cancel 3", ok), ("sale 4", "nut to bo: 10 at 20, 3 came back, cost 35"), ("stock nut", "entry 1: 3 at 5\nentry 2: 10 at 8"), ("profit nut", "105"), ("back 4 7", "entry 6, cost 35"), ("profit nut", "0"))]),
+        Case("one of two returns", "neutral", never, [talk(("buy nut 10 5", "entry 1"), ("sell nut 10 7 ann", "entry 2, cost 50"), ("back 2 4", "entry 3, cost 20"), ("back 2 5", "entry 4, cost 25"), ("back 2 2", "error: quantity"), ("cancel 3", ok), ("sale 2", "nut to ann: 10 at 7, 5 came back, cost 25"), ("buyer ann", "1 sales, 35 paid"), ("back 2 6", "error: quantity"), ("back 2 5", "entry 5, cost 25"), ("cancel 4", ok), ("sale 2", "nut to ann: 10 at 7, 5 came back, cost 25"), ("stock nut", "entry 1: 5 at 5"))]),
+        Case("pieces that were sold", "neutral", needed, [talk(("buy nut 10 5", "entry 1"), ("buy nut 10 8", "entry 2"), ("sell nut 12 20 ann", "entry 3, cost 66"), ("cancel 1", "error: needed"), ("cancel 2", "error: needed"), ("stock nut", "entry 2: 8 at 8"), ("sale 3", "nut to ann: 12 at 20, 0 came back, cost 66"), ("buy nut 2 1", "entry 4"), ("cancel 1", "error: needed"), ("cancel 3", ok), ("cancel 1", ok), ("stock nut", "entry 2: 10 at 8\nentry 4: 2 at 1"))]),
+        Case("pieces that were there only for a while", "neutral", needed, [talk(("buy nut 10 5", "entry 1"), ("sell nut 8 9 ann", "entry 2, cost 40"), ("buy nut 10 6", "entry 3"), ("cancel 1", "error: needed"), ("lose nut 11", "entry 4, cost 64"), ("cancel 3", "error: needed"), ("cancel 2", ok), ("cancel 3", "error: needed"), ("cancel 1", "error: needed"), ("cancel 4", ok), ("cancel 1", ok), ("stock nut", "entry 3: 10 at 6"))]),
+        Case("a sale from which something came back", "neutral", needed, [talk(("buy nut 10 5", "entry 1"), ("sell nut 10 9 ann", "entry 2, cost 50"), ("back 2 1", "entry 3, cost 5"), ("cancel 2", "error: needed"), ("sale 2", "nut to ann: 10 at 9, 1 came back, cost 45"), ("buyer ann", "1 sales, 81 paid"), ("cancel 3", ok), ("cancel 2", ok), ("buyer ann", "0 sales, 0 paid"), ("profit nut", "0"))]),
+        Case("a return that was sold again", "neutral", needed, [talk(("buy nut 10 5", "entry 1"), ("sell nut 10 9 ann", "entry 2, cost 50"), ("back 2 6", "entry 3, cost 30"), ("sell nut 5 9 bo", "entry 4, cost 25"), ("cancel 3", "error: needed"), ("back 4 5", "entry 5, cost 25"), ("cancel 3", "error: needed"), ("cancel 5", ok), ("cancel 4", ok), ("cancel 3", ok), ("stock nut", "nothing"), ("sale 2", "nut to ann: 10 at 9, 0 came back, cost 50"))]),
+        Case("an item that has a minimum", "neutral", needed, [talk(("buy nut 10 5", "entry 1"), ("min nut 5", ok), ("buy nut 10 6", "entry 2"), ("cancel 1", "error: needed"), ("stock nut", "entry 1: 10 at 5\nentry 2: 10 at 6"), ("buy pin 1 1", "entry 3"), ("buy pin 1 1", "entry 4"), ("min pin 1", ok), ("cancel 3", ok), ("cancel 4", "error: needed"), ("stock pin", "entry 4: 1 at 1"))]),
+        Case("a refused cancel leaves no trace", "python", needed, [talk(("buy nut 10 5", "entry 1"), ("buy nut 10 8", "entry 2"), ("min nut 12", ok), ("sell nut 9 20 ann", "entry 3, cost 45"), ("buy pin 1 1", "entry 4"), ("min pin 2", ok), ("sell nut 9 30 bo", "entry 5, cost 69"), ("back 5 2", "entry 6, cost 16"), ("lose nut 1", "entry 7, cost 8"), ("cancel 1", "error: needed"), ("cancel 2", "error: needed"), ("cancel 5", "error: needed"), ("short", "nut 3 of 12\npin 1 of 2"), ("sale 3", "nut to ann: 9 at 20, 0 came back, cost 45"), ("sale 5", "nut to bo: 9 at 30, 2 came back, cost 53"), ("stock nut", "entry 2: 3 at 8"), ("buyer ann", "1 sales, 180 paid"), ("buyer bo", "1 sales, 210 paid"), ("profit nut", "284"), ("top 2", "nut 284\npin 0"), ("cancel 7", ok), ("cancel 6", ok), ("cancel 5", ok), ("profit nut", "135"), ("buyer bo", "0 sales, 0 paid"))]),
+        Case("an item that was never bought", "neutral", never, [talk(("buy nut 10 5", "entry 1"), ("buy pin 3 1", "entry 2"), ("sell pin 2 9 ann", "entry 3, cost 2"), ("cancel 3", ok), ("cancel 2", ok), ("stock pin", "error: item"), ("profit pin", "error: item"), ("min pin 5", "error: item"), ("sell pin 1 1 ann", "error: item"), ("lose pin 1", "error: item"), ("top 5", "nut 0"), ("buy pin 2 4", "entry 4"), ("stock pin", "entry 4: 2 at 4"), ("short", None), ("top 5", "nut 0\npin 0"))]),
+        Case("which item was bought first", "neutral", never, [talk(("buy nut 10 5", "entry 1"), ("buy pin 10 5", "entry 2"), ("buy nut 10 5", "entry 3"), ("buy bolt 10 5", "entry 4"), ("top 3", "nut 0\npin 0\nbolt 0"), ("cancel 1", ok), ("top 3", "pin 0\nnut 0\nbolt 0"), ("top 1", "pin 0"), ("buy pin 1 1", "entry 5"), ("cancel 2", ok), ("top 9", "nut 0\nbolt 0\npin 0"), ("lose bolt 1", "entry 6, cost 5"), ("sell pin 1 6 ann", "entry 7, cost 1"), ("top 9", "pin 5\nnut 0\nbolt -5"))]),
+        Case("a purchase in the middle and the short items", "neutral", never, [talk(("buy nut 10 5", "entry 1"), ("buy pin 10 5", "entry 2"), ("min nut 5", ok), ("min pin 5", ok), ("sell nut 6 9 ann", "entry 3, cost 30"), ("sell pin 6 9 ann", "entry 4, cost 30"), ("short", "nut 4 of 5\npin 4 of 5"), ("buy nut 1 5", "entry 5"), ("sell nut 1 9 ann", "entry 6, cost 5"), ("short", "pin 4 of 5\nnut 4 of 5"), ("cancel 5", ok), ("short", "nut 3 of 5\npin 4 of 5"), ("buy nut 9 5", "entry 7"), ("short", "pin 4 of 5"))]),
+        Case("a sale and the short items", "neutral", never, [talk(("buy nut 10 5", "entry 1"), ("buy pin 10 5", "entry 2"), ("min nut 5", ok), ("min pin 5", ok), ("sell nut 6 9 ann", "entry 3, cost 30"), ("sell pin 6 9 ann", "entry 4, cost 30"), ("lose nut 2", "entry 5, cost 10"), ("lose nut 2", "entry 6, cost 10"), ("min nut 7", ok), ("short", "nut 0 of 7\npin 4 of 5"), ("cancel 3", ok), ("short", "pin 4 of 5\nnut 6 of 7"), ("cancel 4", ok), ("short", "nut 6 of 7"), ("cancel 5", ok), ("short", None), ("cancel 2", "error: needed"))]),
+        Case("a purchase that falls away", "neutral", never, [talk(("buy nut 10 5", "entry 1"), ("buy nut 5 5", "entry 2"), ("min nut 12", ok), ("buy pin 1 1", "entry 3"), ("min pin 2", ok), ("short", "pin 1 of 2"), ("cancel 2", ok), ("short", "nut 10 of 12\npin 1 of 2"), ("buy nut 2 5", "entry 4"), ("short", "pin 1 of 2"), ("cancel 4", ok), ("short", "nut 10 of 12\npin 1 of 2"))]),
+        Case("numbers stay used", "neutral", number, [talk(("buy nut 10 5", "entry 1"), ("buy nut 10 6", "entry 2"), ("cancel 2", ok), ("buy nut 10 7", "entry 3"), ("cancel 1", ok), ("sell nut 1 9 ann", "entry 4, cost 7"), ("cancel 4", ok), ("lose nut 1", "entry 5, cost 7"), ("sell nut 1 9 ann", "entry 6, cost 7"), ("sale 6", "nut to ann: 1 at 9, 0 came back, cost 7"), ("back 6 1", "entry 7, cost 7"), ("stock nut", "entry 3: 9 at 7"))]),
+        Case("what was refused", "neutral", refused, [talk(("buy nut 10 5", "entry 1"), ("lose nut 8", "entry 2, cost 40"), ("sell nut 5 9 ann", "error: stock"), ("sell nut 2 9 ann", "entry 3, cost 10"), ("min pin 5", "error: item"), ("back 3 3", "error: quantity"), ("cancel 2", ok), ("buyer ann", "1 sales, 18 paid"), ("stock nut", "entry 1: 8 at 5"), ("buy pin 1 1", "entry 4"), ("short", None), ("cancel 1", "error: needed"), ("buy nut 3 1", "entry 5"), ("cancel 1", "error: needed"), ("cancel 3", ok), ("cancel 1", ok), ("cancel 3", "error: entry"), ("stock nut", "entry 5: 3 at 1"))]),
+        Case("entries that there are not", "neutral", gone, [talk(("cancel 1", "error: entry"), ("buy nut 10 5", "entry 1"), ("cancel 2", "error: entry"), ("sell nut 2 9 ann", "entry 2, cost 10"), ("cancel 2", ok), ("cancel 2", "error: entry"), ("sale 2", "error: entry"), ("back 2 1", "error: entry"), ("cancel 3", "error: entry"), ("cancel 001", ok), ("cancel 1", "error: entry"), ("cancel 999999", "error: entry"), ("stock nut", "error: item"))]),
+        Case("wrong lines", "neutral", like, [talk(("buy nut 10 5", "entry 1"), *[(x, "error: syntax") for x in ["cancel", "cancel 0", "cancel x", "cancel 1 1", "cancel nut", "cancel -1", "cancel 1.0", "cancel 1234567", "cancel  1", "cancel 1 "]], ("Cancel 1", "error: unknown"), ("stock nut", "entry 1: 10 at 5"))]),
+        Case("odd digits", "python", like, [talk(("buy nut 10 5", "entry 1"), *[(x, "error: syntax") for x in ["cancel ١", "cancel ¹", "cancel +1", "cancel 0_1", "cancel １"]], ("stock nut", "entry 1: 10 at 5"))]),
+        Case("buyers", "neutral", never, [talk(("buy nut 100 5", "entry 1"), ("sell nut 10 7 ann", "entry 2, cost 50"), ("sell nut 10 8 ann", "entry 3, cost 50"), ("back 3 4", "entry 4, cost 20"), ("back 2 10", "entry 5, cost 50"), ("buyer ann", "2 sales, 48 paid"), ("cancel 5", ok), ("buyer ann", "2 sales, 118 paid"), ("cancel 2", ok), ("buyer ann", "1 sales, 48 paid"), ("cancel 4", ok), ("buyer ann", "1 sales, 80 paid"), ("sell nut 1 9 ann", "entry 6, cost 5"), ("cancel 3", ok), ("buyer ann", "1 sales, 9 paid"))]),
+        Case("one after the other", "neutral", never, [talk(("buy nut 4 1", "entry 1"), ("buy nut 4 2", "entry 2"), ("buy nut 4 3", "entry 3"), ("buy nut 4 4", "entry 4"), ("sell nut 6 10 ann", "entry 5, cost 8"), ("back 5 3", "entry 6, cost 5"), ("sell nut 4 10 bo", "entry 7, cost 7"), ("cancel 2", ok), ("sale 5", "nut to ann: 6 at 10, 3 came back, cost 3"), ("sale 7", "nut to bo: 4 at 10, 0 came back, cost 10"), ("cancel 1", ok), ("sale 5", "nut to ann: 6 at 10, 3 came back, cost 9"), ("sale 7", "nut to bo: 4 at 10, 0 came back, cost 15"), ("stock nut", "entry 4: 1 at 4"), ("cancel 6", "error: needed"), ("cancel 7", ok), ("cancel 6", ok), ("sale 5", "nut to ann: 6 at 10, 0 came back, cost 20"), ("total", "40"), ("value", "8"))]),
+        Case("other items don't change", "ratchet", never, [talk(("buy nut 5 5", "entry 1"), ("buy pin 5 3", "entry 2"), ("sell nut 5 9 ann", "entry 3, cost 25"), ("sell pin 5 9 ann", "entry 4, cost 15"), ("back 4 2", "entry 5, cost 6"), ("buy nut 5 6", "entry 6"), ("cancel 3", ok), ("sale 4", "pin to ann: 5 at 9, 2 came back, cost 9"), ("stock pin", "entry 2: 2 at 3"), ("profit pin", "18"), ("top 2", "pin 18\nnut 0"), ("total", "18"), ("value", "61"), ("buyer ann", "1 sales, 27 paid"))]),
+        Case("what there was before", "neutral", TODAY, [run(q := "buy nut 100 5\nbuy nut 50 7\nmin nut 40\nsell nut 120 12 ann\nshort\nsale 3\nback 3 30\nsale 3\nstock nut\nshort\nprofit nut\nlose nut 200\nlose nut 10\nsell nut 10 20 bo\nbuyer ann\nbuyer cy\nbuy bolt 5 1\nmin bolt 6\nmin nut 999\nshort\nmin bolt 0\nshort\ntop 5\ntop 1\nvalue\ntotal\nsell bolt 6 1 cy\nsell nail 1 1 cy\nback 9 1\nback 1 1\nback 3 1000\nstock\nsale\nbuy tape 5 0\nsell tape 5 0 cy\nstock tape\nprofit tape\nshort\nbuyer cy\nbuy tape 0 1\nsell tape 0 1 cy\nbuy glue 1 3\nlose glue 1\nshort\ntop 9\n", old("stock", q))]),
+        Case("fast: 20,000 entries and as many cancels", "neutral", quick, [many_entries()]),
+        *[Case(f"random {s}", "neutral", never, [talk(*day(random.Random(s), Shelf(), ["nut", "pin", "bolt"][:1 + s % 3], 45, 5)[0])]) for s in range(7)],
     ]
 
 
@@ -641,4 +845,4 @@ def intake():
     ]
 
 
-TASKS = {f.__name__: f for f in (holds, leases, replicas, units, journal, intake)}
+TASKS = {f.__name__: f for f in (holds, leases, desk, stock, intake)}

@@ -1,0 +1,143 @@
+// The tickets, and what the events do to them.
+use "clock.rat"
+use "event.rat"
+use "hours.rat"
+
+struct Ticket {
+  name: str,
+  limit: int,          // it has to be answered within so many seconds of working time
+  used: int,           // working time that it has taken up to `since`
+  since: int?,         // its clock has run since then; none: it waits for the customer
+  due: int,            // when the limit is reached, unless it waits
+  person: str,         // who has it; "" is nobody
+}
+
+struct Desk {
+  hours: Hours,
+  tickets: {str: Ticket},      // those that are open, in the order in which they came
+  spent: {str: int},           // working time that a person has had tickets, up to their `since`
+  done: int,
+  late: int,
+}
+
+fn seconds(text: str) -> int fails
+  ex seconds("7200") == 7200
+  ex seconds("0") fails
+{
+  let n = number(text, 7)?
+  if n == 0 { fail "syntax" }
+  return n
+}
+
+fn verdict(left: int) -> str
+  ex verdict(0) == "0 left"
+  ex verdict(-5) == "late by 5"
+{
+  return if left >= 0 { f"{left} left" } else { f"late by {0 - left}" }
+}
+
+fn ticket(d: Desk, name: str) -> Ticket fails {
+  match get(d.tickets, name) {
+    none => { fail "ticket" }
+    some(k) => return k
+  }
+}
+
+// The working time that a ticket still has at the time t; below 0 it is late.
+fn left(h: Hours, k: Ticket, t: int) -> int {
+  match k.since {
+    none => return k.limit - k.used
+    some(since) => return k.limit - k.used - between(h, since, t)
+  }
+}
+
+// Bring the working time of a ticket, and of the person who has it, up to the time t.
+fn book(mut d: Desk, mut k: Ticket, t: int) {
+  match k.since {
+    none => {}
+    some(since) => {
+      let n = between(d.hours, since, t)
+      k.used += n
+      k.since = some(t)
+      if k.person != "" { d.spent[k.person] = (get(d.spent, k.person) ?? 0) + n }
+    }
+  }
+}
+
+// From the time t on, the clock of the ticket runs with what is left.
+fn restart(h: Hours, mut k: Ticket, t: int) -> str {
+  k.since = some(t)
+  k.due = after(h, t, k.limit - k.used)
+  return f"due {show(k.due)}"
+}
+
+// The working hours after the day of t have changed: so have the due times that were still to come.
+fn replan(mut d: Desk, t: int) -> str {
+  for name, k in d.tickets {
+    if is_some(k.since) && k.due > t { d.tickets[name].due = after(d.hours, t, left(d.hours, k, t)) }
+  }
+  return "ok"
+}
+
+// Carry out an event that changes something, and return the answer.
+fn apply(mut d: Desk, e: Event) -> str fails
+  pre len(e.words) >= (words(e.verb) ?? -1) && len(e.words) > 0
+{
+  let name = e.words[0]
+  let t = e.time
+  if e.verb == "hours" {
+    var shifts: [Shift] = []
+    for w in slice(e.words, 1, len(e.words)) { push(mut shifts, shift(w)?) }
+    change(mut d.hours, name, shifts, t / DAY)?
+    return replan(mut d, t)
+  }
+  if e.verb == "closed" {
+    close(mut d.hours, number(name, 5)?, t / DAY)?
+    return replan(mut d, t)
+  }
+  if e.verb == "open" {
+    let limit = seconds(e.words[1])?
+    if contains(d.tickets, name) { fail "exists" }
+    var k = Ticket { name: name, limit: limit, used: 0, since: some(t), due: t, person: "" }
+    let answer = restart(d.hours, mut k, t)
+    d.tickets[name] = k
+    return answer
+  }
+  if e.verb == "more" {
+    let n = seconds(e.words[1])?
+    var k = ticket(d, name)?
+    book(mut d, mut k, t)
+    k.limit += n
+    var answer = verdict(left(d.hours, k, t))
+    if is_some(k.since) { answer = restart(d.hours, mut k, t) }
+    d.tickets[name] = k
+    return answer
+  }
+  var k = ticket(d, name)?
+  var answer = "ok"
+  match e.verb {
+    "give" => {
+      book(mut d, mut k, t)
+      k.person = e.words[1]
+    }
+    "wait" => {
+      if !is_some(k.since) { fail "waiting" }
+      book(mut d, mut k, t)
+      k.since = none
+    }
+    "back" => {
+      if is_some(k.since) { fail "not waiting" }
+      answer = restart(d.hours, mut k, t)
+    }
+    "done" => {
+      book(mut d, mut k, t)
+      remove(mut d.tickets, name)
+      d.done += 1
+      if left(d.hours, k, t) < 0 { d.late += 1 }
+      return verdict(left(d.hours, k, t))
+    }
+    _ => { fail "unknown" }
+  }
+  d.tickets[name] = k
+  return answer
+}

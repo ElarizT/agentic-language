@@ -1,0 +1,131 @@
+// The working hours. A day has the shifts that were set for its weekday before it began.
+use "clock.rat"
+
+const WEEK: str = "mon tue wed thu fri sat sun"
+
+// In seconds since the midnight at which its day begins. It can end on the next day.
+struct Shift { from: int, to: int }
+
+// The shifts of a weekday from a day on.
+struct Setting { first: int, shifts: [Shift] }
+
+// For each weekday its settings, the latest one last.
+struct Hours { sets: [[Setting]], closed: {int: bool} }
+
+fn point(text: str) -> int fails
+  ex point("09:30") == 9 * HOUR + 30 * MINUTE
+  ex point("24:00") fails
+{
+  let parts = split(text, ":")
+  if len(parts) != 2 || len(parts[0]) != 2 { fail "syntax" }
+  if len(parts[1]) != 2 { fail "syntax" }
+  let hours = number(parts[0], 2)?
+  let minutes = number(parts[1], 2)?
+  if hours > 23 || minutes > 59 { fail "syntax" }
+  return hours * HOUR + minutes * MINUTE
+}
+
+// The shift that is written as `08:00-12:00`.
+fn shift(text: str) -> Shift fails
+  ex shift("08:00-24:00") == Shift { from: 8 * HOUR, to: DAY }
+  ex shift("08:00-08:00") == Shift { from: 8 * HOUR, to: DAY + 8 * HOUR }
+{
+  let ends = split(text, "-")
+  if len(ends) != 2 { fail "syntax" }
+  let a = point(ends[0])?
+  let b = if ends[1] == "24:00" { DAY } else { point(ends[1])? }
+  return Shift { from: a, to: if b > a { b } else { b + DAY } }
+}
+
+fn new_hours() -> Hours {
+  var sets: [[Setting]] = []
+  for d in 0..7 {
+    let usual = if d < 5 { [Shift { from: 9 * HOUR, to: 17 * HOUR }] } else { [] }
+    push(mut sets, [Setting { first: 0, shifts: usual }])
+  }
+  return Hours { sets: sets, closed: {} }
+}
+
+// What is set for a weekday at last.
+fn latest(settings: [Setting]) -> [Shift] {
+  return if len(settings) == 0 { [] } else { settings[len(settings) - 1].shifts }
+}
+
+// New shifts for a weekday, from the day after today.
+fn change(mut h: Hours, weekday: str, shifts: [Shift], today: int) fails {
+  match index_of(split(WEEK, " "), weekday) {
+    none => { fail "syntax" }
+    some(d) => {
+      var any = len(shifts) > 0
+      for i in 0..len(h.sets) { if i != d && len(latest(h.sets[i])) > 0 { any = true } }
+      if !any || d >= len(h.sets) { fail "hours" }
+      push(mut h.sets[d], Setting { first: today + 1, shifts: shifts })
+    }
+  }
+}
+
+fn close(mut h: Hours, day: int, today: int) fails {
+  if day <= today { fail "day" }
+  h.closed[day] = true
+}
+
+// The shifts that begin on a day.
+fn begun(h: Hours, day: int) -> [Shift] {
+  if day < 0 || len(h.sets) != 7 || contains(h.closed, day) { return [] }
+  var out: [Shift] = []
+  for s in h.sets[day % 7] { if s.first <= day { out = s.shifts } }
+  return out
+}
+
+fn from(s: Shift) -> int { return s.from }
+
+// The working time of a day, in order and without overlaps.
+fn pieces(h: Hours, day: int) -> [Shift] {
+  var found: [Shift] = []
+  for s in begun(h, day) { push(mut found, Shift { from: s.from, to: min(s.to, DAY) }) }
+  for s in begun(h, day - 1) { if s.to > DAY { push(mut found, Shift { from: 0, to: s.to - DAY }) } }
+  sort_by(mut found, from)
+  var out: [Shift] = []
+  for s in found {
+    let n = len(out)
+    if n > 0 && s.from <= out[n - 1].to {
+      out[n - 1].to = max(out[n - 1].to, s.to)
+    } else {
+      push(mut out, s)
+    }
+  }
+  return out
+}
+
+// How many seconds of working time there are from a to b.
+fn between(h: Hours, a: int, b: int) -> int
+  ex between(new_hours(), 9 * HOUR, 9 * HOUR + 60) == 60
+  ex between(new_hours(), 17 * HOUR - 1, DAY + 9 * HOUR + 1) == 2
+{
+  var n = 0
+  for day in a / DAY..b / DAY + 1 {
+    for s in pieces(h, day) { n += max(0, min(b, day * DAY + s.to) - max(a, day * DAY + s.from)) }
+  }
+  return n
+}
+
+// The time at which n seconds of working time have gone by since t.
+fn after(h: Hours, t: int, n: int) -> int
+  ex after(new_hours(), 0, 60) == 9 * HOUR + 60
+  ex after(new_hours(), 17 * HOUR - 60, 60) == 17 * HOUR
+{
+  var left = n
+  var day = t / DAY
+  while left > 0 {
+    for s in pieces(h, day) {
+      let start = max(t, day * DAY + s.from)
+      let end = day * DAY + s.to
+      if start < end {
+        if left <= end - start { return start + left }
+        left -= end - start
+      }
+    }
+    day += 1
+  }
+  return t
+}
