@@ -1,0 +1,16 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "c55e52ae", "after": "c55e52ae", "exit": 0, "ms": 23, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 0, "ms": 59, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 1, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 1, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "mypy", "args": "--strict fields.py order.py store.py main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 0, "ms": 954, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 1, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f6d87161", "after": "f6d87161", "exit": 0, "ms": 41, "patch": ""}

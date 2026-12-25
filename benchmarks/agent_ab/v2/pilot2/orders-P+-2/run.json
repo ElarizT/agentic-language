@@ -1,0 +1,27 @@
+{
+ "task": "orders",
+ "arm": "P+",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The program now handles multi-item orders, keeps each order's prices and rebate fixed when it was made, and supports `merge`, and the existing tests, the new tests, mypy, and 450 random single-item comparisons against the original all pass.",
+ "answers": 1,
+ "turns": 11,
+ "seconds": 399.0,
+ "tokens": {
+  "in": 243095,
+  "of which cached": 208278,
+  "out": 25918
+ },
+ "dollars": 0.022,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 10,
+ "never ended": [
+  "cd /tmp/harness && fails=0; for i in $(seq 1 400); do\n  for mode in nodrop static_offers early; do\n    python3 gen.py $i $mode > in.txt\n    (cd /tmp/orig && python3 main.py < /tmp/harness/in.txt > /tmp/harness/o1.txt 2>&1)\n    (cd /work && python3 main.py < /tmp/harness/in.txt > /tmp/harness/o2.txt 2>&1)\n    if ! cmp -s o1.txt o2.txt; then fails=$((fails+1)); [ $fails -le 3 ] &"
+ ]
+}

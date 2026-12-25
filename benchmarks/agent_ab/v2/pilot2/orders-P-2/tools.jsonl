@@ -1,0 +1,19 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 1, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 50, "patch": ""}
+{"tool": "mypy", "args": "--strict command.py goods.py main.py money.py orders.py people.py report.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 1090, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 50, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 51, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "72c179d1", "after": "72c179d1", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q -p no:cacheprovider ", "before": "72c179d1", "after": "72c179d1", "exit": 5, "ms": 319, "patch": ""}

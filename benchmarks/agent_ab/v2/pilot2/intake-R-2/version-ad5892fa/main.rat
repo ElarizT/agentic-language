@@ -1,0 +1,25 @@
+// Reads orders from standard input, stores the good ones and answers each.
+use "fields.rat"
+use "order.rat"
+use "store.rat"
+
+fn main() uses io, fs {
+  var good = 0
+  var bad = 0
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          store(check(fields(line)?)?)?
+          good += 1
+          print("ok")
+        } else e {
+          bad += 1
+          print(f"error: {e}")
+        }
+      }
+    }
+  }
+  print(f"{good} stored, {bad} refused")
+}

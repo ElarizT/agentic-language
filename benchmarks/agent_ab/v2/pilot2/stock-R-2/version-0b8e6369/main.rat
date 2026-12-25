@@ -1,0 +1,29 @@
+// Reads the commands of a shop from standard input and answers each.
+use "command.rat"
+use "shop.rat"
+use "report.rat"
+
+const CHANGES: str = "buy sell back lose min"
+
+// The answer to a command: the lines to print.
+fn respond(mut shop: Shop, line: str) -> [str] fails {
+  let c = parse(line)?
+  if contains(split(CHANGES, " "), c.verb) { return [apply(mut shop, c)?] }
+  return answer(shop, c)?
+}
+
+fn main() uses io {
+  var shop = Shop { items: {}, sales: {}, buyers: {}, short: {}, entries: 0 }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in respond(mut shop, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9ac63275", "after": "9ac63275", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "05d60001", "after": "05d60001", "exit": 0, "ms": 24, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "89a57f00", "after": "89a57f00", "exit": 0, "ms": 14, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "517a80e0", "after": "517a80e0", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "517a80e0", "after": "517a80e0", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "517a80e0", "after": "517a80e0", "exit": 0, "ms": 50, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "517a80e0", "after": "517a80e0", "exit": 0, "ms": 61, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "517a80e0", "after": "517a80e0", "exit": 0, "ms": 60, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "517a80e0", "after": "517a80e0", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "517a80e0", "after": "517a80e0", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "517a80e0", "after": "517a80e0", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "517a80e0", "after": "517a80e0", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "517a80e0", "after": "517a80e0", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py ledger.py command.py report.py ", "before": "517a80e0", "after": "517a80e0", "exit": 0, "ms": 1575, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "517a80e0", "after": "517a80e0", "exit": 0, "ms": 66, "patch": ""}

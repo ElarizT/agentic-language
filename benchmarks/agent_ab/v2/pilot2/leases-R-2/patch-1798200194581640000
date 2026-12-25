@@ -1,0 +1,134 @@
+@change Queue efda655072
+struct Queue { now: int, jobs: {str: str}, waiting: [str], leases: [Lease], limit: {str: int}, used: {str: int} }
+@same new_queue c65d1c95b2
+fn new_queue() -> Queue {
+  return Queue { now: 0, jobs: {}, waiting: [], leases: [], limit: {}, used: {} }
+}
+@change tick cfa86380b9 where len(q.leases) > 0
+fn tick(mut q: Queue, time: int) {
+  q.now = max(q.now, time)
+  expire(mut q)
+}
+@change take 917f03bdcf where len(q.waiting) > 0
+fn take(mut q: Queue, worker: str) -> str
+  pre q.now >= 0 && q.now < 1000000000
+{
+  expire(mut q)
+  if len(q.waiting) == 0 { return "none" }
+  let job = remove_at(mut q.waiting, 0)
+  q.jobs[job] = "leased"
+  q.used[job] = (get(q.used, job) ?? 0) + 1
+  let until = q.now + SECONDS
+  push(mut q.leases, Lease { worker: worker, job: job, until: until, open: true })
+  return f"lease {len(q.leases)} {job}"
+}
+@change back d053ffc8a3 where (get(q.limit, job) ?? 0) > 0
+fn back(mut q: Queue, job: str) {
+  let limit = get(q.limit, job) ?? 0
+  if limit > 0 && (get(q.used, job) ?? 0) >= limit {
+    q.jobs[job] = "dead"
+  } else {
+    q.jobs[job] = "waiting"
+    push(mut q.waiting, job)
+  }
+}
+@change expire 3dfc147c27 where len(q.limit) > 0
+fn expire(mut q: Queue)
+  ex { var q = Queue { now: 40, jobs: {"a": "leased"}, waiting: [], leases: [Lease { worker: "w", job: "a", until: 40, open: true }], limit: {}, used: {} }; expire(mut q); q.waiting == ["a"] }
+{
+  var over: [Lease] = []
+  for i in 0..len(q.leases) {
+    if q.leases[i].open && q.leases[i].until <= q.now {
+      push(mut over, q.leases[i])
+      q.leases[i].open = false
+    }
+  }
+  sort_by(mut over, ends)
+  for lease in over {
+    if (get(q.jobs, lease.job) ?? "") == "leased" { back(mut q, lease.job) }
+  }
+}
+@change find dc0997c189 where len(q.leases) > 0
+fn find(q: Queue, worker: str, text: str) -> int fails
+  post result >= 0 && result < len(q.leases)
+{
+  let n = number(text)?
+  if n < 1 || n > len(q.leases) { fail "lease" }
+  let lease = q.leases[n - 1]
+  if lease.worker != worker || !lease.open || q.now >= lease.until { fail "lease" }
+  return n - 1
+}
+@change rows 95d339ecf5 where len(q.jobs) > 0
+fn rows(q: Queue) -> [str] {
+  var out: [str] = []
+  for job, state in q.jobs {
+    let short = slice(job, 0, min(12, len(job)))
+    if state == "leased" {
+      push(mut out, f"{short} leased {holder(q, job)}")
+    } else {
+      push(mut out, f"{short} {state}")
+    }
+  }
+  return out
+}
+@change words 61b3316f19 where verb == "revive"
+fn words(verb: str) -> int? {
+  match verb {
+    "add" | "take" => return some(1)
+    "done" | "fail" | "beat" => return some(2)
+    "list" => return some(0)
+    "revive" => return some(1)
+    _ => return none
+  }
+}
+@change parse 431ba585e4 where contains(split(line, " "), "revive") || len(split(line, " ")) == 4
+fn parse(line: str) -> Event fails
+  ex parse("5 take ann") == Event { time: 5, verb: "take", args: ["ann"] }
+  ex parse("5 take") fails
+  ex parse("5 take ") fails
+  ex parse("5 add ann 3") == Event { time: 5, verb: "add", args: ["ann", "3"] }
+  ex parse("5 add ann 0") fails
+{
+  let parts = split(line, " ")
+  if len(parts) < 2 || contains(parts, "") { fail "syntax" }
+  let time = number(parts[0])?
+  let args = slice(parts, 2, len(parts))
+  match words(parts[1]) {
+    none => { fail "unknown" }
+    some(n) => {
+      let two = parts[1] == "add" && len(args) == 2
+      if len(args) != n && !two { fail "syntax" }
+      if two && (len(args[1]) != 1 || code(args[1], 0) < '1' || code(args[1], 0) > '9') { fail "syntax" }
+      return Event { time: time, verb: parts[1], args: args }
+    }
+  }
+}
+@new revive
+fn revive(mut q: Queue, job: str) -> str fails {
+  if (get(q.jobs, job) ?? "") != "dead" { fail "job" }
+  q.used[job] = 0
+  back(mut q, job)
+  return "ok"
+}
+@change answer 80f648f60c where e.verb == "add" || e.verb == "take" || e.verb == "revive" || len(q.leases) > 0
+fn answer(mut q: Queue, e: Event) -> [str] fails
+  pre len(e.args) >= (words(e.verb) ?? -1) && len(e.args) <= 2 && q.now >= 0 && q.now < 1000000000
+  ex { var q = new_queue(); let r = answer(mut q, Event { time: 0, verb: "add", args: ["a", "3"] }); r == ["ok"] && q.limit["a"] == 3 }
+{
+  match e.verb {
+    "add" => {
+      let row = add(mut q, e.args[0])?
+      if len(e.args) == 2 {
+        let name = e.args[0]
+        q.limit[name] = code(e.args[1], 0) - '0'
+      }
+      return [row]
+    }
+    "take" => return [take(mut q, e.args[0])]
+    "done" => return [done(mut q, e.args[0], e.args[1])?]
+    "fail" => return [give_up(mut q, e.args[0], e.args[1])?]
+    "beat" => return [beat(mut q, e.args[0], e.args[1])?]
+    "revive" => return [revive(mut q, e.args[0])?]
+    _ => return rows(q)
+  }
+}

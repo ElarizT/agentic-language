@@ -1,0 +1,169 @@
+@new Logged
+struct Logged { entry: int, seq: int, cmd: Command }
+@new Stamp
+struct Stamp { name: str, at: int }
+@new Book
+// The shop, and what cancel needs to take entries back.
+struct Book {
+  shop: Shop,
+  logs: {str: [Logged]},       // per item, its accepted changes in order (a minimum has entry 0)
+  owner: {int: str},           // by the number of the entry, its item
+  shortat: {str: int},         // when each short item fell below its minimum
+  seq: int,                    // how many changes have been accepted
+}
+@change words 454a104e41 where verb == "cancel"
+fn words(verb: str) -> int? {
+  match verb {
+    "short" | "value" | "total" => return some(0)
+    "stock" | "sale" | "profit" | "buyer" | "top" => return some(1)
+    "back" | "lose" | "min" => return some(2)
+    "buy" => return some(3)
+    "sell" => return some(4)
+    "cancel" => return some(1)
+    _ => return none
+  }
+}
+@new owner_of
+// The item that a change belongs to: that of the sale, for a back.
+fn owner_of(shop: Shop, c: Command) -> str fails
+  pre len(c.words) == (words(c.verb) ?? -1) && len(c.words) > 1
+{
+  if c.verb == "back" {
+    let s = sale(shop, number(c.words[0], 1)?)?
+    return s.item
+  }
+  return c.words[0]
+}
+@new record
+// Notes an accepted change, so that cancel can take it back: its entry (0 for a minimum), its place in time, and its item.
+fn record(mut book: Book, c: Command) fails
+  pre len(c.words) == (words(c.verb) ?? -1) && len(c.words) > 1
+{
+  book.seq += 1
+  var n = 0
+  if c.verb != "min" { n = book.shop.entries }
+  let name = owner_of(book.shop, c)?
+  var kept: [Logged] = get(book.logs, name) ?? []
+  push(mut kept, Logged { entry: n, seq: book.seq, cmd: c })
+  book.logs[name] = kept
+  if n > 0 { book.owner[n] = name }
+  if !contains(book.shop.short, name) {
+    remove(mut book.shortat, name)
+  } else if !contains(book.shortat, name) {
+    book.shortat[name] = book.seq
+  }
+}
+@new change
+// Carries out a change, and notes it.
+fn change(mut book: Book, c: Command) -> str fails
+  pre len(c.words) == (words(c.verb) ?? -1) && len(c.words) > 1
+{
+  let out = apply(mut book.shop, c)?
+  record(mut book, c)?
+  return out
+}
+@new stamp_key
+fn stamp_key(s: Stamp) -> int { return s.at }
+@new reorder_short
+// The short items in the order in which they fell below their minimum.
+fn reorder_short(mut book: Book) {
+  var stamps: [Stamp] = []
+  for name, at in book.shortat { push(mut stamps, Stamp { name: name, at: at }) }
+  sort_by(mut stamps, stamp_key)
+  var order: {str: bool} = {}
+  for s in stamps { order[s.name] = true }
+  book.shop.short = order
+}
+@new reorder_items
+// The items in the order in which they were first bought.
+fn reorder_items(mut book: Book) {
+  var stamps: [Stamp] = []
+  for name, _ in book.shop.items {
+    let log: [Logged] = get(book.logs, name) ?? []
+    let at = if len(log) > 0 { log[0].seq } else { 0 }
+    push(mut stamps, Stamp { name: name, at: at })
+  }
+  sort_by(mut stamps, stamp_key)
+  var order: {str: Item} = {}
+  for s in stamps { order[s.name] = book.shop.items[s.name] }
+  book.shop.items = order
+}
+@new cancel
+// Takes back the entry n. Its item is made again from its other entries, in the same order; each of them must still be possible.
+fn cancel(mut book: Book, n: int) -> str fails {
+  let name = get(book.owner, n) ?? ""
+  if name == "" { fail "entry" }
+  let log: [Logged] = get(book.logs, name) ?? []
+  var trial = Shop { items: {}, sales: {}, buyers: {}, short: {}, entries: 0 }
+  var gone = Command { verb: "", words: [] }
+  var at = 0
+  attempt {
+    for l in log {
+      if l.entry == n {
+        gone = l.cmd
+      } else {
+        if len(l.cmd.words) != (words(l.cmd.verb) ?? -1) || len(l.cmd.words) < 2 { fail "needed" }
+        if l.entry > 0 { trial.entries = l.entry - 1 }
+        let was = contains(trial.short, name)
+        let out = apply(mut trial, l.cmd)?
+        if contains(trial.short, name) {
+          if !was { at = l.seq }
+        } else {
+          at = 0
+        }
+      }
+    }
+  } else reason {
+    fail "needed"
+  }
+  if gone.verb == "sell" {
+    let sold = sale(book.shop, n)?
+    remove(mut book.shop.sales, n)
+    var who = get(book.shop.buyers, sold.buyer) ?? Buyer { sales: 0, paid: 0 }
+    who.sales -= 1
+    who.paid -= sold.sold * sold.price
+    book.shop.buyers[sold.buyer] = who
+  }
+  if gone.verb == "back" && len(gone.words) == 2 {
+    let back_of = sale(book.shop, number(gone.words[0], 1)?)?
+    let q = number(gone.words[1], 1)?
+    var who = get(book.shop.buyers, back_of.buyer) ?? Buyer { sales: 0, paid: 0 }
+    who.paid += q * back_of.price
+    book.shop.buyers[back_of.buyer] = who
+  }
+  for k, v in trial.sales { book.shop.sales[k] = v }
+  if contains(trial.items, name) { book.shop.items[name] = trial.items[name] } else { remove(mut book.shop.items, name) }
+  var kept: [Logged] = []
+  for l in log { if l.entry != n { push(mut kept, l) } }
+  let moved = len(log) > 0 && log[0].entry == n
+  if len(kept) == 0 { remove(mut book.logs, name) } else { book.logs[name] = kept }
+  remove(mut book.owner, n)
+  let old_at = get(book.shortat, name) ?? 0
+  if at > 0 { book.shortat[name] = at } else { remove(mut book.shortat, name) }
+  if at != old_at { reorder_short(mut book) }
+  if moved && len(kept) > 0 { reorder_items(mut book) }
+  return "ok"
+}
+@change respond 92f8e8f918 where starts_with(line, "cancel")
+fn respond(mut book: Book, line: str) -> [str] fails {
+  let c = parse(line)?
+  if c.verb == "cancel" { return [cancel(mut book, number(c.words[0], 1)?)?] }
+  if contains(split(CHANGES, " "), c.verb) { return [change(mut book, c)?] }
+  return answer(book.shop, c)?
+}
+@change main cb4e760dca where contains(stdin, "cancel")
+fn main() uses io {
+  var book = Book { shop: Shop { items: {}, sales: {}, buyers: {}, short: {}, entries: 0 }, logs: {}, owner: {}, shortat: {}, seq: 0 }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in respond(mut book, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}

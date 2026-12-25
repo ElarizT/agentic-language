@@ -1,0 +1,8 @@
+// Appends orders to the files in the folder `orders`: a line `DATE QUANTITY ITEM` for each.
+use "order.rat"
+
+fn store(o: Order) uses fs fails {
+  let name = o.customer
+  if contains(name, "/") || contains(name, "..") || name == "" { fail "customer" }
+  append_file(f"orders/{name}.txt", f"{o.date} {o.quantity} {o.item}\n")?
+}

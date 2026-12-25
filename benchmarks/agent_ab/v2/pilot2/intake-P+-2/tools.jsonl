@@ -1,0 +1,30 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "645100db", "after": "645100db", "exit": 0, "ms": 21, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "mypy", "args": "--strict fields.py main.py order.py store.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 908, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/cmp/fuzz.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 5378, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/orig_copy/main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 1, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 1, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/cmp/pipe.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 149, "patch": ""}
+{"tool": "python3", "args": "-I /work/main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_copy/main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 90, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 105, "patch": ""}
+{"tool": "python3", "args": "/tmp/cmp/pipe.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 1, "ms": 288, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 20, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_copy/main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 84, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 100, "patch": ""}
+{"tool": "python3", "args": "/tmp/cmp/pipe.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 274, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py fields.py order.py store.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 899, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "bc2b68c8", "after": "bc2b68c8", "exit": 0, "ms": 36, "patch": ""}

@@ -1,0 +1,9 @@
+@change item 407c027353 where len(text) > 30
+fn item(text: str) -> str fails
+  ex item("") fails
+  ex item("abcdefghijklmnopqrstuvwxyzabcd") == "abcdefghijklmnopqrstuvwxyzabcd"
+  ex item("abcdefghijklmnopqrstuvwxyzabcde") fails
+{
+  if text == "" || len(text) > 30 { fail "item" }
+  return text
+}

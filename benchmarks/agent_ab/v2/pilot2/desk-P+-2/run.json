@@ -1,0 +1,28 @@
+{
+ "task": "desk",
+ "arm": "P+",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `hours` and `closed` now work with a per-day prefix-sum schedule in `hours.py`, running tickets get their due times recomputed on each change, and fuzzing against a naive per-second reference and the original program found no differences.",
+ "answers": 1,
+ "turns": 28,
+ "seconds": 1117.1,
+ "tokens": {
+  "in": 1843018,
+  "of which cached": 1756545,
+  "out": 73415
+ },
+ "dollars": 0.0716,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 27,
+ "never ended": [
+  "sleep 200; cat /tmp/fuzz7.log | tail -3; ls",
+  "timeout 115 python3 tests/fuzz.py 70 12 | tail -2; timeout 115 python3 tests/fuzz.py 70 13 | tail -2"
+ ]
+}

@@ -1,0 +1,19 @@
+{"tool": "ratchet", "args": "spec ", "before": "d588c7ff", "after": "d588c7ff", "exit": 0, "ms": 1, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.PFEylPdaR4/program ", "before": "d588c7ff", "after": "d588c7ff", "exit": 0, "ms": 783, "patch": ""}
+{"tool": "ratchet", "args": "ls main.rat ", "before": "d588c7ff", "after": "d588c7ff", "exit": 0, "ms": 2, "patch": ""}
+{"tool": "ratchet", "args": "--help ", "before": "d588c7ff", "after": "d588c7ff", "exit": 0, "ms": 1, "patch": ""}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "d588c7ff", "after": "d588c7ff", "exit": 2, "ms": 8, "patch": "1798200505296061000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "d588c7ff", "after": "d588c7ff", "exit": 1, "ms": 7, "patch": "1798200536920221000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "d588c7ff", "after": "d588c7ff", "exit": 1, "ms": 3207, "patch": "1798200541319297000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --allow-change Ledger --dry ", "before": "d588c7ff", "after": "d588c7ff", "exit": 1, "ms": 4, "patch": "1798200559664700000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "d588c7ff", "after": "d588c7ff", "exit": 1, "ms": 986, "patch": "1798200563502995000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change --dry ", "before": "d588c7ff", "after": "d588c7ff", "exit": 0, "ms": 1150, "patch": "1798200571374381000"}
+{"tool": "ratchet", "args": "patch main.rat --dry ", "before": "d588c7ff", "after": "d588c7ff", "exit": 0, "ms": 1153, "patch": "1798200572531899000"}
+{"tool": "ratchet", "args": "patch main.rat --forbid-change ", "before": "d588c7ff", "after": "11b832a0", "exit": 0, "ms": 1160, "patch": "1798200577340038000"}
+{"tool": "ratchet", "args": "check main.rat ", "before": "11b832a0", "after": "11b832a0", "exit": 0, "ms": 51, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.2kp4LlPLp5/program ", "before": "11b832a0", "after": "11b832a0", "exit": 0, "ms": 1186, "patch": ""}
+{"tool": "ratchet", "args": "build main.rat -o /tmp/t/prog ", "before": "11b832a0", "after": "11b832a0", "exit": 0, "ms": 1150, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.1xqS4Fdkro/program ", "before": "11b832a0", "after": "11b832a0", "exit": 0, "ms": 1177, "patch": ""}
+{"tool": "ratchet", "args": "build main.rat -o /tmp/t/prog2 ", "before": "11b832a0", "after": "11b832a0", "exit": 0, "ms": 1136, "patch": ""}
+{"tool": "ratchet", "args": "build /work/tests/../main.rat -o /tmp/tmp.bfMVNPEXVh/program ", "before": "11b832a0", "after": "11b832a0", "exit": 0, "ms": 1161, "patch": ""}
+{"tool": "ratchet", "args": "run --native main.rat ", "before": "11b832a0", "after": "11b832a0", "exit": 0, "ms": 5, "patch": ""}

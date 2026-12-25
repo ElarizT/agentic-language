@@ -1,0 +1,89 @@
+// Takes the lines of the log apart: the time, a verb, and the words that belong to it.
+use "clock.rat"
+
+struct Event { time: int, verb: str, words: [str] }
+
+// How many words follow each verb.
+fn words(verb: str) -> int? {
+  match verb {
+    "list" | "sum" => return some(0)
+    "wait" | "back" | "left" | "done" | "next" | "work" => return some(1)
+    "open" | "give" | "more" => return some(2)
+    _ => return none
+  }
+}
+
+fn parse(line: str) -> Event fails
+  ex parse("0 00:01:00 open mail 7200") == Event { time: 60, verb: "open", words: ["mail", "7200"] }
+  ex parse("0 00:01:00 open mail") fails
+  ex parse("0 00:01:00") fails
+  ex parse("1 09:00:00 hours tue 08:00-12:00") == Event { time: DAY + 9 * HOUR, verb: "hours", words: ["tue", "08:00-12:00"] }
+  ex parse("1 09:00:00 hours") fails
+  ex parse("1 09:00:00 closed 00002") == Event { time: DAY + 9 * HOUR, verb: "closed", words: ["00002"] }
+{
+  let parts = split(line, " ")
+  if len(parts) < 3 || contains(parts, "") { fail "syntax" }
+  let time = moment(parts[0], parts[1])?
+  let rest = slice(parts, 3, len(parts))
+  if parts[2] == "hours" {
+    if len(rest) < 1 { fail "syntax" }
+    assert weekday(rest[0])? >= 0
+    for s in slice(rest, 1, len(rest)) { assert shift(s)? >= 0 }
+    return Event { time: time, verb: parts[2], words: rest }
+  }
+  if parts[2] == "closed" {
+    if len(rest) != 1 { fail "syntax" }
+    assert number(rest[0], 5)? >= 0
+    return Event { time: time, verb: parts[2], words: rest }
+  }
+  match words(parts[2]) {
+    none => { fail "unknown" }
+    some(n) => {
+      if len(rest) != n { fail "syntax" }
+      return Event { time: time, verb: parts[2], words: rest }
+    }
+  }
+}
+
+const KEY: int = 200000
+
+fn weekday(text: str) -> int fails
+  ex weekday("mon") == 0
+  ex weekday("sun") == 6
+  ex weekday("Mon") fails
+{
+  match index_of(["mon", "tue", "wed", "thu", "fri", "sat", "sun"], text) {
+    none => { fail "syntax" }
+    some(i) => { return i }
+  }
+}
+
+fn clock_at(text: str, is_end: bool) -> int fails
+  ex clock_at("09:30", false) == 9 * HOUR + 30 * MINUTE
+  ex clock_at("24:00", true) == DAY
+  ex clock_at("24:00", false) fails
+{
+  let parts = split(text, ":")
+  if len(parts) != 2 { fail "syntax" }
+  for p in parts { if len(p) != 2 { fail "syntax" } }
+  let hours = number(parts[0], 2)?
+  let minutes = number(parts[1], 2)?
+  if minutes > 59 { fail "syntax" }
+  if is_end && hours == 24 && minutes == 0 { return DAY }
+  if hours > 23 { fail "syntax" }
+  return hours * HOUR + minutes * MINUTE
+}
+
+fn shift(text: str) -> int fails
+  ex shift("08:00-12:00") == 8 * HOUR * KEY + 12 * HOUR
+  ex shift("22:00-02:00") == 22 * HOUR * KEY + DAY + 2 * HOUR
+  ex shift("10:00-10:00") == 10 * HOUR * KEY + DAY + 10 * HOUR
+  ex shift("08:00") fails
+{
+  let ends = split(text, "-")
+  if len(ends) != 2 { fail "syntax" }
+  let start = clock_at(ends[0], false)?
+  let stop = clock_at(ends[1], true)?
+  if stop > start { return start * KEY + stop }
+  return start * KEY + stop + DAY
+}

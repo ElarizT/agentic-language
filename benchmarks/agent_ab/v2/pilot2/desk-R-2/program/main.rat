@@ -1,0 +1,106 @@
+// Reads the log of a helpdesk from standard input and answers each event.
+use "event.rat"
+use "desk.rat"
+use "report.rat"
+
+const QUESTIONS: str = "left list next work sum"
+
+// The answer to an event: the lines to print.
+fn respond(mut d: Desk, e: Event) -> [str] fails
+  pre len(e.words) == (words(e.verb) ?? -1)
+{
+  if contains(split(QUESTIONS, " "), e.verb) { return answer(d, e)? }
+  return [apply(mut d, e)?]
+}
+
+fn main() uses io {
+  var desk = Desk { tickets: {}, spent: {}, done: 0, late: 0, hours: default_hours() }
+  var now = 0
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        var event: Event? = none
+        attempt {
+          let e = parse(line)?
+          if e.time < now { fail "time" }
+          event = some(e)
+        } else reason {
+          print(f"error: {reason}")
+        }
+        if is_some(event) {
+          now = unwrap(event).time        // also if the event is refused
+          attempt {
+            for row in reply(mut desk, unwrap(event))? { print(row) }
+          } else reason {
+            print(f"error: {reason}")
+          }
+        }
+      }
+    }
+  }
+}
+
+fn merge(keys: [int]) -> [int]
+  ex merge([9 * HOUR * KEY + 17 * HOUR]) == [9 * HOUR, 17 * HOUR]
+  ex merge([10 * HOUR * KEY + 12 * HOUR, 9 * HOUR * KEY + 11 * HOUR]) == [9 * HOUR, 12 * HOUR]
+{
+  var sorted = keys
+  sort(mut sorted)
+  var out: [int] = [-1, -1]
+  for key in sorted {
+    add_span(mut out, key / KEY, key % KEY)
+  }
+  return slice(out, 2, len(out))
+}
+
+fn set_week(h: Hours, start: int, w: int, week: [int]) -> Hours fails {
+  if len(h.epochs) == 0 || w < 0 || w > 6 { fail "hours" }
+  var cur = h.epochs[len(h.epochs) - 1].week
+  if len(cur) != 7 { fail "hours" }
+  cur[w] = week
+  var busy = false
+  for x in cur { if len(x) > 0 { busy = true } }
+  if !busy { fail "hours" }
+  var epochs = h.epochs
+  if epochs[len(epochs) - 1].start == start {
+    epochs[len(epochs) - 1] = Epoch { start: start, week: cur }
+  } else {
+    push(mut epochs, Epoch { start: start, week: cur })
+  }
+  return Hours { epochs: epochs, closed: h.closed }
+}
+
+fn redo(h: Hours, k: Ticket) -> Ticket {
+  var out = k
+  match k.since {
+    none => {}
+    some(since) => { out.due = ahead(h, since, k.limit - k.used) }
+  }
+  return out
+}
+
+fn hours_event(mut d: Desk, e: Event) -> str fails {
+  if len(e.words) == 0 { fail "syntax" }
+  let t = e.time
+  if e.verb == "closed" {
+    let day = number(e.words[0], 5)?
+    if day <= t / DAY { fail "day" }
+    d.hours.closed[day] = true
+    return "ok"
+  }
+  let w = weekday(e.words[0])?
+  var keys: [int] = []
+  for s in slice(e.words, 1, len(e.words)) { push(mut keys, shift(s)?) }
+  let h = set_week(d.hours, t / DAY + 1, w, merge(keys))?
+  d.hours = h
+  for name, k in d.tickets { d.tickets[name] = redo(h, k) }
+  return "ok"
+}
+
+fn reply(mut d: Desk, e: Event) -> [str] fails
+  pre e.verb == "hours" || e.verb == "closed" || len(e.words) == (words(e.verb) ?? -1)
+{
+  if e.verb == "hours" || e.verb == "closed" { return [hours_event(mut d, e)?] }
+  return respond(mut d, e)?
+}

@@ -1,0 +1,12 @@
+// The customers: their rebates, their limits, and what they have paid.
+
+struct Customer {
+  rebate: int,                 // percent
+  limit: int?,                 // they can't order more than this without paying; none: as much as they want
+  paid: int,
+}
+
+// The customer with this name. Whoever is named for the first time is a new one.
+fn customer(people: {str: Customer}, name: str) -> Customer {
+  return get(people, name) ?? Customer { rebate: 0, limit: none, paid: 0 }
+}
