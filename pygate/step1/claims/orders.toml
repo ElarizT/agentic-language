@@ -1,0 +1,11 @@
+[[change]]
+why = "merge is new"
+where = "any(w[:1] == ['merge'] for w in before + [words])"
+
+[[change]]
+why = "an order can have several items, and send and back can name one"
+where = "any(w[:1] == ['order'] and len(w) > 4 or w[:1] in (['send'], ['back']) and len(w) > 3 for w in before + [words])"
+
+[[change]]
+why = "an order keeps the prices and the rebate that it was made with"
+where = "any(a[:1] == ['order'] and any(b[:1] in (['item'], ['offer'], ['rebate'], ['drop']) for b in before[i:]) for i, a in enumerate(before))"

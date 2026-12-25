@@ -1,0 +1,19 @@
+[[change]]
+why = "revive is new"
+where = "any(w[1:2] == ['revive'] for w in before + [words])"
+
+[[change]]
+why = "a job can have a number of tries"
+where = "any(w[1:2] == ['add'] and len(w) == 4 for w in before + [words])"
+
+[[change]]
+why = "list shows only 12 characters of a name"
+where = "verb == 'list' and len(old.split(' ')[0]) > 12"
+
+[[change]]
+why = "a lease is over after 30 seconds, and its job goes back to the queue at once"
+where = "any(w[1:2] == ['take'] and w[0].isdigit() and int(w[0]) + 30 <= max(int(v[0]) for v in before + [words] if v and v[0].isdigit()) for w in before)"
+
+[[change]]
+why = "a lease is over after done or fail"
+where = "verb in ('done', 'fail', 'beat') and any(w[1:2] in (['done'], ['fail']) and w[3:] == words[3:] for w in before)"

@@ -1,0 +1,10 @@
+0 add wash 1
+0 add a-very-long-name
+1 take ann
+5 list
+31 list
+32 done ann 1
+33 revive wash
+34 take bob
+35 fail bob 2
+36 list

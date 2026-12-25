@@ -1,0 +1,9 @@
+buy nut 10 5
+buy nut 10 8
+sell nut 15 20 ann
+cancel 2
+cancel 3
+cancel 2
+cancel 2
+buy pin 3 4
+cancel 9

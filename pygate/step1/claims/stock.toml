@@ -1,0 +1,3 @@
+[[change]]
+why = "cancel is new"
+where = "any(w[:1] == ['cancel'] for w in before + [words])"

@@ -1,0 +1,10 @@
+0 09:00:00 open mail 28800
+0 10:00:00 open door 100000
+0 12:00:00 closed 1
+0 12:00:00 list
+2 09:30:00 left mail
+4 10:30:00 hours sat 08:00-12:00 13:00-15:30
+4 10:30:00 list
+4 10:30:00 hours fri
+4 10:30:00 hours sun 22:00-06:00
+5 09:00:00 left door

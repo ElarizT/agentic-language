@@ -1,0 +1,3 @@
+[[change]]
+why = "hours and closed are new, and open tickets follow them"
+where = "any(w[2:3] in (['hours'], ['closed']) for w in before + [words])"

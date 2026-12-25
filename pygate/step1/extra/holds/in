@@ -1,0 +1,13 @@
+open a
+open bob
+deposit a 100
+time 5
+hold a 30 9
+hold a 80 9
+transfer a bob 80
+table
+capture 1
+hold a 10 7
+close a
+release 2
+hold bob 1 6

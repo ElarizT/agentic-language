@@ -1,0 +1,3 @@
+[[change]]
+why = "time, hold, capture, release and table are new"
+where = "any(w[:1] in (['time'], ['hold'], ['capture'], ['release'], ['table']) for w in before + [words])"

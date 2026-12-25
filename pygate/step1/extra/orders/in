@@ -1,0 +1,14 @@
+item nut 2.50
+item pin 4.00
+rebate ann 10
+order ann nut 3 pin 2 nut 1
+send 1 nut 2
+back 1 nut 1
+send 1 1
+show 1
+open
+order bo pin 1
+merge ann bo
+account bo
+merge bo ann
+customers

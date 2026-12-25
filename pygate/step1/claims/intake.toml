@@ -1,0 +1,11 @@
+[[change]]
+why = "a field can be in quotes"
+where = "'\"' in line"
+
+[[change]]
+why = "an item has at most 30 characters"
+where = "line.count(',') == 3 and len(line.split(',')[1]) > 30"
+
+[[change]]
+why = "a date can be DD.MM.YYYY"
+where = "[len(p) for p in line.split(',')[-1].split('.')] == [2, 2, 4]"
