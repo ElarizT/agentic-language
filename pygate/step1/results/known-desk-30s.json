@@ -1,0 +1,1821 @@
+[
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 1,
+  "tried": 999,
+  "seconds": 30.4,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 4.69,
+    "after": 139,
+    "seen": 10,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 7 10:00:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 9.79,
+    "after": 314,
+    "seen": 2,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 17.43,
+    "after": 527,
+    "seen": 1,
+    "input": "0 09:00:00 hours b 3600",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 28.81,
+    "after": 934,
+    "seen": 2,
+    "input": "0 16:00:00 closed printer",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.0
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "43 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, event.py:33, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    994,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "event.py:33",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 2,
+  "tried": 961,
+  "seconds": 30.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 5.41,
+    "after": 175,
+    "seen": 6,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 12.35,
+    "after": 370,
+    "seen": 6,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 7 10:00:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.62,
+    "after": 24,
+    "seen": 16,
+    "input": "0 10:30:00 closed bo",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.64,
+    "after": 104,
+    "seen": 24,
+    "input": "0 10:00:00 hours 00",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.014
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "43 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, event.py:33, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    956,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "event.py:33",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 3,
+  "tried": 1015,
+  "seconds": 30.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 2.61,
+    "after": 63,
+    "seen": 14,
+    "input": "0 09:00:00 open mail 0001 | 0 09:30:00 give mail bo | 0 10:45:00 list",
+    "old": "mail due 0 09:00:01",
+    "new": "mail due 0 09:30:00"
+   },
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 9.65,
+    "after": 293,
+    "seen": 2,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 4.41,
+    "after": 120,
+    "seen": 12,
+    "input": "0 11:00:00 closed printer",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 5.7,
+    "after": 166,
+    "seen": 21,
+    "input": "0 10:30:00 hours",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.018
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "43 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, event.py:33, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    1010,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "event.py:33",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 4,
+  "tried": 1217,
+  "seconds": 30.2,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 3.42,
+    "after": 127,
+    "seen": 4,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 17.98,
+    "after": 732,
+    "seen": 2,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 2 09:00:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.42,
+    "after": 21,
+    "seen": 16,
+    "input": "2 15:30:00 hours printer",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.95,
+    "after": 320,
+    "seen": 14,
+    "input": "2 09:00:00 closed c 172800",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.016
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "43 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, event.py:34, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    1212,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "event.py:34",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 5,
+  "tried": 1087,
+  "seconds": 30.2,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 3.67,
+    "after": 102,
+    "seen": 6,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 7 10:00:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 27.9,
+    "after": 1028,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 11:30:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.62,
+    "after": 31,
+    "seen": 34,
+    "input": "2 09:00:00 closed",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.07,
+    "after": 51,
+    "seen": 18,
+    "input": "7 10:00:00 hours screen",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.013
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "42 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    1082,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 6,
+  "tried": 1003,
+  "seconds": 30.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 11.37,
+    "after": 331,
+    "seen": 7,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 0 12:00:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 22.08,
+    "after": 710,
+    "seen": 2,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.56,
+    "after": 186,
+    "seen": 27,
+    "input": "0 09:00:00 closed list",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 10.52,
+    "after": 303,
+    "seen": 12,
+    "input": "0 11:30:00 hours ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.017
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "42 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    998,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 7,
+  "tried": 941,
+  "seconds": 30.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 3.87,
+    "after": 89,
+    "seen": 6,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 2 09:00:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 4.48,
+    "after": 102,
+    "seen": 3,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 11:30:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 10.04,
+    "after": 284,
+    "seen": 13,
+    "input": "0 10:40:00 closed ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 14.1,
+    "after": 413,
+    "seen": 9,
+    "input": "2 12:30:00 hours",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.013
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "42 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    936,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 8,
+  "tried": 851,
+  "seconds": 30.2,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 2.1,
+    "after": 30,
+    "seen": 2,
+    "input": "0 09:45:00 open door 1200 | 0 10:30:00 give door ann | 0 10:30:00 list",
+    "old": "door due 0 10:05:00",
+    "new": "door due 0 10:30:00"
+   },
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 2.85,
+    "after": 45,
+    "seen": 11,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 12.9,
+    "after": 390,
+    "seen": 11,
+    "input": "4 16:30:00 hours screen 3600",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 26.16,
+    "after": 730,
+    "seen": 5,
+    "input": "0 10:00:00 closed",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.014
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "43 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, event.py:34, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    846,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "event.py:34",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 9,
+  "tried": 1051,
+  "seconds": 30.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 1.41,
+    "after": 26,
+    "seen": 17,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 7.99,
+    "after": 255,
+    "seen": 5,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 0 12:00:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.44,
+    "after": 57,
+    "seen": 15,
+    "input": "0 12:00:00 hours list",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 6.78,
+    "after": 221,
+    "seen": 9,
+    "input": "0 10:20:00 closed",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.006
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "43 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, event.py:34, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    1046,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "event.py:34",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 10,
+  "tried": 949,
+  "seconds": 30.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 2.88,
+    "after": 69,
+    "seen": 3,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 0 12:00:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 3.8,
+    "after": 89,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 21.31,
+    "after": 643,
+    "seen": 7,
+    "input": "2 12:00:00 closed mail",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.006
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "45 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:27-30, event.py:33, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    944,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:27",
+   "event.py:28",
+   "event.py:29",
+   "event.py:30",
+   "event.py:33",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 11,
+  "tried": 879,
+  "seconds": 30.6,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 3.9,
+    "after": 92,
+    "seen": 4,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 5.94,
+    "after": 155,
+    "seen": 6,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 0 12:00:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.6,
+    "after": 82,
+    "seen": 13,
+    "input": "0 10:00:00 hours printer",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 11.41,
+    "after": 328,
+    "seen": 22,
+    "input": "0 08:15:00 closed printer 7200",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.029
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "42 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    874,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 12,
+  "tried": 1043,
+  "seconds": 30.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 1.14,
+    "after": 16,
+    "seen": 17,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 14.7,
+    "after": 475,
+    "seen": 3,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 7 10:00:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.19,
+    "after": 50,
+    "seen": 16,
+    "input": "0 09:30:00 hours mail",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.89,
+    "after": 78,
+    "seen": 20,
+    "input": "0 10:15:00 closed mail ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.024
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "42 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    1038,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 13,
+  "tried": 921,
+  "seconds": 30.2,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 9.02,
+    "after": 224,
+    "seen": 1,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 7 10:00:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 18.62,
+    "after": 507,
+    "seen": 2,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.72,
+    "after": 84,
+    "seen": 9,
+    "input": "0 12:00:00 hours ann",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 11.52,
+    "after": 274,
+    "seen": 14,
+    "input": "0 10:45:00 closed a",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.007
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "42 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    916,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 14,
+  "tried": 1241,
+  "seconds": 30.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 1.59,
+    "after": 22,
+    "seen": 35,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 0 10:45:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 3.73,
+    "after": 129,
+    "seen": 15,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 7.2,
+    "after": 280,
+    "seen": 18,
+    "input": "7 10:00:00 hours 10:00:00 wait sum",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   },
+   {
+    "id": "25e6",
+    "title": "closed: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 24.46,
+    "after": 997,
+    "seen": 1,
+    "input": "0 10:00:00 closed c 3600",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.002
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "43 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, event.py:34, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    1236,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "event.py:34",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ },
+ {
+  "run": "pilot2/desk-P-1",
+  "seed": 15,
+  "tried": 1083,
+  "seconds": 30.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "e3e4",
+    "title": "next: `·`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 5.77,
+    "after": 178,
+    "seen": 4,
+    "input": "0 09:00:00 open mail 3600 | 0 09:45:00 open door 1200 | 0 09:45:00 give door ann | 0 10:15:00 give mail ann | 0 10:40:00 next ann",
+    "old": "mail",
+    "new": "door"
+   },
+   {
+    "id": "e277",
+    "title": "list: `· due N N`, other values",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 8.01,
+    "after": 244,
+    "seen": 5,
+    "input": "0 09:00:00 open mail 3600 | 0 10:15:00 give mail ann | 0 10:45:00 list",
+    "old": "mail due 0 10:00:00",
+    "new": "mail due 0 10:15:00"
+   },
+   {
+    "id": "f089",
+    "title": "hours: `error: unknown` -> `error: syntax`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.8,
+    "after": 43,
+    "seen": 16,
+    "input": "0 10:30:00 hours a",
+    "old": "error: unknown",
+    "new": "error: syntax"
+   }
+  ],
+  "covers": [
+   0.004
+  ],
+  "failed": [
+   ""
+  ],
+  "gaps": {
+   "changed lines": "45 of 139 new or changed lines never ran, so nothing is known about them: desk.py:64-68, desk.py:70-74, event.py:29-30, event.py:32-34, hours.py:11-17, hours.py:23-30, hours.py:38, hours.py:65-66, hours.py:117-118, hours.py:122-129, hours.py:133-134"
+  },
+  "looked_at": {
+   "standard input": [
+    1078,
+    []
+   ]
+  },
+  "not_looked_at": [
+   "files",
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "desk.py:64",
+   "desk.py:65",
+   "desk.py:66",
+   "desk.py:67",
+   "desk.py:68",
+   "desk.py:70",
+   "desk.py:71",
+   "desk.py:72",
+   "desk.py:73",
+   "desk.py:74",
+   "event.py:29",
+   "event.py:30",
+   "event.py:32",
+   "event.py:33",
+   "event.py:34",
+   "hours.py:11",
+   "hours.py:12",
+   "hours.py:13",
+   "hours.py:14",
+   "hours.py:15",
+   "hours.py:16",
+   "hours.py:17",
+   "hours.py:23",
+   "hours.py:24",
+   "hours.py:25",
+   "hours.py:26",
+   "hours.py:27",
+   "hours.py:28",
+   "hours.py:29",
+   "hours.py:30",
+   "hours.py:38",
+   "hours.py:65",
+   "hours.py:66",
+   "hours.py:117",
+   "hours.py:118",
+   "hours.py:122",
+   "hours.py:123",
+   "hours.py:124",
+   "hours.py:125",
+   "hours.py:126",
+   "hours.py:127",
+   "hours.py:128",
+   "hours.py:129",
+   "hours.py:133",
+   "hours.py:134"
+  ]
+ }
+]

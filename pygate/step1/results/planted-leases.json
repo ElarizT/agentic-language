@@ -1,0 +1,471 @@
+[
+ {
+  "task": "leases",
+  "at": "event.py:22",
+  "what": "`<=` -> `<`",
+  "breaks": 262,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.28,
+  "by": "add: `ok` -> `error: syntax`"
+ },
+ {
+  "task": "leases",
+  "at": "event.py:22",
+  "what": "`<=` -> `<`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "event.py:30",
+  "what": "`<` -> `<=`",
+  "breaks": 253,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.46,
+  "by": "list: `· leased ·` -> `error: syntax`"
+ },
+ {
+  "task": "leases",
+  "at": "event.py:38",
+  "what": "`==` -> `!=`",
+  "breaks": 129,
+  "of": 300,
+  "silent": true,
+  "scope": 0.48,
+  "blanket": 0.48,
+  "by": "add: `error: syntax` -> `crash ValueError` (end)"
+ },
+ {
+  "task": "leases",
+  "at": "event.py:38",
+  "what": "`==` -> `!=`",
+  "breaks": 132,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.3,
+  "by": "add: `ok` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "leases",
+  "at": "event.py:38",
+  "what": "`!=` -> `==`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "event.py:38",
+  "what": "`and` -> `or`",
+  "breaks": 199,
+  "of": 300,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": 0.35,
+  "by": "add: `ok` -> `error: syntax`"
+ },
+ {
+  "task": "leases",
+  "at": "event.py:38",
+  "what": "`and` -> `or`",
+  "breaks": 295,
+  "of": 300,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 0.33,
+  "by": "add: `ok` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "leases",
+  "at": "event.py:22",
+  "what": "`or` -> `and`",
+  "breaks": 241,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.29,
+  "by": "add: `error: syntax` -> `crash ValueError` (end)"
+ },
+ {
+  "task": "leases",
+  "at": "event.py:30",
+  "what": "`or` -> `and`",
+  "breaks": 11,
+  "of": 300,
+  "silent": true,
+  "scope": 0.44,
+  "blanket": 0.57,
+  "by": "add: `error: syntax` -> `ok`"
+ },
+ {
+  "task": "leases",
+  "at": "event.py:38",
+  "what": "`or` -> `and`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "event.py:5",
+  "what": "`True` -> `False`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "event.py:22",
+  "what": "`if not` -> `if`",
+  "breaks": 298,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.29,
+  "by": "add: `ok` -> `error: syntax`"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:52",
+  "what": "`<=` -> `<`",
+  "breaks": 8,
+  "of": 300,
+  "silent": false,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:70",
+  "what": "`<=` -> `<`",
+  "breaks": 3,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": null,
+  "by": "beat: `ok` -> `error: lease`"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:70",
+  "what": "`<=` -> `<`",
+  "breaks": 4,
+  "of": 300,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": null,
+  "by": "fail: `ok` -> `error: lease`"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:73",
+  "what": "`<=` -> `<`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:45",
+  "what": "`>=` -> `>`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:55",
+  "what": "`==` -> `!=`",
+  "breaks": 45,
+  "of": 300,
+  "silent": false,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:87",
+  "what": "`==` -> `!=`",
+  "breaks": 2,
+  "of": 300,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": null,
+  "by": "list: `· waiting` -> `· leased ·`"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:107",
+  "what": "`==` -> `!=`",
+  "breaks": 38,
+  "of": 300,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 0.7,
+  "by": "list: `· leased ·`, other values"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:73",
+  "what": "`!=` -> `==`",
+  "breaks": 7,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": null,
+  "by": "done: `error: lease` -> `ok`"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:81",
+  "what": "`!=` -> `==`",
+  "breaks": 1,
+  "of": 300,
+  "silent": true,
+  "scope": 0.63,
+  "blanket": null,
+  "by": "take: `lease N ·` -> `none`"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:98",
+  "what": "`!=` -> `==`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:64",
+  "what": "`+` -> `-`",
+  "breaks": 61,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": null,
+  "by": "take: `none` -> `lease N ·`"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:93",
+  "what": "`+` -> `-`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:72",
+  "what": "`-` -> `+`",
+  "breaks": 13,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.57,
+  "by": "done: `error: lease` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:63",
+  "what": "`+= 1` -> `+= 2`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:19",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:34",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:100",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:45",
+  "what": "`and` -> `or`",
+  "breaks": 54,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.47,
+  "by": "take: `lease N ·` -> `crash TypeError` (end)"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:52",
+  "what": "`and` -> `or`",
+  "breaks": 61,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": null,
+  "by": "take: `none` -> `lease N ·`"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:73",
+  "what": "`or` -> `and`",
+  "breaks": 4,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": null,
+  "by": "done: `error: lease` -> `ok`"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:73",
+  "what": "`or` -> `and`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:14",
+  "what": "`True` -> `False`",
+  "breaks": 46,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": null,
+  "by": "beat: `ok` -> `error: lease`"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:54",
+  "what": "`False` -> `True`",
+  "breaks": 30,
+  "of": 300,
+  "silent": false,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:79",
+  "what": "`False` -> `True`",
+  "breaks": 0
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:86",
+  "what": "`False` -> `True`",
+  "breaks": 1,
+  "of": 300,
+  "silent": true,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:27",
+  "what": "`max(` -> `min(`",
+  "breaks": 45,
+  "of": 300,
+  "silent": false,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:59",
+  "what": "`if not` -> `if`",
+  "breaks": 278,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.59,
+  "by": "take: `lease N ·` -> `none`"
+ },
+ {
+  "task": "leases",
+  "at": "jobs.py:70",
+  "what": "`if not` -> `if`",
+  "breaks": 234,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.28,
+  "by": "done: `error: lease` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "leases",
+  "at": "main.py:11",
+  "what": "`==` -> `!=`",
+  "breaks": 299,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.29,
+  "by": "add: `ok` -> `<nothing>`"
+ },
+ {
+  "task": "leases",
+  "at": "main.py:13",
+  "what": "`==` -> `!=`",
+  "breaks": 298,
+  "of": 300,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.48,
+  "by": "done: `error: lease` -> `lease N ·`"
+ },
+ {
+  "task": "leases",
+  "at": "main.py:15",
+  "what": "`==` -> `!=`",
+  "breaks": 272,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.52,
+  "by": "done: `error: lease` -> `· waiting`"
+ },
+ {
+  "task": "leases",
+  "at": "main.py:17",
+  "what": "`==` -> `!=`",
+  "breaks": 271,
+  "of": 300,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.49,
+  "by": "list: `· leased ·` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "leases",
+  "at": "main.py:19",
+  "what": "`==` -> `!=`",
+  "breaks": 272,
+  "of": 300,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.5,
+  "by": "beat: `ok` -> `· leased ·`"
+ },
+ {
+  "task": "leases",
+  "at": "main.py:21",
+  "what": "`==` -> `!=`",
+  "breaks": 251,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.47,
+  "by": "list: `· leased ·` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "leases",
+  "at": "report.py:9",
+  "what": "`==` -> `!=`",
+  "breaks": 73,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.3,
+  "by": "list: `· leased ·` -> `· leased`"
+ }
+]

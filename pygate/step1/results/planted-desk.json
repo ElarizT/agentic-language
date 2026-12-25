@@ -1,0 +1,1318 @@
+[
+ {
+  "task": "desk",
+  "at": "clock.py:14",
+  "what": "`<=` -> `<`",
+  "breaks": 60,
+  "of": 60,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": 0.35,
+  "by": "open: `due N N` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:14",
+  "what": "`<=` -> `<`",
+  "breaks": 60,
+  "of": 60,
+  "silent": false,
+  "scope": 0.36,
+  "blanket": 0.36,
+  "by": "open: `due N N` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:25",
+  "what": "`>` -> `>=`",
+  "breaks": 10,
+  "of": 60,
+  "silent": true,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:25",
+  "what": "`>` -> `>=`",
+  "breaks": 5,
+  "of": 60,
+  "silent": false,
+  "scope": 1.02,
+  "blanket": 1.02,
+  "by": "left: `N left` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:25",
+  "what": "`>` -> `>=`",
+  "breaks": 33,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 1.19,
+  "by": "left: `error: time` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:22",
+  "what": "`!=` -> `==`",
+  "breaks": 60,
+  "of": 60,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.3,
+  "by": "open: `due N N` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:27",
+  "what": "`+` -> `-`",
+  "breaks": 55,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.31,
+  "by": "open: `due N N` -> `error: time`"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:27",
+  "what": "`+` -> `-`",
+  "breaks": 52,
+  "of": 60,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 1.65,
+  "by": "left: `error: ticket` -> `error: time`"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:27",
+  "what": "`+` -> `-`",
+  "breaks": 48,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 1.32,
+  "by": "done: `late by N` -> `N left`"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:4",
+  "what": "`*` -> `+`",
+  "breaks": 52,
+  "of": 60,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.3,
+  "by": "open: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:5",
+  "what": "`*` -> `+`",
+  "breaks": 56,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.31,
+  "by": "open: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:27",
+  "what": "`*` -> `+`",
+  "breaks": 56,
+  "of": 60,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.3,
+  "by": "open: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:27",
+  "what": "`*` -> `+`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 1.58,
+  "by": "done: `N left`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:27",
+  "what": "`*` -> `+`",
+  "breaks": 38,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 1.02,
+  "by": "open: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:14",
+  "what": "`or` -> `and`",
+  "breaks": 26,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.31,
+  "by": "open: `error: syntax` -> `due N N`"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:25",
+  "what": "`or` -> `and`",
+  "breaks": 8,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.31,
+  "by": "list: `error: syntax` -> `· due N N`"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:25",
+  "what": "`or` -> `and`",
+  "breaks": 3,
+  "of": 60,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.3,
+  "by": "list: `error: syntax` -> `· due N N`"
+ },
+ {
+  "task": "desk",
+  "at": "clock.py:14",
+  "what": "`if not` -> `if`",
+  "breaks": 60,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.31,
+  "by": "open: `due N N` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:73",
+  "what": "`<=` -> `<`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:33",
+  "what": "`>=` -> `>`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:106",
+  "what": "`<` -> `<=`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:27",
+  "what": "`==` -> `!=`",
+  "breaks": 55,
+  "of": 60,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": 0.34,
+  "by": "open: `due N N` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:65",
+  "what": "`==` -> `!=`",
+  "breaks": 60,
+  "of": 60,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": 0.34,
+  "by": "open: `due N N` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:71",
+  "what": "`==` -> `!=`",
+  "breaks": 60,
+  "of": 60,
+  "silent": false,
+  "scope": 0.36,
+  "blanket": 0.36,
+  "by": "open: `due N N` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:77",
+  "what": "`==` -> `!=`",
+  "breaks": 60,
+  "of": 60,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": 0.35,
+  "by": "open: `due N N` -> `error: ticket`"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:83",
+  "what": "`==` -> `!=`",
+  "breaks": 58,
+  "of": 60,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": 1.66,
+  "by": "back: `error: not waiting` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:90",
+  "what": "`==` -> `!=`",
+  "breaks": 40,
+  "of": 60,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": 1.44,
+  "by": "back: `error: not waiting` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:93",
+  "what": "`==` -> `!=`",
+  "breaks": 39,
+  "of": 60,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": 1.78,
+  "by": "back: `error: not waiting` -> `ok`"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:98",
+  "what": "`==` -> `!=`",
+  "breaks": 36,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 1.57,
+  "by": "back: `error: not waiting` -> `ok`"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:102",
+  "what": "`==` -> `!=`",
+  "breaks": 24,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.73,
+  "by": "done: `N left` -> `ok`"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:67",
+  "what": "`!=` -> `==`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:60",
+  "what": "`+` -> `-`",
+  "breaks": 1,
+  "of": 60,
+  "silent": false,
+  "scope": 0.53,
+  "blanket": 0.53,
+  "by": "work: `N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:50",
+  "what": "`-` -> `+`",
+  "breaks": 21,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 1.35,
+  "by": "done: `N left`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:50",
+  "what": "`-` -> `+`",
+  "breaks": 17,
+  "of": 60,
+  "silent": false,
+  "scope": 0.9,
+  "blanket": 0.9,
+  "by": "left: `N left`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:114",
+  "what": "`-` -> `+`",
+  "breaks": 10,
+  "of": 60,
+  "silent": false,
+  "scope": 0.69,
+  "blanket": 1.19,
+  "by": "more: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:105",
+  "what": "`+= 1` -> `+= 2`",
+  "breaks": 9,
+  "of": 60,
+  "silent": false,
+  "scope": 0.53,
+  "blanket": 0.53,
+  "by": "sum: `N done, N late, N open`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:27",
+  "what": "`0` -> `1`",
+  "breaks": 15,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.31,
+  "by": "open: `error: syntax` -> `due N N`"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:33",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:40",
+  "what": "`0` -> `1`",
+  "breaks": 34,
+  "of": 60,
+  "silent": false,
+  "scope": 0.56,
+  "blanket": 0.56,
+  "by": "sum: `N done, N late, N open`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:41",
+  "what": "`0` -> `1`",
+  "breaks": 34,
+  "of": 60,
+  "silent": false,
+  "scope": 0.55,
+  "blanket": 0.55,
+  "by": "sum: `N done, N late, N open`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:60",
+  "what": "`0` -> `1`",
+  "breaks": 4,
+  "of": 60,
+  "silent": false,
+  "scope": 0.52,
+  "blanket": 0.52,
+  "by": "work: `N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:81",
+  "what": "`0` -> `1`",
+  "breaks": 43,
+  "of": 60,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 1.43,
+  "by": "done: `N left`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:106",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:67",
+  "what": "`and` -> `or`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:69",
+  "what": "`//` -> `*`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:73",
+  "what": "`//` -> `*`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:75",
+  "what": "`//` -> `*`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:67",
+  "what": "`range(` -> `range(1,`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "desk.py:67",
+  "what": "`if not` -> `if`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "event.py:22",
+  "what": "`<` -> `<=`",
+  "breaks": 50,
+  "of": 60,
+  "silent": false,
+  "scope": 0.36,
+  "blanket": 1.75,
+  "by": "line: `error: unknown` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "event.py:27",
+  "what": "`==` -> `!=`",
+  "breaks": 60,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.32,
+  "by": "open: `due N N` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "event.py:29",
+  "what": "`!=` -> `==`",
+  "breaks": 60,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.32,
+  "by": "open: `due N N` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "event.py:9",
+  "what": "`0` -> `1`",
+  "breaks": 44,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 1.43,
+  "by": "list: `error: syntax` -> `· due N N`"
+ },
+ {
+  "task": "desk",
+  "at": "event.py:9",
+  "what": "`0` -> `1`",
+  "breaks": 34,
+  "of": 60,
+  "silent": false,
+  "scope": 0.55,
+  "blanket": 0.55,
+  "by": "sum: `N done, N late, N open` -> `error: syntax`"
+ },
+ {
+  "task": "desk",
+  "at": "event.py:10",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "event.py:22",
+  "what": "`or` -> `and`",
+  "breaks": 6,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.32,
+  "by": "line: `error: syntax` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "event.py:13",
+  "what": "`True` -> `False`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:37",
+  "what": "`<=` -> `<`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:53",
+  "what": "`<=` -> `<`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:124",
+  "what": "`<=` -> `<`",
+  "breaks": 49,
+  "of": 56,
+  "silent": false,
+  "scope": 5.26,
+  "blanket": 5.26,
+  "by": "open: `ok` -> `does not finish` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:139",
+  "what": "`<=` -> `<`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:145",
+  "what": "`<=` -> `<`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:155",
+  "what": "`<=` -> `<`",
+  "breaks": 9,
+  "of": 60,
+  "silent": true,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:126",
+  "what": "`>=` -> `>`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:69",
+  "what": "`<` -> `<=`",
+  "breaks": 19,
+  "of": 60,
+  "silent": false,
+  "scope": 0.6,
+  "blanket": 1.93,
+  "by": "more: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:98",
+  "what": "`<` -> `<=`",
+  "breaks": 5,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.32,
+  "by": "open: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:150",
+  "what": "`<` -> `<=`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:26",
+  "what": "`>` -> `>=`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:26",
+  "what": "`>` -> `>=`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:108",
+  "what": "`>` -> `>=`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:117",
+  "what": "`>` -> `>=`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:24",
+  "what": "`==` -> `!=`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:24",
+  "what": "`==` -> `!=`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:21",
+  "what": "`!=` -> `==`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:21",
+  "what": "`!=` -> `==`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:34",
+  "what": "`!=` -> `==`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:28",
+  "what": "`+` -> `-`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:84",
+  "what": "`+` -> `-`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:88",
+  "what": "`+` -> `-`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:94",
+  "what": "`+` -> `-`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:109",
+  "what": "`+` -> `-`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 0.33,
+  "by": "open: `due N N` -> `crash TypeError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:118",
+  "what": "`+` -> `-`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.93,
+  "blanket": 1.95,
+  "by": "more: `due N N` -> `crash TypeError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:130",
+  "what": "`+` -> `-`",
+  "breaks": 5,
+  "of": 6,
+  "silent": false,
+  "scope": 5.26,
+  "blanket": 5.26,
+  "by": "open: `ok` -> `does not finish` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:136",
+  "what": "`+` -> `-`",
+  "breaks": 39,
+  "of": 60,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 1.33,
+  "by": "done: `N left`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:149",
+  "what": "`+` -> `-`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": 0.35,
+  "by": "open: `due N N` -> `crash AssertionError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:156",
+  "what": "`+` -> `-`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 0.33,
+  "by": "open: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:156",
+  "what": "`+` -> `-`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.32,
+  "by": "open: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:61",
+  "what": "`-` -> `+`",
+  "breaks": 33,
+  "of": 60,
+  "silent": false,
+  "scope": 0.88,
+  "blanket": 2.41,
+  "by": "more: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:101",
+  "what": "`-` -> `+`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.32,
+  "by": "open: `due N N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:108",
+  "what": "`-` -> `+`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:108",
+  "what": "`-` -> `+`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:117",
+  "what": "`-` -> `+`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:117",
+  "what": "`-` -> `+`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:125",
+  "what": "`-` -> `+`",
+  "breaks": 39,
+  "of": 60,
+  "silent": false,
+  "scope": 1.12,
+  "blanket": 1.54,
+  "by": "open: `due N N` -> `crash AssertionError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:126",
+  "what": "`-` -> `+`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:136",
+  "what": "`-` -> `+`",
+  "breaks": 43,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.31,
+  "by": "open: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:141",
+  "what": "`-` -> `+`",
+  "breaks": 40,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 1.25,
+  "by": "done: `late by N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:152",
+  "what": "`-` -> `+`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": 0.34,
+  "by": "open: `due N N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:153",
+  "what": "`-` -> `+`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.57,
+  "blanket": 2.07,
+  "by": "more: `due N N` -> `crash AssertionError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:155",
+  "what": "`-` -> `+`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:158",
+  "what": "`-` -> `+`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:28",
+  "what": "`*` -> `+`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:28",
+  "what": "`*` -> `+`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:69",
+  "what": "`*` -> `+`",
+  "breaks": 49,
+  "of": 60,
+  "silent": false,
+  "scope": 0.62,
+  "blanket": 2.14,
+  "by": "more: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:69",
+  "what": "`*` -> `+`",
+  "breaks": 5,
+  "of": 6,
+  "silent": false,
+  "scope": 5.27,
+  "blanket": 5.27,
+  "by": "open: `ok` -> `does not finish` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:156",
+  "what": "`*` -> `+`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": 0.35,
+  "by": "open: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:100",
+  "what": "`%` -> `/`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.32,
+  "by": "open: `due N N` -> `crash TypeError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:117",
+  "what": "`%` -> `/`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.89,
+  "blanket": 1.89,
+  "by": "more: `due N N` -> `crash TypeError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:127",
+  "what": "`%` -> `/`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.9,
+  "blanket": 1.88,
+  "by": "more: `due N N` -> `crash TypeError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:108",
+  "what": "`1)` -> `2)`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:117",
+  "what": "`1)` -> `2)`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:24",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:98",
+  "what": "`0` -> `1`",
+  "breaks": 5,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.31,
+  "by": "open: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:140",
+  "what": "`0` -> `1`",
+  "breaks": 31,
+  "of": 60,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 2.35,
+  "by": "done: `late by N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:145",
+  "what": "`0` -> `1`",
+  "breaks": 5,
+  "of": 60,
+  "silent": true,
+  "scope": 5.34,
+  "blanket": 5.34,
+  "by": "open: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:24",
+  "what": "`and` -> `or`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:24",
+  "what": "`and` -> `or`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:53",
+  "what": "`and` -> `or`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.32,
+  "by": "open: `due N N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:126",
+  "what": "`and` -> `or`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:126",
+  "what": "`and` -> `or`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:21",
+  "what": "`or` -> `and`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:26",
+  "what": "`or` -> `and`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:98",
+  "what": "`or` -> `and`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:67",
+  "what": "`range(` -> `range(1,`",
+  "breaks": 28,
+  "of": 60,
+  "silent": false,
+  "scope": 1.03,
+  "blanket": 1.03,
+  "by": "open: `due N N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:69",
+  "what": "`range(` -> `range(1,`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.93,
+  "blanket": 1.94,
+  "by": "more: `due N N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:115",
+  "what": "`range(` -> `range(1,`",
+  "breaks": 37,
+  "of": 60,
+  "silent": false,
+  "scope": 0.58,
+  "blanket": 1.91,
+  "by": "more: `due N N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:36",
+  "what": "`True` -> `False`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:36",
+  "what": "`False` -> `True`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:54",
+  "what": "`max(` -> `min(`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:136",
+  "what": "`max(` -> `min(`",
+  "breaks": 43,
+  "of": 60,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 1.39,
+  "by": "done: `N left`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:107",
+  "what": "`min(` -> `max(`",
+  "breaks": 26,
+  "of": 60,
+  "silent": false,
+  "scope": 0.63,
+  "blanket": 2.05,
+  "by": "more: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:116",
+  "what": "`min(` -> `max(`",
+  "breaks": 30,
+  "of": 60,
+  "silent": false,
+  "scope": 0.59,
+  "blanket": 2.25,
+  "by": "more: `due N N` -> `crash AssertionError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:136",
+  "what": "`min(` -> `max(`",
+  "breaks": 43,
+  "of": 60,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.32,
+  "by": "open: `due N N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "hours.py:44",
+  "what": "`if not` -> `if`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "main.py:19",
+  "what": "`<` -> `<=`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 1.3,
+  "by": "open: `error: exists` -> `error: time`"
+ },
+ {
+  "task": "desk",
+  "at": "main.py:15",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "report.py:26",
+  "what": "`==` -> `!=`",
+  "breaks": 10,
+  "of": 60,
+  "silent": false,
+  "scope": 0.53,
+  "blanket": 0.53,
+  "by": "work: `N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "report.py:31",
+  "what": "`==` -> `!=`",
+  "breaks": 53,
+  "of": 60,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 1.82,
+  "by": "left: `error: ticket` -> `· due N N`"
+ },
+ {
+  "task": "desk",
+  "at": "report.py:33",
+  "what": "`==` -> `!=`",
+  "breaks": 51,
+  "of": 60,
+  "silent": false,
+  "scope": 0.79,
+  "blanket": 1.71,
+  "by": "list: `· due N N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "report.py:34",
+  "what": "`==` -> `!=`",
+  "breaks": 21,
+  "of": 60,
+  "silent": false,
+  "scope": 0.53,
+  "blanket": 0.53,
+  "by": "next: `·`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "report.py:35",
+  "what": "`==` -> `!=`",
+  "breaks": 50,
+  "of": 60,
+  "silent": false,
+  "scope": 0.81,
+  "blanket": 1.78,
+  "by": "list: `· due N N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "desk",
+  "at": "report.py:37",
+  "what": "`==` -> `!=`",
+  "breaks": 48,
+  "of": 60,
+  "silent": false,
+  "scope": 0.83,
+  "blanket": 1.79,
+  "by": "list: `· due N N` -> `N done, N late, N open`"
+ },
+ {
+  "task": "desk",
+  "at": "report.py:27",
+  "what": "`+` -> `-`",
+  "breaks": 0
+ },
+ {
+  "task": "desk",
+  "at": "report.py:15",
+  "what": "`-` -> `+`",
+  "breaks": 2,
+  "of": 60,
+  "silent": false,
+  "scope": 0.6,
+  "blanket": 0.6,
+  "by": "list: `· waits, N left`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "report.py:27",
+  "what": "`0` -> `1`",
+  "breaks": 29,
+  "of": 60,
+  "silent": false,
+  "scope": 0.52,
+  "blanket": 0.52,
+  "by": "work: `N`, other values"
+ },
+ {
+  "task": "desk",
+  "at": "report.py:26",
+  "what": "`and` -> `or`",
+  "breaks": 12,
+  "of": 60,
+  "silent": false,
+  "scope": 0.5,
+  "blanket": 0.5,
+  "by": "work: `N`, other values"
+ }
+]
