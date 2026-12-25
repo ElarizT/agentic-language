@@ -1,8 +1,0 @@
-set a 1
-commit 1
-set b two words
-commit 1
-set a 3
-commit 1
-del b
-commit 1

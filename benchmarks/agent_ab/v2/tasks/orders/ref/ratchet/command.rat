@@ -1,0 +1,58 @@
+// Takes the lines of the input apart.
+
+struct Command { verb: str, words: [str] }
+
+// Can so many words follow this verb? After `order` any number of items can follow the first one.
+fn fits(verb: str, n: int) -> bool fails
+  ex fits("order", 5)
+  ex !fits("order", 4)
+  ex !fits("order", 1)
+  ex fits("steal", 1) fails
+{
+  match verb {
+    "open" | "customers" => return n == 0
+    "drop" | "show" | "account" | "sales" => return n == 1
+    "item" | "rebate" | "limit" | "pay" | "merge" => return n == 2
+    "send" | "back" => return n == 2 || n == 3
+    "offer" => return n == 3
+    "order" => return n >= 3 && n % 2 == 1
+    _ => { fail "unknown" }
+  }
+}
+
+fn parse(line: str) -> Command fails
+  ex parse("order ann nut 5") == Command { verb: "order", words: ["ann", "nut", "5"] }
+  ex parse("order ann nut") fails
+  ex parse("order ann  5") fails
+  ex parse("order ann nut 5 pin") fails
+  ex parse("steal nut") fails
+{
+  let parts = split(line, " ")
+  if len(parts) == 0 { fail "unknown" }
+  let rest = slice(parts, 1, len(parts))
+  if !fits(parts[0], len(rest))? || contains(rest, "") { fail "syntax" }
+  return Command { verb: parts[0], words: rest }
+}
+
+// Digits only, and at least one of them.
+fn digits(text: str) -> bool
+  ex digits("042")
+  ex !digits("4 2")
+  ex !digits("")
+{
+  for c in split(text, "") { if !contains("0123456789", c) { return false } }
+  return text != ""
+}
+
+// A whole number of at most 6 digits.
+fn number(text: str, least: int, most: int) -> int fails
+  ex number("042", 1, 999999) == 42
+  ex number("0", 1, 999999) fails
+  ex number("101", 0, 100) fails
+  ex number("1234567", 0, 9999999) fails
+{
+  if len(text) > 6 || !digits(text) { fail "syntax" }
+  let n = parse_int(text) ?? 0
+  if n < least || n > most { fail "syntax" }
+  return n
+}

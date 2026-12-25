@@ -1,5 +1,0 @@
-set a 1
-commit 1
-set b x y
-del a
-commit 2

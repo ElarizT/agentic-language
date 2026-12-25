@@ -1,3 +1,0 @@
-book 1
-ann 1250
-bob -7

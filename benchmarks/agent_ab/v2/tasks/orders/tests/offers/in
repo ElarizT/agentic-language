@@ -1,0 +1,17 @@
+item nut 2.50
+order ann nut 9
+offer nut 10 2.20
+offer nut 100 1.75
+order ann nut 9
+order ann nut 10
+order bo nut 99
+order bo nut 100
+show 3
+show 5
+offer nut 10 2.00
+order bo nut 12
+send 6 2
+show 6
+item nut 3.00
+order bo nut 12
+show 7

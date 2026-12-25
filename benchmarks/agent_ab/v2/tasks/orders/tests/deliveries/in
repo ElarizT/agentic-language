@@ -1,0 +1,19 @@
+item nut 0.33
+item pin 4.00
+rebate ann 5
+order ann nut 10
+order bo pin 3
+open
+send 1 1
+send 1 1
+send 1 1
+send 1 7
+show 1
+open
+send 2 2
+show 2
+drop 2
+show 2
+open
+sales pin
+sales nut

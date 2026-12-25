@@ -1,0 +1,19 @@
+item nut 10.00
+limit ann 50.00
+order ann nut 4
+order ann nut 2
+order ann nut 1
+send 1 3
+order bo nut 4
+send 3 4
+customers
+account ann
+pay ann 30.00
+order ann nut 3
+account ann
+order cy nut 5
+send 5 4
+customers
+pay bo 45.50
+account bo
+customers

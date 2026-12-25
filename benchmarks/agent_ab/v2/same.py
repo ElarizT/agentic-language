@@ -64,6 +64,21 @@ def stock(r):
     return out, {}
 
 
+def orders(r):
+    n = lambda a, b: r.choice(["0", "", "x", "٣", "007", "999999", "1234567"]) if r.random() < .06 else str(r.randrange(a, b))
+    m = lambda a, b: r.choice(["0.00", "", "1", "1.5", "0.005", "٣.00", "001.50", "999999.99", "1234567.00", "1.2.3", "-1.00", ".50"]) if r.random() < .06 else f"{r.randrange(a, b) / 100:.2f}"
+    out, made = [f"item {i} {m(1, 400)}" for i in ("nut", "pin")], 0
+    for _ in range(r.randrange(1, 70)):
+        who, k = r.choice(["ann", "bo", "é", "a-long-name"]), n(1, made + 2)
+        item = r.choice(["nut", "nut", "pin", "né", "a-long-item"])
+        v = r.choice(["order"] * 6 + ["send"] * 8 + ["back"] * 4 + ["item", "offer", "offer", "rebate", "rebate", "limit", "pay", "pay", "drop", "drop", "show", "show", "show", "open", "open", "account", "account", "customers", "customers", "sales", "odd"])
+        made += v == "order"
+        out.append({"item": f"item {item} {m(1, 400)}", "offer": f"offer {item} {n(1, 15)} {m(1, 300)}", "rebate": f"rebate {who} {n(0, 103)}", "limit": f"limit {who} {m(500, 9000)}", "pay": f"pay {who} {m(1, 3000)}",
+                    "order": f"order {who} {item} {n(1, 20)}", "send": f"send {k} {n(1, 9)}", "back": f"back {k} {n(1, 5)}", "drop": f"drop {k}", "show": f"show {k}", "account": f"account {who}", "sales": f"sales {item}",
+                    "odd": r.choice(["", " ", "x", "open 1", "customers x", "order", "order ann nut", "order ann nut 1 pin 1", " open", "open ", "order  ann nut 1", "Order ann nut 1", "send 1", "send 1 nut 1", "merge ann bo", "drop", "sales", "pay ann 1.00\r"])}.get(v, v))
+    return out, {}
+
+
 def intake(r):
     field = lambda good, bad: r.choice(good if r.random() < .8 else bad)
     def one():
@@ -74,7 +89,7 @@ def intake(r):
     return [one() for _ in range(r.randrange(1, 30))], {"orders/ann.txt": "2024-01-05 1 milk\n"}
 
 
-GEN = {f.__name__: f for f in (holds, leases, desk, stock, intake)}
+GEN = {f.__name__: f for f in (holds, leases, desk, stock, orders, intake)}
 
 
 code = {}

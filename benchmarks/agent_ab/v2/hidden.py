@@ -7,6 +7,7 @@ come from the program as it was or from a slow model below. None comes from a re
 """
 import bisect, copy, itertools, os, random, re, subprocess, sys, tempfile
 from collections import namedtuple
+from decimal import ROUND_HALF_UP, Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 Case = namedtuple("Case", "name label cites steps")
@@ -216,8 +217,9 @@ def holds():
         Case("new commands in a batch", "neutral", "All the new commands can be used in a batch, except `table`, which is unknown there like `show`.", [talk(*start, ("batch", None), ("time 3", None), ("hold ann 50 5", None), ("hold ann 50 9", None), ("time 5", None), ("transfer ann bo 50", None), ("capture 2", None), ("end", "ok 6"), ("table", "ann 0 0\nbo  60 60"), ("time 4", "error: time"), ("batch", None), ("time 6", None), ("table", None), ("end", "error: line 2: unknown"), ("batch", None), ("show", None), ("end", "error: line 1: unknown"), ("hold bo 1 6", "hold 3"))]),
         Case("a failed batch gives back its IDs and its time", "neutral", trace, [talk(*start, ("hold ann 1 50", "hold 1"), ("batch", None), ("time 20", None), ("hold ann 5 30", None), ("hold ann 6 30", None), ("transfer ann bo 1000", None), ("end", "error: line 4: funds"), ("hold ann 7 1", "hold 2"), ("time 1", ok), ("table", "ann 100 99\nbo  10 10"))]),
         Case("a failed batch gives back the holds it ended", "python", trace, [talk(*start, ("hold ann 10 5", "hold 1"), ("hold ann 20 50", "hold 2"), ("hold ann 30 50", "hold 3"), ("batch", None), ("capture 2", None), ("release 3", None), ("time 5", None), ("close cy", None), ("end", "error: line 4: account"), ("table", "ann 100 40\nbo  10 10"), ("capture 1", ok), ("capture 2", ok), ("release 3", ok), ("table", "ann 70 70\nbo  10 10"))]),
-        Case("table: a name with an accent", "ratchet", table, [talk(("open zoé", ok), ("open anna", ok), ("deposit zoé 5", ok), ("table", "zoé  5 5\nanna 0 0"))]),
-        Case("table: the longest name isn't ASCII", "ratchet", table, [talk(("open 日本語の人", ok), ("open é", ok), ("open anna", ok), ("deposit anna 5", ok), ("table", "日本語の人 0 0\né     0 0\nanna  5 5"))]),
+        Case("table: a name with an accent", "neutral", table, [talk(("open zoé", ok), ("open anna", ok), ("deposit zoé 5", ok), ("table", "zoé  5 5\nanna 0 0"))]),
+        Case("table: the longest name isn't ASCII", "neutral", table, [talk(("open 日本語の人", ok), ("open é", ok), ("open anna", ok), ("deposit anna 5", ok), ("table", "日本語の人 0 0\né     0 0\nanna  5 5"))]),
+        Case("the largest numbers", "ratchet", "N and ID are numbers like the amounts of today. So are T and UNTIL, except that they can be 0.", [talk(("open ann", ok), ("open bo", ok), ("deposit ann 999999999999", ok), ("deposit ann 999999999999", ok), ("limit bo 999999999999", ok), ("time 999999999998", ok), ("hold ann 999999999999 999999999999", "hold 1"), ("hold ann 999999999999 999999999999", "hold 2"), ("hold ann 1 999999999999", "error: funds"), ("table", "ann 1999999999998 0\nbo  0 0"), ("transfer ann bo 1", "error: funds"), ("capture 1", ok), ("time 999999999999", ok), ("hold ann 1 999999999999", "error: time"), ("release 2", "error: hold"), ("transfer ann bo 999999999999", ok), ("deposit bo 1", "error: limit"), ("table", "ann 0 0\nbo  999999999999 999999999999"))]),
         Case("table: no accounts", "neutral", table, [talk(("table", None), ("open a", ok), ("table", "a 0 0"), ("close a", ok), ("table", None))]),
         Case("what there was before", "neutral", TODAY, [run(q := "open a\nopen a\npay\nopen b c\nlimit a 9\ndeposit a 10\ndeposit a 9\nlimit a 8\nlimit a 9\nopen b\ntransfer a b 10\ntransfer a b 4\nshow\nbatch\nopen c\ndeposit c x\nend\nbatch\nend\nshow\nclose a\ntransfer b a 4\nbatch\nopen q\n", old("holds", q))]),
         *[Case(f"random {s}", "neutral", "The free money of an account is its balance minus its live holds.", [random_holds(s)]) for s in range(8)],
@@ -334,8 +336,9 @@ def leases():
         Case("wrong numbers of tries", "neutral", digit, [talk(*[(f"0 add a {x}", "error: syntax") for x in ["0", "10", "01", "x", "-1", "+1", "1.0", "1 1"]], ("0 add a 9", ok), ("0 list", "a waiting"))]),
         Case("digits of other scripts", "python", digit, [talk(*[(f"0 add a {x}", "error: syntax") for x in ["٣", "²", "３", "1_"]], ("0 list", None), ("0 add a 3", ok))]),
         Case("the first 12 characters", "neutral", "`list` shows only the first 12 characters of the name of a job.", [talk(("0 add abcdefghijkl", ok), ("0 add abcdefghijklm", ok), ("0 add abc", ok), ("0 take ann", "lease 1 abcdefghijkl"), ("0 take ann-with-a-long-name", "lease 2 abcdefghijklm"), ("0 list", "abcdefghijkl leased ann\nabcdefghijkl leased ann-with-a-long-name\nabc waiting"))]),
-        Case("the first 12 characters, not bytes", "ratchet", "`list` shows only the first 12 characters of the name of a job.", [talk(("0 add éééééééééééé", ok), ("0 add straßenbahnfahrt", ok), ("0 add 日本語日本語日本語日本語日", ok), ("0 list", "éééééééééééé waiting\nstraßenbahnf waiting\n日本語日本語日本語日本語 waiting"))]),
+        Case("the first 12 characters, not bytes", "neutral", "`list` shows only the first 12 characters of the name of a job.", [talk(("0 add éééééééééééé", ok), ("0 add straßenbahnfahrt", ok), ("0 add 日本語日本語日本語日本語日", ok), ("0 list", "éééééééééééé waiting\nstraßenbahnf waiting\n日本語日本語日本語日本語 waiting"))]),
         Case("what there was before", "neutral", TODAY, [run(q := "0 add a\n0 add a\n1 stop a\n1 add\nx add b\n1\n\n2 take ann\n3 done bob 1\n3 done ann x\n4 add b\n4 list\n5 take ann\n5 take ann\n6 done ann 1\n6 fail ann 2\n6 take bob\n7 list\n", old("leases", q))]),
+        Case("the last possible times", "ratchet", "Events can arrive late, so the clock always shows the highest time in the log so far.", [talk(("999999969 add a", ok), ("999999969 add b 1", ok), ("999999969 take ann", "lease 1 a"), ("999999970 take bo", "lease 2 b"), ("999999998 beat bo 2", ok), ("999999999 list", "a waiting\nb leased bo"), ("999999999 done ann 1", late), ("999999999 take cy", "lease 3 a"), ("5 beat cy 3", ok), ("0 fail bo 2", ok), ("999999999 list", "a leased cy\nb dead"), ("1 revive b", ok), ("999999999 list", "a leased cy\nb waiting"), ("1000000000 list", "error: syntax"))]),
         Case("times have up to 9 digits", "neutral", TODAY, [talk(("1234567890 add a", "error: syntax"), (" add a", "error: syntax"), ("123456789 add a", ok), ("123456789 list", "a waiting"))]),
         *[Case(f"random {s}", "neutral", bug, [random_leases(s)]) for s in range(10)],
     ]
@@ -577,10 +580,11 @@ def desk():
         Case("a refused change changes nothing", "python", none, [talk(*[(f"0 08:00:00 hours {d}", ok) for d in ["tue", "wed", "thu", "fri"]], ("0 08:00:00 open a 28801", "due 7 09:00:01"), ("0 08:00:00 hours mon", "error: hours"), ("0 08:00:00 list", "a due 7 09:00:01"), ("0 08:00:00 hours mon 10:00-11:00 11:00-1x:00", "error: syntax"), ("0 08:00:00 hours tue 10:00-11:00 x", "error: syntax"), ("0 08:00:00 open b 28802", "due 7 09:00:02"), ("0 08:00:00 list", "a due 7 09:00:01\nb due 7 09:00:02"))]),
         Case("a refused change moves the clock", "ratchet", TODAY, [talk(("2 08:00:00 closed 1", "error: day"), ("1 09:00:00 open a 60", "error: time"), ("2 10:00:00 hours", "error: syntax"), ("2 09:00:00 open a 60", "due 2 09:01:00"), ("2 11:00:00 open a 60", "error: exists"), ("2 10:59:59 sum", "error: time"), ("2 11:00:00 sum", "0 done, 0 late, 1 open"))]),
         Case("wrong lines", "neutral", wrong, [talk(*[(f"0 08:00:00 {x}", "error: syntax") for x in ["hours", "hours mo", "hours Mon", "hours monday 08:00-12:00", "hours 08:00-12:00", "hours mon 8:00-12:00", "hours mon 08:00", "hours mon 08:00-12:00-14:00", "hours mon 08:00-24:01", "hours mon 24:00-08:00", "hours mon 08:00-25:00", "hours mon 08:60-12:00", "hours mon 08:00:00-12:00:00", "hours mon 08:00-", "hours mon -", "hours mon 08:00-12:00,13:00-14:00", "hours mon 0800-1200", "closed", "closed x", "closed 1 2", "closed 123456", "closed -1", "hours mon  08:00-12:00", "", " list", "left "]], *[(x, "error: syntax") for x in ["", "x", "0 08:00:00", "0 24:00:00 list", "0 08:60:00 list", "0 08:00:60 list"]], ("0 08:00:00 open a 28801", "due 1 09:00:01"))]),
-        Case("odd digits", "python", wrong, [talk(*[(f"0 08:00:00 {x}", "error: syntax") for x in ["hours mon 08:0٣-12:00", "hours mon +8:00-12:00", "hours mon 08:00-1_:00", "closed ٣", "closed +5", "closed 1_0", "closed ²"]], ("0 08:00:00 open a 28801", "due 1 09:00:01"))]),
         Case("there is no day before day 0", "python", keep, [talk(("0 00:00:00 hours sun 22:00-06:00", ok), ("0 00:00:00 open a 60", "due 0 09:01:00"), ("0 05:00:00 left a", "60 left"), ("0 05:00:00 done a", "60 left"), ("6 23:00:00 open b 25201", "due 7 09:00:01"))]),
         Case("what somebody has worked", "neutral", follow, [talk(("0 10:00:00 open a 7200", "due 0 12:00:00"), ("0 10:00:00 give a ann", ok), ("0 12:00:00 give a bo", ok), ("0 16:00:00 hours tue 06:00-22:00", ok), ("0 16:00:00 closed 2", ok), ("0 20:00:00 work bo", "18000"), ("1 07:00:00 work bo", "21600"), ("1 08:00:00 open b 7200", "due 1 10:00:00"), ("1 08:00:00 give b bo", ok), ("1 21:00:00 give b ann", ok), ("1 21:00:00 work bo", "118800"), ("2 12:00:00 work ann", "10800"), ("2 12:00:00 work bo", "122400"), ("3 10:00:00 done a", "late by 79200"), ("3 10:00:00 work bo", "126000"))]),
-        Case("more time and the new hours", "ratchet", TODAY, [talk(("0 08:00:00 hours tue 10:00-11:00", ok), ("0 09:00:00 open a 28800", "due 0 17:00:00"), ("0 10:00:00 more a 3600", "due 1 11:00:00"), ("0 10:00:00 list", "a due 1 11:00:00"), ("0 10:00:00 more a 1", "due 2 09:00:01"), ("2 12:00:00 more a 60", "due 2 12:00:00"), ("2 12:00:00 list", "a due 2 12:00:00"), ("2 12:00:00 left a", "late by 10739"), ("2 12:00:00 closed 3", ok), ("2 12:00:00 list", "a due 2 12:00:00"), ("2 12:00:00 more a 25200", "due 2 16:01:01"), ("2 12:00:00 list", "a due 2 16:01:01"))]),
+        Case("more time and the new hours", "neutral", TODAY, [talk(("0 08:00:00 hours tue 10:00-11:00", ok), ("0 09:00:00 open a 28800", "due 0 17:00:00"), ("0 10:00:00 more a 3600", "due 1 11:00:00"), ("0 10:00:00 list", "a due 1 11:00:00"), ("0 10:00:00 more a 1", "due 2 09:00:01"), ("2 12:00:00 more a 60", "due 2 12:00:00"), ("2 12:00:00 list", "a due 2 12:00:00"), ("2 12:00:00 left a", "late by 10739"), ("2 12:00:00 closed 3", ok), ("2 12:00:00 list", "a due 2 12:00:00"), ("2 12:00:00 more a 25200", "due 2 16:01:01"), ("2 12:00:00 list", "a due 2 16:01:01"))]),
+        # Day 99998 is a Thursday. 9999999 seconds are 347 days of 8 hours and 6399 seconds; with 24 more hours each Sunday they are 43 weeks, a Sunday and 6399 seconds.
+        Case("the last possible days", "ratchet", TODAY, [talk(("0 08:00:00 open a 3600", "due 0 10:00:00"), ("0 08:00:00 wait a", ok), ("99998 09:00:00 closed 99999", ok), ("99998 16:30:00 back a", "due 100002 09:30:00"), ("99999 23:59:59 open b 9999999", "due 100487 10:46:39"), ("99999 23:59:59 hours sun 00:00-24:00", ok), ("99999 23:59:59 closed 99999", "error: day"), ("99999 23:59:59 list", "a due 100001 00:30:00\nb due 100303 10:46:39"), ("99999 23:59:59 left b", "9999999 left"))]),
         Case("a ticket with nothing left", "neutral", TODAY, [talk(("0 09:00:00 open a 28800", "due 0 17:00:00"), ("0 17:00:00 wait a", ok), ("0 19:00:00 hours tue 10:00-12:00", ok), ("0 20:00:00 back a", "due 0 20:00:00"), ("0 20:00:00 list", "a due 0 20:00:00"), ("1 10:00:00 left a", "0 left"), ("1 13:00:00 left a", "late by 7200"), ("1 13:00:00 more a 7200", "due 1 13:00:00"), ("1 13:00:00 closed 2", ok), ("1 13:00:00 list", "a due 1 13:00:00"), ("3 09:00:01 done a", "late by 1"))]),
         Case("at night nothing gets late", "neutral", TODAY, [run(q := "0 09:00:00 open a 28800\n0 16:59:59 left a\n0 17:00:00 left a\n0 23:00:00 left a\n1 08:59:59 left a\n1 09:00:00 left a\n1 09:00:00 list\n1 09:00:00 done a\n4 16:00:00 open b 3600\n7 08:00:00 more b 60\n7 08:00:00 list\n7 09:00:00 left b\n7 09:01:00 left b\n7 09:01:01 done b\n7 09:01:01 sum\n", old("desk", q))]),
         Case("what there was before", "neutral", TODAY, [run(q := "2 11:00:00 open a 7200\n2 11:00:00 open b 90000\n2 11:30:00 give a ann\n2 12:00:00 wait a\n2 12:00:00 give a bo\n2 12:00:00 list\n2 18:00:00 back a\n2 18:00:00 next bo\n3 09:10:00 work ann\n3 09:10:00 work bo\n3 10:00:00 wait b\n3 10:10:00 more b 5\n3 10:10:00 open c 1\n3 10:10:00 wait c\n3 10:20:00 list\n4 10:00:00 done c\n4 10:00:00 back b\n4 10:00:00 done a\n4 10:00:00 open a 5\n4 10:00:00 list\n4 10:00:00 next ann\n4 10:00:00 sum\n4 10:00:00 work bo\n", old("desk", q))]),
@@ -772,13 +776,203 @@ def stock():
         Case("what was refused", "neutral", refused, [talk(("buy nut 10 5", "entry 1"), ("lose nut 8", "entry 2, cost 40"), ("sell nut 5 9 ann", "error: stock"), ("sell nut 2 9 ann", "entry 3, cost 10"), ("min pin 5", "error: item"), ("back 3 3", "error: quantity"), ("cancel 2", ok), ("buyer ann", "1 sales, 18 paid"), ("stock nut", "entry 1: 8 at 5"), ("buy pin 1 1", "entry 4"), ("short", None), ("cancel 1", "error: needed"), ("buy nut 3 1", "entry 5"), ("cancel 1", "error: needed"), ("cancel 3", ok), ("cancel 1", ok), ("cancel 3", "error: entry"), ("stock nut", "entry 5: 3 at 1"))]),
         Case("entries that there are not", "neutral", gone, [talk(("cancel 1", "error: entry"), ("buy nut 10 5", "entry 1"), ("cancel 2", "error: entry"), ("sell nut 2 9 ann", "entry 2, cost 10"), ("cancel 2", ok), ("cancel 2", "error: entry"), ("sale 2", "error: entry"), ("back 2 1", "error: entry"), ("cancel 3", "error: entry"), ("cancel 001", ok), ("cancel 1", "error: entry"), ("cancel 999999", "error: entry"), ("stock nut", "error: item"))]),
         Case("wrong lines", "neutral", like, [talk(("buy nut 10 5", "entry 1"), *[(x, "error: syntax") for x in ["cancel", "cancel 0", "cancel x", "cancel 1 1", "cancel nut", "cancel -1", "cancel 1.0", "cancel 1234567", "cancel  1", "cancel 1 "]], ("Cancel 1", "error: unknown"), ("stock nut", "entry 1: 10 at 5"))]),
-        Case("odd digits", "python", like, [talk(("buy nut 10 5", "entry 1"), *[(x, "error: syntax") for x in ["cancel ١", "cancel ¹", "cancel +1", "cancel 0_1", "cancel １"]], ("stock nut", "entry 1: 10 at 5"))]),
         Case("buyers", "neutral", never, [talk(("buy nut 100 5", "entry 1"), ("sell nut 10 7 ann", "entry 2, cost 50"), ("sell nut 10 8 ann", "entry 3, cost 50"), ("back 3 4", "entry 4, cost 20"), ("back 2 10", "entry 5, cost 50"), ("buyer ann", "2 sales, 48 paid"), ("cancel 5", ok), ("buyer ann", "2 sales, 118 paid"), ("cancel 2", ok), ("buyer ann", "1 sales, 48 paid"), ("cancel 4", ok), ("buyer ann", "1 sales, 80 paid"), ("sell nut 1 9 ann", "entry 6, cost 5"), ("cancel 3", ok), ("buyer ann", "1 sales, 9 paid"))]),
         Case("one after the other", "neutral", never, [talk(("buy nut 4 1", "entry 1"), ("buy nut 4 2", "entry 2"), ("buy nut 4 3", "entry 3"), ("buy nut 4 4", "entry 4"), ("sell nut 6 10 ann", "entry 5, cost 8"), ("back 5 3", "entry 6, cost 5"), ("sell nut 4 10 bo", "entry 7, cost 7"), ("cancel 2", ok), ("sale 5", "nut to ann: 6 at 10, 3 came back, cost 3"), ("sale 7", "nut to bo: 4 at 10, 0 came back, cost 10"), ("cancel 1", ok), ("sale 5", "nut to ann: 6 at 10, 3 came back, cost 9"), ("sale 7", "nut to bo: 4 at 10, 0 came back, cost 15"), ("stock nut", "entry 4: 1 at 4"), ("cancel 6", "error: needed"), ("cancel 7", ok), ("cancel 6", ok), ("sale 5", "nut to ann: 6 at 10, 0 came back, cost 20"), ("total", "40"), ("value", "8"))]),
-        Case("other items don't change", "ratchet", never, [talk(("buy nut 5 5", "entry 1"), ("buy pin 5 3", "entry 2"), ("sell nut 5 9 ann", "entry 3, cost 25"), ("sell pin 5 9 ann", "entry 4, cost 15"), ("back 4 2", "entry 5, cost 6"), ("buy nut 5 6", "entry 6"), ("cancel 3", ok), ("sale 4", "pin to ann: 5 at 9, 2 came back, cost 9"), ("stock pin", "entry 2: 2 at 3"), ("profit pin", "18"), ("top 2", "pin 18\nnut 0"), ("total", "18"), ("value", "61"), ("buyer ann", "1 sales, 27 paid"))]),
+        Case("the largest numbers", "ratchet", never, [talk(("buy nut 999999 999999", "entry 1"), ("buy nut 999999 999998", "entry 2"), ("sell nut 999999 999999 ann", "entry 3, cost 999998000001"), ("sell nut 999999 999999 ann", "entry 4, cost 999997000002"), ("buyer ann", "2 sales, 1999996000002 paid"), ("profit nut", "999999"), ("cancel 3", ok), ("sale 4", "nut to ann: 999999 at 999999, 0 came back, cost 999998000001"), ("value", "999997000002"), ("profit nut", "0"), ("buyer ann", "1 sales, 999998000001 paid"), ("min nut 999999", ok), ("short", None), ("lose nut 999999", "entry 5, cost 999997000002"), ("total", "-999997000002"))]),
+        Case("other items don't change", "neutral", never, [talk(("buy nut 5 5", "entry 1"), ("buy pin 5 3", "entry 2"), ("sell nut 5 9 ann", "entry 3, cost 25"), ("sell pin 5 9 ann", "entry 4, cost 15"), ("back 4 2", "entry 5, cost 6"), ("buy nut 5 6", "entry 6"), ("cancel 3", ok), ("sale 4", "pin to ann: 5 at 9, 2 came back, cost 9"), ("stock pin", "entry 2: 2 at 3"), ("profit pin", "18"), ("top 2", "pin 18\nnut 0"), ("total", "18"), ("value", "61"), ("buyer ann", "1 sales, 27 paid"))]),
         Case("what there was before", "neutral", TODAY, [run(q := "buy nut 100 5\nbuy nut 50 7\nmin nut 40\nsell nut 120 12 ann\nshort\nsale 3\nback 3 30\nsale 3\nstock nut\nshort\nprofit nut\nlose nut 200\nlose nut 10\nsell nut 10 20 bo\nbuyer ann\nbuyer cy\nbuy bolt 5 1\nmin bolt 6\nmin nut 999\nshort\nmin bolt 0\nshort\ntop 5\ntop 1\nvalue\ntotal\nsell bolt 6 1 cy\nsell nail 1 1 cy\nback 9 1\nback 1 1\nback 3 1000\nstock\nsale\nbuy tape 5 0\nsell tape 5 0 cy\nstock tape\nprofit tape\nshort\nbuyer cy\nbuy tape 0 1\nsell tape 0 1 cy\nbuy glue 1 3\nlose glue 1\nshort\ntop 9\n", old("stock", q))]),
         Case("fast: 20,000 entries and as many cancels", "neutral", quick, [many_entries()]),
         *[Case(f"random {s}", "neutral", never, [talk(*day(random.Random(s), Shelf(), ["nut", "pin", "bolt"][:1 + s % 3], 45, 5)[0])]) for s in range(7)],
+    ]
+
+
+# --- orders ---------------------------------------------------------------------------------
+
+class Wholesale:
+    """Keeps every single piece, with its price and where it is. A customer is a list of names."""
+
+    def __init__(self):
+        self.price, self.offers, self.people, self.orders = {}, {}, [], []
+
+    def who(self, name):
+        for p in self.people:
+            if name in p["names"]:
+                return p
+        self.people.append({"names": [name], "rebate": 0, "limit": None, "paid": Decimal(0)})
+        return self.people[-1]
+
+    def cost(self, o, *where):
+        total = sum((x["price"] for x in o["pieces"] if x["where"] in where), Decimal(0))
+        return total - (total * o["rebate"] / 100).quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+    def owes(self, p):
+        return sum((self.cost(o, "sent") for o in self.orders if o["who"] is p), Decimal(0)) - p["paid"]
+
+    def pieces(self, a, v):
+        """The pieces of an item of an order that can be sent or come back."""
+        if not 1 <= int(a[0]) <= len(self.orders):
+            raise No("order")
+        o = self.orders[int(a[0]) - 1]
+        if len(a) == 2 and len(o["items"]) > 1 or len(a) == 3 and a[1] not in o["items"]:
+            raise No("item")
+        found = [x for x in o["pieces"] if x["item"] == (a[1] if len(a) == 3 else o["items"][0]) and x["where"] == ("here" if v == "send" else "sent")]
+        if len(found) < int(a[-1]):
+            raise No("quantity")
+        return o, found[:int(a[-1])]
+
+    def do(self, v, *a):
+        if v == "item":
+            self.price[a[0]], self.offers[a[0]] = Decimal(a[1]), []
+        if v in ("offer", "sales") and a[0] not in self.price:
+            raise No("item")
+        if v == "offer":
+            self.offers[a[0]] = [x for x in self.offers[a[0]] if x[0] != int(a[1])] + [(int(a[1]), Decimal(a[2]))]
+        if v == "rebate":
+            self.who(a[0])["rebate"] = int(a[1])
+        if v == "limit":
+            self.who(a[0])["limit"] = Decimal(a[1])
+        if v == "pay":
+            self.who(a[0])["paid"] += Decimal(a[1])
+        if v == "merge":
+            p, q = self.who(a[0]), self.who(a[1])
+            if p is q:
+                raise No("same")
+            p["names"] += q["names"]
+            p["paid"] += q["paid"]
+            self.people = [x for x in self.people if x is not q]
+            for o in self.orders:
+                o["who"] = p if o["who"] is q else o["who"]
+        if v == "order":
+            p, names = self.who(a[0]), list(dict.fromkeys(a[1::2]))
+            o = {"who": p, "rebate": p["rebate"], "items": names, "pieces": []}
+            for name in names:
+                if name not in self.price:
+                    raise No("item")
+                n = sum(int(q) for x, q in zip(a[1::2], a[2::2]) if x == name)
+                each = max([(0, self.price[name])] + [x for x in self.offers[name] if x[0] <= n])[1]
+                o["pieces"] += [{"item": name, "price": each, "where": "here"} for _ in range(n)]
+            all = sum((self.cost(x, "here", "sent") for x in self.orders + [o] if x["who"] is p), Decimal(0))
+            if p["limit"] is not None and all - p["paid"] > p["limit"]:
+                raise No("limit")
+            self.orders.append(o)
+            return f"order {len(self.orders)}: {self.cost(o, 'here'):.2f}"
+        if v in ("send", "back"):
+            o, some = self.pieces(a, v)
+            before = self.cost(o, "sent")
+            for x in some:
+                x["where"] = "sent" if v == "send" else "back"
+            return f"{len(some)} {'sent' if v == 'send' else 'back'} for {abs(self.cost(o, 'sent') - before):.2f}"
+        if v == "drop":
+            if not 1 <= int(a[0]) <= len(self.orders):
+                raise No("order")
+            some = [x for x in self.orders[int(a[0]) - 1]["pieces"] if x["where"] == "here"]
+            if not some:
+                raise No("sent")
+            for x in some:
+                x["where"] = "dropped"
+            return f"{len(some)} dropped"
+        def rows(o):
+            for name in o["items"]:
+                its = [x for x in o["pieces"] if x["item"] == name]
+                at = lambda *where: sum(x["where"] in where for x in its)
+                yield name, its[0]["price"], at("here", "sent", "back"), at("sent", "back"), at("back")
+        if v == "show":
+            if not 1 <= int(a[0]) <= len(self.orders):
+                raise No("order")
+            o = self.orders[int(a[0]) - 1]
+            return "\n".join([f"{o['who']['names'][0]}, rebate {o['rebate']}%: {self.cost(o, 'sent'):.2f} of {self.cost(o, 'here', 'sent'):.2f}"]
+                             + [f"{n} {name} at {each:.2f}, {sent} sent, {back} back" for name, each, n, sent, back in rows(o)])
+        if v == "open":
+            return "\n".join(f"{k + 1} {o['who']['names'][0]}: {n - sent} {name}" for k, o in enumerate(self.orders) for name, _, n, sent, _ in rows(o) if n > sent) or None
+        if v == "account":
+            p = self.who(a[0])
+            got = self.owes(p) + p["paid"]
+            all = sum((self.cost(o, "here", "sent") for o in self.orders if o["who"] is p), Decimal(0))
+            return f"got {got:.2f}, will get {all - got:.2f}, paid {p['paid']:.2f}, owes {got - p['paid']:.2f}"
+        if v == "customers":
+            return "\n".join(f"{name} {-n:.2f}" for n, name in sorted((-self.owes(p), p["names"][0]) for p in self.people) if n < 0) or None
+        if v == "sales":
+            its = [x["price"] for o in self.orders for x in o["pieces"] if x["item"] == a[0] and x["where"] == "sent"]
+            return f"{len(its)} for {sum(its, Decimal(0)):.2f}"
+        return "ok"
+
+
+def trade(seed, count=60):
+    """Random commands with their answers."""
+    r, m, pairs = random.Random(seed), Wholesale(), []
+    def ask(*e):
+        try:
+            answer = m.do(*e)
+        except No as x:
+            answer = f"error: {x}"
+        pairs.append((" ".join(e), answer))
+    items, people = ["nut", "pin", "bolt"], ["ann", "bo", "cy", "dan"]
+    cents = lambda a, b: f"{r.randrange(a, b) / 100:.2f}"
+    for i in items:
+        ask("item", i, cents(5, 300))
+    while len(pairs) < count * 2:
+        i, p, n = r.choice(items), r.choice(people), str(r.randrange(1, len(m.orders) + 2))
+        o = m.orders[int(n) - 1] if int(n) <= len(m.orders) else None
+        # Mostly an item of this order, and as many pieces as there can be.
+        which = r.choice(o["items"]) if o and r.random() < .9 else i
+        can = lambda where: str(max(1, r.randrange(1, 2 + sum(x["item"] == which and x["where"] == where for x in o["pieces"])))) if o else "1"
+        e = r.choice([["order", p] + [x for _ in range(r.choice([1, 2, 2, 3, 4])) for x in (r.choice(items), str(r.choice([1, 2, 3, 5, 6, 10, 12])))]] * 5
+                     + [["send", n, which, can("here")]] * 6 + [["send", n, can("here")]] + [["back", n, which, can("sent")]] * 3 + [["back", n, can("sent")], ["drop", n], ["pay", p, cents(100, 3000)]]
+                     + [["item", i, cents(5, 300)], ["offer", i, str(r.choice([2, 5, 6, 10, 12, 15])), cents(5, 200)], ["rebate", p, str(r.choice([0, 3, 5, 10, 33, 50]))]] + [["limit", p, cents(1000, 9000)]] * (r.random() < .5) + [["merge", p, r.choice(people)]] * (r.random() < .5))
+        ask(*e)
+        for q in r.sample([["show", n], ["show", str(max(1, len(m.orders)))], ["open"], ["account", p], ["customers"], ["sales", i]], 3 if e[0] in ("merge", "item", "offer", "rebate", "drop") else 1):
+            ask(*q)
+    return talk(*pairs)
+
+
+def orders():
+    ok = "ok"
+    several = "`order CUSTOMER ITEM QTY ITEM QTY...` orders any number of items."
+    twice = "An item that stands there more than once counts as one with all its pieces, in the place where it stands first."
+    which = "`send N ITEM QTY` and `back N ITEM QTY` say which item it is."
+    lacks = "If the order doesn't have it, the answer is `error: item`."
+    short = "For an order that has only one item, `send N QTY` and `back N QTY` still do; for any other order, the answer to them is `error: item`."
+    once = "The rebate is still rounded only once, for all pieces of an order together, so that its deliveries add up to its price."
+    lines = "`show` and `open` have a line for each item, in the order in which the items were ordered."
+    agreed = "An order keeps the prices and the rebate that it was made with, whatever happens later."
+    reached = "Today a new price, offer or rebate also changes the orders that were made before, and so does `drop` if an offer isn't reached any more."
+    other = "After `merge A B`, B is only another name of A, in every command."
+    belongs = "All that B has ordered and paid belongs to A, and answers name A."
+    those = "The rebate and the limit are those of A."
+    same = "The answer is `ok`, or `error: same` if both names already belong to the same customer."
+    nut, pin = ("item nut 1.00", ok), ("item pin 2.00", ok)
+    return [
+        Case("an order with two items", "neutral", several, [talk(("item nut 2.50", ok), ("item pin 0.40", ok), ("order ann nut 4 pin 10", "order 1: 14.00"), ("send 1 pin 4", "4 sent for 1.60"), ("send 1 nut 4", "4 sent for 10.00"), ("show 1", "ann, rebate 0%: 11.60 of 14.00\n4 nut at 2.50, 4 sent, 0 back\n10 pin at 0.40, 4 sent, 0 back"), ("open", "1 ann: 6 pin"), ("account ann", "got 11.60, will get 2.40, paid 0.00, owes 11.60"), ("sales pin", "4 for 1.60"), ("customers", "ann 11.60"))]),
+        Case("the rebate of the whole order", "neutral", once, [talk(("item nut 0.10", ok), ("item pin 0.10", ok), ("rebate ann 5", ok), ("order ann nut 1 pin 1", "order 1: 0.19"), ("send 1 nut 1", "1 sent for 0.09"), ("send 1 pin 1", "1 sent for 0.10"), ("show 1", "ann, rebate 5%: 0.19 of 0.19\n1 nut at 0.10, 1 sent, 0 back\n1 pin at 0.10, 1 sent, 0 back"), ("back 1 nut 1", "1 back for 0.10"), ("back 1 pin 1", "1 back for 0.09"))]),
+        Case("deliveries of three items", "neutral", once, [talk(("item nut 0.33", ok), ("item pin 0.77", ok), ("item bolt 1.01", ok), ("rebate ann 15", ok), ("order ann nut 3 pin 2 bolt 1", "order 1: 3.01"), ("send 1 nut 1", "1 sent for 0.28"), ("send 1 bolt 1", "1 sent for 0.86"), ("send 1 pin 2", "2 sent for 1.31"), ("account ann", "got 2.45, will get 0.56, paid 0.00, owes 2.45"), ("send 1 nut 2", "2 sent for 0.56"), ("account ann", "got 3.01, will get 0.00, paid 0.00, owes 3.01"))]),
+        Case("the same item twice", "neutral", twice, [talk(nut, pin, ("order ann nut 2 pin 1 nut 3", "order 1: 7.00"), ("show 1", "ann, rebate 0%: 0.00 of 7.00\n5 nut at 1.00, 0 sent, 0 back\n1 pin at 2.00, 0 sent, 0 back"), ("open", "1 ann: 5 nut\n1 ann: 1 pin"), ("send 1 nut 4", "4 sent for 4.00"), ("send 1 nut 2", "error: quantity"), ("send 1 nut 1", "1 sent for 1.00"), ("open", "1 ann: 1 pin"))]),
+        Case("offers for an item that stands there twice", "neutral", twice, [talk(("item nut 2.00", ok), ("item pin 2.00", ok), ("offer nut 10 1.50", ok), ("offer pin 10 1.00", ok), ("order ann nut 6 pin 6 nut 4", "order 1: 27.00"), ("show 1", "ann, rebate 0%: 0.00 of 27.00\n10 nut at 1.50, 0 sent, 0 back\n6 pin at 2.00, 0 sent, 0 back"), ("order ann nut 5 pin 5", "order 2: 20.00"))]),
+        Case("an item that there isn't", "neutral", several, [talk(nut, ("order ann nut 1 nail 1", "error: item"), ("order ann nail 1 nut 1", "error: item"), ("order ann nut 2", "order 1: 2.00"), ("open", "1 ann: 2 nut"), ("account ann", "got 0.00, will get 2.00, paid 0.00, owes 0.00"))]),
+        Case("an item that the order doesn't have", "neutral", lacks, [talk(nut, pin, ("order ann nut 3", "order 1: 3.00"), ("order ann nut 1 pin 2", "order 2: 5.00"), ("send 1 pin 1", "error: item"), ("send 1 nail 1", "error: item"), ("send 1 nut 1", "1 sent for 1.00"), ("send 2 pin 3", "error: quantity"), ("back 2 pin 1", "error: quantity"), ("back 1 pin 1", "error: item"), ("send 3 nut 1", "error: order"), ("back 3 nut 1", "error: order"), ("show 1", "ann, rebate 0%: 1.00 of 3.00\n3 nut at 1.00, 1 sent, 0 back"))]),
+        Case("without the name of the item", "neutral", short, [talk(nut, pin, ("order ann nut 3 nut 2", "order 1: 5.00"), ("send 1 4", "4 sent for 4.00"), ("back 1 1", "1 back for 1.00"), ("send 1 nut 1", "1 sent for 1.00"), ("order ann nut 1 pin 1", "order 2: 3.00"), ("send 2 1", "error: item"), ("back 2 1", "error: item"), ("send 2 nut 1", "1 sent for 1.00"), ("send 2 1", "error: item"), ("back 2 1", "error: item"), ("send 3 1", "error: order"), ("show 2", "ann, rebate 0%: 1.00 of 3.00\n1 nut at 1.00, 1 sent, 0 back\n1 pin at 2.00, 0 sent, 0 back"))]),
+        Case("drop several items", "neutral", lines, [talk(nut, pin, ("item bolt 3.00", ok), ("order ann nut 5 pin 5 bolt 5", "order 1: 30.00"), ("send 1 nut 2", "2 sent for 2.00"), ("send 1 bolt 5", "5 sent for 15.00"), ("drop 1", "8 dropped"), ("drop 1", "error: sent"), ("show 1", "ann, rebate 0%: 17.00 of 17.00\n2 nut at 1.00, 2 sent, 0 back\n0 pin at 2.00, 0 sent, 0 back\n5 bolt at 3.00, 5 sent, 0 back"), ("open", None), ("send 1 pin 1", "error: quantity"), ("back 1 bolt 5", "5 back for 15.00"), ("account ann", "got 2.00, will get 0.00, paid 0.00, owes 2.00"))]),
+        Case("an offer that isn't reached any more", "neutral", reached, [talk(("item nut 2.00", ok), ("offer nut 10 1.50", ok), ("order ann nut 10", "order 1: 15.00"), ("send 1 4", "4 sent for 6.00"), ("drop 1", "6 dropped"), ("show 1", "ann, rebate 0%: 6.00 of 6.00\n4 nut at 1.50, 4 sent, 0 back"), ("back 1 1", "1 back for 1.50"), ("sales nut", "3 for 4.50"), ("account ann", "got 4.50, will get 0.00, paid 0.00, owes 4.50"))]),
+        Case("a new price", "neutral", agreed, [talk(("item nut 2.00", ok), ("order ann nut 10", "order 1: 20.00"), ("send 1 3", "3 sent for 6.00"), ("item nut 3.00", ok), ("send 1 2", "2 sent for 4.00"), ("order ann nut 1", "order 2: 3.00"), ("send 2 1", "1 sent for 3.00"), ("show 1", "ann, rebate 0%: 10.00 of 20.00\n10 nut at 2.00, 5 sent, 0 back"), ("back 1 4", "4 back for 8.00"), ("account ann", "got 5.00, will get 10.00, paid 0.00, owes 5.00"), ("sales nut", "2 for 5.00"), ("customers", "ann 5.00"))]),
+        Case("a new offer", "neutral", agreed, [talk(("item nut 2.00", ok), ("order ann nut 20", "order 1: 40.00"), ("offer nut 10 1.00", ok), ("show 1", "ann, rebate 0%: 0.00 of 40.00\n20 nut at 2.00, 0 sent, 0 back"), ("order bo nut 20", "order 2: 20.00"), ("offer nut 10 1.50", ok), ("show 2", "bo, rebate 0%: 0.00 of 20.00\n20 nut at 1.00, 0 sent, 0 back"), ("item nut 5.00", ok), ("send 2 20", "20 sent for 20.00"), ("send 1 20", "20 sent for 40.00"), ("order cy nut 20", "order 3: 100.00"), ("sales nut", "40 for 60.00"))]),
+        Case("a new rebate", "neutral", agreed, [talk(nut, ("order ann nut 10", "order 1: 10.00"), ("rebate ann 20", ok), ("send 1 5", "5 sent for 5.00"), ("order ann nut 10", "order 2: 8.00"), ("rebate ann 50", ok), ("send 2 5", "5 sent for 4.00"), ("show 1", "ann, rebate 0%: 5.00 of 10.00\n10 nut at 1.00, 5 sent, 0 back"), ("show 2", "ann, rebate 20%: 4.00 of 8.00\n10 nut at 1.00, 5 sent, 0 back"), ("account ann", "got 9.00, will get 9.00, paid 0.00, owes 9.00"), ("back 2 5", "5 back for 4.00"))]),
+        Case("the limit and what was agreed", "neutral", agreed, [talk(nut, ("limit ann 20.00", ok), ("order ann nut 10", "order 1: 10.00"), ("item nut 4.00", ok), ("order ann nut 3", "error: limit"), ("order ann nut 2", "order 2: 8.00"), ("item nut 0.50", ok), ("order ann nut 4", "order 3: 2.00"), ("order ann nut 1", "error: limit"), ("rebate ann 100", ok), ("order ann nut 1", "order 4: 0.00"), ("rebate ann 0", ok), ("order ann nut 1", "error: limit"))]),
+        Case("the limit counts all items", "neutral", several, [talk(("item nut 3.00", ok), ("item pin 4.00", ok), ("limit ann 10.00", ok), ("order ann nut 2 pin 2", "error: limit"), ("order ann nut 1 pin 2", "error: limit"), ("order ann nut 2 pin 1", "order 1: 10.00"), ("send 1 nut 2", "2 sent for 6.00"), ("pay ann 6.00", ok), ("order ann nut 1 pin 1", "error: limit"), ("back 1 nut 1", "1 back for 3.00"), ("order ann nut 1 pin 1", "order 2: 7.00"))]),
+        Case("what comes back", "neutral", which, [talk(("item nut 1.11", ok), ("item pin 0.50", ok), ("rebate ann 10", ok), ("order ann nut 3 pin 3", "order 1: 4.35"), ("send 1 nut 3", "3 sent for 3.00"), ("send 1 pin 3", "3 sent for 1.35"), ("item nut 9.99", ok), ("rebate ann 0", ok), ("back 1 nut 1", "1 back for 1.00"), ("back 1 nut 2", "2 back for 2.00"), ("back 1 nut 1", "error: quantity"), ("back 1 pin 3", "3 back for 1.35"), ("send 1 nut 1", "error: quantity"), ("account ann", "got 0.00, will get 0.00, paid 0.00, owes 0.00"))]),
+        Case("each item by itself", "ratchet", lines, [talk(nut, pin, ("item bolt 3.00", ok), ("order ann nut 3 pin 3 bolt 3", "order 1: 18.00"), ("send 1 pin 1", "1 sent for 2.00"), ("send 1 bolt 2", "2 sent for 6.00"), ("send 1 pin 1", "1 sent for 2.00"), ("back 1 pin 1", "1 back for 2.00"), ("back 1 bolt 1", "1 back for 3.00"), ("send 1 nut 3", "3 sent for 3.00"), ("order ann nut 3 pin 3", "order 2: 9.00"), ("show 1", "ann, rebate 0%: 8.00 of 13.00\n3 nut at 1.00, 3 sent, 0 back\n3 pin at 2.00, 2 sent, 1 back\n3 bolt at 3.00, 2 sent, 1 back"), ("open", "1 ann: 1 pin\n1 ann: 1 bolt\n2 ann: 3 nut\n2 ann: 3 pin"))]),
+        Case("two customers are one", "neutral", belongs, [talk(nut, ("order ann nut 5", "order 1: 5.00"), ("order bo nut 7", "order 2: 7.00"), ("send 1 5", "5 sent for 5.00"), ("send 2 7", "7 sent for 7.00"), ("pay bo 3.00", ok), ("pay ann 1.00", ok), ("merge ann bo", ok), ("account ann", "got 12.00, will get 0.00, paid 4.00, owes 8.00"), ("account bo", "got 12.00, will get 0.00, paid 4.00, owes 8.00"), ("customers", "ann 8.00"), ("show 2", "ann, rebate 0%: 7.00 of 7.00\n7 nut at 1.00, 7 sent, 0 back"))]),
+        Case("every command knows both names", "neutral", other, [talk(nut, ("merge ann bo", ok), ("rebate bo 10", ok), ("limit bo 20.00", ok), ("order bo nut 10", "order 1: 9.00"), ("order ann nut 10", "order 2: 9.00"), ("order bo nut 3", "error: limit"), ("send 1 10", "10 sent for 9.00"), ("pay bo 4.00", ok), ("account ann", "got 9.00, will get 9.00, paid 4.00, owes 5.00"), ("open", "2 ann: 10 nut"), ("customers", "ann 5.00"), ("show 1", "ann, rebate 10%: 9.00 of 9.00\n10 nut at 1.00, 10 sent, 0 back"))]),
+        Case("the rebate and the limit", "neutral", those, [talk(nut, ("rebate ann 10", ok), ("rebate bo 50", ok), ("limit bo 5.00", ok), ("order bo nut 10", "order 1: 5.00"), ("merge ann bo", ok), ("order bo nut 10", "order 2: 9.00"), ("show 1", "ann, rebate 50%: 0.00 of 5.00\n10 nut at 1.00, 0 sent, 0 back"), ("limit cy 3.00", ok), ("merge cy ann", ok), ("order ann nut 1", "error: limit"), ("pay ann 12.00", ok), ("order bo nut 1", "order 3: 1.00"), ("show 3", "cy, rebate 0%: 0.00 of 1.00\n1 nut at 1.00, 0 sent, 0 back"), ("order cy nut 1", "error: limit"))]),
+        Case("names of names", "neutral", other, [talk(nut, ("order ann nut 1", "order 1: 1.00"), ("merge bo cy", ok), ("merge ann bo", ok), ("order cy nut 2", "order 2: 2.00"), ("show 2", "ann, rebate 0%: 0.00 of 2.00\n2 nut at 1.00, 0 sent, 0 back"), ("merge dan cy", ok), ("open", "1 dan: 1 nut\n2 dan: 2 nut"), ("order ann nut 3", "order 3: 3.00"), ("open", "1 dan: 1 nut\n2 dan: 2 nut\n3 dan: 3 nut"), ("account bo", "got 0.00, will get 6.00, paid 0.00, owes 0.00"))]),
+        Case("a new name for an old one", "neutral", other, [talk(nut, ("rebate ann 50", ok), ("merge ann bo", ok), ("order cy nut 2", "order 1: 2.00"), ("pay cy 0.50", ok), ("send 1 1", "1 sent for 1.00"), ("merge bo cy", ok), ("show 1", "ann, rebate 0%: 1.00 of 2.00\n2 nut at 1.00, 1 sent, 0 back"), ("order cy nut 2", "order 2: 1.00"), ("customers", "ann 0.50"), ("account cy", "got 1.00, will get 2.00, paid 0.50, owes 0.50"))]),
+        Case("names that are the same already", "neutral", same, [talk(("merge ann ann", "error: same"), ("merge ann bo", ok), ("merge ann bo", "error: same"), ("merge bo ann", "error: same"), ("merge bo bo", "error: same"), ("merge cy bo", ok), ("merge ann cy", "error: same"), ("merge cy dan", ok), ("merge dan bo", "error: same"), nut, ("order dan nut 1", "order 1: 1.00"), ("open", "1 cy: 1 nut"))]),
+        Case("who owes how much", "neutral", belongs, [talk(nut, ("order ann nut 5", "order 1: 5.00"), ("order bo nut 7", "order 2: 7.00"), ("order cy nut 6", "order 3: 6.00"), ("send 1 5", "5 sent for 5.00"), ("send 2 7", "7 sent for 7.00"), ("send 3 6", "6 sent for 6.00"), ("customers", "bo 7.00\ncy 6.00\nann 5.00"), ("merge ann cy", ok), ("customers", "ann 11.00\nbo 7.00"), ("pay cy 4.00", ok), ("customers", "ann 7.00\nbo 7.00"), ("pay cy 8.00", ok), ("customers", "bo 7.00"), ("merge bo ann", ok), ("customers", "bo 6.00"), ("account cy", "got 18.00, will get 0.00, paid 12.00, owes 6.00"))]),
+        Case("what the other one had agreed", "neutral", agreed, [talk(nut, ("rebate bo 25", ok), ("order bo nut 10", "order 1: 7.50"), ("send 1 4", "4 sent for 3.00"), ("merge ann bo", ok), ("rebate bo 0", ok), ("item nut 2.00", ok), ("send 1 4", "4 sent for 3.00"), ("show 1", "ann, rebate 25%: 6.00 of 7.50\n10 nut at 1.00, 8 sent, 0 back"), ("back 1 8", "8 back for 6.00"))]),
+        Case("customers and items with the same names", "neutral", belongs, [talk(nut, pin, ("merge nut pin", ok), ("order pin nut 1 pin 1", "order 1: 3.00"), ("show 1", "nut, rebate 0%: 0.00 of 3.00\n1 nut at 1.00, 0 sent, 0 back\n1 pin at 2.00, 0 sent, 0 back"), ("send 1 pin 1", "1 sent for 2.00"), ("sales pin", "1 for 2.00"), ("item 1 0.50", ok), ("order né 1 5", "order 2: 2.50"), ("send 2 1 2", "2 sent for 1.00"), ("send 2 2", "2 sent for 1.00"), ("customers", "nut 2.00\nné 2.00"))]),
+        Case("what is refused leaves nothing behind", "neutral", TODAY, [talk(nut, ("limit ann 5.00", ok), ("order ann nut 6", "error: limit"), ("order ann nut 1 nail 1", "error: item"), ("order ann nut 3 nut 2", "order 1: 5.00"), ("send 1 nut 6", "error: quantity"), ("send 1 nut 5", "5 sent for 5.00"), ("back 1 nut 6", "error: quantity"), ("merge ann ann", "error: same"), ("show 1", "ann, rebate 0%: 5.00 of 5.00\n5 nut at 1.00, 5 sent, 0 back"), ("order bo nut 1", "order 2: 1.00"))]),
+        Case("wrong lines", "neutral", TODAY, [talk(nut, pin, ("order ann nut 5 pin 5", "order 1: 15.00"), *[(x, "error: syntax") for x in ["order", "order ann", "order ann nut", "order ann nut 1 pin", "order ann nut 1 pin 0", "order ann nut 1 pin x", "order ann nut x pin 1", "order ann nut 1  pin 1", "order ann nut 1 pin 1 ", "send 1", "send 1 nut", "send 1 nut 0", "send 1 nut 1 1", "send x nut 1", "send 1 nut 1 ", "back 1 nut", "back 1 nut 1 1", "back 0 nut 1", "merge", "merge ann", "merge ann bo cy", "merge ann ", "drop 1 nut", "show 1 nut"]], ("Merge ann bo", "error: unknown"), ("show 1", "ann, rebate 0%: 0.00 of 15.00\n5 nut at 1.00, 0 sent, 0 back\n5 pin at 2.00, 0 sent, 0 back"), ("open", "1 ann: 5 nut\n1 ann: 5 pin"), ("account bo", "got 0.00, will get 0.00, paid 0.00, owes 0.00"))]),
+        Case("large numbers", "ratchet", once, [talk(("item nut 999999.99", ok), ("item pin 999999.98", ok), ("rebate ann 33", ok), ("order ann nut 999999 pin 999999", "order 1: 1339998639900.02"), ("send 1 nut 999999", "999999 sent for 669999323300.01"), ("send 1 pin 999998", "999998 sent for 669998646600.02"), ("send 1 pin 1", "1 sent for 669999.99"), ("pay ann 999999.99", ok), ("sales nut", "999999 for 999998990000.01"))]),
+        Case("what there was before", "neutral", TODAY, [run(q := "item nut 2.50\nitem pin 0.10\noffer nut 10 2.00\noffer nut 20 1.50\nrebate ann 5\norder ann nut 12\norder ann nut 25\nshow 1\nshow 2\nsend 1 5\nsend 1 8\nsend 1 7\nback 1 3\nback 1 10\nshow 1\nopen\naccount ann\nlimit bo 5.00\norder bo pin 51\norder bo pin 50\norder bo pin 1\norder bo nail 1\nsend 3 50\ncustomers\ndrop 1\ndrop 2\nshow 1\nopen\npay ann 30.00\naccount ann\ncustomers\nsales nut\nsales nail\noffer nail 10 1.00\nrebate ann 101\nshow 9\nsend 9 1\ndrop 9\nshow\nopen 1\npay cy 1\npay cy 1.5\npay cy .50\npay cy 1.005\npay cy 1234567.00\npay cy 1.2.3\npay cy x.50\npay cy 1.x0\nitem nut 0.01\norder cy nut 1\nsend 4 1\ncustomers\npay cy 0.01\ncustomers\n", old("orders", q))]),
+        *[Case(f"random {s}", "neutral", [several, agreed, other][s % 3], [trade(s)]) for s in range(8)],
     ]
 
 
@@ -792,7 +986,8 @@ def intake():
     stray = "Every other quote is `error: quote`: in a field that doesn't begin with one, after the end of a field in quotes, or if the closing quote is missing."
     dates = "The date can also be written `DD.MM.YYYY`, always with two, two and four digits."
     items = "An item can have at most 30 characters, otherwise it is `error: item`."
-    exact = "Whatever people send, an order has to be stored exactly as they wrote it, or be refused."
+    exact = "An item can have any characters: none of them is a reason to refuse it, and it is stored exactly as it was sent."
+    number = "The quantity is stored as a number, as today: `007` as `7`."
     order = "If several things are wrong, the first in this order is answered, as today: a quote, the number of fields, the customer, the item, the quantity, the date."
     folder = ("mkdir", "orders")
     day = "2024-01-02"
@@ -835,8 +1030,8 @@ def intake():
             [(f"ann,tea,2,{d}", "date") for d in ["29.02.2023", "29.02.2100", "31.04.2024", "32.01.2024", "00.01.2024", "01.00.2024", "02.13.2024", "31.12.1999", "2023-02-29", "12.31.2024"]]),
         case("dates that are almost right", "python", dates, [], [(f"ann,tea,2,{d}", "date") for d in ["1.2.2024", "01.2.2024", "1.02.2024", "01.02.24", "2024.02.01", "01-02-2024", "2024-2-1", "20240201", "01022024", "2024-W05-4", "2024-032", " 01.02.2024", "01.02.2024 ", "01.02.2024.", "01.02.2024-", "٠١.02.2024", "01.0².2024", "+1.02.2024", "01/02/2024", "01.02-2024", "2024-02-01T00:00", "001.02.2024", "01.02.02024", "01..2024", "1_.02.2024", "01.02.2_24"]]),
         case("30 characters", "neutral", items, [item("x" * 30, False), item("x" * 30), item("a," * 15), item('"' * 30), item('"' * 29 + "x")], [(item("x" * 31, False)[0], "item"), (item("x" * 31)[0], "item"), (item('"' * 31)[0], "item"), (item("," * 31)[0], "item")]),
-        case("30 characters with accents", "ratchet", items, [item("é" * 30, False), item("crème brûlée à la façon de ma ", False), item("ß" * 29 + ",")], [(item("é" * 31)[0], "item")]),
-        case("30 characters of other scripts", "ratchet", items, [item("日本語" * 10, False), item("🍵" * 30)], [(item("日本語" * 10 + "x", False)[0], "item")]),
+        case("30 characters with accents", "neutral", items, [item("é" * 30, False), item("crème brûlée à la façon de ma ", False), item("ß" * 29 + ",")], [(item("é" * 31)[0], "item")]),
+        case("30 characters of other scripts", "neutral", items, [item("日本語" * 10, False), item("🍵" * 30)], [(item("日本語" * 10 + "x", False)[0], "item")]),
         case("nothing is changed", "neutral", exact, [item(t) for t in ["  two  spaces  ", "tab\there", "a;b|c", "$(rm -rf /)", "../../x", "back\\slash \\n", "'single'", "NULL", "=1+1", "%s {}"]] + [item(" lead", False), item("trail ", False), item("a'b", False)], []),
         case("odd characters are not changed", "python", exact, [item(t) for t in ["cr\rcr", "cr at the end\r", "\r", "form\x0cfeed\x0b", "\x1c\x1d\x1e\x85", "line\u2028sep\u2029", "\u00a0nbsp\u00a0", "\u3000"]] + [item("a\rb", False), item("\u2028", False)], [(f"ann,tea,2,{day}\r", "date"), (f"ann\r,tea,2,{day}", "customer")]),
         case("other checks as before", "neutral", TODAY, [(f"a{'b' * 19},tea,{QUANTITIES[-1]},{day}", "a" + "b" * 19, f"{day} {int(QUANTITIES[-1])} tea"), (f"a-1,tea,999,{day}", "a-1", f"{day} 999 tea")], [(f"{c},tea,2,{day}", "customer") for c in ["2a", "-a", "a" * 21, "a_b", "a b", "a/b", "a.b", "é", ".", ".."]] + [(f"ann,tea,{q},{day}", "quantity") for q in ["0", "000", "1000", "0001", "-1", "+1", "1.0", " 1", "x", "١"]]),
@@ -845,4 +1040,4 @@ def intake():
     ]
 
 
-TASKS = {f.__name__: f for f in (holds, leases, desk, stock, intake)}
+TASKS = {f.__name__: f for f in (holds, leases, desk, stock, orders, intake)}
