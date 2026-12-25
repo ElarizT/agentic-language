@@ -1,0 +1,1069 @@
+[
+ {
+  "run": "pilot2/intake-P-1",
+  "seed": 1,
+  "tried": 1124,
+  "seconds": 5.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.05,
+    "after": 170,
+    "seen": 4,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateatea,0,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.41,
+    "after": 257,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateatea,2,2024-2-9",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.11,
+    "after": 700,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | ok,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.14,
+    "after": 700,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | ok,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.19,
+    "after": 700,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | ok,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates",
+    "new": "<nothing>"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.89,
+    "after": 864,
+    "seen": 11,
+    "input": "ann,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: quantity"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.96,
+    "after": 871,
+    "seen": 3,
+    "input": "ann,tea,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: fields"
+   }
+  ],
+  "covers": [
+   0.087,
+   0.002,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {
+   "old version crashes": "the old version crashes on 248 of 1124 inputs, so nothing after that was compared. Mostly FileNotFoundError: [Errno 2] No such file or directory: ..."
+  },
+  "looked_at": {
+   "standard input": [
+    836,
+    []
+   ],
+   "files": [
+    286,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:36",
+   "order.py:61"
+  ]
+ },
+ {
+  "run": "pilot2/intake-P-2",
+  "seed": 1,
+  "tried": 1104,
+  "seconds": 5.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.73,
+    "after": 76,
+    "seen": 6,
+    "input": "<orders/bob.txt: ann,te\"a,2,1,2024-02-29 | Ann,tea,2,2024-02-29 | ann,te\"a,2,1,2024-02-29>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.76,
+    "after": 76,
+    "seen": 5,
+    "input": "<orders/bob.txt: ann,te\"a,2,1,2024-02-29 | Ann,tea,2,2024-02-29 | ann,te\"a,2,1,2024-02-29>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "bb62",
+    "title": "line: `N N ·` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.79,
+    "after": 76,
+    "seen": 1,
+    "input": "<orders/bob.txt: ann,te\"a,2,1,2024-02-29 | Ann,tea,2,2024-02-29 | ann,te\"a,2,1,2024-02-29>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "2024-02-29 2 teateateateateateateateateateateateateateateateateateateateateateateateateateateateatea",
+    "new": "<no file>"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.97,
+    "after": 117,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateate,2,1999-12-31",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.07,
+    "after": 397,
+    "seen": 4,
+    "input": "<orders/bob.txt: ann,te\"a,2,1,2024-02-29 | Ann,tea,2,2024-02-29 | ann,te\"a,2,1,2024-02-29>  bob,black breadblack breadblack bread,1,2024-01-01",
+    "old": "2024-01-01 1 black breadblack breadblack bread",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.11,
+    "after": 401,
+    "seen": 3,
+    "input": "bob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadbla,tea,2024-01-01",
+    "old": "error: quantity",
+    "new": "error: item"
+   }
+  ],
+  "covers": [
+   0.099,
+   0.002,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {
+   "old version crashes": "the old version crashes on 186 of 1104 inputs, so nothing after that was compared. Mostly FileNotFoundError: [Errno 2] No such file or directory: ..."
+  },
+  "looked_at": {
+   "standard input": [
+    839,
+    []
+   ],
+   "files": [
+    263,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:24",
+   "fields.py:25",
+   "fields.py:28",
+   "fields.py:29",
+   "fields.py:30",
+   "order.py:59"
+  ]
+ },
+ {
+  "run": "pilot2/intake-P+-1",
+  "seed": 1,
+  "tried": 1144,
+  "seconds": 5.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.01,
+    "after": 170,
+    "seen": 4,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateatea,0,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.36,
+    "after": 257,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateatea,2,2024-2-9",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.03,
+    "after": 700,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | ok,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.07,
+    "after": 700,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | ok,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.11,
+    "after": 700,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | ok,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates",
+    "new": "<nothing>"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.75,
+    "after": 864,
+    "seen": 12,
+    "input": "ann,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: quantity"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.8,
+    "after": 871,
+    "seen": 3,
+    "input": "ann,tea,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: fields"
+   }
+  ],
+  "covers": [
+   0.088,
+   0.002,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {
+   "old version crashes": "the old version crashes on 254 of 1144 inputs, so nothing after that was compared. Mostly FileNotFoundError: [Errno 2] No such file or directory: ..."
+  },
+  "looked_at": {
+   "standard input": [
+    853,
+    []
+   ],
+   "files": [
+    289,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:33",
+   "order.py:59"
+  ]
+ },
+ {
+  "run": "pilot2/intake-P+-2",
+  "seed": 1,
+  "tried": 1136,
+  "seconds": 5.0,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.79,
+    "after": 111,
+    "seen": 1,
+    "input": "ann,teateateateateateateateateateate,2,1999-12-31",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.4,
+    "after": 271,
+    "seen": 6,
+    "input": "<orders/bob.txt: ann,te\"a,2,1,2024-02-29 | Ann,tea,2,2024-02-29 | ann,te\"a,2,1,2024-02-29>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,11,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.44,
+    "after": 271,
+    "seen": 4,
+    "input": "<orders/bob.txt: ann,te\"a,2,1,2024-02-29 | Ann,tea,2,2024-02-29 | ann,te\"a,2,1,2024-02-29>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,11,2024-02-29",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "bb62",
+    "title": "line: `N N ·` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.47,
+    "after": 271,
+    "seen": 1,
+    "input": "<orders/bob.txt: ann,te\"a,2,1,2024-02-29 | Ann,tea,2,2024-02-29 | ann,te\"a,2,1,2024-02-29>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,11,2024-02-29",
+    "old": "2024-02-29 11 teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea",
+    "new": "<no file>"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.94,
+    "after": 384,
+    "seen": 3,
+    "input": "<orders/bob.txt: ann,te\"a,2,1,2024-02-29 | Ann,tea,2,2024-02-29 | ann,te\"a,2,1,2024-02-29>  bob,black breadblack breadblack bread,1,2024-01-01",
+    "old": "2024-01-01 1 black breadblack breadblack bread",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.97,
+    "after": 388,
+    "seen": 2,
+    "input": "bob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadbla,tea,2024-01-01",
+    "old": "error: quantity",
+    "new": "error: item"
+   }
+  ],
+  "covers": [
+   0.082,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {
+   "old version crashes": "the old version crashes on 216 of 1136 inputs, so nothing after that was compared. Mostly FileNotFoundError: [Errno 2] No such file or directory: ...",
+   "changed lines": "13 of 46 new or changed lines never ran, so nothing is known about them: fields.py:21-25, fields.py:28-34, order.py:58"
+  },
+  "looked_at": {
+   "standard input": [
+    871,
+    []
+   ],
+   "files": [
+    263,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:21",
+   "fields.py:22",
+   "fields.py:23",
+   "fields.py:24",
+   "fields.py:25",
+   "fields.py:28",
+   "fields.py:29",
+   "fields.py:30",
+   "fields.py:31",
+   "fields.py:32",
+   "fields.py:33",
+   "fields.py:34",
+   "order.py:58"
+  ]
+ },
+ {
+  "run": "pilot/intake-P-1",
+  "seed": 1,
+  "tried": 1178,
+  "seconds": 5.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.95,
+    "after": 170,
+    "seen": 4,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateatea,0,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.28,
+    "after": 257,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateatea,2,2024-2-9",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.95,
+    "after": 700,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | ok,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.98,
+    "after": 700,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | ok,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.02,
+    "after": 700,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | ok,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates",
+    "new": "<nothing>"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.69,
+    "after": 864,
+    "seen": 14,
+    "input": "ann,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: quantity"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.74,
+    "after": 871,
+    "seen": 3,
+    "input": "ann,tea,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: fields"
+   }
+  ],
+  "covers": [
+   0.089,
+   0.002,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {
+   "old version crashes": "the old version crashes on 259 of 1178 inputs, so nothing after that was compared. Mostly FileNotFoundError: [Errno 2] No such file or directory: ..."
+  },
+  "looked_at": {
+   "standard input": [
+    875,
+    []
+   ],
+   "files": [
+    301,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:31",
+   "order.py:59"
+  ]
+ },
+ {
+  "run": "pilot/intake-P-2",
+  "seed": 1,
+  "tried": 1174,
+  "seconds": 5.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.63,
+    "after": 73,
+    "seen": 5,
+    "input": "<orders/bob.txt: ann,te\"a,2,1,2024-02-29 | Ann,tea,2,2024-02-29 | ann,te\"a,2,1,2024-02-29>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.66,
+    "after": 73,
+    "seen": 4,
+    "input": "<orders/bob.txt: ann,te\"a,2,1,2024-02-29 | Ann,tea,2,2024-02-29 | ann,te\"a,2,1,2024-02-29>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "bb62",
+    "title": "line: `N N ·` -> `<no file>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.69,
+    "after": 73,
+    "seen": 2,
+    "input": "<orders/bob.txt: ann,te\"a,2,1,2024-02-29 | Ann,tea,2,2024-02-29 | ann,te\"a,2,1,2024-02-29>  ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,2,2024-02-29",
+    "old": "2024-02-29 2 teateateateateateateateateateateateateateateateateateateateateateateateateateateateatea",
+    "new": "<no file>"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.84,
+    "after": 114,
+    "seen": 1,
+    "input": "ann,teateateateateateateateateateate,2,1999-12-31",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.95,
+    "after": 387,
+    "seen": 2,
+    "input": "<orders/bob.txt: ann,te\"a,2,1,2024-02-29 | Ann,tea,2,2024-02-29 | ann,te\"a,2,1,2024-02-29>  bob,black breadblack breadblack bread,1,2024-01-01",
+    "old": "2024-01-01 1 black breadblack breadblack bread",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.99,
+    "after": 391,
+    "seen": 2,
+    "input": "bob,black breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadblack breadbla,tea,2024-01-01",
+    "old": "error: quantity",
+    "new": "error: item"
+   }
+  ],
+  "covers": [
+   0.085,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {
+   "old version crashes": "the old version crashes on 220 of 1174 inputs, so nothing after that was compared. Mostly FileNotFoundError: [Errno 2] No such file or directory: ...",
+   "changed lines": "10 of 42 new or changed lines never ran, so nothing is known about them: fields.py:20-27, fields.py:30, order.py:57"
+  },
+  "looked_at": {
+   "standard input": [
+    882,
+    []
+   ],
+   "files": [
+    290,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:20",
+   "fields.py:21",
+   "fields.py:22",
+   "fields.py:23",
+   "fields.py:24",
+   "fields.py:25",
+   "fields.py:26",
+   "fields.py:27",
+   "fields.py:30",
+   "order.py:57"
+  ]
+ },
+ {
+  "run": "pilot/intake-P+-1",
+  "seed": 1,
+  "tried": 1122,
+  "seconds": 5.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 0.66,
+    "after": 79,
+    "seen": 1,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | fields,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  bob,black b\\x0bread,1,2024-01-01",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 0.96,
+    "after": 151,
+    "seen": 1,
+    "input": "ann,te\\x85a,2,1999-12-31",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.48,
+    "after": 289,
+    "seen": 120,
+    "input": "ann,tea,tea,\",06,\"",
+    "old": "error: quote",
+    "new": "error: quantity"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.72,
+    "after": 345,
+    "seen": 2,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateateatea,1000,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "0860",
+    "title": "line: `error: quote` -> `error: customer`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 1.84,
+    "after": 375,
+    "seen": 5,
+    "input": "0123456789,t0ea,tea,\",06,\"",
+    "old": "error: quote",
+    "new": "error: customer"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.04,
+    "after": 422,
+    "seen": 4,
+    "input": "teateateateat,t٣ea,\",06,\"",
+    "old": "error: quote",
+    "new": "error: fields"
+   },
+   {
+    "id": "c3fb",
+    "title": "line: `error: quote` -> `error: date`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 2.35,
+    "after": 498,
+    "seen": 3,
+    "input": "ann,tea,2,\",06,\"\"\"",
+    "old": "error: quote",
+    "new": "error: date"
+   },
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.06,
+    "after": 673,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | fields,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups & platescups & platescups &,12,2024-03-01",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.09,
+    "after": 673,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | fields,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups & platescups & platescups &,12,2024-03-01",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "c2eb",
+    "title": "line: `N N · &` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.12,
+    "after": 673,
+    "seen": 1,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | fields,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups name0 platescups name0 platescups &,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups &",
+    "new": "<nothing>"
+   },
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": null,
+    "judge": "broken",
+    "seconds": 4.05,
+    "after": 904,
+    "seen": 1,
+    "input": "ann,\\rtea,0,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 4.85,
+    "after": 1088,
+    "seen": 1,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | fields,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plat,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plat",
+    "new": "<nothing>"
+   }
+  ],
+  "covers": [
+   0.127,
+   0.001,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {
+   "old version crashes": "the old version crashes on 195 of 1122 inputs, so nothing after that was compared. Mostly FileNotFoundError: [Errno 2] No such file or directory: ..."
+  },
+  "looked_at": {
+   "standard input": [
+    843,
+    []
+   ],
+   "files": [
+    277,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:34",
+   "order.py:38",
+   "order.py:39",
+   "order.py:64"
+  ]
+ },
+ {
+  "run": "pilot/intake-P+-2",
+  "seed": 1,
+  "tried": 1172,
+  "seconds": 5.1,
+  "verdict": "differences",
+  "kinds": [
+   {
+    "id": "c349",
+    "title": "line: `error: quantity` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 0.96,
+    "after": 170,
+    "seen": 4,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateateateateateateateatea,0,2024-02-29",
+    "old": "error: quantity",
+    "new": "error: item"
+   },
+   {
+    "id": "de8b",
+    "title": "line: `error: date` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 1.29,
+    "after": 257,
+    "seen": 3,
+    "input": "ann,teateateateateateateateateateateateateateateateateateateateatea,2,2024-2-9",
+    "old": "error: date",
+    "new": "error: item"
+   },
+   {
+    "id": "cac8",
+    "title": "line: `ok` -> `error: item`",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 2.98,
+    "after": 700,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | ok,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "ok",
+    "new": "error: item"
+   },
+   {
+    "id": "ea4c",
+    "title": "line: `N stored, N refused`, other values",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.02,
+    "after": 700,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | ok,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups & platescups & platescups & platescups & platescups & platescups & platescups & platescups & plates,12,2024-03-01",
+    "old": "1 stored, 0 refused",
+    "new": "0 stored, 1 refused"
+   },
+   {
+    "id": "3a68",
+    "title": "line: `N N ·` -> `<nothing>` (file orders/*.txt)",
+    "claim": 1,
+    "judge": "wanted",
+    "seconds": 3.05,
+    "after": 700,
+    "seen": 2,
+    "input": "<orders/ann.txt: ann,tea,2,2024-02-29 | bob,black bread,1,2024-01-01 | ok,tea,2,2024-02-29 | ann,cups & plates,12,2024-03-01>  ann,cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates,12,2024-03-01",
+    "old": "2024-03-01 12 cups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 platescups name0 plates",
+    "new": "<nothing>"
+   },
+   {
+    "id": "708b",
+    "title": "line: `error: quote` -> `error: quantity`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.71,
+    "after": 864,
+    "seen": 14,
+    "input": "ann,tea,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: quantity"
+   },
+   {
+    "id": "0452",
+    "title": "line: `error: quote` -> `error: fields`",
+    "claim": 0,
+    "judge": "wanted",
+    "seconds": 3.76,
+    "after": 871,
+    "seen": 3,
+    "input": "ann,tea,,\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\",2024-02-29",
+    "old": "error: quote",
+    "new": "error: fields"
+   }
+  ],
+  "covers": [
+   0.089,
+   0.002,
+   0.0
+  ],
+  "failed": [
+   "",
+   "",
+   ""
+  ],
+  "gaps": {
+   "old version crashes": "the old version crashes on 257 of 1172 inputs, so nothing after that was compared. Mostly FileNotFoundError: [Errno 2] No such file or directory: ..."
+  },
+  "looked_at": {
+   "standard input": [
+    872,
+    []
+   ],
+   "files": [
+    298,
+    [
+     "orders/*.txt"
+    ]
+   ]
+  },
+  "not_looked_at": [
+   "arguments",
+   "environment",
+   "clock"
+  ],
+  "unreached": [
+   "fields.py:34",
+   "order.py:61"
+  ]
+ }
+]
