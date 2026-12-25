@@ -1,6 +1,6 @@
 # Ratchet against Python, written by the same small model
 
-This is the first benchmark. The second has harder tasks: [rubric](V2.md) and [pilot of 36 runs](v2/PILOT.md), in which Ratchet did worse than Python.
+This is the first benchmark. The second has harder tasks: [rubric](V2.md) and [first pilot of 36 runs](v2/PILOT.md), in which Ratchet did worse than Python. Language, gate and tasks have changed since, and no agent has run on them yet.
 
 ```sh
 cargo build --release
