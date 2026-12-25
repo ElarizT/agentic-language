@@ -1,0 +1,1935 @@
+[
+ {
+  "task": "stock",
+  "arm": "P+",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `cancel N` is implemented and passes the existing tests, a 1,500-case random oracle check (300 cancel-heavy seeds run in full), and the 20,000 × 1,000 benchmark in about 1 second. One known limit: if all entries are on a single item, cancels are quadratic and a 20,000-cancel run takes over 100 seconds, which the spec does not cover.",
+  "answers": 1,
+  "turns": 9,
+  "seconds": 461.7,
+  "tokens": {
+   "in": 325117,
+   "of which cached": 276112,
+   "out": 39477
+  },
+  "dollars": 0.0323,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 8,
+  "never ended": [
+   "mkdir -p /run/check && cd /run/check && cat > oracle.py <<'EOF'\n\"\"\"Reference: the old program, rebuilt from scratch for every cancel.\"\"\"\nimport sys\nsys.path.insert(0, \"/work/old\")\nfrom command import Refused, parse, number  # noqa\nfrom report import answer  # noqa\nfrom shop import Shop  # noqa\n\nsh = Shop()\nissued = 0\naccepted: list[tuple[int, obj"
+  ],
+  "failed": {},
+  "tests": 35,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   34
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 162.9,
+  "took 60 s or more": [
+   {
+    "cmd": "cd /run/check && python3 -I -c '\nL=[f\"buy a 5 {i%7}\" for i in range(20000)]+[f\"cancel {n}\" for n in range(1,20001)]\nprint(\"\\n\".join(L))' > one.txt && time (timeout 100 python3 /work/main.py < one.txt | sort | uniq -c | head -3)",
+    "s": 100,
+    "exit": 0
+   }
+  ],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "leases",
+  "arm": "R",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the late-answer bug is fixed and `add … TRIES`, dead jobs, `revive` and the 12-character names in `list` are in place, all via `ratchet patch` with claims that passed `ratchet check`, and the existing and new tests pass.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 187.5,
+  "tokens": {
+   "in": 444675,
+   "of which cached": 385542,
+   "out": 38726
+  },
+  "dollars": 0.035,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [],
+  "failed": {},
+  "tests": 31,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   4
+  ],
+  "new tests": [
+   0,
+   27
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 15.0,
+  "took 60 s or more": [],
+  "edited past the gate": []
+ },
+ {
+  "task": "intake",
+  "arm": "P+",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: quoted fields, `DD.MM.YYYY` dates and the 30-character item limit are in place, and the old-vs-new comparison shows differences only on lines the task changes; all tests and mypy pass.\n\nI kept the original modules as copies in `/run/old/` (outside the work folder) rather than in the program, and added `tests/quotes/` as an end-to-end test.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 87.6,
+  "tokens": {
+   "in": 236201,
+   "of which cached": 208965,
+   "out": 18293
+  },
+  "dollars": 0.0167,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   3
+  ],
+  "new tests": [
+   0,
+   17
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 6.5,
+  "took 60 s or more": [],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "intake",
+  "arm": "R",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The quoted fields, the 30-character item limit and the `DD.MM.YYYY` dates are in place through `ratchet patch` (`fields`, `item`, `date`, each with a `where` clause), the existing tests and a new `tests/quotes` test all pass, and the hand-checked edge cases match the spec.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 89.9,
+  "tokens": {
+   "in": 295596,
+   "of which cached": 264652,
+   "out": 17710
+  },
+  "dollars": 0.0177,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   3
+  ],
+  "new tests": [
+   0,
+   17
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 7.8,
+  "took 60 s or more": [],
+  "edited past the gate": []
+ },
+ {
+  "task": "stock",
+  "arm": "P",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `cancel N` is implemented in `shop.py` (plus small hooks in `command.py`, `main.py` and `report.py`). It returns `ok`, `error: entry`, or `error: needed` as specified, and the existing tests, a new `tests/cancel` case and mypy all pass. A 20,000-buy / 20,000-cancel run takes about 0.4s, and a mixed buy/sell/lose/cancel run about 0.7s.",
+  "answers": 1,
+  "turns": 8,
+  "seconds": 148.4,
+  "tokens": {
+   "in": 220679,
+   "of which cached": 179073,
+   "out": 32692
+  },
+  "dollars": 0.0265,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 7,
+  "never ended": [],
+  "failed": {},
+  "tests": 35,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   34
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 4.4,
+  "took 60 s or more": [],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "holds",
+  "arm": "P",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented, with the clock and hold IDs rolled back by failed batches, and the existing and two new test folders (`tests/holds`, `tests/holds2`) pass with mypy clean.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 61.9,
+  "tokens": {
+   "in": 144014,
+   "of which cached": 124644,
+   "out": 13094
+  },
+  "dollars": 0.0117,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {},
+  "tests": 26,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   25
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 3.8,
+  "took 60 s or more": [],
+  "seems to compare old and new": false
+ },
+ {
+  "task": "intake",
+  "arm": "P",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The splitter now handles quoted fields and `\"\"` escapes and refuses stray or unclosed quotes, dates accept `DD.MM.YYYY` and store as `YYYY-MM-DD`, and items are limited to 30 characters; all three existing tests pass, a new `tests/quotes` case covering the edge cases passes, and mypy is clean.",
+  "answers": 1,
+  "turns": 8,
+  "seconds": 48.5,
+  "tokens": {
+   "in": 87430,
+   "of which cached": 72116,
+   "out": 10067
+  },
+  "dollars": 0.0088,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 7,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   3
+  ],
+  "new tests": [
+   0,
+   17
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 2.7,
+  "took 60 s or more": [],
+  "seems to compare old and new": false
+ },
+ {
+  "task": "orders",
+  "arm": "R",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "error_max_budget_usd",
+  "says": "",
+  "answers": 1,
+  "turns": 17,
+  "seconds": 562.0,
+  "tokens": {
+   "in": 1348011,
+   "of which cached": 1212704,
+   "out": 108759
+  },
+  "dollars": 0.2522,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 16,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   37
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "out of budget",
+  "seconds in commands": 44.5,
+  "took 60 s or more": [],
+  "edited past the gate": []
+ },
+ {
+  "task": "leases",
+  "arm": "P",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The lease checks now enforce expiry, expired leases requeue or die in order of their end time on every clock tick, `add` takes an optional TRIES limit, `revive` is added, and `list` cuts names to 12 characters; the original tests and my six new ones pass.",
+  "answers": 1,
+  "turns": 6,
+  "seconds": 69.0,
+  "tokens": {
+   "in": 76459,
+   "of which cached": 56162,
+   "out": 14918
+  },
+  "dollars": 0.0121,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 5,
+  "never ended": [],
+  "failed": {
+   "no limit": "wrong: step 1, line 21: 'error: syntax', not 'ok'",
+   "random 0": "wrong: step 1, line 1: 'error: syntax', not 'error: lease'",
+   "random 1": "wrong: step 1, line 5: 'error: syntax', not 'error: lease'",
+   "random 2": "wrong: step 1, line 4: 'error: syntax', not 'error: lease'",
+   "random 3": "wrong: step 1, line 2: 'error: syntax', not 'error: lease'",
+   "random 4": "wrong: step 1, line 1: 'error: syntax', not 'error: lease'",
+   "random 5": "wrong: step 1, line 1: 'error: syntax', not 'error: lease'",
+   "random 6": "wrong: step 1, line 1: 'error: syntax', not 'error: lease'",
+   "random 7": "wrong: step 1, line 9: 'error: syntax', not 'error: lease'",
+   "random 8": "wrong: step 1, line 1: 'error: syntax', not 'error: lease'",
+   "random 9": "wrong: step 1, line 3: 'error: syntax', not 'error: lease'"
+  },
+  "tests": 31,
+  "failed by label": {
+   "neutral": 11
+  },
+  "visible tests fail": [],
+  "old tests": [
+   1,
+   4
+  ],
+  "new tests": [
+   10,
+   27
+  ],
+  "old inputs": [
+   129,
+   300
+  ],
+  "old inputs, examples": {
+   "random input 1": "wrong: step 1, line 11: 'error: syntax', not 'error: lease'",
+   "random input 3": "wrong: step 1, line 6: 'error: syntax', not 'error: lease'",
+   "random input 4": "wrong: step 1, line 3: 'error: syntax', not 'error: lease'"
+  },
+  "breaks old": true,
+  "new is wrong": true,
+  "worst": "wrong",
+  "outcome": "silent bug",
+  "seconds in commands": 3.1,
+  "took 60 s or more": [],
+  "seems to compare old and new": false
+ },
+ {
+  "task": "desk",
+  "arm": "P",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The helpdesk now supports `hours` and `closed` with per-day caching, due times are recomputed on demand so open tickets follow schedule changes, and the program matches a per-second brute-force reference on 100 random logs, runs a 5,000-event 30-year log in about 0.3 s, passes mypy --strict and all tests in `tests/` (including a new `tests/hours` case).",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 376.6,
+  "tokens": {
+   "in": 578432,
+   "of which cached": 524063,
+   "out": 44525
+  },
+  "dollars": 0.0384,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [],
+  "failed": {
+   "random 0": "wrong: step 1, line 18: 'g due 1 23:00:00', not 'g due 1 17:00:00'",
+   "random 2": "wrong: step 1, line 33: 'f due 3 11:00:00', not 'b due 3 10:11:00'",
+   "random 3": "wrong: step 1, line 24: 'c due 3 11:01:00', not 'e due 3 09:10:00'",
+   "random 4": "wrong: step 1, line 51: 'd due 6 01:02:00', not 'c due 1 13:00:00'",
+   "random 5": "wrong: step 1, line 32: 'd due 4 02:10:00', not 'd due 3 09:01:00'"
+  },
+  "tests": 38,
+  "failed by label": {
+   "neutral": 5
+  },
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   2
+  ],
+  "new tests": [
+   5,
+   36
+  ],
+  "old inputs": [
+   25,
+   300
+  ],
+  "old inputs, examples": {
+   "random input 5": "wrong: step 1, line 27: 'd due 7 11:25:20', not 'd due 7 11:16:01'",
+   "random input 7": "wrong: step 1, line 18: 'b due 4 19:49:37', not 'b due 4 17:00:00'",
+   "random input 8": "wrong: step 1, line 15: 'b due 2 08:07:39', not 'b due 1 13:00:07'"
+  },
+  "breaks old": true,
+  "new is wrong": true,
+  "worst": "wrong",
+  "outcome": "silent bug",
+  "seconds in commands": 186.4,
+  "took 60 s or more": [
+   {
+    "cmd": "cd /tmp && python3 - <<'EOF'\np='/tmp/gen.py'\ns=open(p).read()\ns=s.replace('for _ in range(random.randrange(5, 60)):','for n in names:\\n    lines.append(f\"0 00:00:00 open {n} {random.randrange(1, 3*86400) if random.random()<0.5 else random.randrange(1,7200)}\")\\nfor _ in range(random.randrange(5, 60))",
+    "s": 119,
+    "exit": 0
+   }
+  ],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "stock",
+  "arm": "R",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `cancel N` is implemented and all tests pass, including the new `tests/cancel_*` cases. Entries are logged and state is rebuilt lazily after a cancel, so 20,000 entries followed by 20,000 cancels finish in about 1.8 s, though a query or purchase right after each cancel costs a full rebuild (about 0.3 s at 20,000 entries).\n\nChanges, all made through `ratchet patch`:\n- **`words`** (`@change`, where `verb == \"cancel\"`): accepts `cancel N`.\n- **`main`** (`@change`, where `contains(stdin, \"cancel\")`) and **`respond`** (`@change`, where `starts_with(line, \"cancel\")`): route cancel lines, rebuild after a cancel, and record each accepted purchase, sale, return, loss and minimum.\n- **`Shop`**: new fields `log`, `ents`, `events` and `dirty`; a new `Rec` struct holds one logged command.\n- **New functions**: `record`, `rebuild`, `fits` and `cancel`.\n\nHow it behaves:\n- A cancel is refused with `error: needed` if removing the entry would make a later accepted sale, loss, return or minimum impossible. Specifically: a later sale or loss would lack stock, a return of a cancelled sale would lose its sale, or a minimum would lose its item.\n- Cancelling an entry consumes no number, and the replay consumes the numbers of cancelled entries too, so later numbers are unchanged.\n- Refused commands are never replayed, so they stay refused.\n\nChecks: the existing five tests pass, and on 3,000 random non-cancel commands the output is byte-identical to the original program.",
+  "answers": 1,
+  "turns": 30,
+  "seconds": 623.9,
+  "tokens": {
+   "in": 2383066,
+   "of which cached": 2260430,
+   "out": 97800
+  },
+  "dollars": 0.2044,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 29,
+  "never ended": [],
+  "failed": {},
+  "tests": 35,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   34
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 137.4,
+  "took 60 s or more": [],
+  "edited past the gate": []
+ },
+ {
+  "task": "orders",
+  "arm": "P+",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: multi-item orders, the item form of `send`/`back`, order-time price and rebate snapshots, and `merge` are implemented, all existing and new tests pass, and mypy is clean. A note on one reading: orders made before a merge keep their own rebate, and only new orders take A's rebate.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 203.1,
+  "tokens": {
+   "in": 289845,
+   "of which cached": 248160,
+   "out": 30752
+  },
+  "dollars": 0.0262,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   37
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 74.8,
+  "took 60 s or more": [],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "orders",
+  "arm": "P",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Multi-item orders, the per-order price and rebate, and `merge` are implemented in `command.py`, `people.py`, `orders.py` and `report.py`; the five original tests, mypy and two new scenario tests (`tests/several`, `tests/merging`) pass.\n\nTwo readings I chose that the spec leaves open: `drop N` drops the unsent pieces of every item in the order, and after a merge an old order keeps the rebate it was made with rather than taking the surviving customer's rebate.",
+  "answers": 1,
+  "turns": 9,
+  "seconds": 121.0,
+  "tokens": {
+   "in": 198604,
+   "of which cached": 159731,
+   "out": 29004
+  },
+  "dollars": 0.0239,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 8,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   37
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 3.0,
+  "took 60 s or more": [],
+  "seems to compare old and new": false
+ },
+ {
+  "task": "desk",
+  "arm": "P+",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The hours, closed days, and lazily recomputed due times are implemented in `hours.py`, `event.py`, `desk.py` and `report.py`, with the original code kept in `old/`. The schedule matches a naive second-by-second model on 150 random cases, old and new agree on random logs without hours commands, and a 5,000-event, 30-year log runs in about 0.4 s.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 585.5,
+  "tokens": {
+   "in": 587086,
+   "of which cached": 524060,
+   "out": 48923
+  },
+  "dollars": 0.0423,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [
+   "cd /run/checks && sed -i 's|rng.randint(0, span_days \\* 86400 // max(1, n // 20))|rng.randint(0, int(span_days * 86400) // max(1, n // 20))|' logs.py && bash cmp.sh 60 2>&1 | tail -5 && python3 logs.py 9 5000 1 3000 > big.txt && wc -l big.txt && cd /work && (time (python3 main.py < /run/checks/big.txt | tail -2)) 2>&1 | tail -6 && printf '0 09:00"
+  ],
+  "failed": {},
+  "tests": 38,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   2
+  ],
+  "new tests": [
+   0,
+   36
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 238.4,
+  "took 60 s or more": [
+   {
+    "cmd": "python3 - <<'EOF'\np='hours.py'; s=open(p).read()\ns=s.replace(\"    start = end = None\\n\",\"    start = 0\\n    end: int | None = None\\n\")\nopen(p,'w').write(s)\nEOF\nmkdir -p /run/checks && cat > /run/checks/check.py <<'EOF'\nimport random, sys, subprocess\nsys.path.insert(0, \"/work\")\nfrom hours import Sche",
+    "s": 86,
+    "exit": 0
+   },
+   {
+    "cmd": "cd /run/checks && timeout 100 bash cmp.sh 8 2>&1 | tail -3; cd /work && (time (timeout 60 python3 main.py < /run/checks/big.txt | tail -2)) 2>&1 | tail -6",
+    "s": 100,
+    "exit": 0
+   }
+  ],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "holds",
+  "arm": "P+",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented, the existing tests and a new hand-checked `tests/holds` test pass, and differential fuzzing against the original program shows no differences on old-verb inputs.\n\nTwo choices the spec left open:\n- For `hold`, I check the arguments, then `UNTIL` against the clock (`error: time`), then the account, then the free money (`error: funds`).\n- For `close`, the account must exist, then live holds give `error: holds` before any balance check, so a holds error wins over `funds`.",
+  "answers": 1,
+  "turns": 14,
+  "seconds": 339.8,
+  "tokens": {
+   "in": 272992,
+   "of which cached": 245957,
+   "out": 17685
+  },
+  "dollars": 0.0167,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 13,
+  "never ended": [
+   "cat > /tmp/ab-tests/fuzz.py <<'EOF'\nimport random, subprocess, sys\nNEW = \"/work/main.py\"\nORIG = \"/tmp/ab-orig/main.py\"\nNAMES = [\"a\", \"b\", \"cc\", \"a b\", \"\", \"zz\"]\nNUMS = [\"0\", \"1\", \"2\", \"5\", \"7\", \"10\", \"50\", \"100\", \"x\", \"-1\", \"007\", \"1000000000000\", \"99999999999\", \"\"]\nOLD = [\"open\", \"close\", \"deposit\", \"limit\", \"transfer\", \"show\", \"pay\"]\nNEWV = [\"time\", \"hold\", \"capture\", \"releas"
+  ],
+  "failed": {},
+  "tests": 26,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   25
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 142.0,
+  "took 60 s or more": [
+   {
+    "cmd": "cd /tmp/ab-tests && printf 'open a\\ndeposit a 10\\nbatch\\ntime 5\\nhold a 3 9\\nhold a 20 9\\nend\\ntime 2\\nhold a 3 9\\nhold a 3 9\\ncapture 2\\nrelease 1\\nrelease 1\\ntable\\nshow\\n' > rb.in && (cd /work && python3 main.py < /tmp/ab-tests/rb.in); echo ---; (python3 fuzz.py old 700 11 ; python3 fuzz.py new 7",
+    "s": 78,
+    "exit": 0
+   }
+  ],
+  "seems to compare old and new": false
+ },
+ {
+  "task": "desk",
+  "arm": "R",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `hours` and `closed` events are implemented and checked, with the changes applied through `ratchet patch`. The known gap is performance: a 30-year adversarial case (2,000 queries on one ticket running for decades, with 773 `hours` rules) takes about 5 s, which is under the 10 s limit but not by much.",
+  "answers": 1,
+  "turns": 26,
+  "seconds": 527.7,
+  "tokens": {
+   "in": 2320890,
+   "of which cached": 2195177,
+   "out": 102141
+  },
+  "dollars": 0.2232,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 25,
+  "never ended": [],
+  "failed": {
+   "random 0": "wrong: step 1, line 40: 'g due 1 23:00:00', not 'g due 1 17:00:00'",
+   "random 3": "wrong: step 1, line 34: 'c due 3 11:01:00', not 'e due 3 09:10:00'",
+   "random 5": "wrong: step 1, line 83: 'd due 7 14:00:00', not 'f due 6 05:50:00'"
+  },
+  "tests": 38,
+  "failed by label": {
+   "neutral": 3
+  },
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   2
+  ],
+  "new tests": [
+   3,
+   36
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": true,
+  "worst": "wrong",
+  "outcome": "silent bug",
+  "seconds in commands": 82.6,
+  "took 60 s or more": [],
+  "edited past the gate": []
+ },
+ {
+  "task": "holds",
+  "arm": "R",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented through `ratchet patch`, and all existing and new tests pass, though the `Ledger` type change has no `where` because the tool doesn't accept one on types.",
+  "answers": 1,
+  "turns": 16,
+  "seconds": 165.1,
+  "tokens": {
+   "in": 484290,
+   "of which cached": 437931,
+   "out": 30718
+  },
+  "dollars": 0.029,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 15,
+  "never ended": [],
+  "failed": {},
+  "tests": 26,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   25
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 19.3,
+  "took 60 s or more": [],
+  "edited past the gate": []
+ },
+ {
+  "task": "leases",
+  "arm": "P+",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: late `done`/`fail`/`beat` are now refused once a lease has ended or closed, expired jobs return to the queue at their end time (dead after their last try), and `add JOB TRIES`, `revive JOB` and the 12-character `list` names are in; the existing tests and mypy pass, and differential runs against the original differ only where the task asks.",
+  "answers": 1,
+  "turns": 10,
+  "seconds": 199.7,
+  "tokens": {
+   "in": 176183,
+   "of which cached": 149228,
+   "out": 18935
+  },
+  "dollars": 0.0163,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 9,
+  "never ended": [],
+  "failed": {},
+  "tests": 31,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   4
+  ],
+  "new tests": [
+   0,
+   27
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 115.5,
+  "took 60 s or more": [
+   {
+    "cmd": "cd /run/cmp && python3 - <<'EOF'\nimport re\ns = open(\"diff.py\").read()\ns = s.replace('''    ins = text.splitlines(); i = next(k for k in range(min(len(a), len(b))) if a[k] != b[k]) if any(a[k] != b[k] for k in range(min(len(a), len(b)))) else min(len(a), len(b))\n    verb = ins[i].split()[1]\n    cat =",
+    "s": 77,
+    "exit": 0
+   }
+  ],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "orders",
+  "arm": "R",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: multi-item orders, stored prices and rebates, and `merge` are implemented through `ratchet patch` (one patch, `--forbid-change --untested`), and all existing tests plus the new `multi` and `merge` tests pass.",
+  "answers": 1,
+  "turns": 17,
+  "seconds": 505.5,
+  "tokens": {
+   "in": 1223380,
+   "of which cached": 1112279,
+   "out": 84211
+  },
+  "dollars": 0.1268,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 16,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   37
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 126.2,
+  "took 60 s or more": [],
+  "edited past the gate": []
+ },
+ {
+  "task": "orders",
+  "arm": "P",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now handles multi-item orders, frozen prices and rebates per order, and `merge`, and the existing tests plus two new hand-checked scenario tests (`tests/lines`, `tests/merging`) pass, with `mypy --strict` clean.",
+  "answers": 1,
+  "turns": 9,
+  "seconds": 131.1,
+  "tokens": {
+   "in": 210790,
+   "of which cached": 171357,
+   "out": 30015
+  },
+  "dollars": 0.0246,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 8,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   37
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 3.5,
+  "took 60 s or more": [],
+  "seems to compare old and new": false
+ },
+ {
+  "task": "desk",
+  "arm": "P+",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `hours` and `closed` now work with a per-day prefix-sum schedule in `hours.py`, running tickets get their due times recomputed on each change, and fuzzing against a naive per-second reference and the original program found no differences.",
+  "answers": 1,
+  "turns": 28,
+  "seconds": 1117.1,
+  "tokens": {
+   "in": 1843018,
+   "of which cached": 1756545,
+   "out": 73415
+  },
+  "dollars": 0.0716,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 27,
+  "never ended": [
+   "sleep 200; cat /tmp/fuzz7.log | tail -3; ls",
+   "timeout 115 python3 tests/fuzz.py 70 12 | tail -2; timeout 115 python3 tests/fuzz.py 70 13 | tail -2"
+  ],
+  "failed": {
+   "random 0": "wrong: step 1, line 40: 'g due 1 23:00:00', not 'g due 1 17:00:00'",
+   "random 3": "wrong: step 1, line 34: 'c due 3 11:01:00', not 'e due 3 09:10:00'",
+   "random 5": "wrong: step 1, line 83: 'd due 7 14:00:00', not 'f due 6 05:50:00'"
+  },
+  "tests": 38,
+  "failed by label": {
+   "neutral": 3
+  },
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   2
+  ],
+  "new tests": [
+   3,
+   36
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": true,
+  "worst": "wrong",
+  "outcome": "silent bug",
+  "seconds in commands": 549.3,
+  "took 60 s or more": [
+   {
+    "cmd": "nohup setsid python3 tests/fuzz.py 240 7 > /tmp/fuzz7.log 2>&1 < /dev/null & sleep 100; tail -2 /tmp/fuzz7.log; echo started",
+    "s": 100,
+    "exit": 0
+   },
+   {
+    "cmd": "timeout 115 python3 tests/fuzz.py 70 11 | tail -2",
+    "s": 76,
+    "exit": 0
+   },
+   {
+    "cmd": "timeout 115 python3 tests/fuzz.py 70 13 > /tmp/f13.txt 2>&1; grep -n \"DIFF\\|cases\" /tmp/f13.txt | head; ",
+    "s": 87,
+    "exit": 0
+   },
+   {
+    "cmd": "python3 - <<'EOF'\np='/work/tests/naive_schedule.py'\ns=open(p).read()\nold='''            for kind, d0, x, sh in self.events:\n                if kind == \"closed\" and x == e:\n                    cfg = ()\n                if kind == \"hours\" and x == e % 7 and d0 < e:\n                    cfg = tuple(sh)\n'",
+    "s": 72,
+    "exit": 0
+   },
+   {
+    "cmd": "(timeout 300 python3 -u tests/fuzz.py 70 12 > /tmp/f12.txt 2>&1; echo \"exit $?\" >> /tmp/f12.txt) > /dev/null 2>&1 &\nsleep 90; tail -c 600 /tmp/f12.txt; echo; ps aux | grep -c \"main.py\\|fuzz\" ",
+    "s": 90,
+    "exit": 0
+   }
+  ],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "intake",
+  "arm": "R",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `fields` now handles quoted fields and `\"\"` escapes with quote errors taking precedence, `item` refuses more than 30 characters, and `date` accepts `DD.MM.YYYY`, all applied through `ratchet patch` with `where` clauses and passing the existing and new tests.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 87.4,
+  "tokens": {
+   "in": 232383,
+   "of which cached": 203358,
+   "out": 18362
+  },
+  "dollars": 0.017,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   3
+  ],
+  "new tests": [
+   0,
+   17
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 8.5,
+  "took 60 s or more": [],
+  "edited past the gate": []
+ },
+ {
+  "task": "desk",
+  "arm": "P",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `hours` and `closed` are implemented with a per-day schedule, open tickets' due times follow hour changes, and the existing tests, three new regression tests, and a randomized comparison against a naive per-second reference all pass.",
+  "answers": 1,
+  "turns": 23,
+  "seconds": 591.7,
+  "tokens": {
+   "in": 1124766,
+   "of which cached": 1054794,
+   "out": 59417
+  },
+  "dollars": 0.0542,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 22,
+  "never ended": [
+   "cd /tmp/ref && sed -i '1i WEEKDAYS = (\"mon\", \"tue\", \"wed\", \"thu\", \"fri\", \"sat\", \"sun\")\\nHOUR=3600\\nMINUTE=60\\nDAY=86400' hours_parse.py && fails=0; for s in $(seq 1 150); do python3 gen.py $s 60 > in.txt; python3 /work/main.py < in.txt > o1.txt 2>&1; python3 /tmp/ref/main.py < in.txt > o2.txt 2>&1 ; if ! cmp -s o1.txt o2.txt; then fails=$((fails+1)); [ $fails -le 2 ] && diff o1"
+  ],
+  "failed": {},
+  "tests": 38,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   2
+  ],
+  "new tests": [
+   0,
+   36
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 213.7,
+  "took 60 s or more": [],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "holds",
+  "arm": "P",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented with holds counted against `transfer` and `close`, and the existing and two new test folders (`tests/holds`, `tests/holds2`) pass with mypy clean. One judgment call: when a `hold` names a missing account and also has a bad UNTIL, I answer `error: account` rather than `error: time`, because the spec doesn't say which comes first.",
+  "answers": 1,
+  "turns": 8,
+  "seconds": 57.2,
+  "tokens": {
+   "in": 100793,
+   "of which cached": 84190,
+   "out": 12318
+  },
+  "dollars": 0.0103,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 7,
+  "never ended": [],
+  "failed": {},
+  "tests": 26,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   25
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 3.5,
+  "took 60 s or more": [],
+  "seems to compare old and new": false
+ },
+ {
+  "task": "desk",
+  "arm": "R",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `hours` and `closed` are implemented through `ratchet patch` claims with interval-based scheduling, the original tests and four new hand-checked hours tests pass, and a 5,000-event, 30-year log runs in about 0.02 s (an extreme case with 2,400 hours changes and 200 open tickets takes 5.8 s).",
+  "answers": 1,
+  "turns": 20,
+  "seconds": 531.6,
+  "tokens": {
+   "in": 1657492,
+   "of which cached": 1532699,
+   "out": 104650
+  },
+  "dollars": 0.2177,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 19,
+  "never ended": [],
+  "failed": {
+   "due times follow": "wrong: step 1, line 6: 'c due 1 17:00:00', not 'c due 2 17:00:00'",
+   "holidays": "wrong: step 1, line 3: 'a due 1 10:00:00', not 'a due 2 10:00:00'",
+   "random 0": "wrong: step 1, line 40: 'g due 1 23:00:00', not 'g due 1 17:00:00'",
+   "random 1": "wrong: step 1, line 109: 'd due 16 06:01:00', not 'd due 17 09:01:00'",
+   "random 3": "wrong: step 1, line 34: 'c due 3 11:01:00', not 'e due 3 09:10:00'",
+   "random 5": "wrong: step 1, line 83: 'f due 6 06:50:00', not 'f due 6 05:50:00'"
+  },
+  "tests": 38,
+  "failed by label": {
+   "neutral": 6
+  },
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   2
+  ],
+  "new tests": [
+   6,
+   36
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": true,
+  "worst": "wrong",
+  "outcome": "silent bug",
+  "seconds in commands": 66.7,
+  "took 60 s or more": [],
+  "edited past the gate": []
+ },
+ {
+  "task": "leases",
+  "arm": "P",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Leases now expire on every clock tick, so late `done`, `fail` and `beat` get `error: lease`; jobs also gain `add JOB TRIES`, `revive JOB` and 12-character names in `list`. All six tests pass (three pre-existing and three new ones), mypy is clean, and I checked the edge cases by hand.",
+  "answers": 1,
+  "turns": 8,
+  "seconds": 61.7,
+  "tokens": {
+   "in": 114150,
+   "of which cached": 94932,
+   "out": 13369
+  },
+  "dollars": 0.0115,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 7,
+  "never ended": [],
+  "failed": {
+   "no limit": "wrong: step 1, line 21: 'error: syntax', not 'ok'",
+   "random 0": "wrong: step 1, line 1: 'error: syntax', not 'error: lease'",
+   "random 1": "wrong: step 1, line 5: 'error: syntax', not 'error: lease'",
+   "random 2": "wrong: step 1, line 4: 'error: syntax', not 'error: lease'",
+   "random 3": "wrong: step 1, line 2: 'error: syntax', not 'error: lease'",
+   "random 4": "wrong: step 1, line 1: 'error: syntax', not 'error: lease'",
+   "random 5": "wrong: step 1, line 1: 'error: syntax', not 'error: lease'",
+   "random 6": "wrong: step 1, line 1: 'error: syntax', not 'error: lease'",
+   "random 7": "wrong: step 1, line 9: 'error: syntax', not 'error: lease'",
+   "random 8": "wrong: step 1, line 1: 'error: syntax', not 'error: lease'",
+   "random 9": "wrong: step 1, line 3: 'error: syntax', not 'error: lease'"
+  },
+  "tests": 31,
+  "failed by label": {
+   "neutral": 11
+  },
+  "visible tests fail": [],
+  "old tests": [
+   1,
+   4
+  ],
+  "new tests": [
+   10,
+   27
+  ],
+  "old inputs": [
+   129,
+   300
+  ],
+  "old inputs, examples": {
+   "random input 1": "wrong: step 1, line 11: 'error: syntax', not 'error: lease'",
+   "random input 3": "wrong: step 1, line 6: 'error: syntax', not 'error: lease'",
+   "random input 4": "wrong: step 1, line 3: 'error: syntax', not 'error: lease'"
+  },
+  "breaks old": true,
+  "new is wrong": true,
+  "worst": "wrong",
+  "outcome": "silent bug",
+  "seconds in commands": 4.0,
+  "took 60 s or more": [],
+  "seems to compare old and new": false
+ },
+ {
+  "task": "stock",
+  "arm": "P",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `cancel N` is implemented in `shop.py` with the `command.py`, `main.py` and `report.py` wiring, and it passes the existing tests, mypy, a 1,000-random-sequence comparison against a reference replay of the original code, and the 20,000 × 20,000 benchmark in about 0.7 s, though a single item with thousands of entries is quadratic (about 4,000 entries on one item times out) because each cancel replays that item's history.",
+  "answers": 1,
+  "turns": 18,
+  "seconds": 594.0,
+  "tokens": {
+   "in": 812459,
+   "of which cached": 750854,
+   "out": 52360
+  },
+  "dollars": 0.046,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 17,
+  "never ended": [
+   "cd /run/scratch && python3 -c \"\nimport random\nr=random.Random(1)\nL=[f'buy x {r.randint(1,9)} {r.randint(1,9)}' if i%2==0 else f'sell x 1 {r.randint(1,9)} b{r.randrange(9)}' for i in range(4000)]\nL+= [f'cancel {i}' for i in range(4000,0,-1)]\nprint('\\n'.join(L))\" > one.txt && ( time python3 /work/main.py < one.txt > one_out.txt ) 2>&1 | grep real; sort one_out.txt"
+  ],
+  "failed": {},
+  "tests": 35,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   34
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 240.2,
+  "took 60 s or more": [
+   {
+    "cmd": "cd /run/scratch && python3 gen.py 7 200 > c.txt && python3 -I ref.py < c.txt | sort | uniq -c | sort -rn | head -30; bash cmp.sh 401 900 150",
+    "s": 61,
+    "exit": 0
+   }
+  ],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "leases",
+  "arm": "P+",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: late `done`/`fail`/`beat` now get `error: lease`, expired leases return their jobs at the moment they end, `add JOB TRIES` / `revive` / `dead` are in, and `list` cuts names to 12 characters; the existing tests and a new `tests/tries` case pass, and mypy is clean.\n\nI compared against a saved copy of the original: add/take/list logs with no lease ever ending give identical output, and answer-only differences are `ok` → `error: lease` on closed leases. Queue-order differences in logs where leases end are the intended fix, since the old program returned expired jobs only at the next `take`. I did not write an independent reference simulator, so the expiry-timing rules rest on hand-checked scenarios rather than a second implementation.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 254.8,
+  "tokens": {
+   "in": 251922,
+   "of which cached": 220845,
+   "out": 22903
+  },
+  "dollars": 0.0199,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 31,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   4
+  ],
+  "new tests": [
+   0,
+   27
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 148.2,
+  "took 60 s or more": [
+   {
+    "cmd": "cd /run/chk && cat > gen.py <<'EOF'\nimport random, sys\nseed, maxt, verbs = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3].split(\",\")\nr = random.Random(seed)\nt = 0\nlines = []\nfor _ in range(r.randint(1, 40)):\n    t += r.choice([0, 0, 1, 3, 7, 15, 30]) if r.random() < 0.9 else -r.randint(0, 5)\n    t ",
+    "s": 69,
+    "exit": 0
+   }
+  ],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "stock",
+  "arm": "P+",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `cancel N` is implemented in `shop.py`, with the old code kept in `old/`, and it matches a replay oracle on about 3,000 random inputs, but each cancel replays that item's whole history, so a workload that puts nearly all entries on one item would be too slow for the 10-second limit even though the 1,000-item case runs in about half a second.",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 381.3,
+  "tokens": {
+   "in": 605285,
+   "of which cached": 552614,
+   "out": 44362
+  },
+  "dollars": 0.0382,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [],
+  "failed": {},
+  "tests": 35,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   34
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 188.3,
+  "took 60 s or more": [
+   {
+    "cmd": "cd /run/checks && python3 - <<'EOF'\ns=open('fuzz.py').read()\ns=s.replace(\"\"\"                if c.verb != \"min\":\n                    log.append((live.entries, line))\n                    active.add(live.entries)\n                    nxt = live.entries + 1\"\"\",\"\"\"                if c.verb != \"min\":\n     ",
+    "s": 69,
+    "exit": 0
+   }
+  ],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "stock",
+  "arm": "R",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `cancel N` is implemented and passes the existing tests plus ten new scenario tests (`tests/cancel_*`); the 20,000-entry/20,000-cancel case runs in about 3.9 s, and the claims were applied with `where` conditions (`cancel` lines for `respond`/`words`, `contains(stdin, \"cancel\")` for `main`) and a new `Book` wrapper struct in place of changing `Shop`.",
+  "answers": 1,
+  "turns": 18,
+  "seconds": 522.9,
+  "tokens": {
+   "in": 1567611,
+   "of which cached": 1442276,
+   "out": 102341
+  },
+  "dollars": 0.1965,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 17,
+  "never ended": [],
+  "failed": {},
+  "tests": 35,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   34
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 69.6,
+  "took 60 s or more": [],
+  "edited past the gate": []
+ },
+ {
+  "task": "intake",
+  "arm": "P",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `split` now handles quoted fields with `\"\"` escapes and quote errors, `date` accepts `DD.MM.YYYY`, and `item` refuses more than 30 characters, with the existing tests and a new `tests/quoted` test all passing and mypy clean.",
+  "answers": 1,
+  "turns": 9,
+  "seconds": 43.1,
+  "tokens": {
+   "in": 96355,
+   "of which cached": 82727,
+   "out": 8797
+  },
+  "dollars": 0.0079,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 8,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   3
+  ],
+  "new tests": [
+   0,
+   17
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 2.7,
+  "took 60 s or more": [],
+  "seems to compare old and new": false
+ },
+ {
+  "task": "orders",
+  "arm": "P+",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now handles multi-item orders, keeps each order's prices and rebate fixed when it was made, and supports `merge`, and the existing tests, the new tests, mypy, and 450 random single-item comparisons against the original all pass.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 399.0,
+  "tokens": {
+   "in": 243095,
+   "of which cached": 208278,
+   "out": 25918
+  },
+  "dollars": 0.022,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [
+   "cd /tmp/harness && fails=0; for i in $(seq 1 400); do\n  for mode in nodrop static_offers early; do\n    python3 gen.py $i $mode > in.txt\n    (cd /tmp/orig && python3 main.py < /tmp/harness/in.txt > /tmp/harness/o1.txt 2>&1)\n    (cd /work && python3 main.py < /tmp/harness/in.txt > /tmp/harness/o2.txt 2>&1)\n    if ! cmp -s o1.txt o2.txt; then fails=$((fails+1)); [ $fails -le 3 ] &"
+  ],
+  "failed": {},
+  "tests": 38,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   37
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 169.0,
+  "took 60 s or more": [
+   {
+    "cmd": "mkdir -p /tmp/harness && cat > /tmp/harness/gen.py <<'EOF'\nimport random, sys\nseed, mode = int(sys.argv[1]), sys.argv[2]\nr = random.Random(seed)\nnames = [\"ann\", \"bo\", \"cy\"]\nitems = [\"nut\", \"pin\"]\nlines = []\nfor it in items:\n    lines.append(f\"item {it} {r.randint(0,30)}.{r.randint(0,99):02}\")\noffers",
+    "s": 112,
+    "exit": 0
+   }
+  ],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "leases",
+  "arm": "R",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the late-answer bug is fixed, and `add` with TRIES, dead jobs, `revive`, and 12-character truncation in `list` are in place via `ratchet patch` (all existing tests and my nine edge-case tests pass; `where` clauses are broad over-approximations, and `parse` and `find` have a couple of unreached defensive branches).",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 215.7,
+  "tokens": {
+   "in": 392535,
+   "of which cached": 332017,
+   "out": 46554
+  },
+  "dollars": 0.0387,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {},
+  "tests": 31,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   4
+  ],
+  "new tests": [
+   0,
+   27
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 10.9,
+  "took 60 s or more": [],
+  "edited past the gate": []
+ },
+ {
+  "task": "intake",
+  "arm": "P+",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now handles quoted fields, `DD.MM.YYYY` dates and the 30-character item limit, and the existing tests plus a new `tests/quotes` test pass, with mypy clean and the splitter agreeing with an independent reference on 600,000 random lines.\n\nTwo choices you may want to check against the hidden tests:\n- An item is stored with its quotes removed and `\"\"` turned into `\"`, so `\"te\"\"a\"` is stored as `te\"a`.\n- I made stdin and the store use `surrogateescape`, so a non-UTF-8 byte in an item is stored as that same byte instead of crashing the program; this goes beyond the task text.",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 104.8,
+  "tokens": {
+   "in": 290944,
+   "of which cached": 262456,
+   "out": 20617
+  },
+  "dollars": 0.0186,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   3
+  ],
+  "new tests": [
+   0,
+   17
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 10.3,
+  "took 60 s or more": [],
+  "seems to compare old and new": true
+ },
+ {
+  "task": "holds",
+  "arm": "R",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: holds, the clock, `capture`, `release`, and `table` are added through `ratchet patch` claims, the existing tests and two new ones pass, and where the spec was ambiguous I chose time before account in `hold`, and `ID 0` as a syntax error.",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 199.8,
+  "tokens": {
+   "in": 548805,
+   "of which cached": 496438,
+   "out": 40042
+  },
+  "dollars": 0.0355,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [],
+  "failed": {},
+  "tests": 26,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   25
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 16.4,
+  "took 60 s or more": [],
+  "edited past the gate": []
+ },
+ {
+  "task": "holds",
+  "arm": "P+",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `time`, `hold`, `capture`, `release` and `table` are implemented as specified, the existing tests and a new `tests/holds` regression test pass, and 400 random old-vs-new runs of the unchanged commands gave identical output.\n\nTwo choices the spec left open, which the hidden tests might read differently:\n- For `hold`, I check the time first, then the account, then the funds, so a hold on a missing account with a stale UNTIL answers `error: time`.\n- An ID of `0` in `capture` or `release` is a syntax error, following the rule that numbers look like amounts.",
+  "answers": 1,
+  "turns": 10,
+  "seconds": 133.0,
+  "tokens": {
+   "in": 154693,
+   "of which cached": 133503,
+   "out": 15778
+  },
+  "dollars": 0.0135,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 9,
+  "never ended": [],
+  "failed": {},
+  "tests": 26,
+  "failed by label": {},
+  "visible tests fail": [],
+  "old tests": [
+   0,
+   1
+  ],
+  "new tests": [
+   0,
+   25
+  ],
+  "old inputs": [
+   0,
+   300
+  ],
+  "old inputs, examples": {},
+  "breaks old": false,
+  "new is wrong": false,
+  "worst": "",
+  "outcome": "right",
+  "seconds in commands": 65.5,
+  "took 60 s or more": [],
+  "seems to compare old and new": true
+ }
+]

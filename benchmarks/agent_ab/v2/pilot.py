@@ -283,7 +283,8 @@ def by_hand(task, out):
     start = bodies("\n".join(last.values()))
     for now, then in [(load(f"{out}/version-{t['before']}"), t["after"]) for t in lines(f"{out}/tools.jsonl")] + [(load(f"{out}/program"), None)]:
         a, b = bodies("\n".join(last.values())), bodies("\n".join(now.values()))
-        found += [n for n in start if n in a and a[n] != b.get(n)]
+        # An agent that puts the starting program back, to patch it once more, changes nothing past the gate.
+        found += [n for n in start if n in a and b.get(n) not in (a[n], start[n])]
         last = load(f"{out}/version-{then}") if then else {}
     return found
 
@@ -334,6 +335,12 @@ def report(a):
     print(text)
 
 
+def low_price(r):
+    """Dollars that a run would cost if no prompt had more than 100,000 tokens. Beyond that, Haiku 5.5 costs five times as much."""
+    t = r["tokens"]
+    return (.01 * t["of which cached"] + .2 * (t["in"] - t["of which cached"]) + .5 * t["out"]) / 1e6
+
+
 def tables(rows, patches):
     num = lambda x, s="{:,}": "**missing**" if x is None else s.format(x)
     out = ["# All runs\n", "| Run | Outcome | Hidden tests failed | Worst | Turns | Tokens | Seconds | Cost | Patches: refused / all | Never ended |", "|---" * 10 + "|"]
@@ -378,11 +385,15 @@ def tables(rows, patches):
     tok = lambda *ks: lambda r: r["tokens"] and sum(r["tokens"][k] for k in ks)
     row("Right programs", lambda rs: str(right(rs)))
     row("Dollars", each(lambda r: r["dollars"], "${:.4f}"))
+    row("... without the higher price of prompts over 100,000 tokens (calculated)", each(lambda r: r["tokens"] and low_price(r), "${:.4f}"))
+    row("... runs that paid it", lambda rs: n(rs, lambda r: r["tokens"] and r["dollars"] > 1.1 * low_price(r)))
     row("Tokens, read and written", each(tok("in", "out"), "{:,.0f}"))
     row("... of these not from the cache", each(lambda r: r["tokens"] and r["tokens"]["in"] - r["tokens"]["of which cached"] + r["tokens"]["out"], "{:,.0f}"))
     row("... of these written", each(tok("out"), "{:,.0f}"))
     row("Minutes", each(lambda r: r["seconds"] / 60, "{:.1f}"))
-    row("... of these in commands, not in the model", each(lambda r: r["seconds in commands"] / 60, "{:.1f}"))
+    # The log has no end for a command that was killed. The shell does that after two minutes.
+    row("... of these in commands, with two minutes for each that never ended", each(lambda r: r["seconds in commands"] / 60 + 2 * len(r["never ended"]), "{:.1f}"))
+    row("... of these in `ratchet patch`", lambda rs: f"{sum(p['ms'] or 0 for p in patches) / 60000 / right(rs):.1f}" if rs and rs[0]["arm"] == "R" and right(rs) else "-")
     row("Turns", each(lambda r: r["turns"], "{:.1f}"))
     return "\n".join(out) + "\n" + gate_table(patches, len(by["R"]))
 
@@ -402,6 +413,7 @@ def gate_table(patches, runs):
     rows = [("Patches, trials with `--dry` among them", f"{len(patches)}, {sum(p['dry'] for p in patches)}"), ("Claims that went in", ", ".join(f"{n} `@{c}`" for c, n in made.most_common()) or "none"),
             ("... share of the tried inputs that a `where` covers, median and highest", f"{statistics.median(wide):.0%}, {max(wide):.0%}" if wide else "-"),
             ("... conditions that cover more than half of the tried inputs, more than 90%", f"{sum(w > .5 for w in wide)}, {sum(w > .9 for w in wide)} of {len(wide)}"),
+            ("... conditions that cover more than the task changes, read by hand", f"{sum(len((p['verdict'] or {}).get('wide', [])) for p in done)} of {len(wide)}"),
             ("... functions compared only in part, not at all", f"{total('compared in part')}, {total('not compared')}"), ("... of these judged by nothing else either", total("judged by nothing")), ("Refused", len(no)),
             ("... for an error in the text (syntax, names, types)", sum(p["error"] not in ("check", "claim") for p in no)),
             ("... because a generated input crashes (check)", sum(p["error"] == "check" for p in no)), ("... for a claim", sum(p["error"] == "claim" for p in no)),
@@ -414,7 +426,14 @@ def gate_table(patches, runs):
             ("Seconds for a patch, median and longest", f"{statistics.median(took):.1f}, {max(took):.1f}" if took else "-"), ("... patches that took 10 s or more", sum(s >= 10 for s in took)),
             ("**Refused edits with a real bug**", sum(real(p, "edit", "wrong") for p in no)),
             ("**Accepted edits with `removed_guards`**", f"{len(flagged)} ({sum(len(p['removed guards']) for p in flagged)} notes)"), ("... where a guard was really lost", sum(real(p, "edit", "wrong") for p in flagged))]
-    return f"\n# The gate\n\n| | Ratchet, {runs} runs |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows) + "\n"
+    out = f"\n# The gate\n\n| | Ratchet, {runs} runs |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows) + "\n"
+    kinds = collections.Counter((p["error"] in ("check", "claim"), p["verdict"]["kind"]) for p in no if p["verdict"])
+    if kinds:
+        out += "\n# Why patches were refused, read by hand\n\n| Reason | Patches | in repetition 1 / 2 | the program would be right |\n|---|---|---|---|\n"
+        for (judged, kind), n in sorted(kinds.items(), key=lambda x: (not x[0][0], -x[1])):
+            these = [p for p in no if (p["verdict"] or {}).get("kind") == kind]
+            out += f"| {kind} | {n} | {' / '.join(str(sum(p['run'].endswith('-' + r) for p in these)) for r in '12')} | {sum(real(p, 'edit', 'right') for p in these) if judged else '-'} |\n"
+    return out
 
 
 def read(a):

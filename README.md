@@ -152,7 +152,16 @@ These are one-character bugs in small programs. The rate for the mistakes an age
 
 A pilot with six harder tasks, 12 runs per arm, went against Ratchet: 4 of 12 runs ended with a silent bug, against 1 of 12 in Python. The four have one cause: `len` and `slice` counted bytes, and the tasks meant characters. The claim gate stopped no bug there; agents claimed `@change`, which promises nothing, 73 times, and never `@same`. See [the pilot](benchmarks/agent_ab/v2/PILOT.md).
 
-Since then text counts characters, the gate compares across changed types, `@change` can be forbidden, and three tasks that nobody failed were replaced by harder ones ([rubric](benchmarks/agent_ab/V2.md), [audit](benchmarks/AUDIT.md)). **No agent has worked with any of this yet**, so the result of the pilot stands.
+Since then text counts characters, the gate compares across changed types, `@change` can be forbidden, and three tasks that nobody failed were replaced by harder ones ([rubric](benchmarks/agent_ab/V2.md), [audit](benchmarks/AUDIT.md)). A [second pilot](benchmarks/agent_ab/v2/PILOT2.md) with 36 more runs shows **no advantage of Ratchet over Python agents that are told to compare with the old version**:
+
+| 12 runs each | Python | Python that compares | Ratchet through `patch` |
+|---|---|---|---|
+| Right | 9 | 11 | 9 |
+| Silent bug in what was there before | 3 | 0 | 0 |
+| Silent bug in what is new | 0 | 1 | 2 |
+| Cost of a right program | $0.031 | $0.030 | $0.155 |
+
+The gate refused 61 of 85 patches. 27 of the 37 refusals for a claim or a crash were not needed, and none stopped a bug. 12 runs per arm are too few to tell 1 bug from 2.
 
 The rules, raw transcripts and limits are in [`benchmarks/agent_ab`](benchmarks/agent_ab/README.md). To grade the saved programs again: `python3 benchmarks/agent_ab/ab.py report`.
 

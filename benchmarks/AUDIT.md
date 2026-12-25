@@ -131,6 +131,20 @@ Both are fixed. "Before" is commit `2ee90a5`, and "after" the commit that fixed 
 
 While measuring this, `tests/mutants.py` turned out to plant bugs in comments, and to mix up functions written on one line. The numbers above, before and after, are from the corrected script; 307 and 90 did not change.
 
+## What the second pilot found
+
+36 agents, see [PILOT2.md](agent_ab/v2/PILOT2.md). Nothing here is fixed yet.
+
+| Problem | Seen in |
+|---|---|
+| **A wide `where` lets a bug through.** `parse` was limited to lines of four words. That covers `done`, `fail` and `beat` too, where a planted bug breaks 129 of 300 old inputs. The answer shows the difference only as information | 24 of 86 conditions are wider than needed; one of 4 patches with a planted bug got through |
+| New code is refused for a crash in a state that the program never has | 11 of 37 refusals |
+| After a type changed, the gate asks for tests of lines that only the old version has, or accepts no form of the claim. Agents then write the function again under a new name, and only its callers are compared | 7 |
+| `where` or `@same` for a struct is refused, though a struct promises nothing in any case | 5 |
+| It counts as a difference if the old version crashes and the new one fails cleanly | 2 |
+| The usage text offers `--allow-change` where it is forbidden | 7 errors in the text |
+| `attempt` copies a map in full if any function in it could replace that map, even if none does | 40,000 commands: 5.9 s instead of 0.005 s |
+
 ## Parallel loops
 
 Loops are split between threads of one process. There is no `fork()` in them, so output that is still buffered can't be duplicated. `failing_split_loops_leave_nothing_behind` makes 12 split loops fail and one trap, 20 times over, and checks that every line appears once, that undone output stays undone, and that open files and threads are the same in number afterwards. It passed on the old code too, so there was no bug here. It does catch a descriptor leak planted in the failure path.
@@ -142,7 +156,7 @@ The only `fork()` is in `run_cmd`. It flushes output first, the child does nothi
 - Five planted bugs still get through (see the README).
 - What counts as a guard is a rule about its form. A wrong comparison that looks like a bounds check, never fires and is new in the edit is accepted with a note.
 - An agent can still leave a guard out of its first patch. The gate compares with the program in the file and never sees what was dropped before.
-- No agent has worked with the gate since the first pilot. That it finds more and refuses less is shown by replay, not by a new run. And the gate was changed until it accepted the reference patches of these six tasks, so they are no blind test of it.
+- The gate was changed until it accepted the reference patches of the six tasks, so they are no blind test of it. The second pilot is one, and it went badly, see [above](#what-the-second-pilot-found).
 - `--forbid-change` is as strict as the condition. One that covers nearly every input proves little: in `orders` nearly every input of `main` has an order in it. The answer then says how many cases lie inside, and which lines ran only there.
 - A case that reads a field which is gone counts as undecided, even if its value would not matter. Functions with many such cases are judged by their callers.
 - Where the old version needs more than 12 million steps, nothing is compared. The answer says for how many inputs (`unfinished`), and `--effort 10` allows ten times as many steps.
