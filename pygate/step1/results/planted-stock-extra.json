@@ -1,0 +1,940 @@
+[
+ {
+  "task": "stock",
+  "at": "command.py:31",
+  "what": "`<=` -> `<`",
+  "breaks": 295,
+  "of": 300,
+  "silent": false,
+  "scope": 0.39,
+  "blanket": 0.55,
+  "by": "buy: `entry N` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "command.py:31",
+  "what": "`<=` -> `<`",
+  "breaks": 66,
+  "of": 300,
+  "silent": true,
+  "scope": 5.11,
+  "blanket": 5.11,
+  "by": "min: `ok` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "command.py:31",
+  "what": "`<` -> `<=`",
+  "breaks": 277,
+  "of": 300,
+  "silent": false,
+  "scope": 0.39,
+  "blanket": 0.72,
+  "by": "sell: `error: item` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "command.py:24",
+  "what": "`!=` -> `==`",
+  "breaks": 299,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.42,
+  "by": "buy: `entry N` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "command.py:17",
+  "what": "`0` -> `1`",
+  "breaks": 229,
+  "of": 300,
+  "silent": false,
+  "scope": 0.36,
+  "blanket": 0.36,
+  "by": "short: `<nothing>` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "command.py:17",
+  "what": "`0` -> `1`",
+  "breaks": 186,
+  "of": 300,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.31,
+  "by": "value: `N` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "command.py:17",
+  "what": "`0` -> `1`",
+  "breaks": 179,
+  "of": 300,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 0.33,
+  "by": "total: `N` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "command.py:24",
+  "what": "`or` -> `and`",
+  "breaks": 83,
+  "of": 300,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 0.33,
+  "by": "buy: `error: syntax` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "stock",
+  "at": "command.py:31",
+  "what": "`or` -> `and`",
+  "breaks": 167,
+  "of": 300,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": 0.34,
+  "by": "buy: `error: syntax` -> `entry N`"
+ },
+ {
+  "task": "stock",
+  "at": "command.py:31",
+  "what": "`or` -> `and`",
+  "breaks": 151,
+  "of": 300,
+  "silent": false,
+  "scope": 0.39,
+  "blanket": 0.39,
+  "by": "buy: `error: syntax` -> `entry N`"
+ },
+ {
+  "task": "stock",
+  "at": "command.py:9",
+  "what": "`True` -> `False`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "command.py:31",
+  "what": "`if not` -> `if`",
+  "breaks": 299,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.43,
+  "by": "buy: `entry N` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "lots.py:49",
+  "what": "`<` -> `<=`",
+  "breaks": 4,
+  "of": 300,
+  "silent": false,
+  "scope": 4.34,
+  "blanket": 4.34,
+  "by": "back: `ok` -> `does not finish` (end)"
+ },
+ {
+  "task": "stock",
+  "at": "lots.py:34",
+  "what": "`>` -> `>=`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "lots.py:43",
+  "what": "`>` -> `>=`",
+  "breaks": 5,
+  "of": 13,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": 4.56,
+  "by": "back: `entry N, cost N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "stock",
+  "at": "lots.py:50",
+  "what": "`-` -> `+`",
+  "breaks": 26,
+  "of": 300,
+  "silent": false,
+  "scope": 0.36,
+  "blanket": 7.12,
+  "by": "sale: `· to ·: N at N, N came back, cost N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "lots.py:24",
+  "what": "`*` -> `+`",
+  "breaks": 183,
+  "of": 300,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": null,
+  "by": "value: `N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "lots.py:48",
+  "what": "`*` -> `+`",
+  "breaks": 100,
+  "of": 300,
+  "silent": false,
+  "scope": 0.46,
+  "blanket": null,
+  "by": "back: `entry N, cost N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "lots.py:55",
+  "what": "`*` -> `+`",
+  "breaks": 263,
+  "of": 300,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": null,
+  "by": "lose: `entry N, cost N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "lots.py:34",
+  "what": "`0` -> `1`",
+  "breaks": 144,
+  "of": 300,
+  "silent": false,
+  "scope": 0.41,
+  "blanket": 1.28,
+  "by": "sell: `entry N, cost N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "lots.py:42",
+  "what": "`0` -> `1`",
+  "breaks": 100,
+  "of": 300,
+  "silent": false,
+  "scope": 0.42,
+  "blanket": null,
+  "by": "back: `entry N, cost N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "lots.py:43",
+  "what": "`0` -> `1`",
+  "breaks": 40,
+  "of": 300,
+  "silent": false,
+  "scope": 0.44,
+  "blanket": null,
+  "by": "back: `entry N, cost N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "lots.py:33",
+  "what": "`min(` -> `max(`",
+  "breaks": 258,
+  "of": 300,
+  "silent": false,
+  "scope": 0.36,
+  "blanket": 2.82,
+  "by": "lose: `entry N, cost N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "lots.py:45",
+  "what": "`min(` -> `max(`",
+  "breaks": 91,
+  "of": 300,
+  "silent": false,
+  "scope": 0.36,
+  "blanket": 3.61,
+  "by": "back: `entry N, cost N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "report.py:16",
+  "what": "`>` -> `>=`",
+  "breaks": 63,
+  "of": 300,
+  "silent": false,
+  "scope": 0.38,
+  "blanket": 0.93,
+  "by": "stock: `entry N: N at N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "report.py:14",
+  "what": "`==` -> `!=`",
+  "breaks": 286,
+  "of": 300,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": 0.79,
+  "by": "profit: `N` -> `entry N: N at N`"
+ },
+ {
+  "task": "stock",
+  "at": "report.py:18",
+  "what": "`==` -> `!=`",
+  "breaks": 286,
+  "of": 300,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 0.7,
+  "by": "profit: `N` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "report.py:22",
+  "what": "`==` -> `!=`",
+  "breaks": 279,
+  "of": 300,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.78,
+  "by": "value: `N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "stock",
+  "at": "report.py:24",
+  "what": "`==` -> `!=`",
+  "breaks": 275,
+  "of": 300,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 0.61,
+  "by": "value: `N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "stock",
+  "at": "report.py:27",
+  "what": "`==` -> `!=`",
+  "breaks": 268,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.6,
+  "by": "value: `N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "stock",
+  "at": "report.py:29",
+  "what": "`==` -> `!=`",
+  "breaks": 260,
+  "of": 300,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.56,
+  "by": "value: `N` -> `<nothing>`"
+ },
+ {
+  "task": "stock",
+  "at": "report.py:31",
+  "what": "`==` -> `!=`",
+  "breaks": 233,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": null,
+  "by": "value: `N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "report.py:19",
+  "what": "`1)` -> `2)`",
+  "breaks": 134,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.3,
+  "by": "sale: `error: entry` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "report.py:28",
+  "what": "`1)` -> `2)`",
+  "breaks": 61,
+  "of": 300,
+  "silent": true,
+  "scope": 8.79,
+  "blanket": 8.97,
+  "by": "top: `· N` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "report.py:16",
+  "what": "`0` -> `1`",
+  "breaks": 36,
+  "of": 300,
+  "silent": true,
+  "scope": 0.57,
+  "blanket": null,
+  "by": "stock: `entry N: N at N` -> `nothing`"
+ },
+ {
+  "task": "stock",
+  "at": "report.py:17",
+  "what": "`or` -> `and`",
+  "breaks": 227,
+  "of": 300,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": 0.78,
+  "by": "stock: `entry N: N at N` -> `nothing`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:56",
+  "what": "`<` -> `<=`",
+  "breaks": 35,
+  "of": 300,
+  "silent": false,
+  "scope": 0.37,
+  "blanket": 2.42,
+  "by": "sell: `entry N, cost N` -> `error: stock`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:66",
+  "what": "`<` -> `<=`",
+  "breaks": 21,
+  "of": 300,
+  "silent": false,
+  "scope": 0.37,
+  "blanket": 0.37,
+  "by": "back: `entry N, cost N` -> `error: quantity`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:71",
+  "what": "`<` -> `<=`",
+  "breaks": 9,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 2.26,
+  "by": "lose: `entry N, cost N` -> `error: stock`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:84",
+  "what": "`<` -> `<=`",
+  "breaks": 13,
+  "of": 300,
+  "silent": false,
+  "scope": 0.36,
+  "blanket": 0.36,
+  "by": "short: `<nothing>` -> `· N of N`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:51",
+  "what": "`==` -> `!=`",
+  "breaks": 299,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.3,
+  "by": "buy: `entry N` -> `error: item`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:53",
+  "what": "`==` -> `!=`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:55",
+  "what": "`==` -> `!=`",
+  "breaks": 262,
+  "of": 300,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 1.73,
+  "by": "sell: `error: stock` -> `entry N, cost N`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:62",
+  "what": "`==` -> `!=`",
+  "breaks": 253,
+  "of": 300,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.67,
+  "by": "lose: `entry N, cost N` -> `error: entry`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:70",
+  "what": "`==` -> `!=`",
+  "breaks": 186,
+  "of": 300,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 9.81,
+  "by": "lose: `entry N, cost N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:117",
+  "what": "`==` -> `!=`",
+  "breaks": 299,
+  "of": 300,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 5.77,
+  "by": "buy: `entry N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:129",
+  "what": "`==` -> `!=`",
+  "breaks": 299,
+  "of": 300,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": 0.48,
+  "by": "buy: `entry N` -> `error: item`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:131",
+  "what": "`==` -> `!=`",
+  "breaks": 288,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.52,
+  "by": "lose: `entry N, cost N` -> `crash IndexError` (end)"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:133",
+  "what": "`==` -> `!=`",
+  "breaks": 281,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.58,
+  "by": "lose: `entry N, cost N` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:135",
+  "what": "`==` -> `!=`",
+  "breaks": 245,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.53,
+  "by": "lose: `entry N, cost N` -> `ok`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:137",
+  "what": "`==` -> `!=`",
+  "breaks": 239,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.53,
+  "by": "min: `error: item` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:210",
+  "what": "`==` -> `!=`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:214",
+  "what": "`==` -> `!=`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:106",
+  "what": "`!=` -> `==`",
+  "breaks": 268,
+  "of": 300,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.31,
+  "by": "back: `error: entry` -> `crash KeyError` (end)"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:117",
+  "what": "`+` -> `-`",
+  "breaks": 299,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 6.59,
+  "by": "buy: `entry N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:118",
+  "what": "`+` -> `-`",
+  "breaks": 10,
+  "of": 300,
+  "silent": false,
+  "scope": 0.38,
+  "blanket": null,
+  "by": "short: `· N of N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:61",
+  "what": "`-` -> `+`",
+  "breaks": 203,
+  "of": 300,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": null,
+  "by": "profit: `N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:69",
+  "what": "`-` -> `+`",
+  "breaks": 74,
+  "of": 300,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": null,
+  "by": "profit: `N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:156",
+  "what": "`+= 1` -> `+= 2`",
+  "breaks": 119,
+  "of": 300,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": null,
+  "by": "buyer: `N sales, N paid`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:61",
+  "what": "`*` -> `+`",
+  "breaks": 205,
+  "of": 300,
+  "silent": false,
+  "scope": 0.38,
+  "blanket": null,
+  "by": "top: `· N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:69",
+  "what": "`*` -> `+`",
+  "breaks": 76,
+  "of": 300,
+  "silent": false,
+  "scope": 0.37,
+  "blanket": null,
+  "by": "top: `· N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:157",
+  "what": "`*` -> `+`",
+  "breaks": 119,
+  "of": 300,
+  "silent": false,
+  "scope": 0.36,
+  "blanket": null,
+  "by": "buyer: `N sales, N paid`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:169",
+  "what": "`*` -> `+`",
+  "breaks": 30,
+  "of": 300,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": null,
+  "by": "buyer: `N sales, N paid`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:213",
+  "what": "`*` -> `+`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:215",
+  "what": "`*` -> `+`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:130",
+  "what": "`1)` -> `2)`",
+  "breaks": 40,
+  "of": 300,
+  "silent": true,
+  "scope": 2.23,
+  "blanket": 2.23,
+  "by": "buy: `entry N` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:132",
+  "what": "`1)` -> `2)`",
+  "breaks": 116,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.48,
+  "by": "sell: `error: item` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:134",
+  "what": "`1)` -> `2)`",
+  "breaks": 200,
+  "of": 300,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.31,
+  "by": "back: `error: entry` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:134",
+  "what": "`1)` -> `2)`",
+  "breaks": 140,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.61,
+  "by": "back: `error: entry` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:136",
+  "what": "`1)` -> `2)`",
+  "breaks": 56,
+  "of": 300,
+  "silent": true,
+  "scope": 0.5,
+  "blanket": 0.5,
+  "by": "lose: `entry N, cost N` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:138",
+  "what": "`1)` -> `2)`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:19",
+  "what": "`0` -> `1`",
+  "breaks": 185,
+  "of": 300,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": null,
+  "by": "buyer: `N sales, N paid`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:20",
+  "what": "`0` -> `1`",
+  "breaks": 185,
+  "of": 300,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": null,
+  "by": "buyer: `N sales, N paid`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:30",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:31",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:32",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:34",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:41",
+  "what": "`0` -> `1`",
+  "breaks": 8,
+  "of": 300,
+  "silent": true,
+  "scope": 1.12,
+  "blanket": 1.12,
+  "by": "short: `<nothing>` -> `· N of N`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:42",
+  "what": "`0` -> `1`",
+  "breaks": 249,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": null,
+  "by": "profit: `N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:43",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:50",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:53",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:96",
+  "what": "`0` -> `1`",
+  "breaks": 299,
+  "of": 300,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": 0.86,
+  "by": "buy: `entry N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:97",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:113",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:117",
+  "what": "`0` -> `1`",
+  "breaks": 198,
+  "of": 300,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": 1.01,
+  "by": "sell: `entry N, cost N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:130",
+  "what": "`0` -> `1`",
+  "breaks": 63,
+  "of": 300,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": 0.35,
+  "by": "buy: `entry N` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:132",
+  "what": "`0` -> `1`",
+  "breaks": 50,
+  "of": 300,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.32,
+  "by": "sell: `entry N, cost N` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:139",
+  "what": "`0` -> `1`",
+  "breaks": 23,
+  "of": 300,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": 0.34,
+  "by": "min: `ok` -> `error: syntax`"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:106",
+  "what": "`or` -> `and`",
+  "breaks": 270,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 0.3,
+  "by": "back: `error: entry` -> `crash KeyError` (end)"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:113",
+  "what": "`or` -> `and`",
+  "breaks": 3,
+  "of": 300,
+  "silent": false,
+  "scope": 0.35,
+  "blanket": null,
+  "by": "short: `· N of N`, other values"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:142",
+  "what": "`or` -> `and`",
+  "breaks": 299,
+  "of": 300,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 0.33,
+  "by": "buy: `entry N` -> `crash AttributeError` (end)"
+ },
+ {
+  "task": "stock",
+  "at": "shop.py:76",
+  "what": "`if not` -> `if`",
+  "breaks": 226,
+  "of": 300,
+  "silent": false,
+  "scope": 0.44,
+  "blanket": null,
+  "by": "min: `ok` -> `error: item`"
+ }
+]

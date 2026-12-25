@@ -1,0 +1,610 @@
+[
+ {
+  "task": "intake",
+  "at": "fields.py:16",
+  "what": "`>=` -> `>`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:35",
+  "what": "`<` -> `<=`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:39",
+  "what": "`==` -> `!=`",
+  "breaks": 280,
+  "of": 300,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 6.0,
+  "by": "line: `ok` -> `error: fields`"
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:46",
+  "what": "`==` -> `!=`",
+  "breaks": 280,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": 5.99,
+  "by": "line: `ok` -> `error: fields`"
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:18",
+  "what": "`!=` -> `==`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:35",
+  "what": "`!=` -> `==`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:25",
+  "what": "`+` -> `-`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:34",
+  "what": "`+` -> `-`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:20",
+  "what": "`+= 1` -> `+= 2`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:48",
+  "what": "`+= 1` -> `+= 2`",
+  "breaks": 250,
+  "of": 300,
+  "silent": false,
+  "scope": 0.27,
+  "blanket": 0.39,
+  "by": "line: `ok` -> `error: quantity`"
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:34",
+  "what": "`1)` -> `2)`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:31",
+  "what": "`0` -> `1`",
+  "breaks": 257,
+  "of": 300,
+  "silent": false,
+  "scope": 0.27,
+  "blanket": 0.48,
+  "by": "line: `N N ·` -> `<nothing>` (file orders/*.txt)"
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:35",
+  "what": "`and` -> `or`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:15",
+  "what": "`True` -> `False`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:32",
+  "what": "`True` -> `False`",
+  "breaks": 283,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.43,
+  "by": "line: `ok` -> `crash TypeError` (end)"
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:21",
+  "what": "`startswith` -> `endswith`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "fields.py:33",
+  "what": "`startswith` -> `endswith`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "main.py:15",
+  "what": "`+= 1` -> `+= 2`",
+  "breaks": 237,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": null,
+  "by": "line: `N stored, N refused`, other values"
+ },
+ {
+  "task": "intake",
+  "at": "main.py:18",
+  "what": "`+= 1` -> `+= 2`",
+  "breaks": 260,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": null,
+  "by": "line: `N stored, N refused`, other values"
+ },
+ {
+  "task": "intake",
+  "at": "main.py:11",
+  "what": "`0` -> `1`",
+  "breaks": 300,
+  "of": 300,
+  "silent": false,
+  "scope": 0.27,
+  "blanket": 0.77,
+  "by": "line: `N stored, N refused`, other values"
+ },
+ {
+  "task": "intake",
+  "at": "main.py:11",
+  "what": "`0` -> `1`",
+  "breaks": 300,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.78,
+  "by": "line: `N stored, N refused`, other values"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:66",
+  "what": "`<=` -> `<`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "order.py:66",
+  "what": "`<=` -> `<`",
+  "breaks": 143,
+  "of": 300,
+  "silent": true,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "intake",
+  "at": "order.py:66",
+  "what": "`<=` -> `<`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "order.py:66",
+  "what": "`<=` -> `<`",
+  "breaks": 237,
+  "of": 300,
+  "silent": false,
+  "scope": 0.27,
+  "blanket": 0.27,
+  "by": "line: `ok` -> `error: date`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:66",
+  "what": "`<` -> `<=`",
+  "breaks": 147,
+  "of": 300,
+  "silent": true,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "intake",
+  "at": "order.py:25",
+  "what": "`>` -> `>=`",
+  "breaks": 189,
+  "of": 300,
+  "silent": true,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "intake",
+  "at": "order.py:32",
+  "what": "`>` -> `>=`",
+  "breaks": 190,
+  "of": 300,
+  "silent": true,
+  "scope": 6.35,
+  "blanket": null,
+  "by": "line: `error: date` -> `error: item`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:39",
+  "what": "`>` -> `>=`",
+  "breaks": 220,
+  "of": 300,
+  "silent": true,
+  "scope": 2.37,
+  "blanket": 2.37,
+  "by": "line: `error: date` -> `error: quantity`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:32",
+  "what": "`==` -> `!=`",
+  "breaks": 266,
+  "of": 300,
+  "silent": false,
+  "scope": 0.26,
+  "blanket": 0.41,
+  "by": "line: `ok` -> `error: item`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:39",
+  "what": "`==` -> `!=`",
+  "breaks": 251,
+  "of": 300,
+  "silent": false,
+  "scope": 0.25,
+  "blanket": 0.37,
+  "by": "line: `ok` -> `error: quantity`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:46",
+  "what": "`==` -> `!=`",
+  "breaks": 160,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": null,
+  "by": "line: `error: date` -> `ok`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:47",
+  "what": "`==` -> `!=`",
+  "breaks": 205,
+  "of": 300,
+  "silent": false,
+  "scope": 0.26,
+  "blanket": 0.26,
+  "by": "line: `ok` -> `error: date`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:47",
+  "what": "`==` -> `!=`",
+  "breaks": 156,
+  "of": 300,
+  "silent": true,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "intake",
+  "at": "order.py:20",
+  "what": "`!=` -> `==`",
+  "breaks": 268,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.45,
+  "by": "line: `ok` -> `error: customer`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:47",
+  "what": "`!=` -> `==`",
+  "breaks": 153,
+  "of": 300,
+  "silent": false,
+  "scope": 0.26,
+  "blanket": 0.26,
+  "by": "line: `ok` -> `error: date`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:59",
+  "what": "`!=` -> `==`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "order.py:63",
+  "what": "`!=` -> `==`",
+  "breaks": 239,
+  "of": 300,
+  "silent": false,
+  "scope": 0.27,
+  "blanket": 0.27,
+  "by": "line: `ok` -> `error: date`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:72",
+  "what": "`!=` -> `==`",
+  "breaks": 283,
+  "of": 300,
+  "silent": false,
+  "scope": 0.26,
+  "blanket": 0.42,
+  "by": "line: `ok` -> `error: fields`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:25",
+  "what": "`+` -> `-`",
+  "breaks": 280,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.45,
+  "by": "line: `ok` -> `crash TypeError` (end)"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:25",
+  "what": "`+` -> `-`",
+  "breaks": 280,
+  "of": 300,
+  "silent": false,
+  "scope": 0.26,
+  "blanket": 0.4,
+  "by": "line: `ok` -> `crash TypeError` (end)"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:47",
+  "what": "`%` -> `/`",
+  "breaks": 204,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.28,
+  "by": "line: `ok` -> `error: date`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:47",
+  "what": "`%` -> `/`",
+  "breaks": 26,
+  "of": 300,
+  "silent": true,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "intake",
+  "at": "order.py:47",
+  "what": "`%` -> `/`",
+  "breaks": 147,
+  "of": 300,
+  "silent": true,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "intake",
+  "at": "order.py:39",
+  "what": "`0` -> `1`",
+  "breaks": 174,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.41,
+  "by": "line: `ok` -> `error: quantity`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:47",
+  "what": "`0` -> `1`",
+  "breaks": 204,
+  "of": 300,
+  "silent": false,
+  "scope": 0.24,
+  "blanket": 0.24,
+  "by": "line: `ok` -> `error: date`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:47",
+  "what": "`0` -> `1`",
+  "breaks": 26,
+  "of": 300,
+  "silent": true,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "intake",
+  "at": "order.py:47",
+  "what": "`0` -> `1`",
+  "breaks": 147,
+  "of": 300,
+  "silent": true,
+  "scope": null,
+  "blanket": null,
+  "by": null
+ },
+ {
+  "task": "intake",
+  "at": "order.py:20",
+  "what": "`and` -> `or`",
+  "breaks": 176,
+  "of": 300,
+  "silent": true,
+  "scope": 0.51,
+  "blanket": 0.51,
+  "by": "line: `error: quantity` -> `crash ValueError` (end)"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:47",
+  "what": "`and` -> `or`",
+  "breaks": 46,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": null,
+  "by": "line: `error: date` -> `ok`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:25",
+  "what": "`or` -> `and`",
+  "breaks": 118,
+  "of": 300,
+  "silent": true,
+  "scope": 1.16,
+  "blanket": 1.16,
+  "by": "line: `error: customer` -> `ok`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:25",
+  "what": "`or` -> `and`",
+  "breaks": 83,
+  "of": 300,
+  "silent": true,
+  "scope": 0.95,
+  "blanket": 0.95,
+  "by": "line: `error: customer` -> `error: item`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:32",
+  "what": "`or` -> `and`",
+  "breaks": 56,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.29,
+  "by": "line: `error: item` -> `ok`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:39",
+  "what": "`or` -> `and`",
+  "breaks": 131,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.28,
+  "by": "line: `error: quantity` -> `ok`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:39",
+  "what": "`or` -> `and`",
+  "breaks": 59,
+  "of": 300,
+  "silent": false,
+  "scope": 0.26,
+  "blanket": 0.26,
+  "by": "line: `error: quantity` -> `ok`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:47",
+  "what": "`or` -> `and`",
+  "breaks": 204,
+  "of": 300,
+  "silent": false,
+  "scope": 0.27,
+  "blanket": 0.27,
+  "by": "line: `ok` -> `error: date`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:59",
+  "what": "`or` -> `and`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "order.py:63",
+  "what": "`or` -> `and`",
+  "breaks": 45,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.72,
+  "by": "line: `error: date` -> `ok`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:66",
+  "what": "`or` -> `and`",
+  "breaks": 69,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": null,
+  "by": "line: `error: date` -> `ok`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:66",
+  "what": "`or` -> `and`",
+  "breaks": 110,
+  "of": 300,
+  "silent": false,
+  "scope": 0.3,
+  "blanket": null,
+  "by": "line: `error: date` -> `ok`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:10",
+  "what": "`True` -> `False`",
+  "breaks": 0
+ },
+ {
+  "task": "intake",
+  "at": "order.py:25",
+  "what": "`if not` -> `if`",
+  "breaks": 272,
+  "of": 300,
+  "silent": false,
+  "scope": 0.25,
+  "blanket": 0.42,
+  "by": "line: `ok` -> `error: customer`"
+ },
+ {
+  "task": "intake",
+  "at": "order.py:39",
+  "what": "`if not` -> `if`",
+  "breaks": 262,
+  "of": 300,
+  "silent": false,
+  "scope": 0.26,
+  "blanket": 0.38,
+  "by": "line: `ok` -> `error: quantity`"
+ }
+]

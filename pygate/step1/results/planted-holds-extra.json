@@ -1,0 +1,369 @@
+[
+ {
+  "task": "holds",
+  "at": "command.py:33",
+  "what": "`<=` -> `<`",
+  "breaks": 222,
+  "of": 300,
+  "silent": false,
+  "scope": 0.34,
+  "blanket": 0.5,
+  "by": "deposit: `ok` -> `error: syntax`"
+ },
+ {
+  "task": "holds",
+  "at": "command.py:33",
+  "what": "`<=` -> `<`",
+  "breaks": 72,
+  "of": 300,
+  "silent": false,
+  "scope": 0.33,
+  "blanket": 0.33,
+  "by": "deposit: `ok` -> `error: syntax`"
+ },
+ {
+  "task": "holds",
+  "at": "command.py:41",
+  "what": "`==` -> `!=`",
+  "breaks": 281,
+  "of": 300,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.59,
+  "by": "deposit: `ok` -> `error: syntax`"
+ },
+ {
+  "task": "holds",
+  "at": "command.py:26",
+  "what": "`!=` -> `==`",
+  "breaks": 290,
+  "of": 300,
+  "silent": false,
+  "scope": 0.32,
+  "blanket": 0.46,
+  "by": "open: `ok` -> `error: syntax`"
+ },
+ {
+  "task": "holds",
+  "at": "command.py:41",
+  "what": "`0` -> `1`",
+  "breaks": 121,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.56,
+  "by": "deposit: `error: account` -> `error: syntax`"
+ },
+ {
+  "task": "holds",
+  "at": "command.py:26",
+  "what": "`or` -> `and`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "command.py:33",
+  "what": "`or` -> `and`",
+  "breaks": 147,
+  "of": 300,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.31,
+  "by": "deposit: `error: syntax` -> `ok`"
+ },
+ {
+  "task": "holds",
+  "at": "command.py:5",
+  "what": "`True` -> `False`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "command.py:33",
+  "what": "`if not` -> `if`",
+  "breaks": 278,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.53,
+  "by": "deposit: `ok` -> `error: syntax`"
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:91",
+  "what": "`<=` -> `<`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:54",
+  "what": "`<` -> `<=`",
+  "breaks": 1,
+  "of": 300,
+  "silent": false,
+  "scope": 0.27,
+  "blanket": 0.49,
+  "by": "transfer: `ok` -> `error: funds`"
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:83",
+  "what": "`<` -> `<=`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:49",
+  "what": "`>` -> `>=`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:76",
+  "what": "`>` -> `>=`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:86",
+  "what": "`>` -> `>=`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:94",
+  "what": "`>` -> `>=`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:41",
+  "what": "`==` -> `!=`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:60",
+  "what": "`==` -> `!=`",
+  "breaks": 287,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.77,
+  "by": "open: `error: exists` -> `ok`"
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:64",
+  "what": "`==` -> `!=`",
+  "breaks": 226,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.77,
+  "by": "transfer: `ok` -> `error: account`"
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:66",
+  "what": "`==` -> `!=`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:72",
+  "what": "`==` -> `!=`",
+  "breaks": 274,
+  "of": 300,
+  "silent": false,
+  "scope": 0.31,
+  "blanket": 0.59,
+  "by": "deposit: `error: account` -> `ok`"
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:74",
+  "what": "`==` -> `!=`",
+  "breaks": 253,
+  "of": 300,
+  "silent": false,
+  "scope": 0.27,
+  "blanket": 0.56,
+  "by": "transfer: `ok` -> `error: syntax`"
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:79",
+  "what": "`==` -> `!=`",
+  "breaks": 228,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.62,
+  "by": "transfer: `error: funds` -> `ok`"
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:81",
+  "what": "`==` -> `!=`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:87",
+  "what": "`==` -> `!=`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:100",
+  "what": "`==` -> `!=`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:103",
+  "what": "`==` -> `!=`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:68",
+  "what": "`!=` -> `==`",
+  "breaks": 50,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.82,
+  "by": "close: `error: funds` -> `ok`"
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:48",
+  "what": "`+` -> `-`",
+  "breaks": 47,
+  "of": 300,
+  "silent": false,
+  "scope": 0.26,
+  "blanket": 0.51,
+  "by": "transfer: `ok` -> `error: funds`"
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:44",
+  "what": "`-` -> `+`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:98",
+  "what": "`+= 1` -> `+= 2`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:19",
+  "what": "`0` -> `1`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:63",
+  "what": "`0` -> `1`",
+  "breaks": 131,
+  "of": 300,
+  "silent": false,
+  "scope": 0.26,
+  "blanket": 0.51,
+  "by": "transfer: `error: funds` -> `ok`"
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:68",
+  "what": "`0` -> `1`",
+  "breaks": 39,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.76,
+  "by": "close: `ok` -> `error: funds`"
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:49",
+  "what": "`and` -> `or`",
+  "breaks": 97,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.49,
+  "by": "deposit: `ok` -> `crash KeyError` (end)"
+ },
+ {
+  "task": "holds",
+  "at": "ledger.py:7",
+  "what": "`True` -> `False`",
+  "breaks": 0
+ },
+ {
+  "task": "holds",
+  "at": "main.py:27",
+  "what": "`==` -> `!=`",
+  "breaks": 218,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.29,
+  "by": "deposit: `<nothing>` -> `ok N`"
+ },
+ {
+  "task": "holds",
+  "at": "main.py:33",
+  "what": "`==` -> `!=`",
+  "breaks": 297,
+  "of": 300,
+  "silent": false,
+  "scope": 0.29,
+  "blanket": 0.42,
+  "by": "open: `ok` -> `<nothing>`"
+ },
+ {
+  "task": "holds",
+  "at": "main.py:35",
+  "what": "`==` -> `!=`",
+  "breaks": 293,
+  "of": 300,
+  "silent": false,
+  "scope": 0.27,
+  "blanket": 0.41,
+  "by": "open: `ok` -> `<nothing>`"
+ },
+ {
+  "task": "holds",
+  "at": "main.py:38",
+  "what": "`==` -> `!=`",
+  "breaks": 292,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.42,
+  "by": "open: `ok` -> `<nothing>`"
+ },
+ {
+  "task": "holds",
+  "at": "main.py:12",
+  "what": "`1)` -> `2)`",
+  "breaks": 121,
+  "of": 300,
+  "silent": false,
+  "scope": 0.28,
+  "blanket": 0.28,
+  "by": "end: `error: line N: funds`, other values"
+ },
+ {
+  "task": "holds",
+  "at": "report.py:11",
+  "what": "`max(` -> `min(`",
+  "breaks": 0
+ }
+]
