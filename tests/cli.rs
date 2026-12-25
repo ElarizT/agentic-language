@@ -1686,6 +1686,83 @@ fn what_depends_on_something_that_is_gone_is_not_called_a_difference() {
     has(&out, "\"old\":\"[\\\"print\\\",\\\"error: order\\\"]\"");
 }
 
+/// The old version counts seconds. Where that takes too long, nothing is compared, and that is said.
+#[test]
+fn an_input_that_the_old_version_does_not_finish_is_no_evidence() {
+    let d = Dir::new("unfinished");
+    let old = r#"const DAY: int = 86400
+
+fn after(t: int, n: int) -> int
+  pre t >= 0
+{
+  var left = n
+  var now = t
+  while left > 0 {
+    if now / DAY % 7 < 5 { left -= 1 }
+    now += 1
+  }
+  return now
+}
+
+fn count(n: int) -> int {
+  var k = 0
+  for i in 0..n { k += 1 }
+  return k
+}
+
+fn week(n: int) -> int { return after(0, DAY + n % DAY) }
+
+fn main() uses io { print(after(0, 60) + count(4) + week(1)) }
+"#;
+    d.write("m.rat", old);
+    let by_day = |days: &str| {
+        format!(
+            r#"@faster after {}
+fn after(t: int, n: int) -> int
+  pre t >= 0
+{{
+  var left = n
+  var now = t
+  while left > 0 {{
+    let end = (now / DAY + 1) * DAY
+    if now / DAY % 7 {} {{
+      if left <= end - now {{ return now + left }}
+      left -= end - now
+    }}
+    now = end
+  }}
+  return now
+}}
+"#,
+            d.hash("m.rat", "after"),
+            days
+        )
+    };
+    let (c, out) = d.patch("m.rat", &["--dry"], &by_day("< 5"));
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"unfinished\":\"the old version did not finish on ");
+    // The two days without work take the old version two million steps. A second try gets there.
+    let (c, out) = d.patch("m.rat", &["--dry"], &by_day("< 6"));
+    assert_eq!(c, 1, "{}", out);
+    has(&out, "the two versions behave differently");
+    // No second try gets here, so nothing speaks for it.
+    let quick = |claim: &str| format!("@{} count {}\nfn count(n: int) -> int {{\n  var k = 0\n  if n > 9000000 {{\n    return n\n  }}\n  for i in 0..n {{ k += 1 }}\n  return k\n}}\n", claim, d.hash("m.rat", "count"));
+    for claim in ["same", "extend"] {
+        let (c, out) = d.patch("m.rat", &["--dry"], &quick(claim));
+        assert_eq!(c, 1, "{}", out);
+        has(&out, "+ return n  (the old version did not finish where this ran)");
+        has(&out, "add an `ex` that does, pass --effort 10 to let the old version run longer, or pass --untested");
+    }
+    assert_eq!(d.patch("m.rat", &["--dry", "--effort", "10"], &quick("same")).0, 0);
+    assert_eq!(d.patch("m.rat", &["--dry", "--untested"], &quick("same")).0, 0);
+    // The same for a function that the patch does not mention.
+    let back = format!("@change after {}\nfn after(t: int, n: int) -> int\n  pre t >= 0\n{{\n  if n < 0 {{ return t + n }}\n{}", d.hash("m.rat", "after"), &old[old.find("  var left").unwrap()..old.find("fn count").unwrap()]);
+    let (c, out) = d.patch("m.rat", &["--dry"], &back);
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "\"not_compared\":{\"week");
+    has(&out, "compared only in part: the old version did not finish on ");
+}
+
 #[test]
 fn warnings_about_overflow_are_about_numbers_that_occur() {
     let d = Dir::new("absurd");

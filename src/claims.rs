@@ -156,7 +156,8 @@ fn gaps(v: &Versions, c: &Comparison, a: &Loaded, b: &Loaded, fix: bool, j: &mut
         let at = |s: u32, f: u32| f << LINE_BITS | b.src.line_col(f, s).0 as u32;
         r.excused.iter().any(|s| at(s.lo, s.file) <= n && n <= at(s.hi, s.file))
     };
-    let mut lines: Vec<String> = c.untested.1.iter().filter(|&&n| !excused(n)).map(|&n| show(b, n, "+ ")).collect();
+    let slow = |n: &u32| if c.alone.contains(n) { "  (the old version did not finish where this ran)" } else { "" };
+    let mut lines: Vec<String> = c.untested.1.iter().filter(|&&n| !excused(n)).map(|n| show(b, *n, "+ ") + slow(n)).collect();
     if lines.is_empty() {
         lines = c.untested.0.iter().map(|&n| show(a, n, "- ")).collect();
     }
@@ -789,7 +790,10 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, j: &mut J) -> Result<O
             });
         }
         if c.cases == 0 {
-            return Err("no generated input satisfied `pre`, so there is no evidence; add an `ex` that calls the function".into());
+            return Err(match c.long {
+                0 => "no generated input satisfied `pre`, so there is no evidence; add an `ex` that calls the function".into(),
+                _ => "the old version did not finish on any input, so there is no evidence; add an `ex` with a smaller one".into(),
+            });
         }
         if c.inside.0 == c.cases {
             return Err("every input tried is inside the limit, so the claim says nothing; narrow it, or add an `ex` outside it".into());
@@ -821,7 +825,8 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, j: &mut J) -> Result<O
             return Err("the edit removes a guard; that no test needed it does not prove that nothing does. Keep it: a guard that is never needed does not count against a claim. Or use `@change`".into());
         }
         if !r.untested.is_empty() && !o.untested {
-            return Err("no input tested these parts of the edit, so nothing supports the claim there; add an `ex` that does, or pass --untested".into());
+            let longer = if c.alone.is_empty() { "" } else { " pass --effort 10 to let the old version run longer," };
+            return Err(format!("no input tested these parts of the edit, so nothing supports the claim there; add an `ex` that does,{} or pass --untested", longer));
         }
     }
     if e.scope.is_some() {
@@ -858,12 +863,16 @@ fn in_part(c: &Comparison) -> String {
     if !gone.is_empty() {
         said.insert(0, format!("{} {} gone", gone.join(", "), if gone.len() == 1 { "is" } else { "are" }));
     }
-    let (how, most) = match c.open {
-        n if n > 0 && c.cases == 0 => ("not compared", ", and all cases need it"),
-        n if n > c.cases => ("compared only in part", ", and most cases need it"),
-        _ => ("compared only in part", ""),
-    };
-    format!("{}: {}{}", how, said.join("; "), most)
+    match c.open {
+        _ if said.is_empty() => {}
+        n if n > 0 && c.cases == 0 => *said.last_mut().unwrap() += ", and all cases need it",
+        n if n > c.cases => *said.last_mut().unwrap() += ", and most cases need it",
+        _ => {}
+    }
+    if c.long > c.cases {
+        said.push(format!("the old version did not finish on {} of {} inputs", c.long, c.long + c.cases + c.open));
+    }
+    format!("{}: {}", if c.cases == 0 { "not compared" } else { "compared only in part" }, said.join("; "))
 }
 
 /// The new examples of a `@fix` must fail in the old version.
@@ -957,6 +966,8 @@ fn vouch(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) -
     let mut by: Vec<Vec<String>> = vec![vec![]; open.len()];
     let mut free: Vec<Vec<String>> = vec![vec![]; open.len()];
     let mut bad: Vec<Option<(String, J)>> = vec![None; open.len()];
+    // Lines that ran where the old version did not finish.
+    let mut alone: Vec<u32> = vec![];
     // The nearest first: they run more of it.
     let mut users: Vec<usize> = vec![];
     for u in ids.iter().flat_map(|&f| callers(p, f)) {
@@ -1014,6 +1025,7 @@ fn vouch(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) -
             }
             break;
         }
+        alone.extend(&c.alone);
         for i in mine {
             let n = left[i].len() + excused[i].len();
             excused[i].retain(|l| c.untested.1.contains(l) || c.excused.contains(l));
@@ -1045,7 +1057,8 @@ fn vouch(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) -
         }
         if !left[i].is_empty() && !o.untested {
             let l: Vec<String> = left[i].iter().take(4).map(line).collect();
-            return Err((format!("no input of {}, which uses it, ran {}. If that is right as it is, pass --untested", by[i].join(", "), l.join(", ")), None));
+            let slow = if left[i].iter().any(|l| alone.contains(l)) { " and let the old version finish" } else { "" };
+            return Err((format!("no input of {}, which uses it, ran {}{}. If that is right as it is, pass --untested", by[i].join(", "), l.join(", "), slow), None));
         }
         let sure: Vec<&u32> = open[i].edited.lines.iter().filter(|l| !excused[i].contains(l) && !left[i].contains(l)).collect();
         let l: Vec<String> = excused[i].iter().filter(|l| line(l).len() > 3).map(line).collect();
@@ -1091,7 +1104,7 @@ fn others(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) 
         }
         let how = How { mode: Mode::Strict, tol: o.tol, effort: 1, growth: false, stop: true, edited: Default::default(), free: false, keep: false, part: true, scope: None };
         let c = compare(&base.prog, k, &new.prog, m, how);
-        if !c.lost.is_empty() {
+        if !c.lost.is_empty() || c.long > c.cases {
             out.blind.push((f.name.clone(), in_part(&c).into()));
         }
         if let Some(d) = c.differs {
@@ -1171,11 +1184,12 @@ pub fn diff(a: &Loaded, b: &Loaded, o: &Opts) -> (J, bool) {
                     clean = false;
                 }
                 None => {
-                    if text_same && c.lost.is_empty() {
+                    if text_same && c.lost.is_empty() && c.long <= c.cases {
                         unchanged += 1;
                         continue;
                     }
-                    j = entry("same_behaviour");
+                    j = entry(if c.cases == 0 { "not_compared" } else { "same_behaviour" });
+                    clean &= c.cases > 0;
                     sigs(&mut j);
                     for (k, v) in c.evidence() {
                         j.push(k, v);

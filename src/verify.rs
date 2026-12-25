@@ -823,6 +823,17 @@ fn atoms(v: &Val, out: &mut Vec<Val>) {
     }
 }
 
+/// How big the numbers and texts of an input are, for each argument and for what is on stdin.
+fn weight(k: &Case) -> Vec<u64> {
+    let of = |v: &Val| if let Val::Int(i) = v { 64 - i.unsigned_abs().leading_zeros() as u64 } else { 8 * v.text().len() as u64 };
+    let one = |v: &Val| {
+        let mut all = vec![];
+        atoms(v, &mut all);
+        all.iter().map(of).sum()
+    };
+    k.args.iter().map(one).chain(Some(k.input.iter().map(|l| 8 * l.len() as u64).sum())).collect()
+}
+
 /// How many entries each list and map in a value has: none, one, two or more. Those inside of
 /// another list or map count together.
 fn fill(v: &Val, at: u64, out: &mut Vec<(u64, u8)>) {
@@ -1073,6 +1084,16 @@ impl<'p> Runner<'p> {
         files.sort();
         files.dedup();
         self.vm.ran = files.into_iter().map(|f| (f, vec![false; last + 1])).collect();
+    }
+    /// What ran so far. From now on, nothing has.
+    fn take(&mut self) -> Seen {
+        let ran = self.vm.ran.iter().map(|r| (r.0, vec![false; r.1.len()])).collect();
+        let cov = vec![false; self.vm.cov.len()];
+        Seen(std::mem::replace(&mut self.vm.cov, cov), std::mem::replace(&mut self.vm.ran, ran))
+    }
+    /// This ran as well.
+    fn put(&mut self, s: &Seen) {
+        join((&mut self.vm.cov, &mut self.vm.ran), s);
     }
     /// Edited lines with a statement that never started, or with a loop or arm never entered.
     fn untested(&self, e: &Edited) -> Vec<u32> {
@@ -1498,6 +1519,9 @@ impl Quota {
     }
 }
 
+/// For a second try, if the old version did not finish.
+const LONG_LIMIT: u64 = 12_000_000;
+
 /// Steps for making a counterexample smaller.
 const SHRINK_LIMIT: u64 = 6_000_000;
 
@@ -1783,12 +1807,16 @@ pub struct Comparison {
     pub cases: usize,
     /// Cases in which the old version looked at something that is gone.
     pub open: usize,
+    /// Inputs on which the old version did not finish, so that nothing was compared.
+    pub long: usize,
     /// A difference that is only about numbers that the program never has.
     pub huge: Option<String>,
     pub branches: (usize, usize),
     pub missed: Vec<String>,
     /// Edited lines that no input reached, in the old and the new version.
     pub untested: (Vec<u32>, Vec<u32>),
+    /// Those of the new version among them that ran where the old one did not finish.
+    pub alone: Vec<u32>,
     /// Edited lines of the new version that ran only where a difference was allowed.
     pub excused: Vec<u32>,
     /// Which branches ran, by id.
@@ -1820,6 +1848,9 @@ impl Comparison {
         let mut v = vec![("cases", self.cases.into())];
         if self.open > 0 {
             v.push(("undecided", self.open.into()));
+        }
+        if self.long > 0 {
+            v.push(("unfinished", format!("the old version did not finish on {} more inputs, so nothing was compared there", self.long).into()));
         }
         if self.branches.1 > 0 {
             v.push(("branches", format!("{}/{}", self.branches.0, self.branches.1).into()));
@@ -1874,6 +1905,21 @@ pub struct Edited {
     pub dead: Dead,
 }
 
+/// What ran: branches by id, and lines by file.
+#[derive(Clone)]
+struct Seen(Vec<bool>, Vec<(u32, Vec<bool>)>);
+
+impl Seen {
+    fn add(&mut self, more: &Seen) {
+        join((&mut self.0, &mut self.1), more);
+    }
+}
+
+fn join(to: (&mut Vec<bool>, &mut Vec<(u32, Vec<bool>)>), more: &Seen) {
+    to.0.iter_mut().zip(&more.0).for_each(|(x, y)| *x |= y);
+    to.1.iter_mut().flat_map(|r| &mut r.1).zip(more.1.iter().flat_map(|r| &r.1)).for_each(|(x, y)| *x |= y);
+}
+
 /// Both versions of a function, to be run on the same inputs.
 struct Duel<'a, 'p> {
     a: Runner<'p>,
@@ -1895,6 +1941,8 @@ struct Round {
     /// Nothing can be said: the old version looked at something that is gone, or one of them had to
     /// give up on this number, which the program never has.
     open: bool,
+    /// What ran in the new version, if the old one did not finish. It counts for nothing yet.
+    alone: Option<Seen>,
     huge: Option<i64>,
     /// Inside the scope, where a difference is no surprise.
     inside: bool,
@@ -1926,9 +1974,17 @@ impl<'a, 'p> Duel<'a, 'p> {
         if !self.a.admits(old) {
             return None;
         }
+        let told: Vec<bool> = self.a.vm.rivals.iter().chain(&self.b.vm.rivals).map(|r| r.told).collect();
         let x = self.a.run(old, limit);
         // Where the old one doesn't finish there is nothing to compare, only new code to reach.
+        let before = matches!(x.end, End::Limit).then(|| self.b.take());
         let y = self.b.run(new, if matches!(x.end, End::Limit | End::Gone) { limit } else { x.steps.saturating_mul(20).saturating_add(more) });
+        let alone = before.map(|s| {
+            let now = self.b.take();
+            self.b.put(&s);
+            self.a.vm.rivals.iter_mut().chain(&mut self.b.vm.rivals).zip(told).for_each(|(r, t)| r.told = t);
+            now
+        });
         let mut fit = match self.bridge {
             Some(b) => b.agree(&x, &y, &new.args, self.mode, &close(self.tol)),
             None if agree(&x, &y, self.mode, self.tol) => Fit::Same,
@@ -1951,7 +2007,7 @@ impl<'a, 'p> Duel<'a, 'p> {
             let k = Case { args: new.args.iter().cloned().chain(more.then_some(text)).collect(), ..new.clone() };
             matches!(s.run(&k, limit).end, End::Done(Val::Bool(true)))
         });
-        Some(Round { fit, open: matches!(x.end, End::Gone) || huge.is_some(), huge, inside, steps: x.steps + y.steps, old: x, new: y })
+        Some(Round { fit, open: matches!(x.end, End::Gone) || huge.is_some(), alone, huge, inside, steps: x.steps + y.steps, old: x, new: y })
     }
 }
 
@@ -2065,6 +2121,7 @@ fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> 
         Fit::Touches(_) => keep,
     };
     let bad = |r: &Round| differs(&r.fit) && !r.inside;
+    let enough = LONG_LIMIT * effort as u64;
     // The smallest input like this one that `want` accepts, and what happens there.
     let smallest = |d: &mut Duel, k: &Case, lim: u64, want: &dyn Fn(&Round) -> bool| {
         // New parts keep the values that they were given.
@@ -2077,14 +2134,14 @@ fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> 
         }));
         let mut steps = 0;
         let mut still = |k: &Case| {
-            if steps > SHRINK_LIMIT || bridge.is_some_and(|b| !b.keeps(&k.args)) {
+            if steps > SHRINK_LIMIT.max(lim * 5) || bridge.is_some_and(|b| !b.keeps(&k.args)) {
                 return false;
             }
             let r = d.run(k, lim);
             steps += r.as_ref().map_or(0, |r| r.steps);
             r.is_some_and(|r| want(&r))
         };
-        let k = if lim > CASE_LIMIT { k } else { shrink(r, h, k, &mut still) };
+        let k = if lim > enough { k } else { shrink(r, h, k, &mut still) };
         let o = d.run(&k, lim).unwrap();
         let call = if bridge.is_some() { d.b.call(&k) } else { d.a.call(&k) };
         let by = if let (Fit::Touches(k), Some(b)) = (&o.fit, bridge) { Some(b.name(*k).to_string()) } else { None };
@@ -2092,49 +2149,123 @@ fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> 
     };
     let mut goal = max;
     let (mut tried, mut seen) = (0, 0);
-    // What ran in the new version where it had to be like the old one.
-    let blank = |vm: &Vm| (vec![false; vm.cov.len()], vm.ran.iter().map(|r| (r.0, vec![false; r.1.len()])).collect::<Vec<_>>());
-    let add = |to: &mut (Vec<bool>, Vec<(u32, Vec<bool>)>), more: &(Vec<bool>, Vec<(u32, Vec<bool>)>)| {
-        to.0.iter_mut().zip(&more.0).for_each(|(x, y)| *x |= y);
-        to.1.iter_mut().flat_map(|r| &mut r.1).zip(more.1.iter().flat_map(|r| &r.1)).for_each(|(x, y)| *x |= y);
-    };
-    let mut proof = blank(&d.b.vm);
+    // What ran in the new version where it had to be like the old one, and where the old one did not finish.
+    let mut proof = d.b.take();
+    let mut alone = proof.clone();
+    // Inputs on which the old version did not finish, and how big they are.
+    let mut slow: Vec<(Vec<u64>, Case)> = vec![];
+    // The biggest on which it did.
+    let mut done = vec![0; p.fns[f].params.len().max(q.fns[g].params.len()) + 1];
+    // For each branch of the new version: the smallest slow input that reaches it.
+    let mut reach: Vec<Option<usize>> = vec![None; proof.0.len()];
+    // They get a second try at the end, with more steps. With a branch: only to get there.
+    let mut again: Option<std::vec::IntoIter<(Option<usize>, usize)>> = None;
     let mut quota = Quota::new(24_000_000 * effort as u64);
-    while tried < goal * 12 && (quota.total < quota.budget || quota.total < quota.budget * 3 && more(&d, goal)) {
-        if c.cases == goal {
-            if !more(&d, goal) {
-                break;
+    let mut left = quota.budget;
+    loop {
+        if again.is_none() {
+            let on = tried < goal * 12 && (quota.total < quota.budget || quota.total < quota.budget * 3 && more(&d, goal));
+            if on && c.cases + c.long == goal && more(&d, goal) {
+                goal += max;
             }
-            goal += max;
+            if !on || c.cases + c.long == goal {
+                // First what no other input reaches. Then those that are slow although each part of
+                // them was no trouble elsewhere, so not just for their size: one of each size, then another.
+                let mut of: HashMap<u64, usize> = HashMap::new();
+                let mut rest: Vec<(u64, usize, u64, usize)> = vec![];
+                for (i, (w, _)) in slow.iter().enumerate() {
+                    let size = w.iter().sum();
+                    let nth = of.entry(size).or_insert(0);
+                    *nth += 1;
+                    rest.push((w.iter().zip(&done).map(|(w, d)| w.saturating_sub(*d)).sum(), *nth, size, i));
+                }
+                rest.sort();
+                let first = reach.iter().enumerate().filter_map(|(b, i)| Some((Some(b), (*i)?)));
+                again = Some(first.chain(rest.into_iter().map(|x| (None, x.3))).collect::<Vec<_>>().into_iter());
+            }
         }
+        let mut retry = false;
+        let (k, lim) = match &mut again {
+            None => (s.next(), quota.limit),
+            Some(i) => match i.next().filter(|_| left > 0) {
+                None => break,
+                Some((None, i)) => {
+                    retry = true;
+                    (slow[i].1.clone(), enough)
+                }
+                Some((Some(b), _)) if d.b.vm.cov[b] => continue,
+                // The smallest that gets there is most likely to finish.
+                Some((Some(b), i)) => {
+                    let ran = d.b.take();
+                    let mut steps = 0;
+                    let k = shrink(r, h, slow[i].1.clone(), |k| {
+                        let new = bridge.map_or(k.clone(), |b| Case { args: b.args(&k.args).1, ..k.clone() });
+                        if steps > SHRINK_LIMIT / 4 || !d.b.admits(&new) {
+                            return false;
+                        }
+                        steps += d.b.run(&new, CASE_LIMIT / 8).steps;
+                        d.b.take().0[b]
+                    });
+                    d.b.take();
+                    d.b.put(&ran);
+                    left = left.saturating_sub(steps);
+                    (k, enough)
+                }
+            },
+        };
         tried += 1;
-        let k = s.next();
         // Code for what the old version can't know: the new one runs alone, to reach it.
-        if bridge.is_some_and(|b| !b.keeps(&k.args)) && d.b.admits(&k) {
-            let o = d.b.run(&k, quota.limit);
+        if again.is_none() && bridge.is_some_and(|b| !b.keeps(&k.args)) && d.b.admits(&k) {
+            let o = d.b.run(&k, lim);
             quota.ran(o.steps);
         }
-        let mut all = scope.map(|_| {
-            let (cov, ran) = blank(&d.b.vm);
-            (std::mem::replace(&mut d.b.vm.cov, cov), std::mem::replace(&mut d.b.vm.ran, ran))
-        });
-        let round = d.run(&k, quota.limit);
-        if let Some(all) = &mut all {
-            let this = (std::mem::take(&mut d.b.vm.cov), std::mem::take(&mut d.b.vm.ran));
+        let before = scope.map(|_| d.b.take());
+        let round = d.run(&k, lim);
+        if let Some(s) = before {
+            let now = d.b.take();
             if round.as_ref().is_some_and(|o| !o.inside && !o.open) {
-                add(&mut proof, &this);
+                proof.add(&now);
             }
-            add(all, &this);
-            (d.b.vm.cov, d.b.vm.ran) = std::mem::take(all);
+            d.b.put(&s);
+            d.b.put(&now);
         }
+        let mut long = false;
         if let Some(o) = round {
             s.learn(&o.old);
-            quota.ran(o.steps);
+            if again.is_some() {
+                left = left.saturating_sub(o.steps);
+            } else {
+                quota.ran(o.steps);
+            }
             if let (Some(n), None) = (o.huge, &c.huge) {
                 let which = if matches!(&o.new.end, End::Limit) { "the new version does not finish" } else if matches!(&o.new.end, End::Trap(_)) { "the new version overflows" } else { "the old version overflows" };
                 c.huge = Some(format!("{} on numbers like {}, far beyond any that the program has when it runs", which, n));
             }
-            if o.huge.is_some() {
+            if let Some(now) = &o.alone {
+                long = true;
+                if o.inside {
+                    // Nothing was promised here.
+                    d.b.put(now);
+                } else {
+                    alone.add(now);
+                }
+                if again.is_none() {
+                    c.long += 1;
+                    let w = weight(&k);
+                    let size: u64 = w.iter().sum();
+                    for (r, _) in reach.iter_mut().zip(&now.0).filter(|x| *x.1) {
+                        if r.is_none_or(|i| slow[i].0.iter().sum::<u64>() > size) {
+                            *r = Some(slow.len());
+                        }
+                    }
+                    slow.push((w, k.clone()));
+                }
+            } else if retry {
+                c.long -= 1;
+            } else if again.is_none() {
+                done.iter_mut().zip(weight(&k)).for_each(|(d, w)| *d = w.max(*d));
+            }
+            if long || o.huge.is_some() {
                 // Neither for nor against.
             } else if o.open {
                 c.open += 1;
@@ -2154,7 +2285,7 @@ fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> 
                 c.differing += 1;
                 c.rescued += matches!((&o.old.end, &o.new.end), (End::Trap(_), _) | (End::Fail(_), End::Done(_) | End::Fail(_))) as usize;
                 if c.differs.is_none() {
-                    let (x, by) = smallest(&mut d, &k, CASE_LIMIT, &bad);
+                    let (x, by) = smallest(&mut d, &k, lim.max(CASE_LIMIT), &bad);
                     (c.differs, c.by) = (Some(x), by);
                 }
                 if stop {
@@ -2162,14 +2293,14 @@ fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> 
                 }
                 continue;
             }
-            if o.open {
+            if long || o.open {
                 // It ran, and that is all.
             } else if o.inside {
                 c.inside.0 += 1;
                 if differs(&o.fit) {
                     c.inside.1 += 1;
                     if c.changes.is_none() {
-                        c.changes = Some(smallest(&mut d, &k, CASE_LIMIT, &|r| differs(&r.fit) && r.inside).0);
+                        c.changes = Some(smallest(&mut d, &k, lim.max(CASE_LIMIT), &|r| differs(&r.fit) && r.inside).0);
                     }
                 }
             } else if matches!((&o.old.end, &o.new.end), (End::Done(_), End::Done(_))) {
@@ -2177,12 +2308,17 @@ fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> 
                 c.steps.1 += o.new.steps;
             }
         }
-        let now = d.a.vm.cov.iter().chain(&d.b.vm.cov).filter(|b| **b).count();
+        let now = d.a.vm.cov.iter().chain(&d.b.vm.cov).chain(&alone.0).filter(|b| **b).count();
         if now > seen {
             seen = now;
             let (old, new) = bridge.map_or((k.args.clone(), k.args.clone()), |b| b.args(&k.args));
             let old = d.a.compares(&Case { args: old, ..k.clone() }, CASE_LIMIT, &met(p).typical);
+            let before = long.then(|| d.b.take());
             let new = d.b.compares(&Case { args: new, ..k.clone() }, CASE_LIMIT, &met(q).typical);
+            if let Some(s) = before {
+                d.b.take();
+                d.b.put(&s);
+            }
             s.keep(&k, [old, new], [&d.a.vm.cov, &d.b.vm.cov]);
         }
     }
@@ -2217,12 +2353,18 @@ fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> 
     c.missed = miss;
     c.untested = (d.a.untested(&edited.0), d.b.untested(&edited.1));
     c.told = told(&d);
+    let kept = d.b.take();
     if scope.is_some() {
-        let all = (std::mem::replace(&mut d.b.vm.cov, proof.0), std::mem::replace(&mut d.b.vm.ran, proof.1));
+        d.b.put(&proof);
         c.excused = d.b.untested(&edited.1);
         c.excused.retain(|l| !c.untested.1.contains(l));
-        (d.b.vm.cov, d.b.vm.ran) = all;
     }
+    d.b.put(&kept);
+    d.b.put(&alone);
+    let never = d.b.untested(&edited.1);
+    c.alone = c.untested.1.iter().filter(|l| !never.contains(l)).copied().collect();
+    d.b.take();
+    d.b.put(&kept);
     c.ran = (d.a.vm.cov, d.b.vm.cov);
     c
 }
