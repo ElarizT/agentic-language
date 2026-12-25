@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Random programs: the interpreter, native code and sanitized native code must agree.
 
-usage: tests/fuzz.py [--n 40] [--seed 0] [--jobs 4] [--bin target/release/ratchet]
+usage: tests/fuzz.py [--n 40] [--seed 0] [--jobs 4] [--undo] [--bin target/release/ratchet]
+--undo makes programs full of `attempt`, in which lists and texts grow before something fails.
 A failing program is kept and its path printed. Needs gcc for the sanitizer build.
 """
 import argparse, concurrent.futures as cf, os, random, subprocess, sys, tempfile
@@ -16,8 +17,9 @@ fn ekey(e: E) -> int { return len(to_str(e)) }
 """
 
 class Gen:
-    def __init__(self, seed):
+    def __init__(self, seed, undo=False):
         self.r = random.Random(seed)
+        self.undo = undo
         self.n = 0
         self.fns = []  # (name, [(type, mut)], ret, fails)
 
@@ -114,11 +116,43 @@ class Gen:
         b = self.block(env, d - 1, {**ctx, "depth": ctx["depth"] + 1, **kw})
         return ["  " + l for l in b]
 
+    # Something fails after variables have changed; then they must be as before.
+    def attempt(self, env, d, ctx):
+        r, x = self.r, self.name()
+        muts = [n for n, (_, m) in env.items() if m]
+        def leaves(b):
+            return b and b[-1].strip().startswith(("return", "break", "continue", "fail"))
+        body, els = self.nest(env, d, ctx, fails=True), self.nest({**env, x: (STR, False)}, d, ctx)
+        # What follows has to be reachable.
+        if leaves(body):
+            body.pop()
+        if leaves(els):
+            els.pop()
+        if r.random() < 0.6:
+            body += [f"  if {self.e(env, BOOL, 1)} {{ fail {self.e(env, STR, 1)} }}"]
+        out = ["attempt {", *body, f"}} else {x} {{", f"  print({x})", *els, "}"]
+        if r.random() < 0.5:
+            out = [f"for {self.name()} in 0..{r.randint(2, 3)} {{", *("  " + l for l in out), "}"]
+        return out + [f"print({n})" for n in muts]
+
+    # Statements after which a variable only has more at its end.
+    def grow(self, env, n, t, can):
+        W = lambda t: self.e({a: b for a, b in env.items() if a != n}, t, 1, can)
+        el = {"[int]": INT, "[str]": STR, "[[int]]": "[int]", "[P]": "P", "[E]": "E"}.get(t)
+        return {STR: [f"{n} += {W(STR)}"], "P": [f"push(mut {n}.xs, {W(INT)})", f"{n}.s += {W(STR)}", f"{n}.a = {W(INT)}", f"{n}.xs += {W('[int]')}"],
+                "N": [f"{n}.v += {W(STR)}", f"push(mut {n}.ps, {W('P')})"]}.get(t, [f"push(mut {n}, {W(el)})", f"{n} += {W(t)}"] if el else [])
+
     def s(self, env, d, ctx):
         r = self.r
         can = ctx["fails"]
         E = lambda t, d=2: self.e(env, t, d, can)
         muts = [(n, t) for n, (t, m) in env.items() if m]
+        if self.undo and muts:
+            if d > 0 and r.random() < 0.25:
+                return self.attempt(env, d, ctx)
+            more = self.grow(env, *r.choice(muts), can)
+            if more and r.random() < 0.6:
+                return [r.choice(more)]
         k = r.random()
         if k < 0.25 or not muts:
             t, n = r.choice(TYPES), self.name()
@@ -254,7 +288,7 @@ GOOD = ("ok", "trap", "slow", "skipped")
 def one(a, seed, d):
     f = os.path.join(d, f"{seed}.rat")
     with open(f, "w") as h:
-        h.write(balance(Gen(seed).program()))
+        h.write(balance(Gen(seed, a.undo).program()))
     c, out, err = run([a.bin, "run", f], 3)
     if c == 2 and b"E108" in out + err:
         return seed, "skipped", ""  # code after a branch that always leaves
@@ -282,6 +316,7 @@ if __name__ == "__main__":
     p.add_argument("--n", type=int, default=40)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--jobs", type=int, default=4)
+    p.add_argument("--undo", action="store_true")
     p.add_argument("--bin", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target/release/ratchet"))
     a = p.parse_args()
     d = tempfile.mkdtemp(prefix="ratchet-fuzz-")

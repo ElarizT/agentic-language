@@ -2,6 +2,7 @@
 //! so there is one definition of what a program means.
 use crate::ast::BinOp;
 use crate::diag::Span;
+pub use crate::undo::Keep;
 use crate::value::Text;
 use std::rc::Rc;
 
@@ -235,7 +236,8 @@ pub enum HS {
     Break,
     Continue,
     Fail(HExpr),
-    Attempt { body: Vec<HStmt>, err: Option<usize>, els: Vec<HStmt>, saved: Vec<usize>, eff: u8, br: u32 },
+    /// `saved` are the variables from outside that the body changes, `keep` is what it takes to go back.
+    Attempt { body: Vec<HStmt>, err: Option<usize>, els: Vec<HStmt>, saved: Vec<usize>, keep: Vec<Keep>, eff: u8, br: u32 },
     Assert(HExpr, Rc<str>),
     Expr(HExpr),
 }

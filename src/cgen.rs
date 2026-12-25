@@ -128,6 +128,13 @@ impl<'p> Types<'p> {
     fn rel(&self, t: &Ty) -> String {
         if self.rc(t) { format!("rel_{}", self.n(t)) } else { "NOP".into() }
     }
+    /// A list or a text with nothing in it.
+    fn empty(&self, t: &Ty) -> String {
+        if *t == Ty::Str { "EMPTY_S".into() } else { format!("({})&r_empty", self.n(t)) }
+    }
+    fn cut(&self, t: &Ty) -> String {
+        if *t == Ty::Str { "s_cut".into() } else { format!("cut_{}", self.n(t)) }
+    }
     fn has(&self, t: &Ty, x: &str) -> String {
         if self.boxed(t) { format!("({} != NULL)", x) } else { format!("{}.has", x) }
     }
@@ -1263,20 +1270,44 @@ impl<'p> Gen<'p> {
                 let c = self.cond(e);
                 w!(self, "if (UNLIKELY(!({}))) r_trap({}, \"assert\", {});", c, s.line, c_str(format!("assert {}", t).as_bytes()));
             }
-            HS::Attempt { body, err, els, saved, eff, .. } => {
+            HS::Attempt { body, err, els, keep, eff, .. } => {
                 self.n += 1;
                 let k = self.n;
                 let tx = eff & (IO | FS) != 0;
                 w!(self, "{{ S err{};", k);
                 self.push_scope(Kind::Block);
                 let mut snaps = vec![];
-                for s in saved {
-                    let t = self.f.slots[*s].ty.clone();
+                for Keep { slot, grown } in keep {
+                    let t = self.f.slots[*slot].ty.clone();
+                    let v = self.lvalue(*slot);
+                    // Of lists and texts that only grow, the length is enough. A second owner would
+                    // have them copied.
+                    let ends: Vec<(String, Ty, String)> = grown
+                        .iter()
+                        .map(|g| {
+                            let (mut at, mut ty) = (String::new(), &t);
+                            for &i in g {
+                                let Ty::Struct(s) = ty else { unreachable!() };
+                                at += &format!(".f{}", i);
+                                ty = &self.t.p.structs[*s].fields[i].1;
+                            }
+                            (at, ty.clone(), self.tmp())
+                        })
+                        .collect();
+                    for (at, _, len) in &ends {
+                        w!(self, "int64_t {} = {}{}->len;", len, v, at);
+                    }
+                    if ends.first().is_some_and(|e| e.0.is_empty()) {
+                        snaps.push((None, v, t, ends));
+                        continue;
+                    }
                     let n = self.tmp();
-                    let v = self.lvalue(*s);
                     w!(self, "{} {} = {}({});", self.t.c(&t), n, self.t.ret(&t), v);
+                    for (at, ty, _) in &ends {
+                        w!(self, "{}({}{}); {}{} = {};", self.t.rel(ty), n, at, n, at, self.t.empty(ty));
+                    }
                     self.hold(&n, &t);
-                    snaps.push((n, v, t));
+                    snaps.push((Some(n), v, t, ends));
                 }
                 if tx {
                     w!(self, "r_begin();");
@@ -1293,12 +1324,21 @@ impl<'p> Gen<'p> {
                 }
                 self.scopes.pop();
                 w!(self, "else{}:;", k);
-                for (n, v, t) in &snaps {
-                    if self.t.rc(t) {
-                        w!(self, "{}({}); {} = {}({});", self.t.rel(t), v, v, self.t.ret(t), n);
-                    } else {
-                        w!(self, "{} = {};", v, n);
+                for (n, v, t, ends) in &snaps {
+                    for (at, ty, len) in ends {
+                        w!(self, "{}(&{}{}, {});", self.t.cut(ty), v, at, len);
                     }
+                    let Some(n) = n else { continue };
+                    if !self.t.rc(t) {
+                        w!(self, "{} = {};", v, n);
+                        continue;
+                    }
+                    let old = self.tmp();
+                    w!(self, "{} {} = {}; {} = {}({});", self.t.c(t), old, v, v, self.t.ret(t), n);
+                    for (at, ty, _) in ends {
+                        w!(self, "{v}{at} = {old}{at}; {old}{at} = {};", self.t.empty(ty));
+                    }
+                    w!(self, "{}({});", self.t.rel(t), old);
                 }
                 self.push_scope(Kind::Block);
                 if let Some(s) = err {

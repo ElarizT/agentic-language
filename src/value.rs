@@ -211,6 +211,12 @@ impl Text {
     pub fn part(&self, lo: usize, hi: usize) -> Text {
         self.b[self.offset(lo)..self.offset(hi)].to_vec().into()
     }
+    /// Back to the first `n` bytes.
+    pub fn truncate(&mut self, n: usize) {
+        self.b.truncate(n);
+        self.plain.set(self.plain.get().min(n));
+        self.marks.set(None);
+    }
     pub fn append(&mut self, o: &[u8]) {
         if o.first().is_some_and(|c| c & 0xc0 == 0x80) {
             if let Some(m) = self.marks.get_mut() {

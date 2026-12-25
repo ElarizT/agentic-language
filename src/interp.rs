@@ -89,6 +89,46 @@ macro_rules! trap {
     ($s:expr, $k:expr, $l:expr, $($a:tt)*) => { return Err($s.trap($k, $l, format!($($a)*))) };
 }
 
+/// The place in a value that these fields lead to.
+fn dig<'v>(mut v: &'v mut Val, at: &[usize]) -> &'v mut Val {
+    for &i in at {
+        v = match v {
+            Val::Struct(f) => &mut Rc::make_mut(f)[i],
+            _ => unreachable!(),
+        };
+    }
+    v
+}
+
+/// What an `attempt` keeps of a variable. Lists and texts that only grow are left out: then they
+/// are not shared, so not copied when they grow. Of them it keeps the length.
+fn set_aside(v: &Val, grown: &[Vec<usize>]) -> (Val, Vec<usize>) {
+    let len = |v: &Val| match v {
+        Val::Arr(a) => a.len(),
+        Val::Str(s) => s.len(),
+        _ => unreachable!(),
+    };
+    if grown.first().is_some_and(|g| g.is_empty()) {
+        return (Val::Unit, vec![len(v)]);
+    }
+    let mut v = v.clone();
+    let lens = grown.iter().map(|g| len(&std::mem::replace(dig(&mut v, g), Val::Unit))).collect();
+    (v, lens)
+}
+
+fn put_back(v: &mut Val, grown: &[Vec<usize>], (mut old, lens): (Val, Vec<usize>)) {
+    for (g, n) in grown.iter().zip(lens) {
+        let mut x = std::mem::replace(dig(v, g), Val::Unit);
+        match &mut x {
+            Val::Arr(a) if a.len() > n => Rc::make_mut(a).truncate(n),
+            Val::Str(s) if s.len() > n => Rc::make_mut(s).truncate(n),
+            _ => {}
+        }
+        *dig(&mut old, g) = x;
+    }
+    *v = old;
+}
+
 impl<'p> Vm<'p> {
     pub fn new(p: &'p Prog, world: Box<dyn World + 'p>) -> Vm<'p> {
         Vm {
@@ -492,9 +532,11 @@ impl<'p> Vm<'p> {
                     trap!(self, "assert", s.line, "assert {}", t);
                 }
             }
-            HS::Attempt { body, err, els, saved, br, .. } => {
+            HS::Attempt { body, err, els, keep, br, .. } => {
                 let bs = self.base;
-                let snap: Vec<Val> = saved.iter().map(|s| self.stack[bs + s].clone()).collect();
+                let kept: Vec<_> = keep.iter().map(|k| set_aside(&self.stack[bs + k.slot], &k.grown)).collect();
+                #[cfg(debug_assertions)]
+                let was: Vec<Val> = keep.iter().map(|k| self.stack[bs + k.slot].clone()).collect();
                 let depth = self.tx.len();
                 self.tx.push(Tx::default());
                 let r = self.block(body);
@@ -514,9 +556,11 @@ impl<'p> Vm<'p> {
                     },
                 };
                 self.cover(*br);
-                for (s, v) in saved.iter().zip(snap) {
-                    self.stack[bs + s] = v;
+                for (k, v) in keep.iter().zip(kept) {
+                    put_back(&mut self.stack[bs + k.slot], &k.grown, v);
                 }
+                #[cfg(debug_assertions)]
+                keep.iter().zip(was).for_each(|(k, v)| assert!(self.stack[bs + k.slot].eq_by(&v, &|x, y| x.to_bits() == y.to_bits()), "not put back"));
                 if let Some(s) = err {
                     self.stack[bs + s] = Val::Str(r);
                 }

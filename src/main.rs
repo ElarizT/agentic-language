@@ -15,6 +15,7 @@ mod lexer;
 mod parser;
 mod project;
 mod prove;
+mod undo;
 mod units;
 mod value;
 mod verify;

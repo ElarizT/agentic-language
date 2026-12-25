@@ -393,6 +393,12 @@ FN int cmp_S(S a, S b) {
   int c = memcmp(a->d, b->d, n);
   return c ? c : (a->len > b->len) - (a->len < b->len);
 }
+FN void s_cut(S *a, int64_t n) { // back to the first n bytes
+  S s = *a;
+  if (s->len <= n) return;
+  if (R_SOLE(s) && !(s->x & 2)) s->len = n;
+  else { *a = s_make(s->d, n); rel_S(s); }
+}
 FN S s_cat(S a, S b) {
   S s = s_new(a->len + b->len);
   memcpy(s->d, a->d, a->len);
@@ -644,6 +650,10 @@ static RHdr r_empty = {IMMORTAL, 0, 0};
   FN N slice_##N(N a, int64_t x, int64_t y, uint32_t l) { \
     if (UNLIKELY(x < 0 || y < x || y > a->len)) r_oos(x, y, a->len, l); \
     N b = new_##N(y - x); for (int64_t i = x; i < y; i++) b->d[i - x] = RET(a->d[i]); if (y > x) b->len = y - x; return b; } \
+  FN void cut_##N(N *p, int64_t n) { /* back to the first n */ \
+    N a = *p; if (a->len <= n) return; \
+    if (R_SOLE(a)) { while (a->len > n) { a->len--; REL(a->d[a->len]); } } \
+    else { *p = slice_##N(a, 0, n, 0); rel_##N(a); } } \
   FN void append_##N(N *p, N b) { \
     int64_t n = b->len; if (!n) return; \
     ret_##N(b); if (b == *p) { copy_##N(p, n * 2); } else room_##N(p, n); \

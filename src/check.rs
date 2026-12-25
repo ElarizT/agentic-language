@@ -87,6 +87,9 @@ pub fn check(src: &Sources, items: &[(Item, u32)]) -> (Prog, Vec<Diag>) {
         line_cache,
     };
     c.run(items);
+    if c.diags.is_empty() {
+        crate::undo::plan(&mut c.p);
+    }
     (c.p, c.diags)
 }
 
@@ -667,7 +670,8 @@ impl<'a> Checker<'a> {
                 let err = if n == "_" { None } else { Some(self.declare(n, Ty::Str, false, None, s.span)) };
                 let els = self.block(els);
                 self.scopes.pop();
-                HS::Attempt { body, err, els, saved, eff, br }
+                let keep = saved.iter().map(|&slot| Keep { slot, grown: vec![] }).collect();
+                HS::Attempt { body, err, els, saved, keep, eff, br }
             }
             StmtKind::Assert(e) => {
                 let t = self.src.text(e.span).to_string();
@@ -1438,6 +1442,21 @@ impl<'a> Checker<'a> {
             return mk(HK::Call(f, out), ret);
         }
         let Some(bi) = BUILTINS.iter().find(|b| b.name == n) else {
+            // Names from other languages. A program may have functions of its own with these names.
+            let ours = match n.as_str() {
+                "Some" => "some",
+                "println" | "printf" | "puts" | "echo" => "print",
+                "str" | "String" | "repr" => "to_str",
+                "int" => "to_int",
+                "float" => "to_float",
+                "length" | "size" => "len",
+                "append" => "push",
+                _ => "",
+            };
+            if !ours.is_empty() {
+                self.diag(Diag::new("E010", *ns, format!("the function is `{}`", ours)).fix(*ns, ours));
+                return self.call(&Expr { k: ExprKind::Call(ours.into(), *ns, args.clone()), ..e.clone() }, exp, tried);
+            }
             let mut d = Diag::new("E100", *ns, format!("unknown function `{}`", n));
             if n == "byte" {
                 // Its old name. Positions were bytes then, those of `len` and `slice` as well.

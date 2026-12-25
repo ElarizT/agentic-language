@@ -1274,21 +1274,6 @@ impl<'a> Parser<'a> {
                 }
                 if self.is("(") && !self.nl() {
                     self.bump();
-                    let canon = match name.as_str() {
-                        "Some" => Some("some"),
-                        "println" | "printf" | "puts" | "echo" => Some("print"),
-                        "str" | "String" | "repr" => Some("to_str"),
-                        "int" => Some("to_int"),
-                        "float" => Some("to_float"),
-                        "length" | "size" => Some("len"),
-                        "append" => Some("push"),
-                        "ord" => None,
-                        _ => None,
-                    };
-                    if let Some(c) = canon {
-                        self.foreign(nspan, &format!("the function is `{}`", c), c);
-                        name = c.into();
-                    }
                     let a = self.args()?;
                     return mk(ExprKind::Call(name, nspan, a), lo.to(self.prev()));
                 }

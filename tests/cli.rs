@@ -905,6 +905,84 @@ fn both(d: &Dir, file: &str, stdin: &str, want: &str) {
     }
 }
 
+const GROWING: &str = r#"struct Book { items: [str], log: str, rows: [[int]], n: int }
+struct Shelf { book: Book, seen: {str: int} }
+fn put(mut b: Book, s: str) fails {
+  push(mut b.items, s)
+  b.log += "é" + s
+  b.n += 1
+  if s == "bad" { fail f"no {len(b.items)}" }
+}
+fn grow(mut xs: [int], n: int) { for i in 0..n { push(mut xs, i) } }
+fn grow_or_fail(mut xs: [int], n: int) fails { grow(mut xs, n); if n > 2 { fail "many" } }
+fn main() uses io {
+  // Only at the end, through functions, more than once, and never shared.
+  var xs = [7]
+  for n in 1..5 { attempt { push(mut xs, -n); grow_or_fail(mut xs, n)?; xs += [n, n] } else e { print(e) } }
+  print(xs)
+  // Another name for the same list, taken before and in between.
+  let before = xs
+  attempt { push(mut xs, 1); let mid = xs; push(mut xs, 2); fail f"{len(mid)} {len(xs)}" } else e { print(e) }
+  print(xs == before)
+  attempt { push(mut xs, 1); xs = [1]; push(mut xs, 2); fail "replaced" } else { print(xs == before) }
+  attempt { push(mut xs, 1); let last = pop(mut xs); let more = pop(mut xs); print(last); fail "shorter" } else { print(xs == before) }
+  attempt { push(mut xs, 1); xs[0] = 100; fail "changed" } else { print(xs == before) }
+  // Fields that grow next to one that is replaced, also deeper down.
+  var s = Shelf { book: Book { items: [], log: "", rows: [[1]], n: 0 }, seen: {} }
+  for w in ["a", "bad", "ü"] { attempt { s.seen[w] = 1; put(mut s.book, w)?; let n = s.book.n; push(mut s.book.rows, [n]) } else e { print(e) } }
+  print(s)
+  let kept = s
+  attempt { push(mut s.book.rows[0], 5); push(mut s.book.rows, []); fail "inside" } else { print(s == kept) }
+  attempt { push(mut s.book.items, "x"); s.book = Book { items: ["y"], log: "z", rows: [], n: 9 }; put(mut s.book, "bad")? } else { print(s == kept) }
+  // One attempt in another: the inner one goes back to where it began.
+  var t = "→"
+  attempt {
+    t += "a"
+    attempt { t += "é"; push(mut xs, 1); fail "inner" } else { t += "b" }
+    print(t)
+    if len(t) == 3 { fail "outer" }
+  } else { t += "!" }
+  print(f"{t} {len(t)} {byte_len(t)} {xs == before}")
+}
+"#;
+
+#[test]
+fn a_failed_attempt_takes_back_what_grew() {
+    let d = Dir::new("undo");
+    d.write("u.rat", GROWING);
+    let out = agree(d.0.join("u.rat").to_str().unwrap(), &[], "", None);
+    let want = "many\nmany\n[7, -1, 0, 1, 1, -2, 0, 1, 2, 2]\n11 12\ntrue\ntrue\ntrue\ntrue\nno 2\n\
+        Shelf { book: Book { items: [\"a\", \"ü\"], log: \"éaéü\", rows: [[1], [1], [2]], n: 2 }, seen: {\"a\": 1, \"ü\": 1} }\n\
+        true\ntrue\n→! 2 4 true\n";
+    // What a failed attempt printed is undone as well: neither `some(1)` nor `→ab` is there.
+    assert_eq!(out, want);
+}
+
+#[test]
+fn growing_in_attempts_copies_nothing() {
+    let d = Dir::new("undo-fast");
+    // With a copy per attempt this takes minutes.
+    d.write("g.rat", "struct Log { rows: [int], text: str }\nfn add(mut l: Log, i: int) fails {\n  push(mut l.rows, i)\n  l.text += \"é\"\n  if i % 4 == 3 { fail \"no\" }\n}\nfn main() uses io {\n  var xs: [int] = []\n  var l = Log { rows: [], text: \"\" }\n  for i in 0..400000 {\n    attempt { push(mut xs, i); add(mut l, i)? } else {}\n  }\n  print(f\"{len(xs)} {len(l.rows)} {len(l.text)}\")\n}\n");
+    let start = std::time::Instant::now();
+    assert_eq!(agree(d.0.join("g.rat").to_str().unwrap(), &[], "", None), "300000 300000 300000\n");
+    assert!(start.elapsed().as_secs() < 20, "{:?}", start.elapsed());
+}
+
+#[test]
+fn names_from_other_languages_can_be_taken() {
+    let d = Dir::new("borrowed");
+    d.write("own.rat", "fn size(xs: [int]) -> int { return len(xs) * 10 }\nfn append(a: str, b: str) -> str { return a + \"/\" + b }\n");
+    d.write("m.rat", "use \"own.rat\"\nfn main() uses io { print(size([1, 2])); print(append(\"a\", \"b\")) }\n");
+    assert_eq!(d.go(&["run", "m.rat"], ""), (0, "20\na/b\n".into(), "".into()));
+    // Nobody has taken them: the names that are meant.
+    d.write("m.rat", "fn main() uses io {\n  var xs = [1]\n  append(xs, 2)\n  println(size(xs))\n}\n");
+    let (c, out, _) = d.go(&["check", "m.rat"], "");
+    assert_eq!(c, 2, "{}", out);
+    has(&out, "the function is `push`");
+    assert_eq!(d.go(&["fix", "m.rat"], "").0, 0);
+    assert_eq!(d.read("m.rat"), "fn main() uses io {\n  var xs = [1]\n  push(mut xs, 2)\n  print(len(xs))\n}\n");
+}
+
 #[test]
 fn hostile_names_stay_in_their_folder() {
     let d = Dir::new("names");
