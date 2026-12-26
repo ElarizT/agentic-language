@@ -1,9 +1,9 @@
 """Compares the program in this folder with an older version of it, on many inputs made from its tests.
 
 usage: python3 -m pygate [--old REVISION|FOLDER] [--new FOLDER] [--run main.py --cases 'tests/*'] [--pytest]
-                         [--claims pygate.toml] [--seconds 10] [--seed 1] [--first] [--json] [--save FOLDER]
+                         [--claims pygate.toml] [--seconds 10] [--seed 1] [--first] [--all] [--json] [--save FOLDER]
 
-Every kind of difference is listed with a small example. Repair the program, or say in pygate.toml that the
+Shows a small example for each command that answers differently, or with --all each kind of difference. Repair the program, or say in pygate.toml that the
 difference is wanted. The exit code is 0 if every difference is claimed, 1 if one isn't, 2 if none is left but
 something could not be compared, 3 if nothing could be tried.
 """
@@ -75,6 +75,7 @@ def main():
     p.add_argument("--limit", type=float, default=2, help="seconds for one run")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--first", action="store_true", help="stop at the first difference that is not claimed")
+    p.add_argument("--all", action="store_true", help="show every kind, not one for each command")
     p.add_argument("--json", action="store_true")
     p.add_argument("--save")
     a = p.parse_args()
@@ -94,7 +95,7 @@ def main():
             old_version(new, a.old, d)
         r = Check(old, new, seeds, claims, a.seconds, a.seed, a.limit, (lambda k: not k.fine) if a.first else None, missed, bool(a.save)).run()
     sys.stdout.reconfigure(errors="backslashreplace")
-    print(json.dumps(report.data(r), indent=1, ensure_ascii=False) if a.json else report.text(r))
+    print(json.dumps(report.data(r), indent=1, ensure_ascii=False) if a.json else (report.text if a.all else report.brief)(r) + ("" if a.all or r.verdict == "ok" else "\n--all shows every kind"))
     if a.save:
         print(f"\n{save(r, a.save, new)} accepted differences saved in {a.save}")
     sys.exit({"ok": 0, "differences": 1, "incomplete": 2}[r.verdict])

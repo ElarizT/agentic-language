@@ -143,3 +143,5 @@ python3 step1/replay.py reached --extra    # the same, compared with the referen
 python3 step1/replay.py planted            # needs correct and controls; --extra, --unread
 python3 step1/table.py                     # the tables
 ```
+
+**The gate has changed since:** missing files are named, the default answer is short, claims can be `narrow`, and edits by address are new. All numbers above belong to the gate of commit `dbf6c0c`. With the current one only the known bugs were replayed: 15 of 15 found with 5 seeds each, the slowest after 4.8 s.

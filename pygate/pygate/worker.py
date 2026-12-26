@@ -334,11 +334,14 @@ def serve():
         n += 1
         here = f"{SCRATCH}/{n}"
         os.mkdir(here)
-        for f, text in case["files"].items():
-            os.makedirs(os.path.dirname(f"{here}/{f}") or here, exist_ok=True)
-            if not f.endswith("/"):
-                with open(f"{here}/{f}", "wb") as h:
-                    h.write(text.encode("utf-8", "surrogateescape"))
+        for f, text in list(case["files"].items()):
+            try:
+                os.makedirs(os.path.dirname(f"{here}/{f}") or here, exist_ok=True)
+                if not f.endswith("/"):
+                    with open(f"{here}/{f}", "wb") as h:
+                        h.write(text.encode("utf-8", "surrogateescape"))
+            except (OSError, ValueError):       # a made-up name that no disk takes, such as one that is too long
+                del case["files"][f]
         what = case["call"].split(":")[0] or case["script"]
         case["libs"] = what not in warm         # what the program imports is loaded once, for all forks
         r, w = os.pipe()

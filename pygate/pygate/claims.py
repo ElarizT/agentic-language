@@ -15,13 +15,15 @@
     [[faster]]
     why = "no longer goes through time second by second"
 
-A difference is claimed if `where` holds for it and its kind is listed there. `where` is an expression in Python with:
+A difference is claimed if `where` holds for it and its kind is listed there. With `narrow = true` at the top, kinds
+need to be listed only for a condition that holds for more than a third of all commands. `where` is an expression in Python with:
 line, words (the line, split at spaces), verb, before (the words of each earlier line), old and new (the first rows that
 differ), where (answer, end, file PATH, error output), files, argv, env, args (of a function).
 """
 import tomllib
 from dataclasses import dataclass
 
+WIDE = 1 / 3        # a condition that holds for more of all commands says too little by itself
 SAFE = {f.__name__: f for f in (any, all, len, int, float, str, set, list, dict, tuple, sorted, min, max, sum, abs, range, enumerate, zip, isinstance, round)}
 
 
@@ -37,10 +39,11 @@ class Claim:
 class Claims:
     def __init__(self, data=None):
         data = data or {}
-        unknown = set(data) - {"change", "gap", "faster", "run", "cases", "pytest"}
+        unknown = set(data) - {"change", "gap", "faster", "run", "cases", "pytest", "narrow"}
         if unknown:
             raise SystemExit(f"pygate: claims can be `change`, `gap` and `faster`, not {', '.join(sorted(unknown))}")
         self.run, self.cases, self.pytest = data.get("run"), data.get("cases"), data.get("pytest", False)
+        self.narrow = bool(data.get("narrow", False))
         self.change = []
         for c in data.get("change", []):
             if not str(c.get("why", "")).strip() or not str(c.get("where", "")).strip():

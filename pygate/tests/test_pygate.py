@@ -212,7 +212,8 @@ def test_recording(repo):
 
 def test_command_line(repo):
     code, out, _ = gate(repo)
-    assert code == 1 and "tell: `· has N` -> `· owns N`" in out and "m.weigh" in out
+    assert code == 1 and "old: ann has 0\n  new: ann owns 0" in out and "m.weigh" in out
+    assert "tell: `· has N` -> `· owns N`" in gate(repo, "--all")[1]
     kind = json.loads(gate(repo, "--json")[1])["kinds"][0]["id"]
     claims = f"[[change]]\nwhy = 'a better word'\nwhere = \"verb == 'tell'\"\nkinds = ['{kind}']\n"
     (repo / "pygate.toml").write_text(claims)

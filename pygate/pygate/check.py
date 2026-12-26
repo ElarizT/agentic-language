@@ -3,22 +3,30 @@ import collections, difflib, json, os, random, re, shutil, subprocess, sys, temp
 from dataclasses import dataclass
 
 from .cases import Case
-from .claims import Claims
+from .claims import Claims, WIDE
 from .kinds import Diff, Kinds, group
 from .vary import Vary, constants
 
 WORKER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "worker.py")
 
 
-def spans(ns):
-    """[("a.py", 3), ("a.py", 4)] -> "a.py:3-4" """
+def places(some, most=12):
+    """[("a.py", "3-4"), ("a.py", "9"), ("b.py", "1")] -> "a.py:3-4, 9; b.py:1". The rest beyond `most` is only counted."""
+    by = {}
+    for f, x in some[:most]:
+        by.setdefault(f, []).append(x)
+    return "; ".join(f"{f}:{', '.join(xs)}" for f, xs in by.items()) + (f" and {len(some) - most} more places" if len(some) > most else "")
+
+
+def spans(ns, name=lambda f, n: n, most=12):
+    """[("a.py", 3), ("a.py", 4)] -> "a.py:3-4". `name`: what a line is called, if not by its number."""
     out = []
     for f, n in ns:
         if out and out[-1][0] == f and out[-1][2] == n - 1:
             out[-1][2] = n
         else:
             out.append([f, n, n])
-    return ", ".join(f"{f}:{a}" + (f"-{b}" if b > a else "") for f, a, b in out)
+    return places([(f, f"{name(f, a)}" + (f"-{name(f, b)}" if b > a else "")) for f, a, b in out], most)
 
 
 class Worker:
@@ -77,6 +85,8 @@ class Report:
     unused: list            # what it never looked at
     width: list             # for each claim, the share of all commands that its condition covers
     faster: list            # (why, holds, what was measured)
+    unshown: list = ()      # words that the program compares its input with, and that are in no test
+    name: object = lambda f, n: n   # what a line is called in all that is said, if not by its number
 
     @property
     def open_gaps(self):
@@ -91,11 +101,12 @@ class Report:
 
 
 class Check:
-    def __init__(self, old, new, seeds, claims=None, seconds=8.0, seed=1, limit=2.0, stop=None, missed=(), small=False):
+    def __init__(self, old, new, seeds, claims=None, seconds=8.0, seed=1, limit=2.0, stop=None, missed=(), small=False, name=lambda f, n: n):
         self.start = time.time()
         if not seeds:
             raise SystemExit("pygate: there is no input to begin with. Tests that give the program its input are needed (see --cases and --pytest)")
         self.seeds, self.claims, self.limit, self.stop, self.missed = seeds, claims or Claims(), limit, stop, missed
+        self.name = name
         self.small = small      # look for the smallest example also if the kind is claimed
         self.over = False       # `stop` is asked about every new kind, and ends the search
         self.until = self.start + seconds
@@ -107,12 +118,14 @@ class Check:
         fresh = sorted((c - commands) | (set(v) - set(values)))
         words, commands, values = words | w, commands | c, {*values, *v}
         self.kinds_of = Kinds(words, commands)
+        has = {w for c in seeds for t in (c.stdin, c.args, *c.argv, *(t for _, t in c.files)) for w in re.findall(r"[^\W\d][\w-]*", t)}
+        self.unshown = sorted(commands - has) if commands & has else []
         self.rng = random.Random(seed)
         self.vary = Vary(self.rng, seeds, sorted(values), fresh)
         self.kinds, self.tried = {}, 0
         self.counts, self.varied = collections.Counter(), collections.Counter()
         self.touched = {"files": {}, "env": set(), "clock": set(), "outside": set(), "blocked": set(), "args": False, "stdin": False}
-        self.crashes = collections.Counter()
+        self.crashes, self.absent, self.asked = collections.Counter(), collections.Counter(), []
         self.ran, self.width, self.places = set(), [0] * len(self.claims.change), 0
         self.known, self.corpus, self.groups, self.ends = set(), [], {}, collections.Counter()
 
@@ -241,11 +254,16 @@ class Check:
             if have:
                 return have
             claims = self.claims.matches(case, d)
-        listed = [i for i in claims if d.id in self.claims.change[i].kinds]
+        listed = [i for i in claims if self.trusted(i, d)]
         claim = (listed or claims or [None])[0]
         self.kinds[d.key, claim] = kind = Kind(d, case, claim, 1, after, seconds, bool(listed))
         self.over |= bool(self.stop and self.stop(kind))
         return kind
+
+    def trusted(self, i, d):
+        """Does claim `i`, whose condition holds, need nobody to look at this kind any more?"""
+        c = self.claims.change[i]
+        return d.id in c.kinds or self.claims.narrow and self.width[i] <= WIDE * self.places
 
     def beyond(self, case, d, kind):
         """A claimed difference can hide another one behind it. So the input is tried once more without that line."""
@@ -283,6 +301,9 @@ class Check:
             self.counts["unfinished"] += 1
         if a["end"].startswith("crash"):
             self.crashes[re.sub(r"'[^']*'", "...", f"{a['end'][6:]}: {a['message']}")[:120]] += 1
+            name = re.search(r"FileNotFoundError.*?: '([^']+)'", f"{a['end'][6:]}: {a['message']}")
+            if name:
+                self.absent[name[1]] += 1
         self.ran |= {tuple(x) for x in b["ran"]}
         if not new <= self.known:
             self.known |= new
@@ -316,7 +337,7 @@ class Check:
                 kind = self.take(c, d)
                 if i == 0:
                     self.beyond(c, d, kind)
-            if self.claims.change and self.tried % 5 == 0:
+            if self.claims.change and (self.tried % 5 == 0 or self.claims.narrow and self.tried < 100):
                 self.measure(case, a)
 
     def run(self):
@@ -326,6 +347,7 @@ class Check:
                 if self.kinds_of.compare(c, one, two):
                     self.counts["unstable"] += 1
                 self.some([c])
+            self.asked = sorted(self.touched["files"])      # by the tests themselves, not by inputs that were made up
             while time.time() < self.until and not self.over:
                 r, cases = self.rng, []
                 for _ in range(2):
@@ -342,10 +364,13 @@ class Check:
                 w.close()
             self.unreached = self.never_ran()
             shutil.rmtree(self.scratch, ignore_errors=True)
+        if self.claims.narrow:      # by now it's known how much each condition covers
+            for k in self.kinds.values():
+                k.listed = k.claim is not None and self.trusted(k.claim, k.diff)
         # What needs no word that is new comes first: there, nobody asked for a change.
         new = set(self.vary.fresh)
         kinds = sorted(self.kinds.values(), key=lambda k: (k.fine, bool(new & set(re.findall(r"[\w-]+", k.case.stdin + k.case.args))), k.after))
-        return Report(kinds, self.gaps(), self.claims, self.tried, time.time() - self.start, dict(self.counts), dict(self.varied), self.unreached, *self.channels(), [w / max(1, self.places) for w in self.width], faster)
+        return Report(kinds, self.gaps(), self.claims, self.tried, time.time() - self.start, dict(self.counts), dict(self.varied), self.unreached, *self.channels(), [w / max(1, self.places) for w in self.width], faster, self.unshown, self.name)
 
     # What could not be compared
 
@@ -362,16 +387,22 @@ class Check:
     def gaps(self):
         t, out = self.touched, {}
         shown = {f for c in self.seeds for f, _ in c.files}
-        alike = lambda f: self.groups.get(f, f)
+        stars = {(g.rpartition("/")[0], os.path.splitext(g)[1]): g for g in self.groups.values() if "*" in g}
+        alike = lambda f: stars.get((f.rpartition("/")[0], os.path.splitext(f)[1]), self.groups.get(f, f))      # also a name that was made up
         files = collections.defaultdict(set)
         for f, how in t["files"].items():
             if f != ".":
                 files[alike(f)] |= how
         have = {alike(f) for f in shown} | shown
         folders = {f[:i] for f in shown for i, ch in enumerate(f) if ch == "/"}
-        for f, how in sorted(files.items()):
-            if how & {"read", "look", "list"} and f not in have and f.rstrip("/") not in folders and f + "/" not in shown:
-                out[f"file {f}"] = f"the program {'reads' if 'read' in how else 'looks for'} {f}, and no test has such a file"
+        missing = {f: how for f, how in sorted(files.items()) if how & {"read", "look", "list"} and f not in have and f.rstrip("/") not in folders and f + "/" not in shown}
+        # A name that only a made-up input asks for says nothing new if the tests themselves miss a file in the same folder.
+        asked = {alike(f) for f in self.asked}
+        said = {f.split("/")[0] for f in missing if f in asked and "/" in f}
+        for f, how in missing.items():
+            if f in asked or f.split("/")[0] not in said:
+                name = next((g for g in [*self.asked, *t["files"]] if alike(g) == f), f)
+                out[f"file {f}"] = f"the program {'reads' if 'read' in how else 'looks for'} {f}, and no test has such a file. {self.add(name)}"
         if t["args"] and not any(c.argv for c in self.seeds):
             out["arguments"] = "the program looks at its arguments, and no test gives it any"
         for k in sorted(t["env"]):
@@ -391,7 +422,8 @@ class Check:
         n = sum(self.crashes.values())
         if n * 10 > self.tried:
             what, k = self.crashes.most_common(1)[0]
-            out["old version crashes"] = f"the old version crashes on {n} of {self.tried} inputs, so nothing after that was compared. Mostly {what}"
+            name = next((f for f in self.asked if f in self.absent), next(iter(self.absent), "")) if "FileNotFoundError" in what else ""
+            out["old version crashes"] = f"the old version crashes on {n} of {self.tried} inputs, so nothing after that was compared. Mostly {what.replace('...', repr(name)) if name else what}" + (f". {self.add(name)}" if name else "")
         if self.counts["unfinished"] * 10 > self.tried:
             out["old version too slow"] = f"the old version did not finish {self.counts['unfinished']} of {self.tried} inputs within {self.limit:g} s"
         if self.counts["unstable"]:
@@ -399,10 +431,14 @@ class Check:
         for m in self.missed:
             out[m] = m
         if len(self.unreached) * 5 > self.changed and not self.over:
-            out["changed lines"] = f"{len(self.unreached)} of {self.changed} new or changed lines never ran, so nothing is known about them: {spans(self.unreached)}"
+            out["changed lines"] = f"{len(self.unreached)} of {self.changed} new or changed lines never ran, so nothing is known about them: {spans(self.unreached, self.name)}"
         if self.tried < 50 and not self.over:
             out["few inputs"] = f"only {self.tried} inputs were tried"
         return out
+
+    def add(self, name):
+        """How to give the program the file that it misses."""
+        return f"Add it to a test, for example as tests/NAME/before/{name}" if any(c.script for c in self.seeds) else f"Let a test write {name}"
 
     def suspicious(self):
         """Reads the clock or random numbers in a way that can't be noticed while it runs, on a line that ran."""
@@ -413,9 +449,9 @@ class Check:
                 continue
             for n in sorted(n for g, n in self.ran if g == f and n <= len(ls)):
                 if re.search(r"\b(?:date|datetime)\.(?:now|today|utcnow)\(", ls[n - 1]):
-                    yield "clock", f"the program looks at the clock ({f}:{n}): the two versions ran at the same time, never at another one"
+                    yield "clock", f"the program looks at the clock ({f}:{self.name(f, n)}): the two versions ran at the same time, never at another one"
                 if re.match(r"\s*(?:import|from)\s+(?:random|secrets|uuid)\b", ls[n - 1]):
-                    yield "random numbers", f"the program uses random numbers ({f}:{n})"
+                    yield "random numbers", f"the program uses random numbers ({f}:{self.name(f, n)})"
 
     def never_ran(self):
         """Lines that are new or changed and that no input reached."""
