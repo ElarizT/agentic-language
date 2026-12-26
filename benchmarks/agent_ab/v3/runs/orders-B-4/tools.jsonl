@@ -1,0 +1,64 @@
+{"tool": "gate", "args": "kinds ", "before": "085c0f2b", "after": "085c0f2b", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "gate", "args": " ", "before": "085c0f2b", "after": "085c0f2b", "exit": 3, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "show orders.py ", "before": "085c0f2b", "after": "085c0f2b", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "085c0f2b", "after": "085c0f2b", "exit": 0, "ms": 15318, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "085c0f2b", "after": "f84c426d", "exit": 0, "ms": 6329, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "gate", "args": "kinds show ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "kinds customers ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "kinds sales ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds merge ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "want verb == 'merge' merge makes two names one customer ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "want verb == 'order' and len(words) > 3 an order can have several items ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "want verb in ('send', 'back') and len(words) == 3 send and back may name the item ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 6153, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'open', 'account', 'customers', 'sales', 'send', 'back', 'drop') and any(w[0] in ('item', 'offer', 'rebate') for w in before) an order keeps the prices and rebate it was made wit", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f84c426d", "after": "f84c426d", "exit": 1, "ms": 15337, "patch": ""}
+{"tool": "gate", "args": "kinds send ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 88, "patch": ""}
+{"tool": "gate", "args": "kinds back ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "kinds drop ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "kinds order ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds open ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "unwant 1 ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "want verb == 'merge' merge makes two names one customer ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 6151, "patch": ""}
+{"tool": "gate", "args": "want verb == 'order' and len(words) > 4 an order can have several items ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 6163, "patch": ""}
+{"tool": "gate", "args": "want verb in ('send', 'back') and len(words) == 4 send and back may name the item ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 6155, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'open', 'account', 'customers', 'sales', 'send', 'back', 'drop', 'order') and any(w[0] in ('item', 'offer', 'rebate') for w in before) an order keeps the prices and rebate it was", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 6156, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f84c426d", "after": "f84c426d", "exit": 1, "ms": 15370, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'open', 'account', 'customers', 'sales', 'send', 'back', 'drop', 'order') and any(w[:1] and w[0] in ('item', 'offer', 'rebate') for w in before) an order keeps the prices and reb", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 6149, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f84c426d", "after": "f84c426d", "exit": 1, "ms": 15355, "patch": ""}
+{"tool": "gate", "args": "kinds show ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 94, "patch": ""}
+{"tool": "gate", "args": "kinds sales ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 113, "patch": ""}
+{"tool": "gate", "args": "kinds account ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds send ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 86, "patch": ""}
+{"tool": "gate", "args": "kinds back ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "kinds customers ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds open ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "kinds order ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds drop ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'open', 'account', 'customers', 'sales', 'send', 'back', 'drop', 'order') and any(w[:1] and w[0] in ('item', 'offer', 'rebate') for w in before) an order keeps the prices and reb", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 6148, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 442, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f84c426d", "after": "f84c426d", "exit": 1, "ms": 15361, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'open', 'account', 'customers', 'sales', 'send', 'back', 'drop', 'order') and any(w[:1] == ['order'] and len(w) > 4 for w in before) after an order with several items the numbers", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 6187, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f84c426d", "after": "f84c426d", "exit": 1, "ms": 15363, "patch": ""}
+{"tool": "gate", "args": "kinds 0212 1caa 3cda b96e 486d c475 ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 88, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'open', 'account', 'customers', 'sales', 'send', 'back', 'drop', 'order') and any(w[:1] in (['send'], ['back']) and len(w) == 4 for w in before) after a send or back that names t", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 6166, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 15316, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "mypy", "args": "--ignore-missing-imports command.py goods.py main.py money.py orders.py people.py report.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 820, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f84c426d", "after": "f84c426d", "exit": 0, "ms": 43, "patch": ""}

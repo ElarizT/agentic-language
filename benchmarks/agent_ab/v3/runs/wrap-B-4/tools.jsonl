@@ -1,0 +1,43 @@
+{"tool": "gate", "args": "kinds ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 74, "patch": ""}
+{"tool": "gate", "args": "show blocks.py layout.py contents.py main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "c753f544", "after": "ca910c26", "exit": 0, "ms": 6293, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "show layout.py:61-81 ", "before": "ca910c26", "after": "ca910c26", "exit": 3, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "show layout.py ", "before": "ca910c26", "after": "ca910c26", "exit": 0, "ms": 86, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "ca910c26", "after": "782d3f06", "exit": 0, "ms": 6308, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 100, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "want --help ", "before": "782d3f06", "after": "782d3f06", "exit": 3, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "kinds --all ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 90, "patch": ""}
+{"tool": "gate", "args": "kinds --all ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "gate", "args": " ", "before": "782d3f06", "after": "782d3f06", "exit": 3, "ms": 94, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "want True a word too long for a line is cut, and items continue under their first word, and numbers are counted and aligned, as the spec says af96 3705 957c 1e70 3027 69ed 6eab 1a81 277c d8bc c69d 70d", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 6145, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 394, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 380, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 375, "patch": ""}
+{"tool": "mypy", "args": "--strict layout.py blocks.py contents.py main.py ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 766, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 15320, "patch": ""}
+{"tool": "python3", "args": "/tmp/fuzzcheck/fuzz.py ", "before": "782d3f06", "after": "782d3f06", "exit": 0, "ms": 302, "patch": ""}

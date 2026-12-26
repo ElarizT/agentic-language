@@ -1,0 +1,25 @@
+{
+ "task": "orders",
+ "arm": "B",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE. Orders now hold several items, each with its own price, and they keep the prices and rebate they were made with; `merge` makes two names one customer; `gate check` reports OK, with every difference from the old program claimed as intended.",
+ "answers": 1,
+ "turns": 18,
+ "seconds": 433.9,
+ "tokens": {
+  "in": 810121,
+  "of which cached": 731365,
+  "out": 57147
+ },
+ "dollars": 0.0516,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 17,
+ "never ended": []
+}
