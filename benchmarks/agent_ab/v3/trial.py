@@ -17,6 +17,8 @@ import grade as g, pilot as v2, same
 HERE = gen.HERE
 CAP = 6.00              # dollars for everything together
 SPARE = 0.30            # kept free for each run under way: its own limit is $0.25, and its last step may pass that
+# The `claude` command tells agents to run Python with `-I`, and with that these programs can't start. Both setups get this.
+START = "Always start it as `python3 main.py`, never with `-I`: with `-I`, Python doesn't find the program's own modules. "
 PYTHON = v2.ARMS["P+"]
 GATE = """`pytest`, `mypy` and `hypothesis` are installed.
 
@@ -34,7 +36,7 @@ gate kinds [COMMAND]      more examples
 gate check                to finish with
 
 After an edit, `gate` runs the tests, and compares the program with the one you were given on many inputs made from the tests. Repair the differences that the task doesn't ask for. For the others, say where they are wanted, as narrowly as you can: gate want "verb == 'price' and any(w[0] == 'tax' for w in before)" 'prices include tax'. If a condition holds for more than a third of all commands, look at the kinds inside, and add the IDs of those that are wanted. A condition is Python with verb, words, line, before (the words of each earlier line), old and new. Give inputs with what is new to `gate try`. Finish when `gate check` says OK."""
-ARMS = {"A": {**PYTHON, "env": {"AB_GATE": "0"}}, "B": {**PYTHON, "tools": GATE, "env": {"AB_GATE": "1"}}}
+ARMS = {"A": {**PYTHON, "tools": START + PYTHON["tools"], "env": {"AB_GATE": "0"}}, "B": {**PYTHON, "tools": START + GATE, "env": {"AB_GATE": "1"}}}
 TITLES = {"A": "A: told to compare", "B": "B: `gate`"}
 ALL = list(cases.TASKS)
 
@@ -77,6 +79,12 @@ def cost(a, n):
     return SPARE if d is None else d
 
 
+def before(a):
+    """What the runs cost that were thrown away. It counts towards the cap."""
+    old = f"{HERE}/discarded"
+    return sum(cost(argparse.Namespace(out=old), n) for n in open(f"{old}/started.txt").read().split()) if a.out == f"{HERE}/runs" else 0
+
+
 def run(a):
     if not a.approved:
         sys.exit("This starts agents and costs money. It needs --approved, which is only for after the user has said yes")
@@ -85,7 +93,7 @@ def run(a):
     os.makedirs(a.out, exist_ok=True)
     book, lock, busy = f"{a.out}/started.txt", threading.Lock(), 0
     started = set(open(book).read().split()) if os.path.exists(book) else set()
-    spent = sum(cost(a, n) for n in started)
+    spent = before(a) + sum(cost(a, n) for n in started)
     def one(x):
         nonlocal spent, busy
         n = name(x)

@@ -1,4 +1,5 @@
 """What agents use: line addresses, wants, and answers that are short."""
+import re
 import sys
 
 import pytest
@@ -54,6 +55,17 @@ def test_narrow(run):
     assert run(ECHO, new, log, want("line", *[k.diff.id for k in r.kinds])).verdict == "ok"
     # It doesn't hide what happens in another place.
     assert run(ECHO, new.replace("error: unknown", "error: what"), log, want("verb == 'tell'")).verdict == "differences"
+
+
+def test_the_example_of_a_want_is_the_command_that_answers_differently(run):
+    log = [Case(script="main.py", stdin="add 3\nadd 4\ntell ann\nadd 5\nadd 1\nadd 2\nadd 6\n")]
+    for where, kinds in (("verb == 'tell'", []), ("line", []), ("line", "all")):
+        want = lambda ids: {"narrow": True, "change": [{"why": "a test", "where": where, "kinds": ids}]}
+        r = run(ECHO, ECHO.replace(" has ", " owns "), log, want([]))
+        if kinds:
+            r = run(ECHO, ECHO.replace(" has ", " owns "), log, want([k.diff.id for k in r.kinds]))
+        shown = [l for l in report.brief(r).splitlines() if " -> " in l]
+        assert shown and all(re.search(r"tell \S*: \S* ?has \d+ -> \S* ?owns \d+$", l) for l in shown), shown
 
 
 def test_a_command_that_no_test_has(run):

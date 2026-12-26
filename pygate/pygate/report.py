@@ -19,6 +19,11 @@ def example(k, lines=6):
     return files + ("... | " if len(ls) > lines else "") + " | ".join(ls[-lines:]) or "(no input)"
 
 
+def asked(k):
+    """The line of the input that got the other answer. Lines without a difference may follow it."""
+    return k.diff.line or (k.case.lines() or [k.case.show()])[-1]
+
+
 def brief(r, groups=6, claim="Claim", gaps=4):
     """One example for each command, at most `groups` of them, and the rest as numbers."""
     bad, out = [k for k in r.kinds if not k.fine], []
@@ -45,10 +50,10 @@ def brief(r, groups=6, claim="Claim", gaps=4):
         elif not mine:
             line += "nothing that was found lies inside"
         elif new:
-            line += f"{count(len(new), 'kind')} inside to look at" + (", because it covers more than a third" if r.claims.narrow else "") + "".join(f"\n  {k.diff.id}  {cut(k.case.lines()[-1] if k.case.lines() else k.case.show(), 50)}: {cut(k.diff.old, 50)} -> {cut(k.diff.new, 50)}" for k in new[:8]) + (f"\n  and {len(new) - 8} more" if len(new) > 8 else "")
+            line += f"{count(len(new), 'kind')} inside to look at" + (", because it covers more than a third" if r.claims.narrow else "") + "".join(f"\n  {k.diff.id}  {cut(asked(k), 50)}: {cut(k.diff.old, 50)} -> {cut(k.diff.new, 50)}" for k in new[:8]) + (f"\n  and {len(new) - 8} more" if len(new) > 8 else "")
         else:
             k = mine[0]
-            line += f"{count(len(mine), 'kind')} inside, such as {cut(k.case.lines()[-1] if k.case.lines() else k.case.show(), 50)}: {cut(k.diff.old, 50)} -> {cut(k.diff.new, 50)}"
+            line += f"{count(len(mine), 'kind')} inside, such as {cut(asked(k), 50)}: {cut(k.diff.old, 50)} -> {cut(k.diff.new, 50)}"
         out.append(line)
     out += [f"Faster ({why}): {'yes' if holds else 'NO'}, {what}" for why, holds, what in r.faster]
     open_ = list(r.open_gaps.items())

@@ -1,6 +1,7 @@
 # The first 4 runs, read only for faults of the harness
 
-26 December 2026. The hidden tests were not run on them. Nothing in the harness has been changed since.
+26 December 2026. The hidden tests were not run on them. They were thrown away because of the fault below,
+and the 96 runs that count began afresh. What was changed is in the [README](../README.md).
 
 | Run | Dollars | Tokens read, all turns | of which cached | Written | Largest prompt, at most about | Turns | Seconds |
 |---|---|---|---|---|---|---|---|

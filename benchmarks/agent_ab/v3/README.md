@@ -1,12 +1,14 @@
 # The Python test: is there anything here that justifies Ratchet v2?
 
-**State: ready, not started. No agent has run on it.** The rule below was committed before the first run. Starting needs approval.
+**State: the 96 runs are under way.** The rule below was committed before the first run and hasn't changed since.
+
+**4 runs were thrown away** ([discarded/](discarded/first4.md)) because of a fault in the harness: a note of the `claude` command makes agents use `python3 -I`, with which these programs can't start. Before the 96 fresh runs, two things were changed: one sentence in both prompts says to start the program as `python3 main.py` and never with `-I`, and the examples of `gate want` now show the command whose answer changed. The hidden tests were never run on the 4. Their $0.14 counts towards the cap.
 
 Two setups change the same 12 Python programs. The only difference is the tool.
 
 | Setup | What the agent is told |
 |---|---|
-| **A** | `pytest`, `mypy` and `hypothesis` are there. "When you change a function that exists, keep the old version and compare the two on many random inputs" (P+ of [pilot 2](../v2/PILOT2.md), word for word) |
+| **A** | `pytest`, `mypy` and `hypothesis` are there. "When you change a function that exists, keep the old version and compare the two on many random inputs" (P+ of [pilot 2](../v2/PILOT2.md), word for word, after the sentence about `-I`) |
 | **B** | The same tools, and [`gate`](../../../pygate/README.md): edits by line address, and after each edit a comparison with the old version |
 
 These are the two ideas of [DESIGN_V2.md](../../../DESIGN_V2.md) that need no new language. If they don't help in Python, a compiler built around them is unlikely to pay off.
@@ -55,7 +57,7 @@ Simulated with `rule.py power`. The rates and the spread between runs are guesse
 |---|---|
 | Runs | 12 tasks × 2 setups × 4 = **96**, `claude-haiku-5-5` |
 | **Expected** | **$3 to $5** |
-| **Hard cap** | **$6.00** for everything |
+| **Hard cap** | **$6.00** for everything, the 4 discarded runs included |
 | Limits for one run | $0.25, 60 steps, 45 minutes |
 | Time | 5 to 6 hours, two runs at once |
 
@@ -65,8 +67,8 @@ Simulated with `rule.py power`. The rates and the spread between runs are guesse
 
 ### Order
 
-1. The first 4 runs, then I read their transcripts, only to look for faults in the harness.
-2. The other 92, without looking at results in between.
+1. The first 4 runs, then I read their transcripts, only to look for faults in the harness. This is done, and led to the discard above.
+2. 96 fresh runs, without looking at results in between.
 3. `trial.py report`, then the verdict and what caused each silent bug.
 
 ## Tasks
@@ -118,8 +120,7 @@ The answer of `gate` to the largest edit, `orders` in 31 places, has 417 tokens.
 
 ```sh
 python3 trial.py plan                       # the order and both prompts; starts nothing
-python3 trial.py run --approved --first 4   # costs money, only after approval
-python3 trial.py run --approved             # the rest; goes on where it stopped
+python3 trial.py run --approved             # costs money, only after approval; goes on where it stopped
 python3 trial.py report
 ```
 
