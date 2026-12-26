@@ -1,0 +1,88 @@
+{"tool": "gate", "args": "show main.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 74, "patch": ""}
+{"tool": "gate", "args": " ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 3, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "show fields.py store.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "8bb6ee7c", "after": "67407a36", "exit": 0, "ms": 6362, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "67407a36", "after": "67407a36", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "67407a36", "after": "67407a36", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "gate", "args": "want new.startswith('ok, now') a duplicate date and item adds to the quantity ", "before": "67407a36", "after": "67407a36", "exit": 0, "ms": 6139, "patch": ""}
+{"tool": "gate", "args": "want any(f != f.strip(' ') for f in line.split(',')) spaces around a field or its quotes are not part of it ", "before": "67407a36", "after": "67407a36", "exit": 0, "ms": 6153, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "67407a36", "after": "67407a36", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "want old == new same answer, but the file differs by insertion in date order or by a merged quantity ", "before": "67407a36", "after": "67407a36", "exit": 0, "ms": 6136, "patch": ""}
+{"tool": "gate", "args": "kinds all ", "before": "67407a36", "after": "67407a36", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "kinds all ", "before": "67407a36", "after": "67407a36", "exit": 0, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "67407a36", "after": "67407a36", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order, or a quantity is added to the line with the same date and item f84f 9f96 cfcf 4b2b f82a 4ce6 8a45 c5ad 7162 abbd 1173 08b4 ", "before": "67407a36", "after": "67407a36", "exit": 0, "ms": 6133, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "67407a36", "after": "67407a36", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "show store.py ", "before": "67407a36", "after": "67407a36", "exit": 0, "ms": 66, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "67407a36", "after": "59723763", "exit": 0, "ms": 6330, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "want old.startswith('ok') and new.startswith('ok') accepted orders go in date order in the file, or add to the quantity of a line with the same date and item ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 6233, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 1, "ms": 15366, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item f84f 1555 5915 4ce6 a248 0185 4b2b f792 08b4 e2c5 c754 4d9c ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item 69fa afdc e020 0347 4cf6 61b8 0494 10c0 ea4c 3a68 cafc 3716 ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 6179, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 1, "ms": 15297, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 86, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 1, "ms": 15303, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item abbd 365c 51f1 5f43 bba5 78cc b4cc b3b5 c607 0bd1 1f73 c138 ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 6146, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 1, "ms": 15288, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item dba4 3c1c 237f 9f96 56c2 8394 20a7 fabe 91ca 9702 7859 a499 ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 6164, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 1, "ms": 15298, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item 0aca 2c92 f82a 72cc 1173 5c83 2bbc d45e 63b3 b893 b3d7 5d63 ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 1, "ms": 15328, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item b9d7 61af d73a c38f d701 58eb 577e 715c 22af e921 f84f ada6 ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 15323, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 15309, "patch": ""}
+{"tool": "gate", "args": "show store.py:7aa-7ai ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 1, "ms": 15325, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 1, "ms": 15339, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item ff13 f073 e125 2baf 4f32 3656 d1cb 40c8 6c6f 1741 69b1 45fa ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 6160, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 1, "ms": 15300, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item 098c cfcf 868e 5286 ea9d 4a01 28e0 2372 0419 f7f4 5122 3ed2 ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 6139, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 1, "ms": 15312, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item c75e 25aa 1a6b 41ad 2e6a af74 de62 2184 7b6b 04c5 4c17 ada6 ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 6129, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 15301, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 15286, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict main.py fields.py order.py store.py ", "before": "59723763", "after": "59723763", "exit": 1, "ms": 754, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "59723763", "after": "59723763", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "59723763", "after": "e109a0e6", "exit": 0, "ms": 6292, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict main.py fields.py order.py store.py ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 132, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 31, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "e109a0e6", "after": "e109a0e6", "exit": 1, "ms": 15301, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 73, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item 2a3b 11f7 40a1 836e 00af 6b02 39d9 0e1f 1bf6 b122 9746 c1a2 ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 6135, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "e109a0e6", "after": "e109a0e6", "exit": 1, "ms": 15301, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item 28a6 6fe2 c0bf 7c81 0976 0dfe d2a0 3250 a813 5e1c 2621 a3fa ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "e109a0e6", "after": "e109a0e6", "exit": 1, "ms": 15318, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 86, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item eed1 94b7 663c 8a7d 2623 ada6 ff13 3b26 f84f 2a3b 61b8 11f7 ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 6150, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "e109a0e6", "after": "e109a0e6", "exit": 1, "ms": 15303, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want True a new line goes in date order in the file, or the quantity is added to the line with the same date and item 19f2 41ea 9032 663d ef66 eeca f3b9 3a8a a0a6 6890 896a 1e33 ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 6154, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "e109a0e6", "after": "e109a0e6", "exit": 0, "ms": 15302, "patch": ""}

@@ -84,3 +84,9 @@ sheet-A-4
 sheet-B-4
 desk-B-4
 desk-A-4
+daybook-B-4
+daybook-A-4
+query-B-4
+query-A-4
+league-A-4
+league-B-4

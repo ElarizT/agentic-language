@@ -1,0 +1,25 @@
+{
+ "task": "query",
+ "arm": "B",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: Empty values now follow the rules for `where`, `order` (also with `down`, where ties keep their order), `top`, `sum`, `group` and `join` in `table.py` and `main.py`, `gate check` reports OK, and the tests pass, including a new `tests/empties` case with hand-computed output.",
+ "answers": 1,
+ "turns": 23,
+ "seconds": 479.4,
+ "tokens": {
+  "in": 772965,
+  "of which cached": 715574,
+  "out": 38659
+ },
+ "dollars": 0.038,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 22,
+ "never ended": []
+}

@@ -1,0 +1,97 @@
+{"tool": "gate", "args": "kinds ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 52, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "gate", "args": "show main.py table.py values.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 101, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "bf18e309", "after": "bf18e309", "exit": 3, "ms": 103, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "bf18e309", "after": "c462c163", "exit": 0, "ms": 6309, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "gate", "args": "want 'join' in words join keeps the rows of the first table that have no row in the second one, with empty values ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "want 'order' in words and 'down' in words with down, rows with the same value keep their order ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 386, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 68, "patch": ""}
+{"tool": "gate", "args": "want 'top' in words or any('down' in w for w in before) with down, rows with the same value keep their order; top shows the first of them ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6145, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "c462c163", "after": "c462c163", "exit": 1, "ms": 15305, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sum' or 'group' in words sum leaves empty values out; a sum with only empty values is 0 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6139, "patch": ""}
+{"tool": "gate", "args": "want any('join' in w for w in before) after a join, the unmatched rows of the first table are there ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6136, "patch": ""}
+{"tool": "gate", "args": "want any('group' in w for w in before) a group that is printed or ordered later: empty group last, empty sums left out ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 15300, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py table.py values.py files.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 794, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "c462c163", "after": "c462c163", "exit": 1, "ms": 15321, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "c462c163", "after": "c462c163", "exit": 1, "ms": 15306, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "c462c163", "after": "c462c163", "exit": 1, "ms": 15307, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 86, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "want 2 ", "before": "c462c163", "after": "c462c163", "exit": 3, "ms": 75, "patch": ""}
+{"tool": "gate", "args": "kinds all ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds top ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds top ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds print ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds order ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "kinds where ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "kinds group ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "kinds sum ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds join ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "kinds load ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "kinds pick ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "gate", "args": "kinds unique ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 72, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "want 'where' in words where never takes a row with an empty value 01d2 bc35 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6176, "patch": ""}
+{"tool": "gate", "args": "want 'top' in words or any('down' in w for w in before) with down, rows with the same value keep their order; top shows the first of them, or nothing; empty values come last 0a68 1ea7 29a0 30f7 52cf 6", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6190, "patch": ""}
+{"tool": "gate", "args": "want any('group' in w for w in before) group: empty group last, empty sums left out 60ea 6aa3 a8ce ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6182, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "c462c163", "after": "c462c163", "exit": 1, "ms": 15322, "patch": ""}
+{"tool": "gate", "args": "unwant 6 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "unwant 1 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "want 'where' in words where never takes a row with an empty value ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "want 'join' in words join keeps the unmatched rows of the first table, with empty values ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "want any('join' in w for w in before) after a join, the unmatched rows are there ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6149, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sum' or 'group' in words sum and group leave empty values out ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "want 'top' in words or any('order' in w and 'down' in w for w in before) with down, same values keep their order; top is the first of them or nothing; empty values last ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6151, "patch": ""}
+{"tool": "gate", "args": "want any('group' in w for w in before) group: empty group last; later commands see it ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6154, "patch": ""}
+{"tool": "gate", "args": "want any('order' in w for w in before) order: empty values last, and the output of order and its later commands ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 73, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "c462c163", "after": "c462c163", "exit": 1, "ms": 15316, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "c462c163", "after": "c462c163", "exit": 1, "ms": 15318, "patch": ""}
+{"tool": "gate", "args": "unwant 7 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "unwant 6 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "unwant 1 ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "want 'where' in words where never takes a row with an empty value ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6159, "patch": ""}
+{"tool": "gate", "args": "want 'join' in words join keeps the unmatched rows of the first table, with empty values ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6140, "patch": ""}
+{"tool": "gate", "args": "want any('join' in w for w in before) and old != new after a join, the unmatched rows are there ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sum' or 'group' in words sum and group leave empty values out ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "want ('top' in words or any('order' in w and 'down' in w for w in before)) and old != new with down, same values keep their order; top is the first of them or nothing; empty values last ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6139, "patch": ""}
+{"tool": "gate", "args": "want any('group' in w for w in before) and old != new group: empty group last; later commands see it ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6154, "patch": ""}
+{"tool": "gate", "args": "want any('order' in w for w in before) and old != new order: empty values last; later commands see it ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6171, "patch": ""}
+{"tool": "gate", "args": "want any('where' in w for w in before) and old != new where: later commands see the rows without empty values ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 6140, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 15303, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py table.py values.py files.py ", "before": "c462c163", "after": "c462c163", "exit": 0, "ms": 110, "patch": ""}

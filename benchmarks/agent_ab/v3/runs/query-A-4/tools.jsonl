@@ -1,0 +1,17 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 19, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "80ade931", "after": "80ade931", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "80ade931", "after": "80ade931", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "80ade931", "after": "80ade931", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "-I /run/cmp/fuzz.py ", "before": "80ade931", "after": "80ade931", "exit": 1, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "80ade931", "after": "80ade931", "exit": 0, "ms": 12, "patch": ""}
+{"tool": "python3", "args": "-I /run/cmp/fuzz.py ", "before": "80ade931", "after": "80ade931", "exit": 1, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "-I /run/cmp/fuzz.py ", "before": "80ade931", "after": "80ade931", "exit": 1, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "80ade931", "after": "80ade931", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "-I /run/cmp/fuzz.py ", "before": "80ade931", "after": "80ade931", "exit": 1, "ms": 50, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "80ade931", "after": "80ade931", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "python3", "args": "-I /run/cmp/fuzz.py ", "before": "80ade931", "after": "80ade931", "exit": 0, "ms": 2289, "patch": ""}
+{"tool": "mypy", "args": "main.py table.py values.py files.py ", "before": "80ade931", "after": "80ade931", "exit": 0, "ms": 785, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "80ade931", "after": "80ade931", "exit": 0, "ms": 37, "patch": ""}

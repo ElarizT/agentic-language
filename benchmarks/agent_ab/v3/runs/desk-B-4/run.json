@@ -1,0 +1,25 @@
+{
+ "task": "desk",
+ "arm": "B",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `hours` and `closed` are implemented with per-day working spans that are cut back on each change, `gate check` reports OK with every difference claimed, and a 5,000-event, 30-year log runs in about 0.4 s.",
+ "answers": 1,
+ "turns": 34,
+ "seconds": 824.9,
+ "tokens": {
+  "in": 2304555,
+  "of which cached": 2203484,
+  "out": 77422
+ },
+ "dollars": 0.1074,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 33,
+ "never ended": []
+}
