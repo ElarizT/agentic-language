@@ -4,6 +4,7 @@
 #   AB_LANG=python|ratchet  AB_WORK=its folder  AB_LOG=folder for the logs  AB_TMP=its /tmp
 #   AB_RATCHET=the binary  AB_FOLDER=1: the program is all source files in the folder, not one (v2)
 #   AB_PATCH_FLAGS=what each `ratchet patch` gets as well, such as --forbid-change
+#   AB_GATE=1: the command `gate` of pygate is there (v3). 0: it isn't, all else is the same
 # usage: jail.sh 'command'
 if [ -z "$AB_INSIDE" ]; then
   start=$(date +%s%N)
@@ -71,7 +72,7 @@ else
 fi
 ms=$(( (${EPOCHREALTIME/./} - from) / 1000 ))
 args="$* "; args=${args:0:200}; args=${args//[\\\"]/}; args=${args//[^[:print:]]/ }
-[ $name != ratchet ] || keep
+[ $name != ratchet ] && [ $name != gate ] || keep
 printf '{"tool": "%s", "args": "%s", "before": "%s", "after": "%s", "exit": %d, "ms": %d, "patch": "%s"}\n' "$name" "$args" "$before" "$h" $code $ms "$id" >> /run/ab/log/tools.jsonl
 exit $code
 END
@@ -79,6 +80,18 @@ shim() { printf '#!/bin/bash\nname=%s real=%s\n. /run/ab/shim\n' "$1" "$2" > $b/
 if [ "$AB_LANG" = ratchet ]; then
   cp "$AB_RATCHET" $b/real/ratchet
   shim ratchet $b/real/ratchet
+fi
+if [ -n "$AB_GATE" ]; then      # what other runs keep in memory is not to be seen
+  mount -t tmpfs none /dev/shm
+fi
+if [ "$AB_GATE" = 1 ]; then
+  mkdir -p $b/pygate
+  cp -r "$(dirname "$0")/../../pygate/pygate" $b/pygate/
+  # The version to compare with is the one from before the first command, not from before the first `gate`.
+  [ ! -d $b/log ] || [ -d $b/log/gate/old ] || (mkdir -p $b/log/gate && cp -r $b/work $b/log/gate/old)
+  printf '#!/bin/bash\nGATE_STATE=/run/ab/log/gate PYTHONPATH=/run/ab/pygate exec %s -B -m pygate.agent "$@"\n' "$(command -v python3)" > $b/real/gate
+  chmod +x $b/real/gate
+  shim gate $b/real/gate
 fi
 if [ "$AB_LANG" = python ]; then
   for t in python3 pytest mypy; do shim $t "$(command -v $t)"; done

@@ -14,3 +14,7 @@ get B4
 set B5 =max(A1,3)-min(A1,3)
 get B5
 show
+set F1 =avg(2,5)
+get F1
+set F2 =count(7,8,9)
+get F2

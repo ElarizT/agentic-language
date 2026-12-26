@@ -1,0 +1,11 @@
+item nut 2.50
+order ann nut 4
+send 1 4
+account ann
+pay ann 5
+pay ann 7.5
+pay ann 2.505
+pay ann
+pay ann 1.00 2.00
+account ann
+customers

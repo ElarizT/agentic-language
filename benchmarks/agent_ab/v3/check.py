@@ -5,7 +5,7 @@ usage: check.py visible                          writes the outputs of the visib
        check.py tasks   [--tasks returns,rooms]  rules 1, 2, 4 and 5 of the README
        check.py planted [--tasks returns,rooms]  rule 6: one planted bug at a time in the reference solutions
 """
-import argparse, concurrent.futures as cf, glob, os, random, subprocess, sys, tempfile
+import argparse, concurrent.futures as cf, glob, os, random, sys, tempfile
 
 sys.dont_write_bytecode = True
 import cases, gen

@@ -72,7 +72,7 @@ def agent(task, arm, rep, a):
             os.mkdir(f)
         folder(task, arm, work)
         env = {k: v for k, v in os.environ.items() if k not in DROP}
-        env.update(TMPDIR="/tmp", TMP="/tmp", TEMP="/tmp", AB_LANG=x["lang"], AB_WORK=work, AB_LOG=log, AB_TMP=f"{d}/tmp", AB_RATCHET=RATCHET, AB_FOLDER="1", AB_PATCH_FLAGS=x.get("flags", ""),
+        env.update(TMPDIR="/tmp", TMP="/tmp", TEMP="/tmp", AB_LANG=x["lang"], AB_WORK=work, AB_LOG=log, AB_TMP=f"{d}/tmp", AB_RATCHET=RATCHET, AB_FOLDER="1", AB_PATCH_FLAGS=x.get("flags", ""), **x.get("env", {}),
                    # The output of a command in the background is written where the jail can't see it.
                    CLAUDE_CODE_DISABLE_BACKGROUND_TASKS="1", CLAUDE_CODE_SHELL_PREFIX=f"{os.path.dirname(HERE)}/jail.sh")
         cmd = [a.claude, "-p", prompt(task, arm), "--model", a.model, "--output-format", "stream-json", "--verbose", "--tools", "Bash", "--allowedTools", "Bash", "--system-prompt", SYSTEM, "--setting-sources", "",

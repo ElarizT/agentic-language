@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 V2 = os.path.join(os.path.dirname(HERE), "v2")
 sys.path.append(V2)
 import hidden as v2
-from hidden import Case, files, run, talk
+from hidden import Case, run, talk
 
 import gen
 from models import MODELS
