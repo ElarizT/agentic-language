@@ -1,0 +1,27 @@
+{"tool": "gate", "args": "kinds ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "show ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "117425a2", "after": "71064534", "exit": 0, "ms": 6381, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 54, "patch": ""}
+{"tool": "python3", "args": "-I main.py ", "before": "71064534", "after": "71064534", "exit": 1, "ms": 28, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "71064534", "after": "71064534", "exit": 1, "ms": 15345, "patch": ""}
+{"tool": "gate", "args": "kinds get ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 87, "patch": ""}
+{"tool": "gate", "args": "kinds show ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "want verb == 'get' areas skip empty and text cells, loops inside an area give #loop, halves round away from zero 096f e86f 16df ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 6154, "patch": ""}
+{"tool": "gate", "args": "want verb == 'show' same for show: areas skip empty and text cells, loops in areas, halves round away from zero 49f5 41fb 8752 ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 6158, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 15336, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 444, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "71064534", "after": "71064534", "exit": 1, "ms": 15350, "patch": ""}
+{"tool": "gate", "args": "want verb == 'get' areas skip empty and text cells, loops inside an area give #loop, halves round away from zero, avg of nothing is #div, $ in formulas 096f e86f 16df f3dc 1c61 ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 6149, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "71064534", "after": "71064534", "exit": 1, "ms": 15345, "patch": ""}
+{"tool": "gate", "args": "want verb == 'set' and '$' in line a formula may have $ before the letter or the number of a cell, and it is kept as typed 75bf ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 6139, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "71064534", "after": "71064534", "exit": 1, "ms": 15355, "patch": ""}
+{"tool": "gate", "args": "kinds text ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 67, "patch": ""}
+{"tool": "gate", "args": "want verb == 'text' and any('$' in x for w in before for x in w) a formula with $ is accepted and shown as typed; copies keep the anchors 8f77 a9a1 f27d ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 6158, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "71064534", "after": "71064534", "exit": 1, "ms": 15323, "patch": ""}
+{"tool": "gate", "args": "want verb == 'get' areas skip empty and text cells, loops inside an area give #loop, halves round away from zero, avg of nothing is #div, $ in formulas 096f e86f 16df f3dc 1c61 8f3c ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "want verb == 'users' and any('$' in x for w in before for x in w) a formula with $ names the cells it names 2433 ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 15335, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "71064534", "after": "71064534", "exit": 0, "ms": 40, "patch": ""}

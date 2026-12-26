@@ -1,0 +1,25 @@
+{
+ "task": "sheet",
+ "arm": "A",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `^` now binds tighter than a leading minus and is right-associative, `$` anchors survive copying, area functions skip empty and text cells, empty aggregates give 0 (or `#div` for `avg`), and halves round away from zero, with new test folders `powers`, `areas` and `anchors` added and all tests passing.",
+ "answers": 1,
+ "turns": 23,
+ "seconds": 475.4,
+ "tokens": {
+  "in": 769779,
+  "of which cached": 714705,
+  "out": 39840
+ },
+ "dollars": 0.0381,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 22,
+ "never ended": []
+}
