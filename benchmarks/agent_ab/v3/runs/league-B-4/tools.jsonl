@@ -1,0 +1,38 @@
+{"tool": "gate", "args": "kinds ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "show command.py league.py table.py report.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 65, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "bb28b53f", "after": "e1a0a4a0", "exit": 0, "ms": 6310, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e1a0a4a0", "after": "e1a0a4a0", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e1a0a4a0", "after": "e1a0a4a0", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e1a0a4a0", "after": "e1a0a4a0", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "e1a0a4a0", "after": "e1a0a4a0", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "e1a0a4a0", "after": "e1a0a4a0", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "gate", "args": "show main.py ", "before": "e1a0a4a0", "after": "e1a0a4a0", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "e1a0a4a0", "after": "4b71c6d8", "exit": 0, "ms": 6324, "patch": ""}
+{"tool": "gate", "args": "show main.py ", "before": "4b71c6d8", "after": "4b71c6d8", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "4b71c6d8", "after": "4b71c6d8", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "4b71c6d8", "after": "685bd6ad", "exit": 0, "ms": 6310, "patch": ""}
+{"tool": "gate", "args": "show main.py ", "before": "685bd6ad", "after": "685bd6ad", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "685bd6ad", "after": "685bd6ad", "exit": 1, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "685bd6ad", "after": "685bd6ad", "exit": 1, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "685bd6ad", "after": "685bd6ad", "exit": 1, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "685bd6ad", "after": "685bd6ad", "exit": 1, "ms": 39, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "685bd6ad", "after": "d36f6620", "exit": 0, "ms": 6282, "patch": ""}
+{"tool": "gate", "args": "show main.py ", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "want verb == 'result' and 'played' in str(old) a result for a played match is corrected ", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 6140, "patch": ""}
+{"tool": "gate", "args": "want verb == 'minus' minus takes points away ", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 6138, "patch": ""}
+{"tool": "gate", "args": "want verb in ('table', 'team-info', 'leader') and str(old) != str(new) teams with equal points are ordered by their matches against each other, and points taken away count in the table ", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 6137, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "d36f6620", "after": "d36f6620", "exit": 1, "ms": 15289, "patch": ""}
+{"tool": "gate", "args": "want verb in ('table','form','team-info','leader','best','open') and len({tuple(w[1:3]) for w in before if w[0] == 'result'}) < sum(w[0] == 'result' for w in before) a corrected result changes what th", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 6138, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "d36f6620", "after": "d36f6620", "exit": 1, "ms": 15302, "patch": ""}
+{"tool": "gate", "args": "want verb in ('table','form','team-info','leader','best','open','match') and (lambda R: len({tuple(w[1:3]) for w in R}) < len(R))([w for w in before if len(w) > 0 and w[0] == 'result']) a corrected re", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 6145, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 15308, "patch": ""}
+{"tool": "gate", "args": "want --help ", "before": "d36f6620", "after": "d36f6620", "exit": 3, "ms": 94, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py league.py table.py report.py command.py ", "before": "d36f6620", "after": "d36f6620", "exit": 0, "ms": 822, "patch": ""}

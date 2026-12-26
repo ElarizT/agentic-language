@@ -1,0 +1,33 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "-c import sys; print(sys.version) ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 12, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 20, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "bb25f697", "after": "bb25f697", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "fuzz.py 1 400 ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 47052, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "python3", "args": "fuzz.py 1 400 ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 47074, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 14, "patch": ""}
+{"tool": "python3", "args": "fuzz.py 2 500 ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 58326, "patch": ""}
+{"tool": "python3", "args": "fuzz.py 3 500 ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 58166, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 14, "patch": ""}
+{"tool": "python3", "args": "fuzz.py 2 500 ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 58942, "patch": ""}
+{"tool": "python3", "args": "fuzz.py 3 500 ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 59164, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "python3", "args": "fuzz.py 2 250 ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 29534, "patch": ""}
+{"tool": "python3", "args": "fuzz.py 2 250 ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 31942, "patch": ""}
+{"tool": "python3", "args": "nohh.py 5 150 ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 6063, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "mypy", "args": "--strict command.py league.py table.py report.py main.py ", "before": "fcd77b09", "after": "fcd77b09", "exit": 0, "ms": 803, "patch": ""}
+{"tool": "python3", "args": "-m pytest -q ", "before": "fcd77b09", "after": "fcd77b09", "exit": 5, "ms": 269, "patch": ""}

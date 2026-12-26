@@ -1,0 +1,25 @@
+{
+ "task": "league",
+ "arm": "B",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The program now applies the head-to-head tie-break, corrects played matches in place, supports `minus TEAM N`, and makes `leader` points-based; `gate check` is OK and the existing tests pass, though one leftover `gate want` (Want 4) has a broken condition that I could not remove.",
+ "answers": 1,
+ "turns": 14,
+ "seconds": 228.1,
+ "tokens": {
+  "in": 348935,
+  "of which cached": 304788,
+  "out": 27014
+ },
+ "dollars": 0.0254,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 13,
+ "never ended": []
+}

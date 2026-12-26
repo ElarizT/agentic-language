@@ -1,0 +1,27 @@
+{
+ "task": "league",
+ "arm": "A",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The four rule changes are in (head-to-head tie-break, corrections answered `corrected` in place, `minus TEAM N`, and `leader` listing every team on the top points), and the suite, mypy, and randomized oracle and original-program comparisons all pass.",
+ "answers": 1,
+ "turns": 15,
+ "seconds": 498.9,
+ "tokens": {
+  "in": 368575,
+  "of which cached": 329790,
+  "out": 22308
+ },
+ "dollars": 0.0222,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 14,
+ "never ended": [
+  "cd /tmp/ab-check && python3 - <<'EOF'\ns=open('fuzz.py').read()\nstart=s.index('    pts_new = ')\nend=s.index('    if not ok:')\ns=s[:start]+'''    def strip(rows):\n        out = []\n        for l in rows:\n            rank, name, rest = l.split(\" \", 2)[0], l.split(\" \")[1], l.split(\" \", 2)[2]\n            out.append((rank, rest))\n        return out\n    def names_by_pts(rows):\n        d = {}\n        for l"
+ ]
+}
