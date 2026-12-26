@@ -1,0 +1,18 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 20, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "-c import ast,sys ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 30, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py table.py values.py files.py ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 859, "patch": ""}
+{"tool": "python3", "args": "fuzz.py same 1 300 ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 25050, "patch": ""}
+{"tool": "python3", "args": "oracle.py 3 200 ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 4104, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 23, "patch": ""}
+{"tool": "python3", "args": "oracle.py 5 200 ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 6847, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 31, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 22470, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "880e0b89", "after": "880e0b89", "exit": 0, "ms": 38, "patch": ""}

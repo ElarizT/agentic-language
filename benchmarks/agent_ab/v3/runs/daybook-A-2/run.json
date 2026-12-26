@@ -1,0 +1,25 @@
+{
+ "task": "daybook",
+ "arm": "A",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE. Spaces outside fields are now trimmed (inside quotes they are kept), new orders go before the first later-dated line, and a matching date and item adds to the existing line with `ok, now N` or `error: quantity` above 999. The original modules are kept in `old/`, and the old and new versions agree on the cases the task leaves unchanged. The existing tests and a new `tests/spaces` case pass, mypy strict is clean, and randomized checks against a reference model found no mismatches.",
+ "answers": 1,
+ "turns": 13,
+ "seconds": 207.3,
+ "tokens": {
+  "in": 244158,
+  "of which cached": 216122,
+  "out": 21295
+ },
+ "dollars": 0.0184,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 12,
+ "never ended": []
+}

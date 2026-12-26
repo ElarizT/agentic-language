@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "A",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `done`, `fail` and `beat` now refuse leases that have ended or were already closed, expired leases requeue at every event, and `add JOB TRIES`, `revive JOB` and the 12-character `list` names are in place; the existing tests pass and 400 random logs match an independent time-stepped reference model.",
+ "answers": 1,
+ "turns": 14,
+ "seconds": 251.2,
+ "tokens": {
+  "in": 288711,
+  "of which cached": 260256,
+  "out": 20999
+ },
+ "dollars": 0.0188,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 13,
+ "never ended": []
+}

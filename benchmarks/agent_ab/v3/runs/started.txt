@@ -25,3 +25,12 @@ rooms-B-1
 desk-A-2
 desk-B-2
 leases-B-2
+leases-A-2
+query-B-2
+query-A-2
+daybook-A-2
+daybook-B-2
+orders-B-2
+orders-A-2
+league-B-2
+league-A-2

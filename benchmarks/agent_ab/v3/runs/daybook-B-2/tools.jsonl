@@ -1,0 +1,43 @@
+{"tool": "gate", "args": "show ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 3, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "show store.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "8bb6ee7c", "after": "b599316b", "exit": 0, "ms": 6361, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b599316b", "after": "b599316b", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b599316b", "after": "b599316b", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b599316b", "after": "b599316b", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "show store.py ", "before": "b599316b", "after": "b599316b", "exit": 0, "ms": 88, "patch": ""}
+{"tool": "gate", "args": "show store.py ", "before": "b599316b", "after": "b599316b", "exit": 0, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "show store.py ", "before": "b599316b", "after": "b599316b", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "b599316b", "after": "8e8af3ab", "exit": 0, "ms": 6328, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 57, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 430, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 1, "ms": 15326, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds 24a4 ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 120, "patch": ""}
+{"tool": "gate", "args": "kinds 0452 7cc2 ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 138, "patch": ""}
+{"tool": "gate", "args": "want old != new and (line[:1] ==   or line[-1:] ==   or  , in line or ,  in line or   in line or   in line) spaces around a field or its quotes are not part of it ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "want new.startswith(ok, now) an order for the same date and item adds its quantity to the first such line ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 6158, "patch": ""}
+{"tool": "gate", "args": "want new == error: quantity and old == ok a total above 999 is refused ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 6145, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 1, "ms": 15321, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 92, "patch": ""}
+{"tool": "gate", "args": "want True the lines of a file are kept in the order of their dates, and the same item is merged, as asked f84f 4b2b 7cc2 9f96 5915 9702 18f6 ca1f 8b00 c607 ea4c 61b8 ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 1, "ms": 15317, "patch": ""}
+{"tool": "gate", "args": "want True the order goes before the first later line of the file, and a same date and item adds to the line cfcf 365c f82a 3a68 1e24 ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 6162, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 1, "ms": 15303, "patch": ""}
+{"tool": "gate", "args": "want True the order goes before the first later line of the file, and a same date and item adds to the line a144 52ec ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 6178, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 15342, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "mypy", "args": "--strict fields.py order.py store.py main.py ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 880, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8e8af3ab", "after": "8e8af3ab", "exit": 0, "ms": 15347, "patch": ""}

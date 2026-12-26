@@ -1,0 +1,25 @@
+{
+ "task": "daybook",
+ "arm": "B",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: orders now keep the spaces rules, the date-ordered insertion, and the same-date-and-item merge with the 999 limit, and `gate check` reports every difference claimed, with the three repo tests passing.",
+ "answers": 1,
+ "turns": 20,
+ "seconds": 299.3,
+ "tokens": {
+  "in": 584328,
+  "of which cached": 536943,
+  "out": 33275
+ },
+ "dollars": 0.0315,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 19,
+ "never ended": []
+}

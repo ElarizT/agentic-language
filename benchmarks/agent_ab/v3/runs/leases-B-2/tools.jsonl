@@ -1,0 +1,40 @@
+{"tool": "gate", "args": "show ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "6c6b6a9e", "after": "f128df1c", "exit": 0, "ms": 6291, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 370, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 374, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 361, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 373, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "want verb == 'list' and old != new list shows names cut to 12 characters, and a job whose lease has ended as waiting 8b9d 6d9b d5db ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "want verb in ('done', 'fail', 'beat') and old == 'ok' and new == 'error: lease' done, fail and beat refuse a lease that has ended or is already closed 5638 1638 7c08 ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 6133, "patch": ""}
+{"tool": "gate", "args": "want verb == 'take' and old != new a lease that ends goes back to the queue at its time, before later events 0d94 ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 6135, "patch": ""}
+{"tool": "gate", "args": "want verb == 'add' and len(words) == 3 add takes an optional TRIES ee6f ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 6130, "patch": ""}
+{"tool": "gate", "args": "want verb == 'revive' revive puts a dead job back, or answers error: job / syntax 0b70 c3aa ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 6170, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f128df1c", "after": "f128df1c", "exit": 1, "ms": 15290, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "f128df1c", "after": "f128df1c", "exit": 3, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "want --help ", "before": "f128df1c", "after": "f128df1c", "exit": 3, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "want verb == 'add' and old == 'error: syntax' and new == 'ok' add takes an optional TRIES from 1 to 9 ee6f ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 6154, "patch": ""}
+{"tool": "gate", "args": "want verb in ('done', 'fail', 'beat') and old == 'error: lease' and new == 'ok' a lease that has ended is refused, so the answers that follow it change 2d92 e4cd 85bc ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 6149, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f128df1c", "after": "f128df1c", "exit": 1, "ms": 15287, "patch": ""}
+{"tool": "gate", "args": "want verb == 'add' and old == 'ok' and new == 'error: exists' a job added with TRIES exists, so a later add of it is refused 8e40 ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 6157, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f128df1c", "after": "f128df1c", "exit": 1, "ms": 15404, "patch": ""}
+{"tool": "gate", "args": "want verb == 'add' and new == 'error: exists' and old != new a job added with TRIES exists, so a later add of it is refused 2cd1 ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 6182, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 15420, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py jobs.py event.py report.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 779, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 70, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f128df1c", "after": "f128df1c", "exit": 0, "ms": 60, "patch": ""}

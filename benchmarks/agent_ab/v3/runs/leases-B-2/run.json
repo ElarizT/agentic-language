@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "B",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The lease fix, the `add JOB TRIES` limit, `revive`, and 12-character names in `list` are in place; `gate check` is OK, the tests pass, and `mypy --strict` is clean. One judgment call: a late event now sees a lease that expired earlier in clock time as already returned to the queue, which changes one old answer.",
+ "answers": 1,
+ "turns": 13,
+ "seconds": 260.6,
+ "tokens": {
+  "in": 351969,
+  "of which cached": 308871,
+  "out": 29541
+ },
+ "dollars": 0.0265,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 12,
+ "never ended": []
+}

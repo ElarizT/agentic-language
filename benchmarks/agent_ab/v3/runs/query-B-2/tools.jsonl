@@ -1,0 +1,19 @@
+{"tool": "gate", "args": "kinds ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 92, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 32, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "gate", "args": "show table.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "show main.py:55-62 ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 89, "patch": ""}
+{"tool": "gate", "args": "show main.py:42-46 ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "bf18e309", "after": "714a9c79", "exit": 0, "ms": 6346, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "714a9c79", "after": "714a9c79", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "714a9c79", "after": "714a9c79", "exit": 0, "ms": 55, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "714a9c79", "after": "714a9c79", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "gate", "args": "want verb == 'join' and old != new join keeps the rows of the first table that have no partner, once, with empty values ce55 ", "before": "714a9c79", "after": "714a9c79", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "want 'down' in words and verb == 'order' and old != new with down, rows with the same value keep their order af28 ", "before": "714a9c79", "after": "714a9c79", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "want 'down' in line and verb == 'order' and old != new with down, rows with the same value keep their order (print after order) af28 ", "before": "714a9c79", "after": "714a9c79", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "714a9c79", "after": "714a9c79", "exit": 1, "ms": 15307, "patch": ""}
+{"tool": "gate", "args": "want any('join' in w for w in before) and old != new after a join, unmatched rows of the first table are kept with empty values ", "before": "714a9c79", "after": "714a9c79", "exit": 0, "ms": 6150, "patch": ""}
+{"tool": "gate", "args": "want any('down' in w for w in before) and old != new after order down, rows with the same value keep their order ", "before": "714a9c79", "after": "714a9c79", "exit": 0, "ms": 6181, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "714a9c79", "after": "714a9c79", "exit": 0, "ms": 15369, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "714a9c79", "after": "714a9c79", "exit": 0, "ms": 44, "patch": ""}
