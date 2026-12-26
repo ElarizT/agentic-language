@@ -97,8 +97,9 @@ pay: 1 kind, such as c3e5
 ```
 
 `gate want 'CONDITION' 'WHY'` says where a difference is wanted, `gate try` shows both answers to an input, `gate check` is the
-longer comparison at the end. Whether this helps agents is not known: [the test for it](../benchmarks/agent_ab/v3/README.md)
-is ready and hasn't been run.
+longer comparison at the end. In [a test with 96 runs](../benchmarks/agent_ab/v3/README.md)
+agents with `gate` made programs at 1.54 times the cost of agents told to compare old and new themselves. They had 2 silent
+bugs against 4, too few to say whether `gate` prevents any.
 
 ## What a kind is
 

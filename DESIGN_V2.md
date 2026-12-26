@@ -151,7 +151,7 @@ Without B, a win of C could be the gate's and not the language's.
 | **2. Can v2 be learned?** A small compiler, 3 easy tasks | 12, under $1 | C needs over 1.3 times the tokens of B |
 | **3. The decision.** A, B and C, 24 tasks, 6 runs each | 432, $12 to $21, hard stop $25 | |
 
-Step 1 is prepared in [benchmarks/agent_ab/v3](benchmarks/agent_ab/v3/README.md), without "predict first". Its rule is stricter than the one here, and is the one that counts.
+**Step 1 has run, and the result is NO-GO**: B cost 1.54 times as much as A per right program, so steps 2 and 3 are not done. See [benchmarks/agent_ab/v3](benchmarks/agent_ab/v3/README.md). It left out "predict first". Its rule is stricter than the one here, and is the one that counts.
 
 **v2 wins only if all four hold in step 3**, each against the better of A and B:
 

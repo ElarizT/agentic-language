@@ -1,6 +1,15 @@
 # The Python test: is there anything here that justifies Ratchet v2?
 
-**State: the 96 runs are under way.** The rule below was committed before the first run and hasn't changed since.
+**Result: NO-GO.** All 96 runs are graded. The rule below was committed before the first run and hasn't changed since. By that rule no compiler is written, and pygate remains the product.
+
+| | Measured | GO needs | Holds |
+|---|---|---|---|
+| Dollars per right program, B / A | **1.54** (95% interval 1.36 to 1.75) | at most 0.90, interval below 1.00 | **no** |
+| Written tokens per right program, B / A | **1.37** | at most 0.85 | **no** |
+| Silent bugs, A and B | **4 and 2** of 48 | B at most half of A, and at least 4 fewer | **no** |
+| Right programs, A and B | **44 and 46** of 48 | B at least as many | yes |
+
+More in [What came out](#what-came-out); every run is in [runs/table.md](runs/table.md).
 
 **4 runs were thrown away** ([discarded/](discarded/first4.md)) because of a fault in the harness: a note of the `claude` command makes agents use `python3 -I`, with which these programs can't start. Before the 96 fresh runs, two things were changed: one sentence in both prompts says to start the program as `python3 main.py` and never with `-I`, and the examples of `gate want` now show the command whose answer changed. The hidden tests were never run on the 4. Their $0.14 counts towards the cap.
 
@@ -12,6 +21,42 @@ Two setups change the same 12 Python programs. The only difference is the tool.
 | **B** | The same tools, and [`gate`](../../../pygate/README.md): edits by line address, and after each edit a comparison with the old version |
 
 These are the two ideas of [DESIGN_V2.md](../../../DESIGN_V2.md) that need no new language. If they don't help in Python, a compiler built around them is unlikely to pay off.
+
+## What came out
+
+This part was written after the runs. Only the table above is the pre-registered result.
+
+| Mean of a run | A | B |
+|---|---|---|
+| Dollars | $0.0217 | $0.0349 |
+| Written tokens | 24,288 | 34,864 |
+| Tokens read | 306,893 | 602,984 |
+| Turns | 12.4 | 17.3 |
+| Seconds | 269 | 330 (163 of them waiting for `gate`) |
+
+- **`gate` made every task dearer**, from 1.20 times (`league`) to 2.65 times (`query`), and 47 of the 48 pairs. Without the higher price of prompts over 100,000 tokens, which 3 runs of B and 1 of A paid, the ratio is still 1.47.
+- **The likely reason is the claiming of differences.** An average run of B called `gate check` 6 times and `gate want` 10 times, at most 20 and 29 times. The self-test had warned of this.
+- **Claims are often too wide to protect anything.** About a third of the conditions (roughly 154 of 486) claim every difference of a command, such as `verb == 'book' and old != new`.
+- **A rarely failed**, in 4 of 48 runs. So this test can't say whether `gate` prevents silent bugs: 4 against 2 can be chance.
+
+### The six silent bugs
+
+| Run | What is wrong | Why it wasn't noticed |
+|---|---|---|
+| `credit` A 1 | `capture 3 0` without a hold 3 answers `error: hold`; it was `error: syntax` | Its random inputs had no `capture` with an amount |
+| `credit` B 1 | the same | **`gate` showed exactly this difference after the first edit. The agent claimed all of `capture` as "partial capture"** |
+| `desk` A 3 | The due time of a late ticket moves when it is given to somebody and the hours change later | Its comparisons didn't combine the two |
+| `wrap` A 1, A 2 | A quote that is only `>` disappears; before, `> ` was printed | A 1 made only quotes with words. A 2 left the changed features out of the comparison with the old program |
+| `rooms` B 3 | Two bookings by the same person can touch, but can't be 1 to 14 minutes apart | The agent claimed every difference of 9 commands |
+
+**Three of these are debatable**, `wrap` A 1 and A 2 and `rooms` B 3: a strict reader could take the task that way, though the other 13 runs of these two tasks didn't. If they count as right, it is 2 against 1 silent bugs and 1.58 for dollars, and still NO-GO.
+
+### Faults and oddities
+
+- **11 runs of A and none of B had commands that ran into the limit of 2 minutes.** They were the agents' own comparisons and scripts. That is a cost of A, and is counted.
+- **8 runs of A used `python3 -I` in spite of the new sentence.** One of them (`leases` A 1) hit the crash that led to the discard, saw it and corrected it.
+- **No run ended early, and none lacks its count of tokens or dollars.** No run of B changed the program past `gate`.
+- **Cost: $2.86** of the $6.00, $0.14 of it for the 4 discarded runs.
 
 ## The rule: GO or NO-GO
 
@@ -68,8 +113,8 @@ Simulated with `rule.py power`. The rates and the spread between runs are guesse
 ### Order
 
 1. The first 4 runs, then I read their transcripts, only to look for faults in the harness. This is done, and led to the discard above.
-2. 96 fresh runs, without looking at results in between.
-3. `trial.py report`, then the verdict and what caused each silent bug.
+2. 96 fresh runs, without looking at results in between. Done.
+3. `trial.py report`, then the verdict and what caused each silent bug. Done, see above.
 
 ## Tasks
 

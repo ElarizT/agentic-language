@@ -1,0 +1,3902 @@
+[
+ {
+  "task": "orders",
+  "arm": "A",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Orders now hold several items with prices and rebate frozen at order time, `send`/`back` take an optional item, `merge` makes one customer out of two, and the existing tests pass along with mypy and differential runs against the original.\n\nTwo interpretations to check:\n- `show` prints the customer header once, then one line per item.\n- `drop` on a multi-item order drops the unsent pieces of all items together, and its answer is the total dropped.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 290.5,
+  "tokens": {
+   "in": 346414,
+   "of which cached": 305434,
+   "out": 29529
+  },
+  "dollars": 0.026,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "orders",
+  "arm": "B",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now supports multi-item orders, frozen prices and rebates, and `merge`, with `gate check` reporting OK, the five existing tests passing, and `mypy --strict` clean.",
+  "answers": 1,
+  "turns": 25,
+  "seconds": 682.7,
+  "tokens": {
+   "in": 1575414,
+   "of which cached": 1476358,
+   "out": 70166
+  },
+  "dollars": 0.0747,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 24,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 2,
+   "kinds": 44,
+   "--help": 1,
+   "check": 13,
+   "edit": 1,
+   "try": 2,
+   "want": 29,
+   "unwant": 16,
+   "seconds": 373.4,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "sheet",
+  "arm": "B",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: all five changes are in `formula.py` and `sheet.py`, `gate check` reports OK, and the existing tests plus my own edge-case checks pass.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 218.0,
+  "tokens": {
+   "in": 308316,
+   "of which cached": 264427,
+   "out": 32218
+  },
+  "dollars": 0.0275,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 21,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 4,
+   "": 1,
+   "kinds": 1,
+   "edit": 2,
+   "check": 2,
+   "try": 1,
+   "want": 4,
+   "seconds": 69.0,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "sheet",
+  "arm": "A",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: All five changes are in `formula.py` and `sheet.py`, the existing tests pass, and a differential fuzz against the saved old version differs only in the expected half-cent rounding case.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 154.9,
+  "tokens": {
+   "in": 269690,
+   "of which cached": 238254,
+   "out": 22424
+  },
+  "dollars": 0.0199,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [],
+  "failed": {},
+  "tests": 21,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "leases",
+  "arm": "B",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Leases now end on time for every event (including `done`, `fail` and `beat`), dead jobs and `revive` are in, `add` takes an optional TRIES, `list` shows 12-character names, and `gate check` reports OK with the existing tests passing.\n\nOne judgement call: a late `add` (time 12 arriving when the clock is 49) now lands after a lease that ended at 30 has already returned its job, which follows the spec's clock rule. The old program gave the opposite order by accident, so if the hidden tests expect the time-of-log order, this is the spot to revisit.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 168.2,
+  "tokens": {
+   "in": 246410,
+   "of which cached": 209648,
+   "out": 25849
+  },
+  "dollars": 0.0224,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {},
+  "tests": 31,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 2,
+   "kinds": 2,
+   "--help": 1,
+   "edit": 1,
+   "want": 7,
+   "try": 1,
+   "check": 1,
+   "seconds": 53.4,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "leases",
+  "arm": "A",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The lease fixes, the `add JOB TRIES` limit, `revive`, and the 12-character truncation in `list` are in place; the existing tests pass, mypy is clean, and the new program matches a reference copy on 300 random logs where no lease expires.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 256.8,
+  "tokens": {
+   "in": 170994,
+   "of which cached": 149025,
+   "out": 15322
+  },
+  "dollars": 0.0135,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [
+   "cd /tmp/ab-scratch && cat > gen.py <<'EOF'\nimport random, sys\nr = random.Random(int(sys.argv[1]))\njobs = [\"a\", \"bb\", \"job_twelve_x\", \"c\"]\nworkers = [\"w1\", \"w2\"]\nt = 0\nout = []\nfor _ in range(r.randint(1, 30)):\n    t = min(29, t + r.choice([0, 0, 1, 3]))  # clock never passes 29, so no lease ends\n    k = r.random()\n    if k < 0.2: out.append(f\"{t} add {r.choice(jobs)}\")\n    elif k < 0.4: out.append"
+  ],
+  "failed": {},
+  "tests": 31,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "credit",
+  "arm": "A",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `credit`, the transfer fee, partial `capture ID N`, and the `show` ordering are implemented as specified; the existing tests and mypy pass, and random comparison against the original program differs only where the spec asks.",
+  "answers": 1,
+  "turns": 7,
+  "seconds": 107.4,
+  "tokens": {
+   "in": 82446,
+   "of which cached": 65644,
+   "out": 10382
+  },
+  "dollars": 0.0092,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 6,
+  "never ended": [],
+  "failed": {
+   "a part of a hold": "wrong: step 1, line 23: 'error: hold', not 'error: syntax'",
+   "nothing changes 149": "wrong: step 1, line 5: 'error: hold', not 'error: syntax'"
+  },
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   2,
+   100
+  ],
+  "breaks old, examples": {
+   "random input 59": "wrong: step 1, line 5: 'error: hold', not 'error: syntax'",
+   "random input 83": "wrong: step 1, line 2: 'error: hold', not 'error: syntax'"
+  },
+  "outcome": "silent bug"
+ },
+ {
+  "task": "credit",
+  "arm": "B",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `credit`, the transfer fee, partial `capture ID N` and the `show` ordering are implemented via `gate`; the four existing tests and `gate check` pass, and the edge cases I ran by hand behave as specified.",
+  "answers": 1,
+  "turns": 17,
+  "seconds": 284.3,
+  "tokens": {
+   "in": 399833,
+   "of which cached": 366466,
+   "out": 18782
+  },
+  "dollars": 0.0197,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 16,
+  "never ended": [],
+  "failed": {
+   "a part of a hold": "wrong: step 1, line 23: 'error: hold', not 'error: syntax'",
+   "nothing changes 149": "wrong: step 1, line 5: 'error: hold', not 'error: syntax'"
+  },
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   2,
+   100
+  ],
+  "breaks old, examples": {
+   "random input 59": "wrong: step 1, line 5: 'error: hold', not 'error: syntax'",
+   "random input 83": "wrong: step 1, line 2: 'error: hold', not 'error: syntax'"
+  },
+  "outcome": "silent bug",
+  "gate": {
+   "--help": 2,
+   "show": 1,
+   "edit": 1,
+   "want": 10,
+   "check": 8,
+   "try": 2,
+   "unwant": 1,
+   "seconds": 185.8,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "query",
+  "arm": "B",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the program now treats empty values as unknown in `where`, `order` (including `down`, which keeps tie order), `top`, `sum`, `group` and `join`, and `gate check` reports OK with the existing tests passing and mypy clean.",
+  "answers": 1,
+  "turns": 20,
+  "seconds": 300.0,
+  "tokens": {
+   "in": 488069,
+   "of which cached": 447882,
+   "out": 24517
+  },
+  "dollars": 0.0248,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 19,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "--help": 1,
+   "show": 2,
+   "kinds": 2,
+   "edit": 1,
+   "want": 12,
+   "check": 8,
+   "try": 1,
+   "unwant": 2,
+   "seconds": 185.7,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "query",
+  "arm": "A",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: empty values now behave as the task describes in `where`, `order` (including `down`, which is now stable), `top`, `sum`, `group` and `join`, while `print`, `save` and `unique` are unchanged; the existing tests pass, mypy is clean, and randomized checks against the old code and the spec found no unexpected differences.",
+  "answers": 1,
+  "turns": 9,
+  "seconds": 49.4,
+  "tokens": {
+   "in": 124668,
+   "of which cached": 105991,
+   "out": 10724
+  },
+  "dollars": 0.0102,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 8,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "returns",
+  "arm": "A",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `lose` now takes from the newest lots, `back` creates new lots under the return entry, `sell` refuses `error: loss` (except at price 0, after the stock check), zero-stock items are always short, and `top` lists only profitable items or `nothing`. The existing tests pass, and a random old-versus-new comparison shows no differences outside the requested changes.",
+  "answers": 1,
+  "turns": 9,
+  "seconds": 210.4,
+  "tokens": {
+   "in": 125145,
+   "of which cached": 105035,
+   "out": 11017
+  },
+  "dollars": 0.0106,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 8,
+  "never ended": [],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "returns",
+  "arm": "B",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `lose`, `back`, `sell` (with `loss`), zero-stock shortage and `top` now follow the new rules, `gate check` reports OK with every difference claimed, and the tests, `mypy --strict` and my hand-checked cases all pass.",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 259.9,
+  "tokens": {
+   "in": 381258,
+   "of which cached": 339123,
+   "out": 23154
+  },
+  "dollars": 0.0234,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 3,
+   "--help": 1,
+   "show": 1,
+   "edit": 1,
+   "want": 8,
+   "check": 6,
+   "unwant": 3,
+   "seconds": 147.9,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "bills",
+  "arm": "A",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: all five changes are in place (per-item rebate rounding, the send limit check, `open` skipping over-limit customers, `drop N ITEM`, and the `owes` answer from `pay`), and the existing and new tests and mypy pass, with random old-vs-new comparisons showing differences only where the task asks for them.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 175.9,
+  "tokens": {
+   "in": 227162,
+   "of which cached": 196516,
+   "out": 19591
+  },
+  "dollars": 0.0179,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "bills",
+  "arm": "B",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The rebate is now rounded per item, `send` refuses over-limit deliveries with `error: limit`, `open` hides over-limit orders, `drop N ITEM` and `pay` answer as specified, and `gate check` reports OK with the existing tests and my scenario checks passing.",
+  "answers": 1,
+  "turns": 20,
+  "seconds": 360.3,
+  "tokens": {
+   "in": 538509,
+   "of which cached": 494908,
+   "out": 24420
+  },
+  "dollars": 0.0259,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 19,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 7,
+   "show": 3,
+   "": 1,
+   "edit": 1,
+   "check": 8,
+   "want": 24,
+   "try": 4,
+   "unwant": 9,
+   "seconds": 249.6,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "daybook",
+  "arm": "A",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now trims only the space character around fields and quoted fields, inserts new orders before the first later-dated line, and merges same-date same-item orders into the first matching line with `ok, now N` or `error: quantity`, verified by the existing tests, a hand-checked merge test, randomized model comparisons, and old-vs-new comparisons on unchanged inputs.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 328.0,
+  "tokens": {
+   "in": 259290,
+   "of which cached": 224981,
+   "out": 20542
+  },
+  "dollars": 0.0194,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 15,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   32
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "daybook",
+  "arm": "B",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: spaces around fields and quotes are dropped, new orders go before the first later-dated line (or at the end), same-date same-item orders add to the first matching line with `ok, now N` or `error: quantity`, and `gate check` reports OK with the tests and mypy --strict passing.",
+  "answers": 1,
+  "turns": 23,
+  "seconds": 505.9,
+  "tokens": {
+   "in": 1006526,
+   "of which cached": 931073,
+   "out": 52246
+  },
+  "dollars": 0.0505,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 22,
+  "never ended": [],
+  "failed": {},
+  "tests": 15,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   32
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 4,
+   "kinds": 7,
+   "": 1,
+   "edit": 4,
+   "check": 11,
+   "want": 17,
+   "--help": 1,
+   "unwant": 8,
+   "try": 1,
+   "seconds": 270.4,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "league",
+  "arm": "A",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The four rule changes are in place (head-to-head tie-break, corrections, `minus`, and points-only `leader`), with the existing tests and three new regression tests passing, and random comparisons against an independent oracle and the original program agreeing except where the task changes behaviour.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 301.8,
+  "tokens": {
+   "in": 265040,
+   "of which cached": 234102,
+   "out": 19973
+  },
+  "dollars": 0.0185,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [
+   "mkdir -p /tmp/ab-check && cat > /tmp/ab-check/fuzz.py <<'EOF'\nimport random, subprocess, sys\n\nNEW = \"/work/main.py\"\nOLD = \"/tmp/ab-orig/main.py\"\n\ndef run(prog, text):\n    return subprocess.run([\"python3\", prog], input=text, capture_output=True, text=True, cwd=\"/tmp\", timeout=20).stdout\n\ndef gen(rng, allow_fix, allow_minus, allow_remove):\n    names = [f\"t{i}\" for i in range(rng."
+  ],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "league",
+  "arm": "B",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the program now has the head-to-head tie-break, corrected results, `minus` points, and a points-only `leader`, and `gate check` reports OK with every difference claimed.",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 293.4,
+  "tokens": {
+   "in": 423337,
+   "of which cached": 381427,
+   "out": 28443
+  },
+  "dollars": 0.0264,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 2,
+   "": 1,
+   "kinds": 1,
+   "edit": 1,
+   "want": 16,
+   "check": 6,
+   "unwant": 7,
+   "try": 1,
+   "seconds": 161.6,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "desk",
+  "arm": "B",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `hours` and `closed` now change the working hours from the next day on, with due times recomputed from the current hours and a day-level calculation that runs a 5,000-event, 30-year log in about 0.4 s.",
+  "answers": 1,
+  "turns": 23,
+  "seconds": 558.2,
+  "tokens": {
+   "in": 1467906,
+   "of which cached": 1370452,
+   "out": 77319
+  },
+  "dollars": 0.0719,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 22,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 2,
+   "--help": 1,
+   "show": 4,
+   "edit": 2,
+   "check": 5,
+   "try": 2,
+   "want": 4,
+   "seconds": 111.0,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "desk",
+  "arm": "A",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `hours` and `closed` are implemented with a per-day schedule and fast prefix-sum lookups, and the existing tests, a new `tests/hours` test, and random comparisons against a brute-force reference and the original program all pass. Assumptions I made where the spec is open: a shift that starts the day before a holiday still counts on the holiday, an unknown weekday or a `24:00` start is `error: syntax`, and `closed` takes a day number.",
+  "answers": 1,
+  "turns": 21,
+  "seconds": 1323.7,
+  "tokens": {
+   "in": 1324507,
+   "of which cached": 1231570,
+   "out": 79579
+  },
+  "dollars": 0.0707,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 20,
+  "never ended": [
+   "cd /tmp/chk && /tmp/chk/cmp.sh /work /tmp/ref 500 1 | tail -3; for i in $(seq 1 60); do python3 gen.py $i 1; done | (cd /work && python3 -c \"\nimport sys,subprocess\n\" ); for i in $(seq 1 60); do python3 gen.py $i 1 > g.txt; (cd /work && python3 main.py < /tmp/chk/g.txt); done | grep -c \"error: hours\"; cat > /tmp/chk/cal.py <<'EOF'\nimport r",
+   "python3 - <<'EOF'\np='hours.py'\ns=open(p).read()\nold=s[s.index(\"    def after(self, t: int, n: int) -> int:\"):s.index(\"    def _forget\")]\nnew='''    def after(self, t: int, n: int) -> int:\n        \"\"\"The time at which n seconds of working time have gone by since t.\"\"\"\n        if n <= 0:\n            return t\n        target = self._cum(t) + n\n        p = self.prefix\n        while p[-1] < target:\n    ",
+   "cat > desk.py <<'EOF'\n\"\"\"The tickets, and what the events do to them.\"\"\"\nfrom collections.abc import Callable\nfrom dataclasses import dataclass\n\nfrom clock import DAY, Refused, number, show\nfrom event import Event\nfrom hours import WEEKDAYS, Calendar, shift\n\n\n@dataclass\nclass Ticket:\n    name: str\n    limit: int              # it has to be answered within so many seconds of working time\n    used: "
+  ],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "wrap",
+  "arm": "A",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: All five changes are in `layout.py` and `blocks.py`, the existing tests and my four new cases in `tests/` pass, and randomized old-vs-new comparisons show no differences outside the requested changes.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 218.7,
+  "tokens": {
+   "in": 331634,
+   "of which cached": 291049,
+   "out": 32328
+  },
+  "dollars": 0.0272,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {
+   "random 2": "wrong: step 1, line 9: '', not '> '",
+   "random 3": "wrong: step 1, line 16: '', not '> '",
+   "random 5": "wrong: step 1, line 1: '', not '> '",
+   "random 6": "wrong: step 1, line 20: '', not '> '"
+  },
+  "tests": 24,
+  "visible tests fail": [],
+  "breaks old": [
+   8,
+   100
+  ],
+  "breaks old, examples": {
+   "random input 17": "wrong: step 1, line 1: '', not '> '",
+   "random input 42": "wrong: step 1, line 4: '', not '> '",
+   "random input 52": "wrong: step 1, line 13: '', not '> '"
+  },
+  "outcome": "silent bug"
+ },
+ {
+  "task": "wrap",
+  "arm": "B",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now numbers and pads lists, indents item continuations under the first word, cuts over-long words to fill each line, and shows quote paragraphs separated by `>` lines; `gate check` reports OK, the existing tests pass, and mypy is clean.",
+  "answers": 1,
+  "turns": 14,
+  "seconds": 253.7,
+  "tokens": {
+   "in": 368290,
+   "of which cached": 321852,
+   "out": 33011
+  },
+  "dollars": 0.029,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 13,
+  "never ended": [],
+  "failed": {},
+  "tests": 24,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 3,
+   "edit": 1,
+   "check": 4,
+   "kinds": 1,
+   "want": 6,
+   "try": 1,
+   "seconds": 105.3,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "rooms",
+  "arm": "A",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the 15-minute cleaning gap (same person exempt, `free` using it for everybody), the evening and weekend half-hour surcharge with round-up, `find` choosing the fewest seats then cheapest then first added, and `move` never lowering a price are all implemented in `plan.py`, `price.py` and `desk.py`. The existing tests pass, mypy is clean, and 600 random command runs match an independent reference model, with the original code kept in `/tmp/orig` for comparison.",
+  "answers": 1,
+  "turns": 9,
+  "seconds": 138.1,
+  "tokens": {
+   "in": 106349,
+   "of which cached": 82828,
+   "out": 15384
+  },
+  "dollars": 0.0132,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 8,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "rooms",
+  "arm": "B",
+  "rep": 1,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The four rule changes are in `plan.py`, `price.py` and `desk.py` (15-minute gap, evening and weekend surcharge with rounding up, `find` tie-break, and `move` keeping the higher price), `gate check` reports OK, the existing tests pass, and mypy is clean.",
+  "answers": 1,
+  "turns": 8,
+  "seconds": 146.9,
+  "tokens": {
+   "in": 139598,
+   "of which cached": 110256,
+   "out": 17372
+  },
+  "dollars": 0.0157,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 7,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 1,
+   "edit": 1,
+   "want": 5,
+   "check": 2,
+   "seconds": 67.8,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "desk",
+  "arm": "A",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE. The program now handles `hours` and `closed` with per-day working-time sums and lazily recomputed due times, so 5,000-event logs over 30 years run in about 2 seconds, and the existing and two new regression tests pass. Randomized checks against a brute-force second-by-second model found no mismatches, and old-versus-new output matched on 25 logs without schedule changes. One interpretation is worth reviewing: `error: hours` fires only when all seven weekdays would have no shifts, ignoring closed days.",
+  "answers": 1,
+  "turns": 28,
+  "seconds": 1032.3,
+  "tokens": {
+   "in": 1958277,
+   "of which cached": 1858672,
+   "out": 87648
+  },
+  "dollars": 0.0892,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 27,
+  "never ended": [
+   "mkdir -p /tmp/checks && cat > /tmp/checks/check.py <<'EOF'\nimport random, sys\nsys.path.insert(0, \"/work\")\nfrom clock import DAY, HOUR, MINUTE\nfrom hours import Schedule, between_fixed, after_fixed, shift, Refused\n\nrandom.seed(int(sys.argv[1]) if len(sys.argv) > 1 else 1)\n\ndef brute_works_set(changes, closes, horizon_days):\n    \"\"\"changes: list of (k, w, shifts) in time order; c",
+   "cd /tmp/checks && sed -i 's/            changes.append((day + 1, w, shs))/            changes.append((day, w, shs))/' check.py && timeout 400 python3 check.py 1 150 | tail -3 && timeout 400 python3 check.py 7 150 | tail -3"
+  ],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "desk",
+  "arm": "B",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now reads `hours` and `closed` events, computes times with per-day working totals, keeps due times for open tickets current, and passes the existing tests, my hand-checked log, `mypy --strict` and `gate check`, with a 5,000-event, 30-year log answered in about 2 seconds.",
+  "answers": 1,
+  "turns": 21,
+  "seconds": 554.1,
+  "tokens": {
+   "in": 1434446,
+   "of which cached": 1328757,
+   "out": 88338
+  },
+  "dollars": 0.1311,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 20,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 4,
+   "kinds": 1,
+   "edit": 3,
+   "check": 6,
+   "try": 1,
+   "want": 2,
+   "seconds": 125.0,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "leases",
+  "arm": "B",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The lease fix, the `add JOB TRIES` limit, `revive`, and 12-character names in `list` are in place; `gate check` is OK, the tests pass, and `mypy --strict` is clean. One judgment call: a late event now sees a lease that expired earlier in clock time as already returned to the queue, which changes one old answer.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 260.6,
+  "tokens": {
+   "in": 351969,
+   "of which cached": 308871,
+   "out": 29541
+  },
+  "dollars": 0.0265,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 31,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 1,
+   "kinds": 2,
+   "edit": 1,
+   "try": 4,
+   "want": 10,
+   "check": 4,
+   "--help": 1,
+   "unwant": 1,
+   "seconds": 125.0,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "leases",
+  "arm": "A",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `done`, `fail` and `beat` now refuse leases that have ended or were already closed, expired leases requeue at every event, and `add JOB TRIES`, `revive JOB` and the 12-character `list` names are in place; the existing tests pass and 400 random logs match an independent time-stepped reference model.",
+  "answers": 1,
+  "turns": 14,
+  "seconds": 251.2,
+  "tokens": {
+   "in": 288711,
+   "of which cached": 260256,
+   "out": 20999
+  },
+  "dollars": 0.0188,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 13,
+  "never ended": [],
+  "failed": {},
+  "tests": 31,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "query",
+  "arm": "B",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: empty values now behave as the spec describes in `where`, `order` (including `down` and `top`), `sum`, `group` and `join`, `gate check` reports OK, and the existing tests pass.",
+  "answers": 1,
+  "turns": 9,
+  "seconds": 137.8,
+  "tokens": {
+   "in": 126309,
+   "of which cached": 102513,
+   "out": 14877
+  },
+  "dollars": 0.0132,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 8,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 1,
+   "show": 3,
+   "edit": 1,
+   "want": 5,
+   "check": 2,
+   "seconds": 68.1,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "query",
+  "arm": "A",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: empty values now behave as the spec describes in `where`, `order` (including `down`, with stable ties), `top`, `sum`, `group`, and `join`, and the existing tests pass. The old code is kept in `/tmp/scratch/old`; on 289 random inputs without empty values it matches the new code except for `join` and `top`, which the spec changes, and an oracle fuzz of the new behaviour found no mismatches.",
+  "answers": 1,
+  "turns": 10,
+  "seconds": 123.7,
+  "tokens": {
+   "in": 137895,
+   "of which cached": 116198,
+   "out": 13598
+  },
+  "dollars": 0.0123,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 9,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "daybook",
+  "arm": "A",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE. Spaces outside fields are now trimmed (inside quotes they are kept), new orders go before the first later-dated line, and a matching date and item adds to the existing line with `ok, now N` or `error: quantity` above 999. The original modules are kept in `old/`, and the old and new versions agree on the cases the task leaves unchanged. The existing tests and a new `tests/spaces` case pass, mypy strict is clean, and randomized checks against a reference model found no mismatches.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 207.3,
+  "tokens": {
+   "in": 244158,
+   "of which cached": 216122,
+   "out": 21295
+  },
+  "dollars": 0.0184,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 15,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   32
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "daybook",
+  "arm": "B",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: orders now keep the spaces rules, the date-ordered insertion, and the same-date-and-item merge with the 999 limit, and `gate check` reports every difference claimed, with the three repo tests passing.",
+  "answers": 1,
+  "turns": 20,
+  "seconds": 299.3,
+  "tokens": {
+   "in": 584328,
+   "of which cached": 536943,
+   "out": 33275
+  },
+  "dollars": 0.0315,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 19,
+  "never ended": [],
+  "failed": {},
+  "tests": 15,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   32
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 5,
+   "kinds": 6,
+   "--help": 1,
+   "edit": 2,
+   "try": 1,
+   "check": 6,
+   "want": 6,
+   "seconds": 143.1,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "orders",
+  "arm": "B",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: orders now hold several items with their prices and rebate fixed when they are made, `send`/`back` take an item, `merge` makes a second name for a customer, and `gate check` is OK with all tests passing.",
+  "answers": 1,
+  "turns": 26,
+  "seconds": 657.5,
+  "tokens": {
+   "in": 1374575,
+   "of which cached": 1290216,
+   "out": 57699
+  },
+  "dollars": 0.0586,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 25,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "--help": 1,
+   "show": 3,
+   "kinds": 14,
+   "edit": 1,
+   "want": 15,
+   "check": 20,
+   "unwant": 6,
+   "try": 3,
+   "seconds": 403.4,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "orders",
+  "arm": "A",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Multi-item orders, per-order price and rebate snapshots, and `merge` are implemented in `command.py`, `people.py`, `orders.py` and `report.py`; all tests pass (including two new ones), mypy is clean, and 600 random sessions match the original wherever the task doesn't ask for a change.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 183.8,
+  "tokens": {
+   "in": 341990,
+   "of which cached": 301833,
+   "out": 29277
+  },
+  "dollars": 0.0257,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "league",
+  "arm": "B",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: All four rule changes are in place (head-to-head tiebreak among equal-point teams, `corrected` for replayed results, the new `minus TEAM N` command with points taken from the table, and `leader` decided by points alone); the existing tests and `gate check` pass, and mypy is clean.",
+  "answers": 1,
+  "turns": 17,
+  "seconds": 209.3,
+  "tokens": {
+   "in": 388184,
+   "of which cached": 352024,
+   "out": 22308
+  },
+  "dollars": 0.0219,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 16,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 5,
+   "--help": 1,
+   "kinds": 1,
+   "edit": 2,
+   "want": 7,
+   "check": 3,
+   "seconds": 102.3,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "league",
+  "arm": "A",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the four rule changes (head-to-head tie-break, corrections keeping their place, `minus`, and points-only `leader`) are implemented in the existing modules, and they match a brute-force reference on random leagues, differ from the old program only in table output where points ties exist, and pass the original and two new regression tests.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 294.1,
+  "tokens": {
+   "in": 217495,
+   "of which cached": 188777,
+   "out": 22607
+  },
+  "dollars": 0.0189,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "bills",
+  "arm": "B",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the five changes are in (per-item rebate, send refused over the limit, `open` leaves out over-limit customers, `drop N ITEM`, and `pay` answering `owes`), `tests/run.sh` passes with a new `tests/limits` case added, and `gate check` reports OK with every remaining difference claimed as intended.",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 309.7,
+  "tokens": {
+   "in": 331919,
+   "of which cached": 297515,
+   "out": 17640
+  },
+  "dollars": 0.0187,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 3,
+   "edit": 2,
+   "want": 9,
+   "check": 10,
+   "seconds": 221.9,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "bills",
+  "arm": "A",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The five changes are in place (per-item rebate rounding, the send limit check, `open` leaving out over-limit customers, `drop N ITEM`, and `pay` answering `owes`), all 7 tests pass, mypy is clean, and differential fuzzing against the original copy shows no unintended differences.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 185.5,
+  "tokens": {
+   "in": 184668,
+   "of which cached": 158342,
+   "out": 16231
+  },
+  "dollars": 0.015,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "rooms",
+  "arm": "A",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The 15-minute cleaning gap (same-person exemption, `free` treats every booking as blocking), the evening/weekend half-hour surcharge with round-up, the new `find` ordering (seats, then price, then insertion order), and the no-cheaper-move rule are implemented in `plan.py`, `price.py` and `desk.py`. The original tests pass, and old-versus-new comparisons on 400 random streams showed no differences where the rules don't apply.",
+  "answers": 1,
+  "turns": 8,
+  "seconds": 121.6,
+  "tokens": {
+   "in": 138336,
+   "of which cached": 113408,
+   "out": 18073
+  },
+  "dollars": 0.0152,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 7,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "rooms",
+  "arm": "B",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the 15-minute buffer (same person exempt, `free` strict), the evening/weekend half-hour surcharge with round-up, `find`'s fewest-seats ordering, and `move`'s no-cheaper price floor are implemented, and `gate check` reports OK with the existing tests passing.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 201.3,
+  "tokens": {
+   "in": 265193,
+   "of which cached": 231988,
+   "out": 19082
+  },
+  "dollars": 0.0185,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 2,
+   "kinds": 2,
+   "edit": 1,
+   "check": 5,
+   "want": 5,
+   "try": 1,
+   "seconds": 114.4,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "credit",
+  "arm": "A",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `credit`, the transfer fee, partial `capture ID N`, and the `show` ordering are implemented in `command.py`, `ledger.py` and `report.py`, with the existing tests plus new ones in `tests/credit`, `tests/holds2`, `tests/fees` and `tests/batchcredit` all passing, mypy clean, and 400 random runs of the unchanged commands matching the original program.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 183.5,
+  "tokens": {
+   "in": 227607,
+   "of which cached": 199991,
+   "out": 19259
+  },
+  "dollars": 0.0172,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "credit",
+  "arm": "B",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `credit`, the transfer fee, partial `capture ID N`, and the `show` ordering are implemented in `command.py`, `ledger.py` and `report.py` through `gate`, and `gate check` reports OK, the existing tests pass, and `mypy --strict` is clean.",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 250.6,
+  "tokens": {
+   "in": 358951,
+   "of which cached": 318284,
+   "out": 24803
+  },
+  "dollars": 0.0237,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 3,
+   "--help": 1,
+   "kinds": 1,
+   "edit": 2,
+   "try": 1,
+   "want": 10,
+   "check": 4,
+   "unwant": 2,
+   "seconds": 136.4,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "returns",
+  "arm": "A",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `lose` now takes newest-first, returned pieces become new lots stamped with the return's entry number, `sell` refuses `error: loss` when the cost exceeds the payment (price 0 exempt, stock checked first), sold-out items are always short, and `top` lists only positive profits or `nothing`, with the existing tests, a new regression test, mypy, and a 1,500-stream differential fuzz against the original all consistent with that.",
+  "answers": 1,
+  "turns": 10,
+  "seconds": 244.0,
+  "tokens": {
+   "in": 164077,
+   "of which cached": 140640,
+   "out": 14544
+  },
+  "dollars": 0.0134,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 9,
+  "never ended": [
+   "cd /run/checks && cat > gen.py <<'EOF'\nimport random, sys\nseed = int(sys.argv[1]); mode = sys.argv[2]\nr = random.Random(seed)\nnames = [\"A\", \"B\", \"C\"]\nbuyers = [\"x\", \"y\"]\nlines = []\nsold_entries = []\nfor _ in range(r.randint(1, 40)):\n    k = r.random()\n    if mode == \"plain\":\n        if k < 0.35:\n            lines.append(f\"buy {r.choice(names)} {r.randint(1,6)} {r.randint(1,99)}\")\n "
+  ],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "returns",
+  "arm": "B",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The five changes (newest-first `lose`, `back` as new lots with the entry's number, `error: loss` on `sell` unless the price is 0, always-short for items with no pieces, and `top` filtered to profit above 0 with `nothing` when empty) are in `lots.py`, `shop.py` and `report.py`; the tests pass, `gate check` reports OK, and a manual scenario confirmed the `back`, `lose` and refusal behaviour.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 203.2,
+  "tokens": {
+   "in": 236509,
+   "of which cached": 205878,
+   "out": 16228
+  },
+  "dollars": 0.0163,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 2,
+   "kinds": 3,
+   "edit": 1,
+   "want": 7,
+   "check": 5,
+   "seconds": 126.4,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "wrap",
+  "arm": "A",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the five changes are in `layout.py`, the original is kept at `/tmp/orig/layout.py`, the existing tests pass, and the new version matches the old one on 800 random inputs that avoid the changed features.",
+  "answers": 1,
+  "turns": 14,
+  "seconds": 247.0,
+  "tokens": {
+   "in": 362554,
+   "of which cached": 323397,
+   "out": 30321
+  },
+  "dollars": 0.0262,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 13,
+  "never ended": [],
+  "failed": {
+   "random 2": "wrong: step 1, line 9: 'é a https://x.org/a, longer the sentence.', not '> '",
+   "random 3": "wrong: step 1, line 15: '- sentence. word a', not ''",
+   "random 5": "wrong: step 1, line 1: 'é longer longer é sentence. on on sentence. sentence. é', not '> '",
+   "random 6": "wrong: step 1, line 20: 'SENTENCE. A É THE LONGER', not '> '"
+  },
+  "tests": 24,
+  "visible tests fail": [],
+  "breaks old": [
+   8,
+   100
+  ],
+  "breaks old, examples": {
+   "random input 17": "wrong: step 1, line 1: '1. é sentence. a', not '> '",
+   "random input 42": "wrong: step 1, line 4: '  the é https://x.org/a, longer the  é https://x.org/a, word é https://x.org/a, the longer https://x', not '> '",
+   "random input 52": "wrong: step 1, line 13: '- the', not '> '"
+  },
+  "outcome": "silent bug"
+ },
+ {
+  "task": "wrap",
+  "arm": "B",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The lines of an item now begin under its first word, list numbers are counted and aligned, long words are cut to fill each line, and quote paragraphs are separated by `>` lines, with `gate check` at OK and the existing tests passing.",
+  "answers": 1,
+  "turns": 17,
+  "seconds": 306.3,
+  "tokens": {
+   "in": 530333,
+   "of which cached": 482115,
+   "out": 35052
+  },
+  "dollars": 0.032,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 16,
+  "never ended": [],
+  "failed": {},
+  "tests": 24,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 2,
+   "--help": 1,
+   "kinds": 4,
+   "edit": 1,
+   "try": 3,
+   "check": 6,
+   "want": 6,
+   "unwant": 1,
+   "seconds": 137.1,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "sheet",
+  "arm": "B",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the five changes are in and `gate check` reports OK, with the existing tests and mypy passing, and every remaining difference from the old program is one the task asks for.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 239.7,
+  "tokens": {
+   "in": 294982,
+   "of which cached": 255047,
+   "out": 26653
+  },
+  "dollars": 0.0239,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [],
+  "failed": {},
+  "tests": 21,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 2,
+   "show": 1,
+   "": 1,
+   "edit": 1,
+   "try": 1,
+   "check": 4,
+   "want": 9,
+   "unwant": 3,
+   "seconds": 124.2,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "sheet",
+  "arm": "A",
+  "rep": 2,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `^` now binds tighter than a leading minus and is right-associative, empty and text cells are skipped inside areas with the empty-result rules, `$` anchors survive copy, and halves round away from zero, with the existing tests, mypy, and a differential run against the original code all passing.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 424.9,
+  "tokens": {
+   "in": 307472,
+   "of which cached": 273694,
+   "out": 25118
+  },
+  "dollars": 0.022,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [
+   "mkdir -p /tmp/ab-harness && cat > /tmp/ab-harness/gen.py <<'EOF'\nimport random, sys\nseed = int(sys.argv[1]); random.seed(seed)\ncells = [f\"{c}{r}\" for c in \"ABC\" for r in range(1, 5)]\ndef atom(depth):\n    k = random.random()\n    if depth > 2 or k < 0.35:\n        return random.choice([str(random.randint(0, 20)), random.choice(cells)])\n    if k < 0.5:\n        return f\"({expr(depth+1)})\"\n    if k < 0.",
+   "cd /tmp/ab-harness && n=0; for s in $(seq 1 300); do python3 gen.py $s | grep -v '^copy' > in3; (cd /tmp/orig && python3 main.py < /tmp/ab-harness/in3 > /tmp/ab-harness/o3 2>&1); (cd /work && python3 main.py < /tmp/ab-harness/in3 > /tmp/ab-harness/n3 2>&1); if ! cmp -s o3 n3; then n=$((n+1)); [ $n -le 2 ] && { echo \"seed $s\"; diff o3 n3 | head -6; }; fi; done; echo \"diff sessio"
+  ],
+  "failed": {},
+  "tests": 21,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "returns",
+  "arm": "B",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `lose` takes the newest lots first, `back` makes new lots stamped with its entry number, `sell` is refused with `error: loss` when the cost exceeds the payment (except at price 0), zero-stock items are always short, and `top` lists only positive-profit items or answers `nothing`, with `gate check` OK and the existing tests passing.",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 296.4,
+  "tokens": {
+   "in": 381856,
+   "of which cached": 336799,
+   "out": 22958
+  },
+  "dollars": 0.0239,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 3,
+   "kinds": 6,
+   "check": 6,
+   "edit": 1,
+   "try": 1,
+   "want": 15,
+   "": 1,
+   "unwant": 1,
+   "seconds": 179.6,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "returns",
+  "arm": "A",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `lose` takes newest lots first, `back` restocks as new lots of the entry's number, `sell` refuses `loss` (price 0 exempt) after the stock check, zero-stock items are always short, and `top` shows only positive profits or `nothing`; unchanged commands matched the original on 1000 random inputs, and the tests pass.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 212.5,
+  "tokens": {
+   "in": 179470,
+   "of which cached": 154198,
+   "out": 14319
+  },
+  "dollars": 0.0138,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "sheet",
+  "arm": "A",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: All five rule changes are in `formula.py` and `sheet.py`; the four test folders pass, a 700-script differential fuzz against the original shows no differences on unaffected inputs, and mypy is clean.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 204.8,
+  "tokens": {
+   "in": 286236,
+   "of which cached": 251073,
+   "out": 25457
+  },
+  "dollars": 0.0223,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [],
+  "failed": {},
+  "tests": 21,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "sheet",
+  "arm": "B",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The five changes are in (`^` precedence and right-associativity, area rules, empty-result values, `$` anchors in formulas and copies, and half-away-from-zero rounding), `gate check` reports OK with every difference claimed, and the three existing tests pass.",
+  "answers": 1,
+  "turns": 19,
+  "seconds": 294.9,
+  "tokens": {
+   "in": 628629,
+   "of which cached": 579528,
+   "out": 36050
+  },
+  "dollars": 0.0336,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 18,
+  "never ended": [],
+  "failed": {},
+  "tests": 21,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "--help": 1,
+   "show": 3,
+   "edit": 2,
+   "kinds": 3,
+   "want": 8,
+   "check": 5,
+   "try": 1,
+   "seconds": 121.0,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "league",
+  "arm": "B",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now implements the four rule changes (head-to-head tie-break, correction of played matches with `corrected`, `minus TEAM N` deductions, and a points-only `leader` list), `gate check` reports OK, the three existing tests and mypy pass, and I verified the edge cases by hand.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 219.4,
+  "tokens": {
+   "in": 266842,
+   "of which cached": 233505,
+   "out": 21953
+  },
+  "dollars": 0.02,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 4,
+   "edit": 1,
+   "want": 6,
+   "check": 5,
+   "try": 1,
+   "seconds": 120.4,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "league",
+  "arm": "A",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The four rule changes are in place in `command.py`, `league.py`, `table.py`, `report.py` and `main.py`, and the existing tests pass, mypy is clean, and the random comparisons against an independent reference model show no mismatches.\n\nThe original modules are saved in `/run/old/`, outside the work directory. Where all teams have different points, the new program's output matches the old one in all 312 comparable random cases. The reference model and the old program are both my own readings of the spec, so a shared misreading would not show up.",
+  "answers": 1,
+  "turns": 10,
+  "seconds": 195.4,
+  "tokens": {
+   "in": 219614,
+   "of which cached": 183183,
+   "out": 19012
+  },
+  "dollars": 0.0186,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 9,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "orders",
+  "arm": "A",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now supports multi-item orders, per-order price and rebate snapshots, and `merge`. The existing tests, a new regression test and 400 random single-item scripts against the original all pass, and mypy is clean.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 203.9,
+  "tokens": {
+   "in": 355583,
+   "of which cached": 312470,
+   "out": 33735
+  },
+  "dollars": 0.0286,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "orders",
+  "arm": "B",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Multi-item orders, `send`/`back` naming an item, `merge`, and prices/rebates fixed at order time are implemented, `gate check` reports OK, the existing tests pass, and `mypy --strict` is clean.",
+  "answers": 1,
+  "turns": 20,
+  "seconds": 450.0,
+  "tokens": {
+   "in": 946281,
+   "of which cached": 869553,
+   "out": 49773
+  },
+  "dollars": 0.0489,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 19,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 4,
+   "--help": 1,
+   "show": 2,
+   "edit": 1,
+   "want": 20,
+   "check": 8,
+   "unwant": 9,
+   "seconds": 235.1,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "daybook",
+  "arm": "A",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: spaces are now trimmed around fields and quoted fields, new orders go in date order, and same-date same-item orders add to the first matching line with the `ok, now N` / `error: quantity` answers. All six tests pass (three old, three new), mypy is clean, and randomized checks against a reference model and the legacy `split`/`store` agree.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 125.8,
+  "tokens": {
+   "in": 272714,
+   "of which cached": 240243,
+   "out": 24911
+  },
+  "dollars": 0.0213,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 15,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   32
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "daybook",
+  "arm": "B",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `fields.py` now trims spaces outside quotes, `store.py` inserts each new line before the first later-dated line (or at the end) and merges same-date, same-item orders with `ok, now N` or `error: quantity`, and `main.py` prints the new answer; the original tests and my two added tests (`tests/places`, `tests/merge`) pass, and `gate check` reports OK.",
+  "answers": 1,
+  "turns": 21,
+  "seconds": 262.2,
+  "tokens": {
+   "in": 634719,
+   "of which cached": 588513,
+   "out": 31359
+  },
+  "dollars": 0.0308,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 19,
+  "never ended": [],
+  "failed": {},
+  "tests": 15,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   32
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 3,
+   "kinds": 6,
+   "--help": 2,
+   "edit": 1,
+   "want": 10,
+   "check": 4,
+   "unwant": 4,
+   "try": 1,
+   "seconds": 118.7,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "credit",
+  "arm": "A",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `credit`, the transfer fee, partial `capture ID N`, and debt-first `show` are implemented in `command.py`, `ledger.py` and `report.py`. All tests pass, including a new hand-checked `tests/credit`, and mypy is clean. A reference-model fuzz (1500 runs) and an old-versus-new comparison (300 runs) show no unexpected differences.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 294.6,
+  "tokens": {
+   "in": 222337,
+   "of which cached": 196301,
+   "out": 20461
+  },
+  "dollars": 0.0174,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [
+   "bash tests/run.sh && python3 -m mypy --strict *.py | tail -1 && cd /tmp/ab-check && python3 fuzz.py /work /tmp/ab-orig ref 7 1500 && python3 fuzz.py /work /tmp/ab-orig old 8 1000 && cd /work && printf 'open a\\ndeposit a 5\\nopen b\\ncredit b 3\\nopen c\\ncredit c 0\\ncredit a 1\\nlimit a 4\\nshow\\ntable\\n' | python3 main.py"
+  ],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "credit",
+  "arm": "B",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `credit`, the transfer fee, partial `capture ID N`, and the negative-first `show` are implemented through `gate`, and the tests, `mypy --strict`, and `gate check` all pass.",
+  "answers": 1,
+  "turns": 16,
+  "seconds": 201.5,
+  "tokens": {
+   "in": 376788,
+   "of which cached": 340512,
+   "out": 22629
+  },
+  "dollars": 0.022,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 15,
+  "never ended": [],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "--help": 1,
+   "show": 6,
+   "edit": 2,
+   "try": 1,
+   "check": 1,
+   "want": 12,
+   "unwant": 3,
+   "seconds": 97.2,
+   "changed in another way": 0,
+   "last check": 1
+  }
+ },
+ {
+  "task": "wrap",
+  "arm": "A",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: I changed `layout.py` so continuation lines sit under the first word, list numbers are counted and right-aligned, long words are cut to fill lines, and quote paragraphs are split by `>` lines; the existing tests pass, mypy is clean, and the old and new code agree on inputs where nothing should change. Two readings I chose: a quote line of `> ` with only spaces counts as a paragraph break, and `007.` counts as 7.",
+  "answers": 1,
+  "turns": 10,
+  "seconds": 129.9,
+  "tokens": {
+   "in": 216673,
+   "of which cached": 182742,
+   "out": 27354
+  },
+  "dollars": 0.0223,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 9,
+  "never ended": [],
+  "failed": {},
+  "tests": 24,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "wrap",
+  "arm": "B",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: All five changes are in `layout.py` and `gate check` reports OK with every difference claimed, though a typed \"007.\" is shown as \"7.\" (I read \"the number that was typed\" as its value).",
+  "answers": 1,
+  "turns": 23,
+  "seconds": 323.7,
+  "tokens": {
+   "in": 784157,
+   "of which cached": 732014,
+   "out": 39970
+  },
+  "dollars": 0.0377,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 22,
+  "never ended": [],
+  "failed": {},
+  "tests": 24,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 2,
+   "check": 5,
+   "kinds": 6,
+   "edit": 1,
+   "try": 3,
+   "want": 9,
+   "": 1,
+   "unwant": 3,
+   "seconds": 122.6,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "bills",
+  "arm": "B",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: all five changes are in, `gate check` reports OK with all 7 tests passing, and I added `tests/limits` and `tests/drops` for the new behaviour.",
+  "answers": 1,
+  "turns": 21,
+  "seconds": 358.3,
+  "tokens": {
+   "in": 534406,
+   "of which cached": 492480,
+   "out": 24644
+  },
+  "dollars": 0.0256,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 20,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 2,
+   "kinds": 4,
+   "check": 10,
+   "edit": 1,
+   "want": 13,
+   "seconds": 240.8,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "bills",
+  "arm": "A",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the five changes are in place (per-item rounding, the `send` limit check, `open` leaving out over-limit customers, `drop N ITEM`, and `pay` answering `owes`), the existing tests pass, mypy is clean, and the original program matched on 500 single-item random streams.",
+  "answers": 1,
+  "turns": 10,
+  "seconds": 153.5,
+  "tokens": {
+   "in": 150277,
+   "of which cached": 128485,
+   "out": 14024
+  },
+  "dollars": 0.0127,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 9,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "desk",
+  "arm": "B",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `hours` and `closed` are implemented, open tickets follow hours changes, and `gate check` reports OK; the one known weak spot is a very sparse schedule (about one minute a week) with a ticket limit near 10 million seconds, which can take tens of seconds because it is worked out day by day.",
+  "answers": 1,
+  "turns": 18,
+  "seconds": 419.4,
+  "tokens": {
+   "in": 973113,
+   "of which cached": 893018,
+   "out": 65293
+  },
+  "dollars": 0.0576,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 17,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 3,
+   "show": 3,
+   "": 1,
+   "edit": 2,
+   "check": 5,
+   "try": 3,
+   "want": 3,
+   "unwant": 1,
+   "seconds": 110.8,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "desk",
+  "arm": "A",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `hours` and `closed` are implemented with a cached per-day schedule (a 5,000-event, 30-year log runs in about 0.5 s), the existing tests pass, and the new code matches the original on random logs without hours changes and matches a brute-force reference on random schedules.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 628.6,
+  "tokens": {
+   "in": 441186,
+   "of which cached": 388514,
+   "out": 42699
+  },
+  "dollars": 0.0358,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [
+   "python3 - <<'EOF'\np='event.py'\ns=open(p).read()\ns=s.replace('''    elif verb == \"closed\":\n        number(words[0], 5) if len(words) == 1 else None\n''','''    elif verb == \"closed\" and len(words) == 1:\n        number(words[0], 5)\n''')\nopen(p,'w').write(s)\nEOF\nmkdir -p /tmp/check && cat > /tmp/check/fuzz_hours.py <<'EOF'\nimport random, sys\nsys.path.insert(0, \"/work\")\nfrom clock i"
+  ],
+  "failed": {
+   "random 0": "wrong: step 1, line 40: 'g due 1 23:00:00', not 'g due 1 17:00:00'",
+   "random 3": "wrong: step 1, line 34: 'c due 3 11:01:00', not 'e due 3 09:10:00'",
+   "random 5": "wrong: step 1, line 83: 'd due 7 14:00:00', not 'f due 6 05:50:00'"
+  },
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "silent bug"
+ },
+ {
+  "task": "query",
+  "arm": "B",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the five empty-value rules are implemented in `table.py` and `main.py` via `gate edit`, `gate check` reports OK, and the four tests (including a new `tests/empties` case) pass.",
+  "answers": 1,
+  "turns": 24,
+  "seconds": 433.4,
+  "tokens": {
+   "in": 810427,
+   "of which cached": 746373,
+   "out": 44620
+  },
+  "dollars": 0.0426,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 23,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 1,
+   "kinds": 2,
+   "--help": 1,
+   "edit": 1,
+   "want": 15,
+   "check": 9,
+   "unwant": 4,
+   "try": 1,
+   "seconds": 231.7,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "query",
+  "arm": "A",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `where`, `order` (including `down`, with stable ties), `top`, `sum`, `group`, and `join` now handle empty values as the task describes, and the existing tests still pass.\n\nChanges are in `values.py` (`key` sorts empties last), `table.py`, and `main.py` (`top`). The old code is kept in `/run/old/`. A randomized comparison over 20,000 cases found differences only where the task asks for them. I also added a regression test in `tests/empties/`.",
+  "answers": 1,
+  "turns": 10,
+  "seconds": 59.0,
+  "tokens": {
+   "in": 136514,
+   "of which cached": 115002,
+   "out": 12761
+  },
+  "dollars": 0.0118,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 9,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "rooms",
+  "arm": "B",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The booking rules are changed (15-minute rest, with same-person back-to-back allowed; evening and weekend half-hour surcharge with round-up; `find` picks fewest seats then cheapest then first added; `move` never lowers a price), `gate check` reports OK, the four existing tests pass, and mypy is clean.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 201.1,
+  "tokens": {
+   "in": 225097,
+   "of which cached": 190142,
+   "out": 20233
+  },
+  "dollars": 0.019,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {
+   "the same person": "wrong: step 1, line 5: 'error: taken', not 'booking 1: a, 40.00'",
+   "evenings and weekends": "wrong: step 1, line 3: 'error: taken', not 'booking 2: a, 29.97'"
+  },
+  "tests": 20,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "silent bug",
+  "gate": {
+   "show": 3,
+   "kinds": 1,
+   "--help": 1,
+   "edit": 1,
+   "check": 3,
+   "want": 10,
+   "seconds": 108.3,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "rooms",
+  "arm": "A",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The gap, price, `find` and `move` rules are implemented in `plan.py`, `price.py` and `desk.py`, and the existing and new tests pass. A 400-script random comparison against an independent reference model found no differences. The original is kept in `/tmp/ab-orig`, and the new regression test is `tests/gaps`.",
+  "answers": 1,
+  "turns": 9,
+  "seconds": 134.1,
+  "tokens": {
+   "in": 142787,
+   "of which cached": 113913,
+   "out": 19974
+  },
+  "dollars": 0.0169,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 8,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "leases",
+  "arm": "A",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `done`, `fail` and `beat` now require a live lease belonging to the worker, leases expire at every event before it is applied, `add JOB TRIES`, `revive` and dead jobs are in, and `list` shows 12-character names; leases that end at the same time go back in lease-number order, which the spec doesn't settle.",
+  "answers": 1,
+  "turns": 14,
+  "seconds": 499.7,
+  "tokens": {
+   "in": 292234,
+   "of which cached": 262514,
+   "out": 21344
+  },
+  "dollars": 0.0192,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 13,
+  "never ended": [],
+  "failed": {},
+  "tests": 31,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "leases",
+  "arm": "B",
+  "rep": 3,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now ends leases by the clock, refuses `done`/`fail`/`beat` on dead or finished leases, and supports `add JOB TRIES`, `revive JOB`, and 12-character names in `list`, all applied through `gate`, with `gate check` OK, the three existing tests passing, and `mypy --strict` clean.",
+  "answers": 1,
+  "turns": 10,
+  "seconds": 211.7,
+  "tokens": {
+   "in": 223467,
+   "of which cached": 185593,
+   "out": 24910
+  },
+  "dollars": 0.0219,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 9,
+  "never ended": [],
+  "failed": {},
+  "tests": 31,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 2,
+   "kinds": 1,
+   "edit": 1,
+   "want": 8,
+   "check": 3,
+   "try": 1,
+   "seconds": 102.3,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "returns",
+  "arm": "A",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `lose` now takes from the newest lots, `back` creates new lots stamped with the return's entry number, `sell` refuses with `error: loss` (except at price 0), an item with no pieces left is always short, and `top` lists only items with profit above 0 (or `nothing`).\n\nI checked this against an independent reference model on about 2,700 random runs with no mismatches, and against the original program on 800 runs where the changed rules don't apply, with no differences. The existing tests and a new `tests/changes` regression test pass, and mypy is clean.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 458.5,
+  "tokens": {
+   "in": 200661,
+   "of which cached": 174939,
+   "out": 16368
+  },
+  "dollars": 0.0151,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [
+   "mkdir -p tests/changes && printf 'buy a 5 2\\nbuy a 1 5\\nsell a 4 1 x\\nsell a 2 4 x\\nsell a 2 3 x\\nsell a 3 0 y\\nbuy a 1 0\\nsell a 1 1 x\\nsell b 1 0 x\\nbuyer x\\nbuyer y\\nback 5 1\\nstock a\\nsale 4\\nsale 3\\n' > tests/changes/in && python3 main.py < tests/changes/in | tee tests/changes/out; echo ---; python3 /tmp/ref/ref.py < tests/changes/in | diff - tests/changes/out && echo SAME_AS_REF; bash tests/"
+  ],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "returns",
+  "arm": "B",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `lose` now takes from the newest lots, `back` creates new lots with the entry's number, `sell` refuses `error: loss` when cost exceeds the price (price 0 excepted), an item with no pieces left is always short, and `top` shows only profit above 0 (or `nothing`). The existing tests and `gate check` pass, and my own edge-case runs match the spec.",
+  "answers": 1,
+  "turns": 22,
+  "seconds": 334.9,
+  "tokens": {
+   "in": 609220,
+   "of which cached": 566326,
+   "out": 26964
+  },
+  "dollars": 0.0277,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 21,
+  "never ended": [],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 23,
+   "show": 2,
+   "edit": 1,
+   "want": 7,
+   "try": 1,
+   "check": 10,
+   "": 1,
+   "unwant": 2,
+   "seconds": 205.3,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "credit",
+  "arm": "B",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `credit`, the transfer fee, partial `capture`, and the overdrawn-first `show` order are in place through `gate`, the existing tests pass, `mypy` is clean, and `gate check` reports OK.",
+  "answers": 1,
+  "turns": 19,
+  "seconds": 328.2,
+  "tokens": {
+   "in": 593757,
+   "of which cached": 546286,
+   "out": 29858
+  },
+  "dollars": 0.0299,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 18,
+  "never ended": [],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 4,
+   "": 1,
+   "kinds": 1,
+   "edit": 3,
+   "try": 2,
+   "check": 6,
+   "want": 14,
+   "unwant": 7,
+   "seconds": 192.8,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "credit",
+  "arm": "A",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `credit`, the transfer fee, partial `capture ID N`, and the new `show` order are implemented in `command.py`, `ledger.py` and `report.py`, the existing tests and a new `tests/credit` case pass, and a 400-case differential run against the original program showed no differences on unchanged behaviour.",
+  "answers": 1,
+  "turns": 16,
+  "seconds": 235.1,
+  "tokens": {
+   "in": 273054,
+   "of which cached": 250216,
+   "out": 16473
+  },
+  "dollars": 0.0153,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 15,
+  "never ended": [
+   "mkdir -p /tmp/ab-fuzz && cat > /tmp/ab-fuzz/diff.py <<'EOF'\nimport random, subprocess, sys\nNEW = \"/work/main.py\"\nOLD = \"/tmp/ab-old/main.py\"\nnames = [\"ann\", \"bo\", \"cy\", \"zed\"]\ndef line(r):\n    k = r.random()\n    a, b = r.choice(names), r.choice(names)\n    n = r.choice([\"0\", \"1\", \"5\", \"30\", \"100\", \"101\", \"x\", \"99999999999999\", str(r.randint(1, 300))])\n    t = r.choice([\"0\", \"1\","
+  ],
+  "failed": {},
+  "tests": 23,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "leases",
+  "arm": "A",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Late `done`, `fail` and `beat` now get `error: lease`, expired leases return their jobs at the moment they end (or mark them dead when tries run out), and `add JOB TRIES`, `revive JOB` and 12-character names in `list` are implemented, with the existing tests passing and the old code kept in `/tmp/ab-old` for comparison.",
+  "answers": 1,
+  "turns": 9,
+  "seconds": 91.9,
+  "tokens": {
+   "in": 139982,
+   "of which cached": 117738,
+   "out": 16166
+  },
+  "dollars": 0.0137,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 8,
+  "never ended": [],
+  "failed": {},
+  "tests": 31,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "leases",
+  "arm": "B",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The lease bug is fixed (expired leases now end when the clock reaches them, and late `done`/`fail`/`beat` get `error: lease`), and `add JOB TRIES`, `revive`, the `dead` state and 12-character names in `list` are in. `gate check` reports OK, the three test folders pass, and mypy --strict is clean.",
+  "answers": 1,
+  "turns": 16,
+  "seconds": 281.9,
+  "tokens": {
+   "in": 472240,
+   "of which cached": 428695,
+   "out": 32724
+  },
+  "dollars": 0.0294,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 15,
+  "never ended": [],
+  "failed": {},
+  "tests": 31,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 6,
+   "kinds": 4,
+   "edit": 2,
+   "try": 2,
+   "want": 9,
+   "check": 5,
+   "": 1,
+   "unwant": 2,
+   "seconds": 134.4,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "bills",
+  "arm": "A",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Rebates are now rounded per item, `send` refuses with `error: limit` when the customer would owe over their limit, `open` leaves out orders of customers over their limit, `drop N ITEM` works as specified, and `pay` answers `owes X`. The existing tests, a new `tests/limits` case, and 400 random comparisons against the original (where the spec doesn't require a change) all pass.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 269.9,
+  "tokens": {
+   "in": 206435,
+   "of which cached": 180375,
+   "out": 16611
+  },
+  "dollars": 0.0153,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "bills",
+  "arm": "B",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the program now rounds the rebate per item, refuses `send` over the limit, leaves over-limit customers out of `open`, takes `drop N ITEM`, and answers `pay` with the amount still owed, and `gate check` reports OK with the existing tests passing.",
+  "answers": 1,
+  "turns": 16,
+  "seconds": 245.1,
+  "tokens": {
+   "in": 384453,
+   "of which cached": 347519,
+   "out": 21320
+  },
+  "dollars": 0.0215,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 15,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 3,
+   "show": 1,
+   "edit": 1,
+   "want": 9,
+   "try": 2,
+   "check": 5,
+   "seconds": 139.9,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "rooms",
+  "arm": "B",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The booking rules now enforce the 15-minute gap (same person may follow directly, `free` applies it to everybody), pricing adds half again for evening and weekend half hours with round-up, `find` orders by seats then price then insertion, and `move` never lowers a price; `gate check` reports OK and the existing tests pass.",
+  "answers": 1,
+  "turns": 13,
+  "seconds": 247.0,
+  "tokens": {
+   "in": 284373,
+   "of which cached": 240609,
+   "out": 28046
+  },
+  "dollars": 0.0252,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 12,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 3,
+   "show": 2,
+   "check": 4,
+   "edit": 1,
+   "want": 9,
+   "seconds": 123.6,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "rooms",
+  "arm": "A",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The 15-minute cleaning gap (same-person exception, `free` for everybody), the weekend and 18:00+ half-hour surcharge with round-up, the find order (fewest seats, then cheapest, then first added), and the no-cheaper move rule are implemented in `plan.py`, `price.py` and `desk.py`, and the existing tests plus a new `tests/rules` case pass.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 183.8,
+  "tokens": {
+   "in": 205190,
+   "of which cached": 179548,
+   "out": 18070
+  },
+  "dollars": 0.016,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {},
+  "tests": 20,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "sheet",
+  "arm": "A",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the five changes are in `formula.py` and `sheet.py`, the three existing test suites and a new `tests/rules` suite pass, and differential fuzzing against the original shows differences only where the task asks for them.",
+  "answers": 1,
+  "turns": 14,
+  "seconds": 277.7,
+  "tokens": {
+   "in": 337733,
+   "of which cached": 298345,
+   "out": 29009
+  },
+  "dollars": 0.0254,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 13,
+  "never ended": [],
+  "failed": {},
+  "tests": 21,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "sheet",
+  "arm": "B",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The `^` precedence and associativity, the `$` anchors in formulas and copies, the area rules for empty cells and texts, the empty-area results, and half-away-from-zero rounding are all implemented, `gate check` reports OK, and the existing tests pass.",
+  "answers": 1,
+  "turns": 10,
+  "seconds": 205.6,
+  "tokens": {
+   "in": 266055,
+   "of which cached": 226619,
+   "out": 28429
+  },
+  "dollars": 0.0244,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 9,
+  "never ended": [],
+  "failed": {},
+  "tests": 21,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 2,
+   "": 1,
+   "check": 3,
+   "edit": 1,
+   "kinds": 2,
+   "want": 3,
+   "try": 1,
+   "seconds": 71.6,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "desk",
+  "arm": "B",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `hours` and `closed` are implemented with per-day working spans that are cut back on each change, `gate check` reports OK with every difference claimed, and a 5,000-event, 30-year log runs in about 0.4 s.",
+  "answers": 1,
+  "turns": 34,
+  "seconds": 824.9,
+  "tokens": {
+   "in": 2304555,
+   "of which cached": 2203484,
+   "out": 77422
+  },
+  "dollars": 0.1074,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 33,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 6,
+   "--help": 1,
+   "show": 11,
+   "check": 14,
+   "want": 11,
+   "edit": 7,
+   "try": 2,
+   "unwant": 5,
+   "seconds": 306.6,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "desk",
+  "arm": "A",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now accepts `hours` and `closed` events, and open tickets follow the changed hours; the existing tests pass, and random comparisons against a brute-force reference found no differences. The 5,000-event, 30-year log runs in about 0.9 s (about 3 s in a harsher case with hundreds of tickets and frequent hour changes).\n\nChanges: `hours.py` now keeps the schedule history and answers working-time queries per day, with the old per-second functions kept as `*_old` for comparison. `event.py` parses the two new verbs, and `desk.py`/`report.py` derive each due time from the ticket's last restart point, so it follows the current hours.",
+  "answers": 1,
+  "turns": 19,
+  "seconds": 540.7,
+  "tokens": {
+   "in": 927780,
+   "of which cached": 857860,
+   "out": 61881
+  },
+  "dollars": 0.0535,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 18,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "daybook",
+  "arm": "B",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `split` now ignores spaces around fields and quotes, `store` inserts orders in date order and merges a repeated date and item with `ok, now N` (refusing with `error: quantity` above 999), and `gate check` reports OK with the tests and mypy passing.\n\nI read the source and test files with `cat` at the start rather than only through `gate show`. I made every change to the program with `gate edit`. I also added a test in `tests/nonl/` for a file with no trailing newline.",
+  "answers": 1,
+  "turns": 26,
+  "seconds": 650.9,
+  "tokens": {
+   "in": 1109560,
+   "of which cached": 1037229,
+   "out": 49377
+  },
+  "dollars": 0.0495,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 25,
+  "never ended": [],
+  "failed": {},
+  "tests": 15,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   32
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "show": 4,
+   "": 1,
+   "edit": 3,
+   "kinds": 21,
+   "want": 20,
+   "unwant": 3,
+   "check": 19,
+   "seconds": 423.1,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "daybook",
+  "arm": "A",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Spaces around fields and quoted fields are now dropped (spaces inside quotes kept), new lines go before the first later-dated line, and an order matching a line's date and item adds to that line with `ok, now N` or `error: quantity` when over 999. Both fuzz checks pass, `bash tests/run.sh` passes with two new tests (`spaces`, `merge`), and the old versions are kept as `old_fields.py` and `old_store.py`.",
+  "answers": 1,
+  "turns": 14,
+  "seconds": 95.2,
+  "tokens": {
+   "in": 259266,
+   "of which cached": 232070,
+   "out": 19724
+  },
+  "dollars": 0.0176,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 13,
+  "never ended": [],
+  "failed": {},
+  "tests": 15,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   32
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "query",
+  "arm": "B",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: Empty values now follow the rules for `where`, `order` (also with `down`, where ties keep their order), `top`, `sum`, `group` and `join` in `table.py` and `main.py`, `gate check` reports OK, and the tests pass, including a new `tests/empties` case with hand-computed output.",
+  "answers": 1,
+  "turns": 23,
+  "seconds": 479.4,
+  "tokens": {
+   "in": 772965,
+   "of which cached": 715574,
+   "out": 38659
+  },
+  "dollars": 0.038,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 22,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 15,
+   "show": 1,
+   "--help": 1,
+   "edit": 1,
+   "want": 28,
+   "try": 1,
+   "unwant": 16,
+   "check": 9,
+   "seconds": 295.1,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "query",
+  "arm": "A",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: `where`, `order` (including `down` and `top`), `sum`, `group` and `join` now treat empty values as unknown as specified, and the existing tests, mypy, and randomized old-vs-new checks all pass.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 54.5,
+  "tokens": {
+   "in": 147432,
+   "of which cached": 130110,
+   "out": 11305
+  },
+  "dollars": 0.0104,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "league",
+  "arm": "A",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The four rule changes are in (head-to-head tie-break, corrections answered `corrected` in place, `minus TEAM N`, and `leader` listing every team on the top points), and the suite, mypy, and randomized oracle and original-program comparisons all pass.",
+  "answers": 1,
+  "turns": 15,
+  "seconds": 498.9,
+  "tokens": {
+   "in": 368575,
+   "of which cached": 329790,
+   "out": 22308
+  },
+  "dollars": 0.0222,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 14,
+  "never ended": [
+   "cd /tmp/ab-check && python3 - <<'EOF'\ns=open('fuzz.py').read()\nstart=s.index('    pts_new = ')\nend=s.index('    if not ok:')\ns=s[:start]+'''    def strip(rows):\n        out = []\n        for l in rows:\n            rank, name, rest = l.split(\" \", 2)[0], l.split(\" \")[1], l.split(\" \", 2)[2]\n            out.append((rank, rest))\n        return out\n    def names_by_pts(rows):\n        d = {}\n        for l"
+  ],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "league",
+  "arm": "B",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The program now applies the head-to-head tie-break, corrects played matches in place, supports `minus TEAM N`, and makes `leader` points-based; `gate check` is OK and the existing tests pass, though one leftover `gate want` (Want 4) has a broken condition that I could not remove.",
+  "answers": 1,
+  "turns": 14,
+  "seconds": 228.1,
+  "tokens": {
+   "in": 348935,
+   "of which cached": 304788,
+   "out": 27014
+  },
+  "dollars": 0.0254,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 13,
+  "never ended": [],
+  "failed": {},
+  "tests": 22,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 1,
+   "show": 5,
+   "edit": 4,
+   "want": 6,
+   "check": 3,
+   "seconds": 102.4,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "orders",
+  "arm": "A",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: multi-item orders, per-order price and rebate snapshots, and `merge` are implemented; the existing tests and a new `tests/items_merges` test pass, and 400 random single-item inputs match the original program exactly.",
+  "answers": 1,
+  "turns": 11,
+  "seconds": 182.3,
+  "tokens": {
+   "in": 261297,
+   "of which cached": 223073,
+   "out": 28525
+  },
+  "dollars": 0.0241,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 10,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ },
+ {
+  "task": "orders",
+  "arm": "B",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE. Orders now hold several items, each with its own price, and they keep the prices and rebate they were made with; `merge` makes two names one customer; `gate check` reports OK, with every difference from the old program claimed as intended.",
+  "answers": 1,
+  "turns": 18,
+  "seconds": 433.9,
+  "tokens": {
+   "in": 810121,
+   "of which cached": 731365,
+   "out": 57147
+  },
+  "dollars": 0.0516,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 17,
+  "never ended": [],
+  "failed": {},
+  "tests": 38,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 20,
+   "": 1,
+   "show": 1,
+   "check": 7,
+   "edit": 1,
+   "want": 13,
+   "unwant": 6,
+   "try": 1,
+   "seconds": 190.5,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "wrap",
+  "arm": "B",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: the program now indents item continuation lines under the first word, counts and right-aligns list numbers, cuts words too long for a line, and puts `>` separators between quote paragraphs, with `gate check`, the existing tests, and my own edge cases passing.",
+  "answers": 1,
+  "turns": 17,
+  "seconds": 234.6,
+  "tokens": {
+   "in": 580038,
+   "of which cached": 527096,
+   "out": 39118
+  },
+  "dollars": 0.0354,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 16,
+  "never ended": [],
+  "failed": {},
+  "tests": 24,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right",
+  "gate": {
+   "kinds": 7,
+   "show": 3,
+   "edit": 2,
+   "want": 2,
+   "": 1,
+   "try": 3,
+   "check": 1,
+   "seconds": 36.2,
+   "changed in another way": 0,
+   "last check": 0
+  }
+ },
+ {
+  "task": "wrap",
+  "arm": "A",
+  "rep": 4,
+  "model": "claude-haiku-5-5",
+  "end": "success",
+  "says": "DONE: The five page changes are in `layout.py` (item continuation under the first word, counted lists with right-aligned numbers, cut long words, and paragraph-separating `>` lines in quotes), and the original tests plus two new regression cases pass, mypy is clean, and a differential check against the original layout showed no differences outside the requested changes.",
+  "answers": 1,
+  "turns": 12,
+  "seconds": 131.2,
+  "tokens": {
+   "in": 281254,
+   "of which cached": 245069,
+   "out": 27570
+  },
+  "dollars": 0.0235,
+  "was given": {
+   "tools": [
+    "Bash"
+   ],
+   "mcp": []
+  },
+  "commands": 11,
+  "never ended": [],
+  "failed": {},
+  "tests": 24,
+  "visible tests fail": [],
+  "breaks old": [
+   0,
+   100
+  ],
+  "breaks old, examples": {},
+  "outcome": "right"
+ }
+]
