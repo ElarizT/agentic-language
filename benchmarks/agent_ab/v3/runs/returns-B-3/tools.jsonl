@@ -1,0 +1,45 @@
+{"tool": "gate", "args": "show ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "gate", "args": "show lots.py:30-45 ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 72, "patch": ""}
+{"tool": "gate", "args": "show take put_back ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 15294, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "498bd971", "after": "8170421d", "exit": 0, "ms": 6317, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8170421d", "after": "8170421d", "exit": 1, "ms": 15309, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 394, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8170421d", "after": "8170421d", "exit": 1, "ms": 15305, "patch": ""}
+{"tool": "gate", "args": "kinds top ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "kinds sell ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "kinds lose ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds short ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds stock ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "want verb == 'top' top shows only items with profit above 0; nothing if none 066d 8494 d2d4 ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6137, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sell' and new == 'error: loss' sell refused with loss when the pieces cost more than paid 188a ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6137, "patch": ""}
+{"tool": "gate", "args": "want verb == 'lose' lose takes the pieces from the newest lots first 11f3 ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "want verb == 'short' an item with no piece left is short even with minimum 0 5d5a ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6139, "patch": ""}
+{"tool": "gate", "args": "want verb == 'stock' pieces that came back are new lots of the back entry 8086 ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sell' and any(w[0] == 'back' for w in before) after back, sell takes from the returned lots 1760 ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6160, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8170421d", "after": "8170421d", "exit": 1, "ms": 15301, "patch": ""}
+{"tool": "gate", "args": " ", "before": "8170421d", "after": "8170421d", "exit": 3, "ms": 74, "patch": ""}
+{"tool": "gate", "args": "want --help ", "before": "8170421d", "after": "8170421d", "exit": 3, "ms": 72, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "unwant 6 ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sell' a refused sale uses no number, and sells take from the lots that came back 1760 9dc8 ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6224, "patch": ""}
+{"tool": "gate", "args": "want verb == 'buy' a refused sale uses no number, so later entries are one lower cd47 ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "want verb == 'back' a refused sale uses no number, so later back entries are one lower d0a8 ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6133, "patch": ""}
+{"tool": "gate", "args": "want verb == 'buyer' a refused sale is not counted for the buyer 0d50 ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6203, "patch": ""}
+{"tool": "gate", "args": "want verb == 'profit' or verb == 'total' a refused sale changes no profit b7eb 18e0 ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6127, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8170421d", "after": "8170421d", "exit": 1, "ms": 15296, "patch": ""}
+{"tool": "gate", "args": "want verb == 'value' a refused sale stays in stock, so the value of the stock differs 1362 ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sale' a refused sale has no entry, so the numbers of the later sales are lower 3406 495d ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 6145, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 15365, "patch": ""}
+{"tool": "mypy", "args": "--strict command.py lots.py main.py report.py shop.py ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 699, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "8170421d", "after": "8170421d", "exit": 0, "ms": 38, "patch": ""}

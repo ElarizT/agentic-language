@@ -1,0 +1,39 @@
+{"tool": "gate", "args": "show ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 89, "patch": ""}
+{"tool": "gate", "args": "show blocks.py layout.py main.py contents.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 88, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "c753f544", "after": "c753f544", "exit": 3, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "c753f544", "after": "f98a7be3", "exit": 0, "ms": 6318, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 379, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 381, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 389, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f98a7be3", "after": "f98a7be3", "exit": 1, "ms": 15304, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 94, "patch": ""}
+{"tool": "gate", "args": "want line.lstrip(' ').split(' ')[0].endswith('.') and line.lstrip(' ').split(' ')[0][:-1].isdigit() numbers of a list are counted and aligned ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 6185, "patch": ""}
+{"tool": "gate", "args": "want bool(before) and bool(before[-1]) and (before[-1][0] == '-' or before[-1][0].rstrip('.').isdigit()) lines of an item begin under its first word ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 6189, "patch": ""}
+{"tool": "gate", "args": "want any(len(w) > 18 for w in words) a word too long for a line is cut ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 6164, "patch": ""}
+{"tool": "gate", "args": "want line == '>' or line.startswith('> ') quote paragraphs are separated by a > line ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 6166, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f98a7be3", "after": "f98a7be3", "exit": 1, "ms": 15356, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "want len(before) > 0 and before[-1][:1] != [] and (before[-1][0] == '-' or before[-1][0].rstrip('.').isdigit()) lines of an item begin under its first word ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 6154, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f98a7be3", "after": "f98a7be3", "exit": 1, "ms": 15321, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f98a7be3", "after": "f98a7be3", "exit": 1, "ms": 15304, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f98a7be3", "after": "f98a7be3", "exit": 1, "ms": 15308, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 94, "patch": ""}
+{"tool": "gate", "args": "kinds 71ab c3a0 0b48 5e40 ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 107, "patch": ""}
+{"tool": "gate", "args": "want True the lines of an item begin under its first word, and its numbers are aligned 3705 69ed ed8e 4e5c ff84 1e70 c3a0 d032 5e40 71ab 0b48 d069 ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 6131, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 15301, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f98a7be3", "after": "f98a7be3", "exit": 0, "ms": 36, "patch": ""}

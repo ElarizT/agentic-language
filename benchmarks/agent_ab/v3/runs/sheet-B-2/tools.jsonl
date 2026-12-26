@@ -1,0 +1,32 @@
+{"tool": "gate", "args": "kinds ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "show ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 93, "patch": ""}
+{"tool": "gate", "args": " ", "before": "117425a2", "after": "117425a2", "exit": 3, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "117425a2", "after": "dfec264a", "exit": 0, "ms": 6351, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 50, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 446, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "dfec264a", "after": "dfec264a", "exit": 1, "ms": 15342, "patch": ""}
+{"tool": "gate", "args": "want verb == 'set' and '$' in line a $ before the letter or the number of a cell keeps it when the formula is copied ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "want verb in ('get', 'show') and any('^' in w for ws in before for w in ws) a ^ binds more strongly than a minus before it, and is right-associative ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 6167, "patch": ""}
+{"tool": "gate", "args": "want verb in ('get', 'show', 'text') and any('$' in w for ws in before for w in ws) formulas with $ are accepted and their text kept ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 6151, "patch": ""}
+{"tool": "gate", "args": "want verb in ('get', 'show') and any(':' in w for ws in before for w in ws) areas skip empty cells and texts, empty results are 0 or #div for avg ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 6155, "patch": ""}
+{"tool": "gate", "args": "want verb in ('get', 'show') and any(w[0] == 'set' and '.' in line for w in []) placeholder ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 6148, "patch": ""}
+{"tool": "gate", "args": "want verb in ('get', 'show') a half is rounded away from zero ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 6145, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "dfec264a", "after": "dfec264a", "exit": 1, "ms": 15341, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 89, "patch": ""}
+{"tool": "gate", "args": "unwant 6 ", "before": "dfec264a", "after": "dfec264a", "exit": 3, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "want verb in ('get', 'show') a half is rounded away from zero, 0.125 shown as 0.13 16df 8752 ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 6183, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "dfec264a", "after": "dfec264a", "exit": 1, "ms": 15342, "patch": ""}
+{"tool": "gate", "args": "want verb == 'copy' and any('$' in w for ws in before for w in ws) a formula with $ is now accepted, so copying it can move it out of the sheet ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 6170, "patch": ""}
+{"tool": "gate", "args": "want verb == 'users' and any('$' in w for ws in before for w in ws) a formula with $ is now accepted and names its cells ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 6162, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 15354, "patch": ""}
+{"tool": "mypy", "args": "formula.py sheet.py main.py names.py ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 813, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "dfec264a", "after": "dfec264a", "exit": 0, "ms": 42, "patch": ""}
