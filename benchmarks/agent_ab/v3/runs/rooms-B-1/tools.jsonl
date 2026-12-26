@@ -1,0 +1,19 @@
+{"tool": "gate", "args": "show ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 66, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "b354983f", "after": "8793781d", "exit": 0, "ms": 6319, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "gate", "args": "want verb == 'free' free leaves out rooms that have a booking within 15 minutes of the time, since free only shows rooms free for everybody ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "want verb in ('book', 'find', 'move') bookings need a 15-minute gap from other people bookings, and the prices change ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 6151, "patch": ""}
+{"tool": "gate", "args": "want verb == 'find' find picks the room with the fewest seats first, then the cheaper one, then the one added first ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 6153, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8793781d", "after": "8793781d", "exit": 1, "ms": 15328, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'usage', 'day', 'cancel', 'bill') these answers change only because earlier bookings now cost other amounts or are refused by the 15-minute gap ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "want verb in ('book', 'move', 'find') the 15-minute gap, the weekend and evening surcharge, and move keeping the higher price ce3e 5b53 1864 473d 4846 ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 6156, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 15322, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "-m mypy --ignore-missing-imports command.py desk.py main.py plan.py price.py report.py ", "before": "8793781d", "after": "8793781d", "exit": 0, "ms": 766, "patch": ""}

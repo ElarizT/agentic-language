@@ -1,0 +1,32 @@
+{"tool": "gate", "args": "show ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "show main.py blocks.py layout.py contents.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "c753f544", "after": "fda9f579", "exit": 0, "ms": 6329, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "fda9f579", "after": "fda9f579", "exit": 1, "ms": 15331, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 157, "patch": ""}
+{"tool": "gate", "args": "want any(x and x[0][-1:] == . and x[0][:-1].isdigit() for x in [words, *before]) numbered items are counted and padded to the widest number ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 6175, "patch": ""}
+{"tool": "gate", "args": "want any(x and x[0] == > for x in [words, *before]) in a quote, a bare > line separates paragraphs and an empty > at the ends is dropped ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 6173, "patch": ""}
+{"tool": "gate", "args": "want any(x and (x[0] == - or (x[0][-1:] == . and x[0][:-1].isdigit())) for x in before) and not any(x and x[0] in (-,) for x in [words]) the continuation lines of an item begin under its first w", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 6161, "patch": ""}
+{"tool": "gate", "args": "want any(len(w) > 20 for w in words) words too long for a line are cut to fill it ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 6145, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "fda9f579", "after": "fda9f579", "exit": 1, "ms": 15350, "patch": ""}
+{"tool": "gate", "args": "want any(x and x[0] == - for x in before) continuation lines of a - item begin under its first word ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "fda9f579", "after": "fda9f579", "exit": 1, "ms": 15310, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "-c import sys; print(repr(sys.stdin.read())) ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 21, "patch": ""}
+{"tool": "gate", "args": "show tests/questions ", "before": "fda9f579", "after": "fda9f579", "exit": 3, "ms": 85, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 375, "patch": ""}
+{"tool": "gate", "args": "want any(x and x[0] == - for x in [words, *before]) continuation lines of a - item begin under its first word ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 6146, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 15309, "patch": ""}
+{"tool": "mypy", "args": "blocks.py layout.py contents.py main.py ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 744, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "fda9f579", "after": "fda9f579", "exit": 0, "ms": 38, "patch": ""}

@@ -20,3 +20,8 @@ desk-B-1
 desk-A-1
 wrap-A-1
 wrap-B-1
+rooms-A-1
+rooms-B-1
+desk-A-2
+desk-B-2
+leases-B-2
