@@ -1,0 +1,16 @@
+set A1 5
+set A2 =A1*2+1
+get A2
+set A3 =(A1+A2)/8
+get A3
+set B1 =2^3
+get B1
+set B2 =-A1
+get B2
+set B3 =1/3
+get B3
+set B4 =sum(A1:A3)
+get B4
+set B5 =max(A1,3)-min(A1,3)
+get B5
+show

@@ -1,0 +1,11 @@
+t = load orders
+sum t price
+g = group t city price
+print g
+d = order g sum down
+print d
+top d sum
+p = pick t city
+u = unique p
+print u
+sum t city

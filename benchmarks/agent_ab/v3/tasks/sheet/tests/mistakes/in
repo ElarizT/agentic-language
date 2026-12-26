@@ -1,0 +1,14 @@
+set A1 =1/0
+get A1
+set A2 =A2
+get A2
+set A3 text
+set A4 =A3+1
+get A4
+set A5 =1+
+set A6 =foo(1)
+get a1
+get A100
+set A1
+fly
+

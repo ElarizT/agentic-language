@@ -1,0 +1,12 @@
+item nut 1.00
+order ann nut 2
+order bo nut 3
+send 2 3
+merge ann bo
+merge ann bo
+show 2
+account bo
+customers
+limit bo 10.00
+order bo nut 6
+order bo nut 5

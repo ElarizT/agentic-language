@@ -1,0 +1,15 @@
+open ann
+batch
+deposit ann 100
+hold ann 5 9
+end
+batch
+capture 1
+deposit bo 5
+end
+table
+batch
+show
+end
+batch
+open cy

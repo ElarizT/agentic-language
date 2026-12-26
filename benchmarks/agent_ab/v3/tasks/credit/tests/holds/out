@@ -1,0 +1,17 @@
+ok
+ok
+hold 1
+error: funds
+hold 2
+ann 100 0
+ok
+error: hold
+ok
+ann 70 70
+ok
+error: time
+error: time
+hold 3
+error: holds
+ok
+ann 70 70

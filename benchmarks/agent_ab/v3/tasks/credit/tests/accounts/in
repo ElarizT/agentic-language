@@ -1,0 +1,13 @@
+open ann
+open bo
+open ann
+deposit ann 500
+limit bo 30
+deposit bo 31
+deposit bo 30
+show
+table
+close bo
+transfer ann cy 5
+transfer ann bo 1
+show

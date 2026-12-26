@@ -1,0 +1,17 @@
+open ann
+deposit ann 100
+hold ann 30 5
+hold ann 71 5
+hold ann 70 9
+table
+capture 1
+capture 1
+release 2
+table
+time 5
+time 4
+hold ann 1 5
+hold ann 1 6
+close ann
+time 6
+table

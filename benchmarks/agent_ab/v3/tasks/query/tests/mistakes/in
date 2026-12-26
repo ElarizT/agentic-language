@@ -1,0 +1,12 @@
+t = load nothing
+t = load bad
+t = load a/b
+print t
+t = load orders
+x = where t size > 1
+x = where t price ~ 1
+x = join t t id
+x = pick t id id
+sum t
+fly t
+

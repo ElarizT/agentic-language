@@ -1,0 +1,15 @@
+team ann
+team ann
+team bo
+result ann bo 1
+result ann bo 1:x
+result ann bo 100:0
+result ann cy 1:0
+result ann ann 1:0
+remove ann bo
+form cy
+best 0
+fly
+table 1
+form ann
+

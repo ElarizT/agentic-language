@@ -1,0 +1,12 @@
+t = load orders
+print t
+big = where t price > 100
+print big
+s = order t price
+print s
+c = load cities
+j = join t c city
+print j
+p = pick j id country
+print p
+save p result

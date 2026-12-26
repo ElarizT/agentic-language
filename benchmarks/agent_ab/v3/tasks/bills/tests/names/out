@@ -1,0 +1,13 @@
+ok
+order 1: 2.00
+order 2: 3.00
+3 sent for 3.00
+ok
+error: same
+ann, rebate 0%: 3.00 of 3.00
+3 nut at 1.00, 3 sent, 0 back
+got 3.00, will get 2.00, paid 0.00, owes 3.00
+ann 3.00
+ok
+error: limit
+order 3: 5.00

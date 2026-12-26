@@ -1,0 +1,20 @@
+ok
+ok
+order 1: 9.00
+ok
+order 2: 10.00
+3 sent for 6.75
+1 sent for 2.50
+ann, rebate 10%: 6.75 of 9.00
+4 nut at 2.50, 3 sent, 0 back
+ann, rebate 0%: 2.50 of 10.00
+4 nut at 2.50, 1 sent, 0 back
+ok
+ok
+ann, rebate 0%: 2.50 of 10.00
+4 nut at 2.50, 1 sent, 0 back
+1 dropped
+error: sent
+ann, rebate 10%: 6.75 of 6.75
+3 nut at 2.50, 3 sent, 0 back
+got 9.25, will get 7.50, paid 0.00, owes 9.25

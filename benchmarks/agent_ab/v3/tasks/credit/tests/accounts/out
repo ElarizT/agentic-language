@@ -1,0 +1,16 @@
+ok
+ok
+error: exists
+ok
+ok
+error: limit
+ok
+ann 500
+bo 30
+ann 500 500
+bo  30 30
+error: funds
+error: account
+error: limit
+ann 500
+bo 30

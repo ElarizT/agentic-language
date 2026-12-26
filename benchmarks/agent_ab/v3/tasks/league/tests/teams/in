@@ -1,0 +1,13 @@
+team ann
+team bo
+result ann bo 2:2
+result bo ann 1:0
+form ann
+form bo
+team-info ann
+team-info bo
+match ann bo
+remove ann bo
+match ann bo
+form ann
+table

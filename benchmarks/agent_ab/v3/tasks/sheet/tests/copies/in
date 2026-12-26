@@ -1,0 +1,13 @@
+set A1 5
+set A2 7
+set B1 =A1+1
+copy B1 B2
+text B2
+get B2
+copy A1 C1
+get C1
+copy B1 A3
+users A1
+users A2
+clear A1
+get B1

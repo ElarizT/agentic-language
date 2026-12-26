@@ -1,0 +1,12 @@
+room oak 0 5
+room oak 5
+room oak 8 1200
+room oak 2 1
+book ann elm 1 09:00 10:00
+book ann oak 1 10:00 10:00
+book ann oak 1 9:00 10:00
+book ann oak 1 09:00 24:30
+book ann oak 0 09:00 10:00
+show 1
+fly
+

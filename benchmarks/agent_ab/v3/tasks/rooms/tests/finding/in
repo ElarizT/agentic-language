@@ -1,0 +1,9 @@
+room oak 8 1200
+room elm 4 700
+find ann 6 2 10:00 11:00
+find bo 3 2 10:00 11:00
+find cy 1 2 10:30 11:30
+find cy 9 3 10:00 11:00
+free 2 14:00 15:00 1
+free 2 14:00 15:00 5
+free 2 10:00 10:30 1

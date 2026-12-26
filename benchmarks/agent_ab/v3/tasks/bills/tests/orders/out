@@ -1,0 +1,20 @@
+ok
+ok
+ok
+order 1: 24.50
+order 2: 7.50
+ann, rebate 0%: 0.00 of 24.50
+12 nut at 2.00, 0 sent, 0 back
+5 pin at 0.10, 0 sent, 0 back
+5 sent for 10.00
+3 sent for 7.50
+2 back for 4.00
+ann, rebate 0%: 6.00 of 20.50
+12 nut at 2.00, 5 sent, 2 back
+5 pin at 0.10, 0 sent, 0 back
+1 ann: 7 nut
+1 ann: 5 pin
+got 6.00, will get 14.50, paid 0.00, owes 6.00
+bo 7.50
+ann 6.00
+6 for 13.50

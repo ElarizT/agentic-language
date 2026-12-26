@@ -1,0 +1,17 @@
+entry 1
+entry 2
+entry 3
+entry 4, cost 20
+entry 5, cost 25
+nut to ann: 4 at 9, 0 came back, cost 20
+nut to bo: 5 at 20, 0 came back, cost 25
+entry 1: 1 at 5
+entry 2: 5 at 8
+entry 3: 3 at 2
+1 sales, 36 paid
+1 sales, 100 paid
+0 sales, 0 paid
+91
+nut 91
+51
+91

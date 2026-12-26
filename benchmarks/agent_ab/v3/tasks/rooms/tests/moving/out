@@ -1,0 +1,12 @@
+ok
+booking 1: oak, 24.00
+booking 2: oak, 24.00
+error: taken
+booking 1: oak, 36.00
+booking 1: oak, 36.00
+ann in oak, day 3 09:00-10:30, 36.00
+ok
+error: booking
+error: booking
+nothing
+09:00-10:30 oak ann (1)

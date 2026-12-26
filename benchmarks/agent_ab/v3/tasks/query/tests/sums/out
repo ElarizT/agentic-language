@@ -1,0 +1,20 @@
+4 rows
+267
+3 rows
+city | rows | sum
+bern | 1 | 90
+oslo | 1 | 120
+rome | 2 | 57
+3 rows
+city | rows | sum
+oslo | 1 | 120
+bern | 1 | 90
+rome | 2 | 57
+oslo | 1 | 120
+4 rows
+3 rows
+city
+rome
+oslo
+bern
+error: number

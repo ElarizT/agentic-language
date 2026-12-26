@@ -1,0 +1,14 @@
+item nut 2.50
+item pin 0.10
+offer nut 10 2.00
+order ann nut 12 pin 5
+order bo nut 3
+show 1
+send 1 nut 5
+send 2 3
+back 1 nut 2
+show 1
+open
+account ann
+customers
+sales nut

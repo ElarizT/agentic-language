@@ -1,0 +1,18 @@
+ok
+ok
+ok
+ok
+DL
+DW
+ann: place 2 of 2, 1 points
+home 0-1-0 2:2
+away 0-0-1 0:1
+bo: place 1 of 2, 4 points
+home 1-0-0 1:0
+away 0-1-0 2:2
+ann 2:2 bo
+ok
+error: match
+L
+1. bo 1 1-0-0 1:0 3
+2. ann 1 0-0-1 0:1 0

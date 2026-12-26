@@ -1,0 +1,16 @@
+buy nut 10 5
+buy nut 5 8
+buy pin 3 2
+sell nut 4 9 ann
+sell nut 5 20 bo
+sale 4
+sale 5
+stock nut
+stock pin
+buyer ann
+buyer bo
+buyer cy
+profit nut
+top 1
+value
+total

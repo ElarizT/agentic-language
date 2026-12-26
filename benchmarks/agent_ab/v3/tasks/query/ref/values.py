@@ -1,0 +1,24 @@
+"""The values in a table. All are texts; those that look like whole numbers are compared as numbers."""
+
+
+class Refused(Exception):
+    """A command that can't be carried out; the text is the reason."""
+
+
+def is_number(text: str) -> bool:
+    digits = text.removeprefix("-")
+    return digits != "" and all(c in "0123456789" for c in digits)
+
+
+def key(text: str) -> tuple[int, int, str]:
+    """To sort by: numbers first, by their value, and then texts."""
+    return (0, int(text), "") if is_number(text) else (1, 0, text)
+
+
+def holds(a: str, operator: str, b: str) -> bool:
+    """`a operator b`. A number is never equal to a text, and always less. Nothing holds for an unknown a."""
+    x, y = key(a), key(b)
+    results = {"=": x == y, "!=": x != y, "<": x < y, ">": x > y, "<=": x <= y, ">=": x >= y}
+    if operator not in results:
+        raise Refused("operator")
+    return a != "" and results[operator]

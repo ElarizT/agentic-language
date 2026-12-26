@@ -1,0 +1,15 @@
+buy nut 0 5
+buy nut 5
+buy nut x 5
+sell nut 1 1 ann
+buy nut 2 5
+sell nut 3 9 ann
+back 1 1
+sale 7
+stock pin
+lose nut 5
+min pin 3
+top 0
+fly 1
+
+buy nut 1234567 1

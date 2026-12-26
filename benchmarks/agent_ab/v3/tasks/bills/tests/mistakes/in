@@ -1,0 +1,15 @@
+order ann nut 1
+item nut 1
+item nut 1.00
+order ann nut 0
+order ann nut
+order ann nut 2
+send 1 3
+send 1 pin 1
+send 2 1
+back 1 1
+rebate ann 101
+offer pin 5 1.00
+show x
+open 1
+fly

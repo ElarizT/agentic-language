@@ -1,0 +1,29 @@
+4 rows
+id | city | price
+1 | rome | 50
+2 | oslo | 120
+3 | rome | 7
+4 | bern | 90
+1 rows
+id | city | price
+2 | oslo | 120
+4 rows
+id | city | price
+3 | rome | 7
+1 | rome | 50
+4 | bern | 90
+2 | oslo | 120
+3 rows
+4 rows
+id | city | price | country
+1 | rome | 50 | italy
+2 | oslo | 120 | norway
+3 | rome | 7 | italy
+4 | bern | 90 | switzerland
+4 rows
+id | country
+1 | italy
+2 | norway
+3 | italy
+4 | switzerland
+ok

@@ -1,0 +1,12 @@
+buy nut 10 5
+buy pin 6 1
+min nut 8
+min pin 5
+short
+sell nut 3 9 ann
+sell pin 2 3 ann
+short
+buy nut 2 4
+short
+min pin 0
+short

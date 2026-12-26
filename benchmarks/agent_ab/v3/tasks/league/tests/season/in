@@ -1,0 +1,10 @@
+team ann
+team bo
+team cy
+result ann bo 2:1
+result bo cy 3:0
+result cy ann 0:4
+table
+leader
+best 2
+open

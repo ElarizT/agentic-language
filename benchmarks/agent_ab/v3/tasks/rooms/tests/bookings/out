@@ -1,0 +1,14 @@
+ok
+ok
+booking 1: oak, 36.00
+booking 2: elm, 14.00
+error: taken
+booking 3: oak, 24.00
+09:00-10:30 oak ann (1)
+09:00-09:40 elm bo (2)
+13:00-14:00 oak cy (3)
+nothing
+ann in oak, day 1 09:00-10:30, 36.00
+1 bookings, 36.00
+oak: 150 minutes, 60.00
+elm: 40 minutes, 14.00

@@ -1,0 +1,11 @@
+room oak 8 1200
+room elm 4 700
+book ann oak 1 09:00 10:30
+book bo elm 1 09:00 09:40
+book cy oak 1 10:00 11:00
+book cy oak 1 13:00 14:00
+day 1
+day 2
+show 1
+bill ann
+usage
