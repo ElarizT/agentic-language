@@ -1,0 +1,53 @@
+{"tool": "gate", "args": "kinds ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 117, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 57, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 121, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "gate", "args": "show hours.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": " ", "before": "e8c15527", "after": "e8c15527", "exit": 3, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "kinds hours ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 87, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "e8c15527", "after": "279291f1", "exit": 0, "ms": 6572, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 3319, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 50, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "279291f1", "after": "279291f1", "exit": 2, "ms": 15386, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 448, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 472, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "279291f1", "after": "279291f1", "exit": 1, "ms": 15375, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 89, "patch": ""}
+{"tool": "gate", "args": "show hours.py ", "before": "279291f1", "after": "279291f1", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "279291f1", "after": "ae2f7b5a", "exit": 0, "ms": 6441, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "want verb in ('hours', 'closed') hours and closed are new verbs d056 d7d8 f089 25e6 7ef0 ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 1, "ms": 15408, "patch": ""}
+{"tool": "gate", "args": "want any(w[0] in ('hours', 'closed') for w in before) and verb in ('open', 'more', 'back', 'list', 'next', 'left', 'done', 'work') open tickets follow the new hours, so their due times and answers aft", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 6159, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 460, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 1, "ms": 15635, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 134, "patch": ""}
+{"tool": "gate", "args": "want any('hours' in w or 'closed' in w for w in before) after an hours or closed event, open tickets follow the new hours, and the clock is advanced by the new event ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 6175, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 15450, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "gate", "args": "show hours.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 786, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ae2f7b5a", "after": "ae2f7b5a", "exit": 0, "ms": 577, "patch": ""}

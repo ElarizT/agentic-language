@@ -1,0 +1,47 @@
+{"tool": "gate", "args": "show ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 32, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 15314, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "show layout.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 94, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "c753f544", "after": "7384aa6f", "exit": 0, "ms": 6293, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "-m mypy layout.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 813, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 395, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 398, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "7384aa6f", "after": "7384aa6f", "exit": 1, "ms": 15366, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 103, "patch": ""}
+{"tool": "gate", "args": "want --help ", "before": "7384aa6f", "after": "7384aa6f", "exit": 3, "ms": 88, "patch": ""}
+{"tool": "gate", "args": " ", "before": "7384aa6f", "after": "7384aa6f", "exit": 3, "ms": 91, "patch": ""}
+{"tool": "gate", "args": "want verb == 'zzz' and words == 1 and line == 1 and before == 1 and old == 1 and new == 1 probe ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 6178, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "want bool(words) and words[0].endswith('.') and words[0][:-1].isdigit() numbers of a list are counted, and as wide as the widest ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 6159, "patch": ""}
+{"tool": "gate", "args": "unwant 1 ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 91, "patch": ""}
+{"tool": "gate", "args": "unwant 1 ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 89, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "want len(words) > 0 and words[0].endswith('.') and words[0][:-1].isdigit() numbers of a list are counted, and as wide as the widest ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 6167, "patch": ""}
+{"tool": "gate", "args": "kinds 1 ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 100, "patch": ""}
+{"tool": "gate", "args": "kinds want ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 95, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "7384aa6f", "after": "7384aa6f", "exit": 1, "ms": 15303, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 101, "patch": ""}
+{"tool": "gate", "args": "kinds 3705 af96 fb30 ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "unwant 1 ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 91, "patch": ""}
+{"tool": "gate", "args": "want len(words) > 0 and words[0].endswith('.') and words[0][:-1].isdigit() numbers of a list are counted and as wide as the widest 865c 1e70 43ad 770d ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 6159, "patch": ""}
+{"tool": "gate", "args": "want any(len(w) > 20 for w in words) a word too long for a line is cut to fill the lines 1a81 3027 4749 fb30 6b01 5710 d8de af96 ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 6224, "patch": ""}
+{"tool": "gate", "args": "want line.startswith(' ') or (len(before) > 0) continuation lines of an item begin under its first word dabb 0fef 3705 7d31 ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 6153, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 15313, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 458, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "-m mypy blocks.py layout.py contents.py main.py ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 150, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "7384aa6f", "after": "7384aa6f", "exit": 0, "ms": 15370, "patch": ""}

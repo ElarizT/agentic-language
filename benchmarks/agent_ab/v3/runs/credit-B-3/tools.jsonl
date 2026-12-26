@@ -1,0 +1,53 @@
+{"tool": "gate", "args": "--help ", "before": "57e3f855", "after": "57e3f855", "exit": 3, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "show command.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "show ledger.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "show main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "show report.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "57e3f855", "after": "7da291cb", "exit": 0, "ms": 6312, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 53, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 431, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "7da291cb", "after": "7da291cb", "exit": 1, "ms": 15331, "patch": ""}
+{"tool": "gate", "args": "want verb == 'credit' credit is a new command ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 6183, "patch": ""}
+{"tool": "gate", "args": "want verb == 'capture' and len(words) == 2 capture takes an amount now ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 6173, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'table') and any(w[0] == 'transfer' for w in before) transfers pay a fee, so balances differ ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 6162, "patch": ""}
+{"tool": "gate", "args": "want verb == 'show' and any(w[0] == 'credit' for w in before) show lists negative balances first ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "want verb == 'end' and any(w[0] == 'credit' for w in before) credit is known inside batches ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 102, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 98, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "want verb == 'capture' and len(words) == 3 capture takes an amount now ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'table') and any(w[:1] == ['transfer'] for w in before) transfers pay a fee, so balances differ ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 6188, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'table') and any(w[:1] == ['credit'] for w in before) credit changes free money and the order of show ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 6176, "patch": ""}
+{"tool": "gate", "args": "want verb == 'transfer' and any(w[:1] == ['credit'] for w in before) a transfer can go below zero with credit ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 6177, "patch": ""}
+{"tool": "gate", "args": "want verb == 'close' and any(w[:1] == ['capture'] and len(w) == 3 for w in before) a partial capture leaves the hold live ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 6152, "patch": ""}
+{"tool": "gate", "args": "want verb == 'capture' and any(w[:1] == ['capture'] and len(w) == 3 for w in before) after a partial capture the hold still exists ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 6157, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py command.py ledger.py report.py ", "before": "7da291cb", "after": "7da291cb", "exit": 1, "ms": 908, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 32, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 32, "patch": ""}
+{"tool": "gate", "args": "show ledger.py:78-100 ", "before": "7da291cb", "after": "7da291cb", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "7da291cb", "after": "a1733497", "exit": 0, "ms": 6357, "patch": ""}
+{"tool": "gate", "args": "show ledger.py:80-90 ", "before": "a1733497", "after": "a1733497", "exit": 0, "ms": 89, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py command.py ledger.py report.py ", "before": "a1733497", "after": "a1733497", "exit": 0, "ms": 142, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a1733497", "after": "a1733497", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a1733497", "after": "a1733497", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a1733497", "after": "a1733497", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a1733497", "after": "a1733497", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "a1733497", "after": "a1733497", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "a1733497", "after": "a1733497", "exit": 0, "ms": 38, "patch": ""}

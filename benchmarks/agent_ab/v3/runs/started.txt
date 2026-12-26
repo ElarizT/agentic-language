@@ -58,3 +58,10 @@ daybook-A-3
 daybook-B-3
 credit-A-3
 credit-B-3
+wrap-A-3
+wrap-B-3
+bills-B-3
+bills-A-3
+desk-B-3
+desk-A-3
+query-B-3

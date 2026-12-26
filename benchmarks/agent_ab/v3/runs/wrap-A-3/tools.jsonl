@@ -1,0 +1,26 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 55, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "cmp.py 1 ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 1181, "patch": ""}
+{"tool": "python3", "args": "check.py ", "before": "775bbd05", "after": "775bbd05", "exit": 1, "ms": 655, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 20, "patch": ""}
+{"tool": "python3", "args": "check.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 4360, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 31, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "mypy", "args": "--strict layout.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 684, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "775bbd05", "after": "775bbd05", "exit": 0, "ms": 36, "patch": ""}

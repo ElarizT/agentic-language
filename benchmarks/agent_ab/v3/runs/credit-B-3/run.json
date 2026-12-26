@@ -1,0 +1,25 @@
+{
+ "task": "credit",
+ "arm": "B",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `credit`, the transfer fee, partial `capture ID N`, and the negative-first `show` are implemented through `gate`, and the tests, `mypy --strict`, and `gate check` all pass.",
+ "answers": 1,
+ "turns": 16,
+ "seconds": 201.5,
+ "tokens": {
+  "in": 376788,
+  "of which cached": 340512,
+  "out": 22629
+ },
+ "dollars": 0.022,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 15,
+ "never ended": []
+}

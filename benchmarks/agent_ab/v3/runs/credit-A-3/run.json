@@ -1,0 +1,27 @@
+{
+ "task": "credit",
+ "arm": "A",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `credit`, the transfer fee, partial `capture ID N`, and debt-first `show` are implemented in `command.py`, `ledger.py` and `report.py`. All tests pass, including a new hand-checked `tests/credit`, and mypy is clean. A reference-model fuzz (1500 runs) and an old-versus-new comparison (300 runs) show no unexpected differences.",
+ "answers": 1,
+ "turns": 12,
+ "seconds": 294.6,
+ "tokens": {
+  "in": 222337,
+  "of which cached": 196301,
+  "out": 20461
+ },
+ "dollars": 0.0174,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 11,
+ "never ended": [
+  "bash tests/run.sh && python3 -m mypy --strict *.py | tail -1 && cd /tmp/ab-check && python3 fuzz.py /work /tmp/ab-orig ref 7 1500 && python3 fuzz.py /work /tmp/ab-orig old 8 1000 && cd /work && printf 'open a\\ndeposit a 5\\nopen b\\ncredit b 3\\nopen c\\ncredit c 0\\ncredit a 1\\nlimit a 4\\nshow\\ntable\\n' | python3 main.py"
+ ]
+}

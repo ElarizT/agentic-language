@@ -1,0 +1,64 @@
+{"tool": "gate", "args": "show ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 93, "patch": ""}
+{"tool": "gate", "args": "show command.py goods.py main.py money.py orders.py people.py report.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 51, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 94, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 15326, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "b0016740", "after": "0a113ce5", "exit": 0, "ms": 6343, "patch": ""}
+{"tool": "gate", "args": "kinds drop ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds pay ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 51, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "gate", "args": "want verb == drop and len(words) == 2 drop N ITEM drops only this item, with error: item or error: sent 14f5 e315 ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6169, "patch": ""}
+{"tool": "gate", "args": "want verb == pay pay answers with what the customer owes now c3e5 ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6198, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "0a113ce5", "after": "0a113ce5", "exit": 1, "ms": 15390, "patch": ""}
+{"tool": "gate", "args": "kinds drop ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 69, "patch": ""}
+{"tool": "gate", "args": "want verb == drop drop N ITEM drops only this item, error: item or error: sent 14f5 e315 5fdc ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6166, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "0a113ce5", "after": "0a113ce5", "exit": 1, "ms": 15377, "patch": ""}
+{"tool": "gate", "args": "want verb == show and any(w[0] == drop and len(w) == 3 for w in before) after drop N ITEM, the order shows what is left 5be0 ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6159, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "0a113ce5", "after": "0a113ce5", "exit": 1, "ms": 15342, "patch": ""}
+{"tool": "gate", "args": "want any(w[0] == drop and len(w) == 3 for w in before) after drop N ITEM, the order and the account show what is left 6563 5be0 ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 15341, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 50, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "mypy", "args": "--ignore-missing-imports command.py goods.py main.py money.py orders.py people.py report.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 867, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 50, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 53, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 50, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "0a113ce5", "after": "0a113ce5", "exit": 1, "ms": 15365, "patch": ""}
+{"tool": "gate", "args": "want any(w and w[0] == drop and len(w) == 3 for w in before) after drop N ITEM, the order and the account show what is left 6563 5be0 ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6162, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "0a113ce5", "after": "0a113ce5", "exit": 1, "ms": 15396, "patch": ""}
+{"tool": "gate", "args": "want verb == open open leaves out customers who owe more than their limit c475 ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6182, "patch": ""}
+{"tool": "gate", "args": "want verb == send send refused with error: limit when the customer would owe more than the limit b504 ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6176, "patch": ""}
+{"tool": "gate", "args": "want verb == order and any(w and w[0] == rebate for w in before) the rebate is rounded per item 523e ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6167, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "0a113ce5", "after": "0a113ce5", "exit": 1, "ms": 15358, "patch": ""}
+{"tool": "gate", "args": "want verb == send send refused with error: limit when the customer would owe more than the limit ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6186, "patch": ""}
+{"tool": "gate", "args": "want verb in (account, show, customers, open, sales) and any(w and w[0] == send for w in before) a refused send is not delivered, so what is owed and shown is less ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6247, "patch": ""}
+{"tool": "gate", "args": "want verb in (account, show, customers, open, sales, order, send, back) and any(w and w[0] == order and len(w) > 4 for w in before) the rebate is rounded per item, so deliveries add ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6182, "patch": ""}
+{"tool": "gate", "args": "want verb == open open leaves out customers who owe more than their limit ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 6183, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 15363, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 15372, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 55, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "0a113ce5", "after": "0a113ce5", "exit": 0, "ms": 45, "patch": ""}
