@@ -1,0 +1,65 @@
+{"tool": "gate", "args": "kinds ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "show ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "gate", "args": "show lots.py ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "498bd971", "after": "560bb95a", "exit": 0, "ms": 6324, "patch": ""}
+{"tool": "gate", "args": "kinds top ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "kinds sell ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "kinds lose ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "gate", "args": "kinds short ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want verb == 'top' top shows only items with profit above 0; nothing if none 8494 066d d2d4 ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sell' sell refused with loss when the pieces cost more 188a ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 6180, "patch": ""}
+{"tool": "gate", "args": "want verb == 'lose' lose takes the newest lots first 11f3 ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 6157, "patch": ""}
+{"tool": "gate", "args": "want verb == 'short' an item with no piece left is short even with minimum 0 5d5a ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 371, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "560bb95a", "after": "560bb95a", "exit": 1, "ms": 15322, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "560bb95a", "after": "560bb95a", "exit": 1, "ms": 15343, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "gate", "args": "kinds stock ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "want verb in ('stock','buy','value','sale','profit','back','buyer','total') and any(w[0] in ('sell','lose','back') for w in before) answers that follow from the changed sell (loss), lose (newest first", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 6162, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "560bb95a", "after": "560bb95a", "exit": 1, "ms": 15310, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "want verb in ('stock','buy','value','sale','profit','back','buyer','total') and any(w and w[0] in ('sell','lose','back') for w in before) answers that follow from the changed sell (loss), lose (newest", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 6138, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "560bb95a", "after": "560bb95a", "exit": 1, "ms": 15327, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "gate", "args": "kinds buy ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "560bb95a", "after": "560bb95a", "exit": 1, "ms": 15303, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "560bb95a", "after": "560bb95a", "exit": 1, "ms": 15299, "patch": ""}
+{"tool": "gate", "args": "kinds top ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "kinds sell ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds lose ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 86, "patch": ""}
+{"tool": "gate", "args": "kinds short ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 130, "patch": ""}
+{"tool": "gate", "args": "kinds stock ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "kinds buy ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "kinds sale ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "kinds profit ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds buyer ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds value ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "kinds total ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "kinds back ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 93, "patch": ""}
+{"tool": "gate", "args": "kinds min ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "560bb95a", "after": "560bb95a", "exit": 1, "ms": 15314, "patch": ""}
+{"tool": "gate", "args": " ", "before": "560bb95a", "after": "560bb95a", "exit": 3, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "560bb95a", "after": "560bb95a", "exit": 1, "ms": 15310, "patch": ""}
+{"tool": "gate", "args": "kinds 48e3 495d ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 86, "patch": ""}
+{"tool": "gate", "args": "want verb in ('stock','buy','value','sale','profit','back','buyer','total') and any(w and w[0] in ('sell','lose','back') for w in before) answers that follow from the changed sell (loss), lose (newest", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 6168, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 15318, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 639, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "560bb95a", "after": "560bb95a", "exit": 0, "ms": 15316, "patch": ""}

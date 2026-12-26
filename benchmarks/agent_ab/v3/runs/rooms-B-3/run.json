@@ -1,0 +1,25 @@
+{
+ "task": "rooms",
+ "arm": "B",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The booking rules are changed (15-minute rest, with same-person back-to-back allowed; evening and weekend half-hour surcharge with round-up; `find` picks fewest seats then cheapest then first added; `move` never lowers a price), `gate check` reports OK, the four existing tests pass, and mypy is clean.",
+ "answers": 1,
+ "turns": 11,
+ "seconds": 201.1,
+ "tokens": {
+  "in": 225097,
+  "of which cached": 190142,
+  "out": 20233
+ },
+ "dollars": 0.019,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 10,
+ "never ended": []
+}

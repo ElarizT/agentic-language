@@ -1,0 +1,40 @@
+{"tool": "gate", "args": "show ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 68, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "show jobs.py:1-20 ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 30, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "6c6b6a9e", "after": "5e346fc4", "exit": 0, "ms": 6316, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 31, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 52, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 30, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "gate", "args": "want verb == 'list' and old != new list cuts names to 12 characters, shows dead jobs, and shows jobs whose lease has ended as waiting ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 6131, "patch": ""}
+{"tool": "gate", "args": "want verb in ('done', 'fail', 'beat') and old == 'ok' and new == 'error: lease' done, fail and beat are refused once the lease is over or finished ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 6138, "patch": ""}
+{"tool": "gate", "args": "want verb == 'take' and old != new a lease whose time is over returns its job before the take ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 6139, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "5e346fc4", "after": "5e346fc4", "exit": 1, "ms": 15372, "patch": ""}
+{"tool": "gate", "args": "want verb == 'add' and old == 'error: syntax' and new == 'ok' add may give a number of tries, from 1 to 9 ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 6136, "patch": ""}
+{"tool": "gate", "args": "want verb == 'revive' revive puts a dead job back at the end of the queue, or answers error: job ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 6155, "patch": ""}
+{"tool": "gate", "args": "want verb == 'done' and old == 'error: lease' and new == 'ok' the lease is live in the new program; the old one had returned its job too late ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 6129, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 379, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "5e346fc4", "after": "5e346fc4", "exit": 1, "ms": 15373, "patch": ""}
+{"tool": "gate", "args": "want verb == 'add' and old != new an add may carry TRIES, so the job it names exists from then on ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 6177, "patch": ""}
+{"tool": "gate", "args": "want verb in ('done', 'fail', 'beat') and old == 'error: lease' and new == 'ok' the lease is live in the new program; the old one had other leases or had returned its job too late ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 6237, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 15353, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 775, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5e346fc4", "after": "5e346fc4", "exit": 0, "ms": 37, "patch": ""}

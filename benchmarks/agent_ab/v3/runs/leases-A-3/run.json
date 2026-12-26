@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "A",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `done`, `fail` and `beat` now require a live lease belonging to the worker, leases expire at every event before it is applied, `add JOB TRIES`, `revive` and dead jobs are in, and `list` shows 12-character names; leases that end at the same time go back in lease-number order, which the spec doesn't settle.",
+ "answers": 1,
+ "turns": 14,
+ "seconds": 499.7,
+ "tokens": {
+  "in": 292234,
+  "of which cached": 262514,
+  "out": 21344
+ },
+ "dollars": 0.0192,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 13,
+ "never ended": []
+}

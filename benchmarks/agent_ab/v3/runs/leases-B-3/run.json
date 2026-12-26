@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "B",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The program now ends leases by the clock, refuses `done`/`fail`/`beat` on dead or finished leases, and supports `add JOB TRIES`, `revive JOB`, and 12-character names in `list`, all applied through `gate`, with `gate check` OK, the three existing tests passing, and `mypy --strict` clean.",
+ "answers": 1,
+ "turns": 10,
+ "seconds": 211.7,
+ "tokens": {
+  "in": 223467,
+  "of which cached": 185593,
+  "out": 24910
+ },
+ "dollars": 0.0219,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 9,
+ "never ended": []
+}

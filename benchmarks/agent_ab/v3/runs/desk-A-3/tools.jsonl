@@ -1,0 +1,108 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 62, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 118, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 117, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 62, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "fef345a7", "after": "fef345a7", "exit": 0, "ms": 22, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e3c53b59", "after": "e3c53b59", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e3c53b59", "after": "e3c53b59", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e3c53b59", "after": "e3c53b59", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e3c53b59", "after": "e3c53b59", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e3c53b59", "after": "e3c53b59", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "e3c53b59", "after": "e3c53b59", "exit": 0, "ms": 14, "patch": ""}
+{"tool": "python3", "args": "fuzz_hours.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 238492, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "gen.py 1 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 25, "patch": ""}
+{"tool": "python3", "args": "gen.py 2 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 25, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 526, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 541, "patch": ""}
+{"tool": "python3", "args": "gen2.py 1 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2868, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "gen2.py 2 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2938, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "gen2.py 3 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2144, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "gen2.py 4 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2847, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "gen2.py 5 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2008, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "gen2.py 6 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2247, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "gen2.py 7 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2419, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "gen2.py 8 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2963, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "gen2.py 9 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 3184, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "gen2.py 10 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2874, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 69, "patch": ""}
+{"tool": "python3", "args": "gen2.py 11 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 3049, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "gen2.py 12 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 3823, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "gen2.py 13 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2999, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "gen2.py 14 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 14, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2993, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "gen2.py 15 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2998, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 50, "patch": ""}
+{"tool": "python3", "args": "gen2.py 16 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 3048, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 51, "patch": ""}
+{"tool": "python3", "args": "gen2.py 17 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 18, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2828, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "gen2.py 18 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2887, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "gen2.py 19 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 21, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2901, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "gen2.py 20 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 14, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2505, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "gen2.py 21 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 14, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2431, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "gen2.py 22 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 3155, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "gen2.py 23 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2364, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "gen2.py 24 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 14, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2338, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "gen2.py 25 ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 17, "patch": ""}
+{"tool": "python3", "args": "/tmp/orig_snapshot/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 2669, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py ", "before": "aaad19ab", "after": "aaad19ab", "exit": 0, "ms": 851, "patch": ""}

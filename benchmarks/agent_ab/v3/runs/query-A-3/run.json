@@ -1,0 +1,25 @@
+{
+ "task": "query",
+ "arm": "A",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `where`, `order` (including `down`, with stable ties), `top`, `sum`, `group`, and `join` now handle empty values as the task describes, and the existing tests still pass.\n\nChanges are in `values.py` (`key` sorts empties last), `table.py`, and `main.py` (`top`). The old code is kept in `/run/old/`. A randomized comparison over 20,000 cases found differences only where the task asks for them. I also added a regression test in `tests/empties/`.",
+ "answers": 1,
+ "turns": 10,
+ "seconds": 59.0,
+ "tokens": {
+  "in": 136514,
+  "of which cached": 115002,
+  "out": 12761
+ },
+ "dollars": 0.0118,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 9,
+ "never ended": []
+}

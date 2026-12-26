@@ -65,3 +65,12 @@ bills-A-3
 desk-B-3
 desk-A-3
 query-B-3
+query-A-3
+rooms-B-3
+rooms-A-3
+leases-A-3
+leases-B-3
+returns-A-4
+returns-B-4
+credit-B-4
+credit-A-4

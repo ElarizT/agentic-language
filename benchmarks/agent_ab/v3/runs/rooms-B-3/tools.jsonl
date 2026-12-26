@@ -1,0 +1,33 @@
+{"tool": "gate", "args": "show ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 104, "patch": ""}
+{"tool": "gate", "args": "show ", "before": "b354983f", "after": "b354983f", "exit": 120, "ms": 90, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 92, "patch": ""}
+{"tool": "gate", "args": "show plan.py:14-15 price.py desk.py:7-8 ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 94, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "b354983f", "after": "b354983f", "exit": 3, "ms": 92, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "b354983f", "after": "ff231179", "exit": 0, "ms": 6318, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ff231179", "after": "ff231179", "exit": 1, "ms": 15331, "patch": ""}
+{"tool": "gate", "args": "want verb == 'free' and old != new free shows only rooms that are free for everybody, with the 15 minutes of rest ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 6185, "patch": ""}
+{"tool": "gate", "args": "want verb == 'find' and old != new find: fewest seats first, rest between bookings, new prices ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "want verb == 'book' and old != new book: 15 minutes of rest between bookings, new prices ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 6154, "patch": ""}
+{"tool": "gate", "args": "want verb == 'move' and old != new move: new prices, but the price never goes down ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 6137, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ff231179", "after": "ff231179", "exit": 1, "ms": 15381, "patch": ""}
+{"tool": "gate", "args": "want verb == 'show' and old != new show answers differently, because of the rules for rest, prices or moves ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 6146, "patch": ""}
+{"tool": "gate", "args": "want verb == 'usage' and old != new usage answers differently, because of the rules for rest, prices or moves ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "want verb == 'day' and old != new day answers differently, because of the rules for rest, prices or moves ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "want verb == 'cancel' and old != new cancel answers differently, because of the rules for rest, prices or moves ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 6149, "patch": ""}
+{"tool": "gate", "args": "want verb == 'bill' and old != new bill answers differently, because of the rules for rest, prices or moves ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 72, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 15352, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict main.py ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 931, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 50, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ff231179", "after": "ff231179", "exit": 0, "ms": 74, "patch": ""}

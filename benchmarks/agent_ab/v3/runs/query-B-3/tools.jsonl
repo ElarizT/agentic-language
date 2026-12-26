@@ -1,0 +1,57 @@
+{"tool": "gate", "args": "show main.py values.py table.py files.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "bf18e309", "after": "bf18e309", "exit": 3, "ms": 111, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "bf18e309", "after": "ea5d63d4", "exit": 0, "ms": 6330, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "kinds ce55 af28 ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "want verb == 'join' join keeps the rows of the first table that have no match, once, with empty values ce55 ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "want 'down' in words with down, rows with equal values keep their order af28 ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6140, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 1, "ms": 15296, "patch": ""}
+{"tool": "gate", "args": "want 'join' in words or any('join' in w for w in before) tables made from a join, and what is made of them, have the unmatched rows ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6162, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 1, "ms": 15320, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "want verb == 'top' or 'down' in words or any(w[2:3] == ['order'] and w[-1:] == ['down'] for w in before) with down, rows with equal values keep their order; top too ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6158, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 15303, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "python3", "args": "-c 1 ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 1, "ms": 15320, "patch": ""}
+{"tool": "mypy", "args": "main.py table.py values.py files.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 737, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 1, "ms": 15373, "patch": ""}
+{"tool": "gate", "args": "want verb in ('where', 'order', 'top', 'sum', 'group') empty values: where leaves them out; order puts them last; top, sum and group leave them out ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6174, "patch": ""}
+{"tool": "gate", "args": "want any(len(w) > 2 and w[2] in ('where', 'order', 'group') for w in before) tables made from a where, order or group follow the same rules ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6224, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 1, "ms": 15335, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 72, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want verb == 'where' where never takes a row with an empty value in its column ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6172, "patch": ""}
+{"tool": "gate", "args": "want verb == 'order' order puts empty values last, also with down, and keeps equal values in their order ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "want verb == 'top' top is the first row of the order, or nothing ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6163, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sum' sum leaves the empty values out; 0 if nothing is left ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6160, "patch": ""}
+{"tool": "gate", "args": "want verb == 'group' group: the empty values are one group, last; sums leave them out ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6163, "patch": ""}
+{"tool": "gate", "args": "want verb == 'print' and any(len(w) > 2 and w[2] in ('where', 'order', 'group') for w in before) print of a table made by where, order or group ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6172, "patch": ""}
+{"tool": "gate", "args": "want 'down' in words with down, equal values keep their order ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6146, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 1, "ms": 15323, "patch": ""}
+{"tool": "gate", "args": "want 'where' in words where never takes a row with an empty value in its column, whatever the name 99b3 01d2 ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 6167, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 15333, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 15311, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 430, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "mypy", "args": "main.py table.py values.py files.py ", "before": "ea5d63d4", "after": "ea5d63d4", "exit": 0, "ms": 120, "patch": ""}
