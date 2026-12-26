@@ -15,3 +15,8 @@ bills-B-1
 daybook-A-1
 daybook-B-1
 league-A-1
+league-B-1
+desk-B-1
+desk-A-1
+wrap-A-1
+wrap-B-1

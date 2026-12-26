@@ -1,0 +1,49 @@
+{"tool": "gate", "args": "show ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "gate", "args": " ", "before": "bb28b53f", "after": "bb28b53f", "exit": 3, "ms": 96, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 98, "patch": ""}
+{"tool": "gate", "args": "show table.py:46-58 ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 89, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "bb28b53f", "after": "b0c27fa1", "exit": 0, "ms": 6324, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "gate", "args": "want verb == 'result' and len(words) == 3 and words[0] != words[1] and any(len(b) == 3 and b[0] == words[0] and b[1] == words[1] for b in before) a played match is corrected, and it keeps its place ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 6158, "patch": ""}
+{"tool": "gate", "args": "want verb == 'minus' minus takes points away ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 6163, "patch": ""}
+{"tool": "gate", "args": "want verb in ('table', 'leader', 'team-info') the head-to-head rule, the points taken away, and the leader that names all leading teams ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 6146, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 1, "ms": 15339, "patch": ""}
+{"tool": "gate", "args": "want verb == 'result' and len(words) == 3 probe ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "want verb == 'result' and any(b[:2] == words[:2] for b in before) probe ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 6172, "patch": ""}
+{"tool": "gate", "args": "want verb == 'result' and any(len(b) == 3 for b in before) probe ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 6149, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "unwant 6 ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 3, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "want verb == 'result' and any(len(b) == 3 and b[:2] == words[:2] for b in before) a played match is corrected ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 70, "patch": ""}
+{"tool": "gate", "args": "unwant 1 4 5 ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 3, "ms": 109, "patch": ""}
+{"tool": "gate", "args": "want verb == 'result' and any(b[:2] == words[:2] for b in before) a played match is corrected, and it keeps its place ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "want verb in ('table', 'form', 'best', 'team-info', 'match', 'leader') and any(b[:2] == c[:2] for i, c in enumerate(before) for b in before[:i]) later answers see the corrected result ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 15313, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 407, "patch": ""}
+{"tool": "gate", "args": "unwant 1 ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 1, "ms": 15334, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "mypy", "args": "--strict command.py league.py table.py report.py main.py ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 817, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 1, "ms": 15326, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want verb in ('table', 'form', 'best', 'team-info', 'match', 'leader') and any(b[:2] == c[:2] for i, c in enumerate(before) for b in before[:i]) later answers see the corrected result ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 6164, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 73, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 15288, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "b0c27fa1", "after": "b0c27fa1", "exit": 0, "ms": 15306, "patch": ""}

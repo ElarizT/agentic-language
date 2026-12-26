@@ -1,0 +1,25 @@
+{
+ "task": "league",
+ "arm": "B",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: the program now has the head-to-head tie-break, corrected results, `minus` points, and a points-only `leader`, and `gate check` reports OK with every difference claimed.",
+ "answers": 1,
+ "turns": 15,
+ "seconds": 293.4,
+ "tokens": {
+  "in": 423337,
+  "of which cached": 381427,
+  "out": 28443
+ },
+ "dollars": 0.0264,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 14,
+ "never ended": []
+}

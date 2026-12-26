@@ -1,0 +1,62 @@
+{"tool": "gate", "args": "kinds ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 68, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 120, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 50, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 111, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 60, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "e8c15527", "after": "e8c15527", "exit": 3, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "show hours.py event.py ", "before": "e8c15527", "after": "e8c15527", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "e8c15527", "after": "6f50ff62", "exit": 0, "ms": 6345, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "fuzz_hours.py 1 ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 24707, "patch": ""}
+{"tool": "python3", "args": "fuzz_hours.py 2 ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 25462, "patch": ""}
+{"tool": "python3", "args": "fuzz_hours.py 3 ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 25437, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "gen.py 7 ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 19, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 110, "patch": ""}
+{"tool": "python3", "args": "gen.py 7 ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 18, "patch": ""}
+{"tool": "python3", "args": "-c  import sys lines = [l.rstrip(n) for l in sys.stdin] def key(l):     d, tm = l.split( )[:2]     return (int(d), tm) lines.sort(key=key) print(n.join(lines)) ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 22, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 161, "patch": ""}
+{"tool": "python3", "args": "gen2.py 11 ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 24, "patch": ""}
+{"tool": "python3", "args": "-c  import sys lines = [l.rstrip(n) for l in sys.stdin] lines.sort(key=lambda l: (int(l.split( )[0]), l.split( )[1])) print(n.join(lines)) ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 31, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 369, "patch": ""}
+{"tool": "python3", "args": "gen2.py 12 ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 26, "patch": ""}
+{"tool": "python3", "args": "-c  import sys lines = [l.rstrip(n) for l in sys.stdin] lines.sort(key=lambda l: (int(l.split( )[0]), l.split( )[1])) print(n.join(lines)) ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 31, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 436, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "6f50ff62", "after": "6f50ff62", "exit": 2, "ms": 15630, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 425, "patch": ""}
+{"tool": "gate", "args": "want verb in (hours, closed) new verbs: the working hours change ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 6212, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "6f50ff62", "after": "6f50ff62", "exit": 1, "ms": 15651, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 89, "patch": ""}
+{"tool": "gate", "args": "want any(closed in w or hours in w for w in before) after an hours or closed change, due times follow the new working hours ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 6358, "patch": ""}
+{"tool": "gate", "args": "want new == error: time and old != new a valid hours or closed line moves the clock, as every line does ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 6139, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 15386, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 84, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 1, "ms": 816, "patch": ""}
+{"tool": "gate", "args": "show hours.py:18-30 desk.py:94-100 ", "before": "6f50ff62", "after": "6f50ff62", "exit": 3, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "show hours.py:20-26 hours.py:43-45 hours.py:100-104 ", "before": "6f50ff62", "after": "6f50ff62", "exit": 3, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "show hours.py ", "before": "6f50ff62", "after": "6f50ff62", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "6f50ff62", "after": "f5b8e172", "exit": 0, "ms": 6433, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 433, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 15903, "patch": ""}
+{"tool": "python3", "args": "fuzz_hours.py 5 ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 27912, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 154, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 19, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 106, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 15414, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f5b8e172", "after": "f5b8e172", "exit": 0, "ms": 37, "patch": ""}

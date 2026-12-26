@@ -1,0 +1,71 @@
+{"tool": "gate", "args": "show ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "kinds --help ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": " ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 3, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "show fields.py store.py main.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 74, "patch": ""}
+{"tool": "gate", "args": "show split store ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "8bb6ee7c", "after": "97940e7b", "exit": 0, "ms": 6318, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "97940e7b", "after": "97940e7b", "exit": 1, "ms": 15331, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 72, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "97940e7b", "after": "97940e7b", "exit": 3, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds f84f ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "want words[0] == 'ann' probe1 ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "want verb == 'ann' probe2 ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 6151, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "unwant 1 ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 96, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "97940e7b", "after": "97940e7b", "exit": 3, "ms": 86, "patch": ""}
+{"tool": "gate", "args": "want line != line.strip(' ') or ' ,' in line or ', ' in line or ' ' in line or ' ' in line spaces around a field or around its quotes are not part of it ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 6172, "patch": ""}
+{"tool": "gate", "args": "want any(w[0].split(',')[0] == line.split(',')[0] and w[0].split(',')[-1] > line.split(',')[-1] for w in before) a new order goes before the first later-dated line of its customer ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 6164, "patch": ""}
+{"tool": "gate", "args": "want any(w[0].split(',')[0] == line.split(',')[0] and w[0].split(',')[1] == line.split(',')[1] and w[0].split(',')[-1] == line.split(',')[-1] for w in before) same date and item as an earlier line: qu", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "97940e7b", "after": "97940e7b", "exit": 1, "ms": 15309, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "show store.py main.py ", "before": "97940e7b", "after": "97940e7b", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "97940e7b", "after": "13c54f01", "exit": 0, "ms": 6338, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "13c54f01", "after": "60155716", "exit": 0, "ms": 6315, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "60155716", "after": "60155716", "exit": 1, "ms": 15328, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 92, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 87, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "unwant 1 ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 382, "patch": ""}
+{"tool": "gate", "args": "want line != line.strip(' ') or ' ,' in line or ', ' in line or ' ' in line or ' ' in line spaces around a field or around its quotes are not part of it ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 6164, "patch": ""}
+{"tool": "gate", "args": "want any(' '.join(w)[-10:] > line[-10:] and ' '.join(w).split(',')[0] == line.split(',')[0] for w in before) a new order goes before the first line of its customer with a later date ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 6159, "patch": ""}
+{"tool": "gate", "args": "want any(' '.join(w)[-10:] == line[-10:] and ' '.join(w).split(',')[:2] == line.split(',')[:2] for w in before) same date and item as an earlier line: quantity added, ok, now N ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 6155, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "60155716", "after": "60155716", "exit": 1, "ms": 15313, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "60155716", "after": "60155716", "exit": 0, "ms": 107, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "60155716", "after": "9c95792e", "exit": 0, "ms": 6382, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 62, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 119, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "9c95792e", "after": "9c95792e", "exit": 1, "ms": 15343, "patch": ""}
+{"tool": "gate", "args": "want old == 'ok' and new == 'error: quantity' merged quantity over 999 is refused, nothing stored ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 6138, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "9c95792e", "after": "9c95792e", "exit": 1, "ms": 15317, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "gate", "args": "want True a new order goes before the first later-dated line; same date and item adds up; spaces are not part of a field; a line with a date-shaped text is compared as a date ada6 ea4c 5089 2660 f84f ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 6162, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "9c95792e", "after": "9c95792e", "exit": 1, "ms": 15301, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "want True a new order goes before the first later-dated line; same date and item adds up; spaces are not part of a field; a line with a date-shaped text is compared as a date ada6 ea4c 5089 2660 f84f ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 15317, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "9c95792e", "after": "9c95792e", "exit": 1, "ms": 15313, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 97, "patch": ""}
+{"tool": "gate", "args": "want True a new order goes before the first later-dated line; same date and item adds up; spaces are not part of a field; a line with a date-shaped text is compared as a date ada6 ea4c 5089 2660 f84f ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 6184, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 15327, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 15353, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py fields.py order.py store.py ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 801, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "9c95792e", "after": "9c95792e", "exit": 0, "ms": 38, "patch": ""}
