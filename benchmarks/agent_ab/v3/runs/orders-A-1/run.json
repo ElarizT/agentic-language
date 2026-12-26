@@ -1,0 +1,25 @@
+{
+ "task": "orders",
+ "arm": "A",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: Orders now hold several items with prices and rebate frozen at order time, `send`/`back` take an optional item, `merge` makes one customer out of two, and the existing tests pass along with mypy and differential runs against the original.\n\nTwo interpretations to check:\n- `show` prints the customer header once, then one line per item.\n- `drop` on a multi-item order drops the unsent pieces of all items together, and its answer is the total dropped.",
+ "answers": 1,
+ "turns": 13,
+ "seconds": 290.5,
+ "tokens": {
+  "in": 346414,
+  "of which cached": 305434,
+  "out": 29529
+ },
+ "dollars": 0.026,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 12,
+ "never ended": []
+}

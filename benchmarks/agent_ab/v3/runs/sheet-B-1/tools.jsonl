@@ -1,0 +1,23 @@
+{"tool": "gate", "args": "show ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": " ", "before": "117425a2", "after": "117425a2", "exit": 3, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "gate", "args": "show formula.py:52-63 sheet.py:70-75 ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "117425a2", "after": "5f853eac", "exit": 0, "ms": 6365, "patch": ""}
+{"tool": "gate", "args": "show formula.py:50-100 ", "before": "5f853eac", "after": "5f853eac", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "5f853eac", "after": "a39e58ea", "exit": 0, "ms": 6320, "patch": ""}
+{"tool": "gate", "args": "show sheet.py:34-50 sheet.py:112-120 ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "a39e58ea", "after": "a39e58ea", "exit": 1, "ms": 15328, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 456, "patch": ""}
+{"tool": "gate", "args": "want old != new and any('^' in w for l in [words, *before] for w in l) a ^ binds tighter than a minus before it and is worked out from the right ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 6150, "patch": ""}
+{"tool": "gate", "args": "want old != new and any(':' in w for l in [words, *before] for w in l) functions leave out empty cells and texts in areas; nothing left gives 0 or #div ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 6174, "patch": ""}
+{"tool": "gate", "args": "want old != new and any('$' in w for l in [words, *before] for w in l) a dollar sign in a formula keeps the cell when copied ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 6157, "patch": ""}
+{"tool": "gate", "args": "want old != new and verb in ('get', 'show') and not any(c in w for l in [words, *before] for w in l for c in '^:$') a half is rounded away from zero ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 6168, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 15362, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "mypy", "args": "formula.py sheet.py main.py names.py ", "before": "a39e58ea", "after": "a39e58ea", "exit": 0, "ms": 886, "patch": ""}
