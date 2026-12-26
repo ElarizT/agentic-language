@@ -1,0 +1,14 @@
+{"tool": "python3", "args": "- ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 21, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "eb834fb0", "after": "eb834fb0", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "eb834fb0", "after": "eb834fb0", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "eb834fb0", "after": "eb834fb0", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/check/cmp.py ", "before": "eb834fb0", "after": "eb834fb0", "exit": 1, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "eb834fb0", "after": "eb834fb0", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "python3", "args": "/tmp/check/cmp.py ", "before": "eb834fb0", "after": "eb834fb0", "exit": 0, "ms": 306, "patch": ""}
+{"tool": "python3", "args": "cmp.py ", "before": "eb834fb0", "after": "eb834fb0", "exit": 0, "ms": 310, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "eb834fb0", "after": "eb834fb0", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "eb834fb0", "after": "eb834fb0", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "eb834fb0", "after": "eb834fb0", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "eb834fb0", "after": "eb834fb0", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "eb834fb0", "after": "eb834fb0", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "-m mypy main.py table.py values.py files.py ", "before": "eb834fb0", "after": "eb834fb0", "exit": 0, "ms": 787, "patch": ""}

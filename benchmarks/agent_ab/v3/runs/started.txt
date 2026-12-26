@@ -7,3 +7,11 @@ leases-A-1
 credit-A-1
 credit-B-1
 query-B-1
+query-A-1
+returns-A-1
+returns-B-1
+bills-A-1
+bills-B-1
+daybook-A-1
+daybook-B-1
+league-A-1

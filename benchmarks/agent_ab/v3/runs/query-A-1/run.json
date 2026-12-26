@@ -1,0 +1,25 @@
+{
+ "task": "query",
+ "arm": "A",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: empty values now behave as the task describes in `where`, `order` (including `down`, which is now stable), `top`, `sum`, `group` and `join`, while `print`, `save` and `unique` are unchanged; the existing tests pass, mypy is clean, and randomized checks against the old code and the spec found no unexpected differences.",
+ "answers": 1,
+ "turns": 9,
+ "seconds": 49.4,
+ "tokens": {
+  "in": 124668,
+  "of which cached": 105991,
+  "out": 10724
+ },
+ "dollars": 0.0102,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 8,
+ "never ended": []
+}

@@ -1,0 +1,25 @@
+{
+ "task": "daybook",
+ "arm": "A",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The program now trims only the space character around fields and quoted fields, inserts new orders before the first later-dated line, and merges same-date same-item orders into the first matching line with `ok, now N` or `error: quantity`, verified by the existing tests, a hand-checked merge test, randomized model comparisons, and old-vs-new comparisons on unchanged inputs.",
+ "answers": 1,
+ "turns": 13,
+ "seconds": 328.0,
+ "tokens": {
+  "in": 259290,
+  "of which cached": 224981,
+  "out": 20542
+ },
+ "dollars": 0.0194,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 12,
+ "never ended": []
+}

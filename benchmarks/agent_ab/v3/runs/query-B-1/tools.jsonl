@@ -1,0 +1,45 @@
+{"tool": "gate", "args": "--help ", "before": "bf18e309", "after": "bf18e309", "exit": 3, "ms": 85, "patch": ""}
+{"tool": "gate", "args": "show main.py table.py values.py files.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "bf18e309", "after": "cdb327dd", "exit": 0, "ms": 6288, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "-c print(1) ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 12, "patch": ""}
+{"tool": "gate", "args": "show table.py:40-70 ", "before": "cdb327dd", "after": "cdb327dd", "exit": 3, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "kinds ce55 af28 ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want 'join' in words join keeps the unmatched rows of the first table, with empty values in the second table columns ce55 ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 6174, "patch": ""}
+{"tool": "gate", "args": "want verb == 'print' and any('down' in b for b in before) with down, rows with the same value keep their order af28 ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 6182, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 87, "patch": ""}
+{"tool": "gate", "args": "want verb == 'print' and any('join' in b for b in before) the joined table now has the unmatched rows ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 6157, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "cdb327dd", "after": "cdb327dd", "exit": 1, "ms": 15332, "patch": ""}
+{"tool": "gate", "args": "want any('join' in b for b in before) a table made by join may now have rows with empty values in the second table columns ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 6151, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 15362, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 47, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 447, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "cdb327dd", "after": "cdb327dd", "exit": 1, "ms": 15338, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict main.py table.py values.py files.py ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 733, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "cdb327dd", "after": "cdb327dd", "exit": 1, "ms": 15299, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sum' sum leaves out empty values; without numbers it is 0 17fd ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "want verb == 'top' top: rows with the same value keep their order; empty values never come first c2a3 ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 6164, "patch": ""}
+{"tool": "gate", "args": "want 'group' in words group: empty values leave out of the sum and form one group, last 0e4f ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 6177, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "cdb327dd", "after": "cdb327dd", "exit": 1, "ms": 15354, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 93, "patch": ""}
+{"tool": "gate", "args": "unwant ", "before": "cdb327dd", "after": "cdb327dd", "exit": 3, "ms": 102, "patch": ""}
+{"tool": "gate", "args": "want any('group' in b for b in before) a table made by group may now have an empty group, last, and sums that leave out empty values ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 6176, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 15310, "patch": ""}
+{"tool": "gate", "args": "unwant 8 ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 95, "patch": ""}
+{"tool": "gate", "args": "want any('group' in b for b in before) a table made by group may now have an empty group, last, and sums that leave out empty values 60ea 6aa3 ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 6136, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 15301, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "cdb327dd", "after": "cdb327dd", "exit": 0, "ms": 15316, "patch": ""}

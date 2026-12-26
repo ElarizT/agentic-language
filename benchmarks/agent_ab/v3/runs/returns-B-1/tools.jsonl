@@ -1,0 +1,36 @@
+{"tool": "gate", "args": "kinds ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "498bd971", "after": "498bd971", "exit": 3, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "show lots.py shop.py report.py ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "498bd971", "after": "7ab6b55a", "exit": 0, "ms": 6322, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "gate", "args": "want verb == 'top' top shows only items with profit above 0; nothing if none ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sell' and words[2] != '0' sell refused with loss when cost exceeds payment ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 6138, "patch": ""}
+{"tool": "gate", "args": "want verb == 'lose' lose takes from the newest lots first ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 6135, "patch": ""}
+{"tool": "gate", "args": "want verb == 'short' an item with no piece left is always short ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 6132, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 1, "ms": 15300, "patch": ""}
+{"tool": "gate", "args": "kinds buy sale profit buyer total stock short ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want verb in ('buy','sale','profit','buyer','total','stock') and any(w[0] == 'sell' and w[2] != '0' for w in before) after a sale refused for loss, entry numbers and totals move on cd47 3406 b7eb 0d50", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 1, "ms": 15319, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "gate", "args": "want verb in ('buy','sale','profit','buyer','total','stock','value','back') after a sale refused for loss, entry numbers and totals move on cd47 3406 b7eb 0d50 18e0 0a7b 8086 1362 3bcd ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 1, "ms": 15300, "patch": ""}
+{"tool": "gate", "args": "kinds 48e3 495d 5226 d0a8 8e11 ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "want verb in ('buy','sale','profit','buyer','total','stock','value','back') after a sale refused for loss, entry numbers and totals move on cd47 3406 b7eb 0d50 18e0 0a7b 8086 1362 3bcd 495d 48e3 5226 ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 6149, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 1, "ms": 15330, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "want verb in ('buy','sale','profit','buyer','total','stock','value','back') after a sale refused for loss, entry numbers and totals move on cd47 3406 b7eb 0d50 18e0 0a7b 8086 1362 3bcd 495d 48e3 5226 ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 15309, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 15305, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "mypy", "args": "--strict command.py lots.py main.py report.py shop.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 794, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7ab6b55a", "after": "7ab6b55a", "exit": 0, "ms": 39, "patch": ""}

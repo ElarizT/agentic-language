@@ -1,0 +1,77 @@
+{"tool": "gate", "args": "kinds ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "gate", "args": "show orders.py:30-37 ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "show orders.py:30-33 ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 88, "patch": ""}
+{"tool": "gate", "args": "show report.py:20-22 ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": " ", "before": "b0016740", "after": "b0016740", "exit": 3, "ms": 75, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "b0016740", "after": "16b36354", "exit": 0, "ms": 6342, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 53, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 60, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "16b36354", "after": "16b36354", "exit": 1, "ms": 15358, "patch": ""}
+{"tool": "gate", "args": "kinds drop ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds pay ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 95, "patch": ""}
+{"tool": "gate", "args": "want verb == 'drop' and len(words) == 2 drop N ITEM drops only that item and answers as drop N does 14f5 e315 5fdc ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6156, "patch": ""}
+{"tool": "gate", "args": "want verb == 'pay' pay answers with what the customer owes now c3e5 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6140, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 388, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 411, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 404, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 400, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "16b36354", "after": "16b36354", "exit": 1, "ms": 15322, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "kinds drop ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "unwant 1 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "16b36354", "after": "16b36354", "exit": 3, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want verb == 'drop' and len(words) == 2 drop N ITEM drops only that item and answers as drop N does 5fdc e315 14f5 a032 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "16b36354", "after": "16b36354", "exit": 1, "ms": 15316, "patch": ""}
+{"tool": "gate", "args": "want verb == 'send' and any(w[0] == 'limit' for w in before) send is refused with error: limit when the customer would owe more than the limit b504 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "want verb == 'order' and len(words) > 3 and any(w[0] == 'rebate' for w in before) the rebate is rounded per item 523e ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "want verb == 'open' open leaves out the orders of customers who owe more than their limit c475 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6148, "patch": ""}
+{"tool": "gate", "args": "want verb == 'drop' drop N ITEM e315 14f5 5fdc a032 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6148, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "16b36354", "after": "16b36354", "exit": 1, "ms": 15335, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "unwant 6 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 95, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 87, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 86, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 92, "patch": ""}
+{"tool": "gate", "args": "unwant 1 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 107, "patch": ""}
+{"tool": "gate", "args": "want verb == 'pay' pay answers with what the customer owes now c3e5 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6185, "patch": ""}
+{"tool": "gate", "args": "want verb == 'drop' and len(words) == 2 drop N ITEM drops only that item and answers as drop N does 5fdc e315 14f5 a032 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6173, "patch": ""}
+{"tool": "gate", "args": "want verb == 'send' and any(w[0] == 'limit' for w in before) send is refused with error: limit when the customer would owe more than the limit b504 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6149, "patch": ""}
+{"tool": "gate", "args": "want verb == 'account' account shows what follows from the refused sends 6563 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "want verb == 'order' and len(words) > 3 the rebate is rounded per item 523e ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6161, "patch": ""}
+{"tool": "gate", "args": "want verb == 'open' open leaves out orders of customers over their limit c475 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6194, "patch": ""}
+{"tool": "gate", "args": "want verb == 'show' show follows the per-item rebate 5be0 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6154, "patch": ""}
+{"tool": "gate", "args": "want verb == 'customers' customers follows the refused sends ceae ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6157, "patch": ""}
+{"tool": "gate", "args": "want verb == 'send' and any(w[0] == 'drop' for w in before) a dropped item has nothing left to send 1caa ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6161, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 96, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "16b36354", "after": "16b36354", "exit": 1, "ms": 15335, "patch": ""}
+{"tool": "gate", "args": "kinds drop ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "kinds back ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "want verb == 'drop' drop N ITEM drops only that item and answers as drop N does; drop N then sees the drop of an item 5fdc e315 14f5 a032 3a16 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6134, "patch": ""}
+{"tool": "gate", "args": "want verb == 'back' back follows the sends that are now refused with error: limit fb89 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6145, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "16b36354", "after": "16b36354", "exit": 1, "ms": 15339, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sales' sales follows the sends that are now refused with error: limit 0bf1 ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 6136, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 15307, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 15342, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict command.py goods.py main.py money.py orders.py people.py report.py ", "before": "16b36354", "after": "16b36354", "exit": 0, "ms": 799, "patch": ""}

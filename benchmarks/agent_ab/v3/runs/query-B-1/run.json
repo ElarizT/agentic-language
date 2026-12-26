@@ -1,0 +1,25 @@
+{
+ "task": "query",
+ "arm": "B",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: the program now treats empty values as unknown in `where`, `order` (including `down`, which keeps tie order), `top`, `sum`, `group` and `join`, and `gate check` reports OK with the existing tests passing and mypy clean.",
+ "answers": 1,
+ "turns": 20,
+ "seconds": 300.0,
+ "tokens": {
+  "in": 488069,
+  "of which cached": 447882,
+  "out": 24517
+ },
+ "dollars": 0.0248,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 19,
+ "never ended": []
+}

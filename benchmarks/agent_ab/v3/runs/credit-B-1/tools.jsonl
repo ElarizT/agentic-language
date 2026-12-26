@@ -1,0 +1,57 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "57e3f855", "after": "57e3f855", "exit": 3, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "57e3f855", "after": "57e3f855", "exit": 3, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "show ledger.py command.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "57e3f855", "after": "420aa11f", "exit": 0, "ms": 6294, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 52, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "want verb == 'transfer' transfer fee paid by the source ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 6160, "patch": ""}
+{"tool": "gate", "args": "want verb == 'credit' credit command ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 6148, "patch": ""}
+{"tool": "gate", "args": "want verb == 'capture' partial capture ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 6148, "patch": ""}
+{"tool": "gate", "args": "want verb == 'end' and any('credit' in w for w in before) credit inside a batch ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 6151, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show','table') fees and credit change balances shown ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "420aa11f", "after": "420aa11f", "exit": 1, "ms": 15329, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 386, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 395, "patch": ""}
+{"tool": "gate", "args": "want verb == 'hold' and any('credit' in w for w in before) a hold can use the credit ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 6176, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "420aa11f", "after": "420aa11f", "exit": 1, "ms": 15381, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict command.py ledger.py report.py main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 733, "patch": ""}
+{"tool": "gate", "args": "want verb == 'close' and any('credit' in w for w in before) closing an account that received money through credit ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 6181, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "420aa11f", "after": "420aa11f", "exit": 1, "ms": 15323, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "420aa11f", "after": "420aa11f", "exit": 1, "ms": 15373, "patch": ""}
+{"tool": "gate", "args": "want verb in ('release', 'capture') and any('credit' in w for w in before) holds made with credit can be released or captured ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 6170, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 15377, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 55, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 51, "patch": ""}
+{"tool": "gate", "args": "unwant 8 ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 90, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "420aa11f", "after": "420aa11f", "exit": 1, "ms": 15373, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 52, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "420aa11f", "after": "420aa11f", "exit": 1, "ms": 15344, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 105, "patch": ""}
+{"tool": "gate", "args": "want verb in ('release', 'capture') and any('credit' in w for w in before) holds made with credit can be released or captured ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 6163, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 15335, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 31, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "420aa11f", "after": "420aa11f", "exit": 0, "ms": 44, "patch": ""}
