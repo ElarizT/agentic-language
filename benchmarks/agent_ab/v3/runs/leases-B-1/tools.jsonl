@@ -1,0 +1,35 @@
+{"tool": "gate", "args": "show ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 86, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 3, "ms": 88, "patch": ""}
+{"tool": "gate", "args": "show event.py:17-17 event.py:27-38 main.py:9-21 report.py:1-12 jobs.py:17-18 jobs.py:88-88 ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "6c6b6a9e", "after": "7ca02f30", "exit": 0, "ms": 6300, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "kinds 8b9d 0d94 ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "want verb == 'list' and old != new list shows only the first 12 characters of a name 8b9d ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "want verb in ('done', 'fail', 'beat') and old != new a lease that is over or closed answers error: lease 5638 1638 7c08 ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 6172, "patch": ""}
+{"tool": "gate", "args": "want verb == 'take' and old != new a lease that ended goes back when the clock reaches its end, before a late event that arrives later is put in the queue 0d94 ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 6184, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "want verb == 'add' and old != new add takes an optional TRIES ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 6161, "patch": ""}
+{"tool": "gate", "args": "want verb == 'revive' revive puts a dead job back ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 31, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 400, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 15342, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict event.py jobs.py report.py main.py ", "before": "7ca02f30", "after": "7ca02f30", "exit": 0, "ms": 884, "patch": ""}

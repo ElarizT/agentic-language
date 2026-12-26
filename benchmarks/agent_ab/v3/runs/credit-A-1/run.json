@@ -1,0 +1,25 @@
+{
+ "task": "credit",
+ "arm": "A",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `credit`, the transfer fee, partial `capture ID N`, and the `show` ordering are implemented as specified; the existing tests and mypy pass, and random comparison against the original program differs only where the spec asks.",
+ "answers": 1,
+ "turns": 7,
+ "seconds": 107.4,
+ "tokens": {
+  "in": 82446,
+  "of which cached": 65644,
+  "out": 10382
+ },
+ "dollars": 0.0092,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 6,
+ "never ended": []
+}

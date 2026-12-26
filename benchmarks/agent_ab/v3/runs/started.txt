@@ -2,3 +2,8 @@ orders-A-1
 orders-B-1
 sheet-B-1
 sheet-A-1
+leases-B-1
+leases-A-1
+credit-A-1
+credit-B-1
+query-B-1
