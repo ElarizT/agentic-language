@@ -1,0 +1,66 @@
+{"tool": "gate", "args": "show ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": " ", "before": "57e3f855", "after": "57e3f855", "exit": 3, "ms": 91, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "57e3f855", "after": "b2ff4a44", "exit": 0, "ms": 6319, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 48, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 438, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 1, "ms": 15340, "patch": ""}
+{"tool": "gate", "args": "want verb == 'credit' credit command ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6162, "patch": ""}
+{"tool": "gate", "args": "want verb == 'transfer' and words[1] != words[2] transfer to another account has a fee, paid by the source ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6147, "patch": ""}
+{"tool": "gate", "args": "want verb == 'capture' and len(words) == 3 capture with an amount, partial captures ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6150, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'table') and any(w[0] == 'transfer' and w[1] != w[2] for w in before) balances after a fee ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6156, "patch": ""}
+{"tool": "gate", "args": "want verb == 'end' and any(w[0] == 'credit' for w in before) a batch with credit ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6150, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 1, "ms": 15312, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "want verb == 'capture' and (len(words) == 3 or any(w[0] == 'capture' and len(w) == 3 for w in before)) capture with an amount, and the captures after it ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6146, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'table') and any(w[0] == 'transfer' and len(w) == 4 and w[1] != w[2] for w in before) balances after a transfer with a fee ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6136, "patch": ""}
+{"tool": "gate", "args": "want verb == 'end' and any(w[0] == 'credit' for w in before) a batch with credit ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6133, "patch": ""}
+{"tool": "gate", "args": "want verb in ('hold', 'transfer', 'table', 'show', 'capture') and any(w[0] == 'credit' for w in before) the credit counts as free money ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6164, "patch": ""}
+{"tool": "gate", "args": "want verb == 'transfer' and len(words) == 4 and words[1] != words[2] transfer fee ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 371, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 1, "ms": 15317, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "unwant 7 ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "unwant 6 ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 102, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 91, "patch": ""}
+{"tool": "gate", "args": "want verb == 'capture' and (len(words) == 3 or any(w[:1] == ['capture'] and len(w) == 3 for w in before)) capture with an amount, and the captures after it ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6138, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'table') and any(w[:1] == ['transfer'] and len(w) == 4 and w[1] != w[2] for w in before) balances after a transfer with a fee ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "want verb in ('hold', 'transfer', 'table', 'show', 'capture', 'close') and any(w[:1] == ['credit'] for w in before) the credit counts as free money, and what follows ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 6162, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 15341, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "-m mypy command.py ledger.py report.py main.py ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 1, "ms": 816, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "show ledger.py:82-100 ", "before": "b2ff4a44", "after": "b2ff4a44", "exit": 0, "ms": 86, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "b2ff4a44", "after": "cca081f4", "exit": 0, "ms": 6342, "patch": ""}
+{"tool": "python3", "args": "-m mypy command.py ledger.py report.py main.py ", "before": "cca081f4", "after": "cca081f4", "exit": 1, "ms": 166, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "cca081f4", "after": "cca081f4", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "cca081f4", "after": "cca081f4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "cca081f4", "after": "cca081f4", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "cca081f4", "after": "cca081f4", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "cca081f4", "after": "cca081f4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "cca081f4", "after": "cca081f4", "exit": 0, "ms": 15335, "patch": ""}
+{"tool": "gate", "args": "show ledger.py:93-103 ", "before": "cca081f4", "after": "cca081f4", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "show ledger.py:80-88 ", "before": "cca081f4", "after": "cca081f4", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "cca081f4", "after": "644ccd40", "exit": 0, "ms": 6313, "patch": ""}
+{"tool": "python3", "args": "-m mypy command.py ledger.py report.py main.py ", "before": "644ccd40", "after": "644ccd40", "exit": 0, "ms": 116, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "644ccd40", "after": "644ccd40", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "644ccd40", "after": "644ccd40", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "644ccd40", "after": "644ccd40", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "644ccd40", "after": "644ccd40", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "644ccd40", "after": "644ccd40", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "644ccd40", "after": "644ccd40", "exit": 0, "ms": 15306, "patch": ""}

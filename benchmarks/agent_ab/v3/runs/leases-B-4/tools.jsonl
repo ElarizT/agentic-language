@@ -1,0 +1,47 @@
+{"tool": "gate", "args": "show main.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "show ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "show event.py main.py report.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 82, "patch": ""}
+{"tool": "gate", "args": "show jobs.py ", "before": "6c6b6a9e", "after": "6c6b6a9e", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "6c6b6a9e", "after": "effdd5d8", "exit": 0, "ms": 6310, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "-c print(open('/tmp/t1.txt').read()) ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "gate", "args": "show jobs.py:88j-88k ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds done ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds list ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds take ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 378, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 379, "patch": ""}
+{"tool": "gate", "args": "want verb in (done, beat, fail) a late done, beat or fail is refused, because its lease is over 5638 1638 7c08 ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 6139, "patch": ""}
+{"tool": "gate", "args": "want verb == list a lease that is over shows its job as waiting, and names are cut to 12 characters d5db 6d9b 8b9d ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 6137, "patch": ""}
+{"tool": "gate", "args": "want verb == take a job whose lease is over goes back to the queue before a late event 0d94 ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 6146, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "effdd5d8", "after": "effdd5d8", "exit": 1, "ms": 15329, "patch": ""}
+{"tool": "gate", "args": " ", "before": "effdd5d8", "after": "effdd5d8", "exit": 3, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "effdd5d8", "after": "effdd5d8", "exit": 1, "ms": 15311, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "want verb == add and len(words) == 2 add takes TRIES, a digit from 1 to 9, after the job ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 6138, "patch": ""}
+{"tool": "gate", "args": "want verb == revive revive puts a dead job at the end of the queue with its tries, or answers error: job ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 6148, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "effdd5d8", "after": "effdd5d8", "exit": 1, "ms": 15289, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 86, "patch": ""}
+{"tool": "gate", "args": "want verb == add and old != new add takes TRIES, a digit from 1 to 9, after the job ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 6197, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 94, "patch": ""}
+{"tool": "gate", "args": "want verb == take and old != new a job whose lease is over goes back to the queue before a late event ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 6168, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 15329, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "mypy", "args": "--strict event.py jobs.py report.py main.py ", "before": "effdd5d8", "after": "effdd5d8", "exit": 1, "ms": 943, "patch": ""}
+{"tool": "gate", "args": "show jobs.py:41-45 ", "before": "effdd5d8", "after": "effdd5d8", "exit": 0, "ms": 110, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "effdd5d8", "after": "5afbd858", "exit": 0, "ms": 6322, "patch": ""}
+{"tool": "mypy", "args": "--strict event.py jobs.py report.py main.py ", "before": "5afbd858", "after": "5afbd858", "exit": 0, "ms": 142, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "5afbd858", "after": "5afbd858", "exit": 0, "ms": 15393, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5afbd858", "after": "5afbd858", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5afbd858", "after": "5afbd858", "exit": 0, "ms": 53, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "5afbd858", "after": "5afbd858", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "5afbd858", "after": "5afbd858", "exit": 0, "ms": 36, "patch": ""}

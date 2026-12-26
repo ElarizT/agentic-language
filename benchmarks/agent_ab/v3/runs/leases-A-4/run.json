@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "A",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: Late `done`, `fail` and `beat` now get `error: lease`, expired leases return their jobs at the moment they end (or mark them dead when tries run out), and `add JOB TRIES`, `revive JOB` and 12-character names in `list` are implemented, with the existing tests passing and the old code kept in `/tmp/ab-old` for comparison.",
+ "answers": 1,
+ "turns": 9,
+ "seconds": 91.9,
+ "tokens": {
+  "in": 139982,
+  "of which cached": 117738,
+  "out": 16166
+ },
+ "dollars": 0.0137,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 8,
+ "never ended": []
+}

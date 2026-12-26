@@ -1,0 +1,25 @@
+{
+ "task": "rooms",
+ "arm": "A",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The 15-minute cleaning gap (same-person exception, `free` for everybody), the weekend and 18:00+ half-hour surcharge with round-up, the find order (fewest seats, then cheapest, then first added), and the no-cheaper move rule are implemented in `plan.py`, `price.py` and `desk.py`, and the existing tests plus a new `tests/rules` case pass.",
+ "answers": 1,
+ "turns": 11,
+ "seconds": 183.8,
+ "tokens": {
+  "in": 205190,
+  "of which cached": 179548,
+  "out": 18070
+ },
+ "dollars": 0.016,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 10,
+ "never ended": []
+}

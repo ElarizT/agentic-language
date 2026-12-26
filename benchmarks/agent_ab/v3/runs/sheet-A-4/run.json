@@ -1,0 +1,25 @@
+{
+ "task": "sheet",
+ "arm": "A",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: the five changes are in `formula.py` and `sheet.py`, the three existing test suites and a new `tests/rules` suite pass, and differential fuzzing against the original shows differences only where the task asks for them.",
+ "answers": 1,
+ "turns": 14,
+ "seconds": 277.7,
+ "tokens": {
+  "in": 337733,
+  "of which cached": 298345,
+  "out": 29009
+ },
+ "dollars": 0.0254,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 13,
+ "never ended": []
+}

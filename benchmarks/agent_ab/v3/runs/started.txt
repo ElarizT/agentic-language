@@ -74,3 +74,13 @@ returns-A-4
 returns-B-4
 credit-B-4
 credit-A-4
+leases-A-4
+leases-B-4
+bills-A-4
+bills-B-4
+rooms-B-4
+rooms-A-4
+sheet-A-4
+sheet-B-4
+desk-B-4
+desk-A-4

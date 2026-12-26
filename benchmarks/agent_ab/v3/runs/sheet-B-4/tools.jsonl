@@ -1,0 +1,25 @@
+{"tool": "gate", "args": "show ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "gate", "args": " ", "before": "117425a2", "after": "117425a2", "exit": 3, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 15329, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "117425a2", "after": "359baada", "exit": 0, "ms": 6335, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "gate", "args": "kinds get show ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "want verb == 'get' and ':' in line and old == '#value' and new in ('0', '#loop') areas leave out texts and empty cells; an error in an area still counts 096f e86f ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "want verb in ('get', 'show') and old != new and '#' not in old and '#' not in new numbers are rounded half away from zero, and ^ binds tighter than minus 16df 8752 ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 6137, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 418, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "359baada", "after": "359baada", "exit": 1, "ms": 15328, "patch": ""}
+{"tool": "gate", "args": "kinds get show ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "want verb in ('get', 'show') and '#value' in old and '#value' not in new areas leave out texts and empty cells; an error in an area still counts 096f 1c61 e86f 49f5 41fb ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 6163, "patch": ""}
+{"tool": "gate", "args": "show sheet.py:84-92 ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 15338, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "359baada", "after": "359baada", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict main.py formula.py sheet.py names.py ", "before": "359baada", "after": "359baada", "exit": 1, "ms": 855, "patch": ""}

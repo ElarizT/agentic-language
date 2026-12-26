@@ -1,0 +1,25 @@
+{
+ "task": "rooms",
+ "arm": "B",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The booking rules now enforce the 15-minute gap (same person may follow directly, `free` applies it to everybody), pricing adds half again for evening and weekend half hours with round-up, `find` orders by seats then price then insertion, and `move` never lowers a price; `gate check` reports OK and the existing tests pass.",
+ "answers": 1,
+ "turns": 13,
+ "seconds": 247.0,
+ "tokens": {
+  "in": 284373,
+  "of which cached": 240609,
+  "out": 28046
+ },
+ "dollars": 0.0252,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 12,
+ "never ended": []
+}

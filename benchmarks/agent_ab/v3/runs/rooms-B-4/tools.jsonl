@@ -1,0 +1,32 @@
+{"tool": "gate", "args": "kinds ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "show ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 15340, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 103, "patch": ""}
+{"tool": "gate", "args": "show plan.py:1-5 plan.py:13-16 plan.py:30-34 plan.py:65-68 price.py:1-18 desk.py:7-31 desk.py:46-48 ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 96, "patch": ""}
+{"tool": "gate", "args": "kinds book ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 95, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "b354983f", "after": "97e34dff", "exit": 0, "ms": 6335, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 32, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "97e34dff", "after": "97e34dff", "exit": 1, "ms": 15325, "patch": ""}
+{"tool": "gate", "args": "want verb == 'free' and old != new free: only rooms with 15 minutes to spare for everybody ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 6175, "patch": ""}
+{"tool": "gate", "args": "want verb == 'book' and old != new book: 15 minutes between bookings of different people; evening and weekend half hours cost half as much again, rounded up ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "want verb == 'find' and old != new find: fewest seats first, then cheapest, under the new gaps and prices ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 6139, "patch": ""}
+{"tool": "gate", "args": "want verb == 'move' and old != new move: a booking never gets cheaper, and the new time must keep 15 minutes from others ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 6173, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "97e34dff", "after": "97e34dff", "exit": 1, "ms": 15353, "patch": ""}
+{"tool": "gate", "args": "want verb == 'show' and old != new show: the prices of the new rules, and no booking that the new rules refuse ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "want verb == 'day' and old != new day: the bookings that the new rules let in ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "want verb == 'usage' and old != new usage: the prices of the new rules ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 6178, "patch": ""}
+{"tool": "gate", "args": "want verb == 'bill' and old != new bill: the prices of the new rules ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 6145, "patch": ""}
+{"tool": "gate", "args": "want verb == 'cancel' and old != new cancel: a booking the new rules refuse is not there ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 6200, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 15336, "patch": ""}
+{"tool": "mypy", "args": "--ignore-missing-imports command.py plan.py price.py desk.py report.py ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 1145, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "97e34dff", "after": "97e34dff", "exit": 0, "ms": 52, "patch": ""}

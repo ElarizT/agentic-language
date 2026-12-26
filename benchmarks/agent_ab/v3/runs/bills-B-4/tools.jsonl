@@ -1,0 +1,38 @@
+{"tool": "gate", "args": "kinds ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 97, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "gate", "args": "show command.py:14-17 orders.py:30-37 orders.py:87-97 orders.py:99-132 report.py:37-47 report.py:15-17 ", "before": "b0016740", "after": "b0016740", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "b0016740", "after": "34b372c9", "exit": 0, "ms": 6336, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "gate", "args": "want verb == 'drop' and len(words) == 2 drop N ITEM drops only that item ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 6171, "patch": ""}
+{"tool": "gate", "args": "want verb == 'pay' pay answers with what the customer owes ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 6174, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 467, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 537, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "34b372c9", "after": "34b372c9", "exit": 1, "ms": 15404, "patch": ""}
+{"tool": "gate", "args": "kinds drop ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 100, "patch": ""}
+{"tool": "gate", "args": "kinds send ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 90, "patch": ""}
+{"tool": "gate", "args": "want verb == 'drop' and len(words) == 2 drop N ITEM drops only that item e315 5fdc 14f5 ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 6148, "patch": ""}
+{"tool": "gate", "args": "want verb == 'send' send is refused with limit when the customer would owe more b504 ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 6146, "patch": ""}
+{"tool": "gate", "args": "want verb == 'open' open leaves out the orders of customers over their limit c475 ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 6151, "patch": ""}
+{"tool": "gate", "args": "want verb == 'order' the rebate is per item of an order 523e ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 6129, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "34b372c9", "after": "34b372c9", "exit": 1, "ms": 15350, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "34b372c9", "after": "34b372c9", "exit": 1, "ms": 15371, "patch": ""}
+{"tool": "gate", "args": "want verb == 'drop' and len(words) == 3 drop N ITEM drops only that item, and its errors e315 5fdc 14f5 ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 6150, "patch": ""}
+{"tool": "gate", "args": "want verb in ('account', 'show') the rebate is per item, so the sums of an order can differ 6563 5be0 ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 6153, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "34b372c9", "after": "34b372c9", "exit": 1, "ms": 15342, "patch": ""}
+{"tool": "gate", "args": "want verb == 'customers' and any(w[0] == 'send' and w[-1] for w in before) a refused send leaves the amounts owed lower a011 ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 15326, "patch": ""}
+{"tool": "mypy", "args": "--strict command.py goods.py main.py money.py orders.py people.py report.py ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 850, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 51, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 44, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "34b372c9", "after": "34b372c9", "exit": 0, "ms": 39, "patch": ""}

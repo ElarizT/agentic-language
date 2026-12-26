@@ -1,0 +1,25 @@
+{
+ "task": "bills",
+ "arm": "A",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: Rebates are now rounded per item, `send` refuses with `error: limit` when the customer would owe over their limit, `open` leaves out orders of customers over their limit, `drop N ITEM` works as specified, and `pay` answers `owes X`. The existing tests, a new `tests/limits` case, and 400 random comparisons against the original (where the spec doesn't require a change) all pass.",
+ "answers": 1,
+ "turns": 12,
+ "seconds": 269.9,
+ "tokens": {
+  "in": 206435,
+  "of which cached": 180375,
+  "out": 16611
+ },
+ "dollars": 0.0153,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 11,
+ "never ended": []
+}

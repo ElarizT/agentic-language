@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "B",
+ "rep": 4,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The lease bug is fixed (expired leases now end when the clock reaches them, and late `done`/`fail`/`beat` get `error: lease`), and `add JOB TRIES`, `revive`, the `dead` state and 12-character names in `list` are in. `gate check` reports OK, the three test folders pass, and mypy --strict is clean.",
+ "answers": 1,
+ "turns": 16,
+ "seconds": 281.9,
+ "tokens": {
+  "in": 472240,
+  "of which cached": 428695,
+  "out": 32724
+ },
+ "dollars": 0.0294,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 15,
+ "never ended": []
+}
