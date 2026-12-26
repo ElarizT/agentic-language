@@ -1,0 +1,25 @@
+{
+ "task": "league",
+ "arm": "A",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The four rule changes are in place in `command.py`, `league.py`, `table.py`, `report.py` and `main.py`, and the existing tests pass, mypy is clean, and the random comparisons against an independent reference model show no mismatches.\n\nThe original modules are saved in `/run/old/`, outside the work directory. Where all teams have different points, the new program's output matches the old one in all 312 comparable random cases. The reference model and the old program are both my own readings of the spec, so a shared misreading would not show up.",
+ "answers": 1,
+ "turns": 10,
+ "seconds": 195.4,
+ "tokens": {
+  "in": 219614,
+  "of which cached": 183183,
+  "out": 19012
+ },
+ "dollars": 0.0186,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 9,
+ "never ended": []
+}

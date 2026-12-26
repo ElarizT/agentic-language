@@ -1,0 +1,39 @@
+{"tool": "gate", "args": "--help ", "before": "117425a2", "after": "117425a2", "exit": 3, "ms": 61, "patch": ""}
+{"tool": "gate", "args": "show main.py formula.py names.py sheet.py ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 63, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "edit --help ", "before": "117425a2", "after": "117425a2", "exit": 3, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "kinds --help ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "want --help ", "before": "117425a2", "after": "117425a2", "exit": 3, "ms": 75, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "117425a2", "after": "a28b5664", "exit": 0, "ms": 6299, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "a28b5664", "after": "a28b5664", "exit": 1, "ms": 15305, "patch": ""}
+{"tool": "gate", "args": "kinds get ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 72, "patch": ""}
+{"tool": "gate", "args": "kinds show ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 407, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "gate", "args": "want verb in ('get', 'show') and '.' in str(new) and old != new a half is rounded away from zero 16df 8752 ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 6132, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "show sheet.py:73-100 ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 73, "patch": ""}
+{"tool": "gate", "args": "want verb in ('get', 'show') and old != new and any('^' in w for ws in before for w in ws) a ^ binds more strongly than a minus before it, and works from the right ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 6139, "patch": ""}
+{"tool": "gate", "args": "want verb in ('get', 'show') and old != new and any(':' in w for ws in before for w in ws) in an area, functions leave out empty cells and texts, and an empty result is 0 (avg: #div) ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 6158, "patch": ""}
+{"tool": "gate", "args": "want verb == 'set' and '$' in line a $ before the letter or the number of a cell is allowed in formulas ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 6151, "patch": ""}
+{"tool": "gate", "args": "want verb in ('get', 'show', 'text') and old != new and any('$' in w for ws in before for w in ws) formulas with a $ are kept as they are when copied ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 6148, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "a28b5664", "after": "a28b5664", "exit": 1, "ms": 15334, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py formula.py sheet.py names.py ", "before": "a28b5664", "after": "a28b5664", "exit": 1, "ms": 687, "patch": ""}
+{"tool": "gate", "args": "want verb == 'users' and any('$' in w for ws in before for w in ws) a formula with $ names the cells that it names ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 6171, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 15363, "patch": ""}
+{"tool": "gate", "args": "show sheet.py:58-66 ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 15337, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "a28b5664", "after": "a28b5664", "exit": 0, "ms": 15329, "patch": ""}

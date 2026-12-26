@@ -1,0 +1,25 @@
+{
+ "task": "daybook",
+ "arm": "A",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: spaces are now trimmed around fields and quoted fields, new orders go in date order, and same-date same-item orders add to the first matching line with the `ok, now N` / `error: quantity` answers. All six tests pass (three old, three new), mypy is clean, and randomized checks against a reference model and the legacy `split`/`store` agree.",
+ "answers": 1,
+ "turns": 13,
+ "seconds": 125.8,
+ "tokens": {
+  "in": 272714,
+  "of which cached": 240243,
+  "out": 24911
+ },
+ "dollars": 0.0213,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 12,
+ "never ended": []
+}

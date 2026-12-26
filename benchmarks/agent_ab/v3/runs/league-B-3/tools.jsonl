@@ -1,0 +1,29 @@
+{"tool": "gate", "args": "show ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 63, "patch": ""}
+{"tool": "gate", "args": "show main.py command.py league.py table.py report.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bb28b53f", "after": "bb28b53f", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "bb28b53f", "after": "4d5c4afb", "exit": 0, "ms": 6293, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "gate", "args": "want verb == 'result' and any(len(w) == 3 and w[:2] == words[:2] for w in before) a played match is corrected, answer corrected ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 6132, "patch": ""}
+{"tool": "gate", "args": "want verb == 'minus' new command minus TEAM N ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 6140, "patch": ""}
+{"tool": "gate", "args": "want verb == 'leader' leader names all teams with the most points ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 6146, "patch": ""}
+{"tool": "gate", "args": "want verb in ('table', 'team-info') head to head decides between teams with equal points ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 6152, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 1, "ms": 15345, "patch": ""}
+{"tool": "gate", "args": "want verb == 'result' a played match is corrected, answer corrected f3bd ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 6136, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 1, "ms": 15316, "patch": ""}
+{"tool": "gate", "args": "show league.py:50-56 ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 3, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want verb in ('best', 'form', 'match') they show the corrected results 2ad9 a956 9541 ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 6133, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 15298, "patch": ""}
+{"tool": "gate", "args": "show league.py:40-53 ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 382, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 15307, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 15314, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict command.py league.py main.py report.py table.py ", "before": "4d5c4afb", "after": "4d5c4afb", "exit": 0, "ms": 766, "patch": ""}

@@ -1,0 +1,49 @@
+{"tool": "gate", "args": "show ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "gate", "args": "show ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 0, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "8bb6ee7c", "after": "8bb6ee7c", "exit": 3, "ms": 84, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "8bb6ee7c", "after": "bbd228a1", "exit": 0, "ms": 6309, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "want new.startswith('ok, now') a line is merged: the answer gives the new quantity ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "bbd228a1", "after": "bbd228a1", "exit": 1, "ms": 15296, "patch": ""}
+{"tool": "gate", "args": "want old == new == 'ok' and any(w[0] > line[:0] for w in before) orders are stored in date order ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 6158, "patch": ""}
+{"tool": "gate", "args": "want any(s in line for s in [', ', ' ,', ' ', ' ']) or line[:1] == ' ' or line[-1:] == ' ' spaces around fields are not part of them ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 6170, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "bbd228a1", "after": "bbd228a1", "exit": 1, "ms": 15359, "patch": ""}
+{"tool": "gate", "args": "unwant 2 ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 101, "patch": ""}
+{"tool": "gate", "args": "want old == 'ok' and new == 'ok' and line.count(',') >= 3 a new order goes in its place in the file ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 6159, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds 5286 11f7 1173 bba5 10c0 ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 97, "patch": ""}
+{"tool": "gate", "args": "want old == 'ok' and new == 'error: quantity' a merge that would go over 999 is refused 10c0 ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 6139, "patch": ""}
+{"tool": "gate", "args": "want new.startswith('ok') and old.startswith('ok') a new order goes before the first later-dated line of the file f84f 40c8 ca1f 5915 bba5 cfcf 1173 11f7 be75 5286 ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 6143, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "want ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "bbd228a1", "after": "bbd228a1", "exit": 3, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "unwant 5 ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "want old != new and not old.startswith('error') and not new.startswith('error') and not old.startswith('ok') and not new.startswith('ok') a stored order goes in the file at its place: the file lines d", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 6179, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "gate", "args": "unwant 4 ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 88, "patch": ""}
+{"tool": "gate", "args": "want old != new and not old.startswith('error') and not new.startswith('error') a stored order goes in the file at its place, or adds to a line ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 6152, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 15312, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "mypy", "args": "--strict fields.py order.py store.py main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 797, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "gate", "args": "show store.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 43, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 45, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 414, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "bbd228a1", "after": "bbd228a1", "exit": 0, "ms": 15358, "patch": ""}

@@ -1,0 +1,25 @@
+{
+ "task": "orders",
+ "arm": "B",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: Multi-item orders, `send`/`back` naming an item, `merge`, and prices/rebates fixed at order time are implemented, `gate check` reports OK, the existing tests pass, and `mypy --strict` is clean.",
+ "answers": 1,
+ "turns": 20,
+ "seconds": 450.0,
+ "tokens": {
+  "in": 946281,
+  "of which cached": 869553,
+  "out": 49773
+ },
+ "dollars": 0.0489,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 19,
+ "never ended": []
+}

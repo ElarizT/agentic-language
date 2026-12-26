@@ -1,0 +1,25 @@
+{
+ "task": "league",
+ "arm": "B",
+ "rep": 3,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The program now implements the four rule changes (head-to-head tie-break, correction of played matches with `corrected`, `minus TEAM N` deductions, and a points-only `leader` list), `gate check` reports OK, the three existing tests and mypy pass, and I verified the edge cases by hand.",
+ "answers": 1,
+ "turns": 12,
+ "seconds": 219.4,
+ "tokens": {
+  "in": 266842,
+  "of which cached": 233505,
+  "out": 21953
+ },
+ "dollars": 0.02,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 11,
+ "never ended": []
+}

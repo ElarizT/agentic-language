@@ -1,0 +1,30 @@
+{"tool": "python3", "args": "-c  import sys; sys.path.insert(0,'.') from fields import split for s in ['a,b', ' a , b ', '  tea, green ,2', 'ab', 'ann,teax', 'x,', ',', '', '   ', ' a   ,b', '', 'a,b c']:     try: prin", "before": "42bfb395", "after": "42bfb395", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "2819a6ce", "after": "2819a6ce", "exit": 0, "ms": 20, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 1, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 31, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 56, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "rand.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 1, "ms": 2881, "patch": ""}
+{"tool": "python3", "args": "rand.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 7633, "patch": ""}
+{"tool": "python3", "args": "rand2.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 3363, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict fields.py order.py store.py main.py legacy.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 775, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d39c7bd4", "after": "d39c7bd4", "exit": 0, "ms": 38, "patch": ""}
