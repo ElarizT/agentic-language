@@ -1,0 +1,30 @@
+{"tool": "gate", "args": "show ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 74, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 77, "patch": ""}
+{"tool": "gate", "args": "show plan.py price.py desk.py:17-31 ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "b354983f", "after": "b354983f", "exit": 0, "ms": 88, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "b354983f", "after": "222a6c6e", "exit": 0, "ms": 6316, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "222a6c6e", "after": "222a6c6e", "exit": 1, "ms": 15314, "patch": ""}
+{"tool": "gate", "args": "want verb == 'free' and old != new free keeps 15 minutes away from other people bookings ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 6136, "patch": ""}
+{"tool": "gate", "args": "want verb == 'find' and old != new find picks the fewest seats, and new prices and 15-minute gaps ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 6136, "patch": ""}
+{"tool": "gate", "args": "want verb == 'book' and old != new book with new prices or 15-minute gaps ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "want verb == 'move' and old != new move keeps the price, and new 15-minute gaps ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 6140, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "222a6c6e", "after": "222a6c6e", "exit": 1, "ms": 15352, "patch": ""}
+{"tool": "gate", "args": "want verb in ('show', 'day', 'cancel', 'usage', 'bill') and old != new answers that follow from the changed bookings and prices ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 6148, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 15340, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 398, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 15331, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 15305, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "222a6c6e", "after": "222a6c6e", "exit": 0, "ms": 36, "patch": ""}

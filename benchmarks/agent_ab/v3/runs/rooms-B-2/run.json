@@ -1,0 +1,25 @@
+{
+ "task": "rooms",
+ "arm": "B",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: the 15-minute buffer (same person exempt, `free` strict), the evening/weekend half-hour surcharge with round-up, `find`'s fewest-seats ordering, and `move`'s no-cheaper price floor are implemented, and `gate check` reports OK with the existing tests passing.",
+ "answers": 1,
+ "turns": 13,
+ "seconds": 201.3,
+ "tokens": {
+  "in": 265193,
+  "of which cached": 231988,
+  "out": 19082
+ },
+ "dollars": 0.0185,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 12,
+ "never ended": []
+}

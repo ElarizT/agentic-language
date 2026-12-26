@@ -1,0 +1,25 @@
+{
+ "task": "orders",
+ "arm": "B",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: orders now hold several items with their prices and rebate fixed when they are made, `send`/`back` take an item, `merge` makes a second name for a customer, and `gate check` is OK with all tests passing.",
+ "answers": 1,
+ "turns": 26,
+ "seconds": 657.5,
+ "tokens": {
+  "in": 1374575,
+  "of which cached": 1290216,
+  "out": 57699
+ },
+ "dollars": 0.0586,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 25,
+ "never ended": []
+}

@@ -1,0 +1,27 @@
+{
+ "task": "returns",
+ "arm": "A",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `lose` now takes newest-first, returned pieces become new lots stamped with the return's entry number, `sell` refuses `error: loss` when the cost exceeds the payment (price 0 exempt, stock checked first), sold-out items are always short, and `top` lists only positive profits or `nothing`, with the existing tests, a new regression test, mypy, and a 1,500-stream differential fuzz against the original all consistent with that.",
+ "answers": 1,
+ "turns": 10,
+ "seconds": 244.0,
+ "tokens": {
+  "in": 164077,
+  "of which cached": 140640,
+  "out": 14544
+ },
+ "dollars": 0.0134,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 9,
+ "never ended": [
+  "cd /run/checks && cat > gen.py <<'EOF'\nimport random, sys\nseed = int(sys.argv[1]); mode = sys.argv[2]\nr = random.Random(seed)\nnames = [\"A\", \"B\", \"C\"]\nbuyers = [\"x\", \"y\"]\nlines = []\nsold_entries = []\nfor _ in range(r.randint(1, 40)):\n    k = r.random()\n    if mode == \"plain\":\n        if k < 0.35:\n            lines.append(f\"buy {r.choice(names)} {r.randint(1,6)} {r.randint(1,99)}\")\n "
+ ]
+}

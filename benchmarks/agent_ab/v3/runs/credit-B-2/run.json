@@ -1,0 +1,25 @@
+{
+ "task": "credit",
+ "arm": "B",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `credit`, the transfer fee, partial `capture ID N`, and the `show` ordering are implemented in `command.py`, `ledger.py` and `report.py` through `gate`, and `gate check` reports OK, the existing tests pass, and `mypy --strict` is clean.",
+ "answers": 1,
+ "turns": 15,
+ "seconds": 250.6,
+ "tokens": {
+  "in": 358951,
+  "of which cached": 318284,
+  "out": 24803
+ },
+ "dollars": 0.0237,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 14,
+ "never ended": []
+}

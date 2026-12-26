@@ -1,0 +1,25 @@
+{
+ "task": "rooms",
+ "arm": "A",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: The 15-minute cleaning gap (same-person exemption, `free` treats every booking as blocking), the evening/weekend half-hour surcharge with round-up, the new `find` ordering (seats, then price, then insertion order), and the no-cheaper-move rule are implemented in `plan.py`, `price.py` and `desk.py`. The original tests pass, and old-versus-new comparisons on 400 random streams showed no differences where the rules don't apply.",
+ "answers": 1,
+ "turns": 8,
+ "seconds": 121.6,
+ "tokens": {
+  "in": 138336,
+  "of which cached": 113408,
+  "out": 18073
+ },
+ "dollars": 0.0152,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 7,
+ "never ended": []
+}

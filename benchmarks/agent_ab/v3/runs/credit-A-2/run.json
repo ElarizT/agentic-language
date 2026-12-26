@@ -1,0 +1,25 @@
+{
+ "task": "credit",
+ "arm": "A",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `credit`, the transfer fee, partial `capture ID N`, and the `show` ordering are implemented in `command.py`, `ledger.py` and `report.py`, with the existing tests plus new ones in `tests/credit`, `tests/holds2`, `tests/fees` and `tests/batchcredit` all passing, mypy clean, and 400 random runs of the unchanged commands matching the original program.",
+ "answers": 1,
+ "turns": 13,
+ "seconds": 183.5,
+ "tokens": {
+  "in": 227607,
+  "of which cached": 199991,
+  "out": 19259
+ },
+ "dollars": 0.0172,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 12,
+ "never ended": []
+}

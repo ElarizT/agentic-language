@@ -1,0 +1,29 @@
+{"tool": "gate", "args": "show ", "before": "498bd971", "after": "498bd971", "exit": 120, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "show command.py lots.py main.py report.py shop.py ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 101, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "498bd971", "after": "498bd971", "exit": 0, "ms": 87, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "498bd971", "after": "d5d17435", "exit": 0, "ms": 6310, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 75, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "kinds top ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "want verb == 'top' top shows only items with profit above 0, and says nothing if there are none 8494 066d d2d4 ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 6152, "patch": ""}
+{"tool": "gate", "args": "want verb == 'sell' and new == 'error: loss' sell is refused when the pieces cost more than the buyer pays 188a ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 6151, "patch": ""}
+{"tool": "gate", "args": "want verb == 'lose' lose takes the newest lots first 11f3 ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 6151, "patch": ""}
+{"tool": "gate", "args": "want verb == 'short' an item with no piece left is always short 5d5a ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 6146, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "d5d17435", "after": "d5d17435", "exit": 1, "ms": 15304, "patch": ""}
+{"tool": "gate", "args": "want old != new and verb not in ('top', 'lose', 'short') and any(w[0] == 'sell' for w in before) later answers follow from a sell refused with error: loss, which uses no entry number and changes no st", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 6141, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "d5d17435", "after": "d5d17435", "exit": 1, "ms": 15305, "patch": ""}
+{"tool": "gate", "args": "want old != new and verb not in ('top', 'lose', 'short') and any(w[:1] == ['sell'] for w in before) later answers follow from a sell refused with error: loss, which uses no entry number ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 6140, "patch": ""}
+{"tool": "gate", "args": "want old != new and verb not in ('top', 'lose', 'short') and any(w[:1] == ['lose'] for w in before) later answers follow from lose taking the newest lots first ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 6138, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 15315, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 50, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "-m mypy --strict main.py ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 783, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 15358, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "d5d17435", "after": "d5d17435", "exit": 0, "ms": 15339, "patch": ""}

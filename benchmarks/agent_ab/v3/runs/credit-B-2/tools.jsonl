@@ -1,0 +1,47 @@
+{"tool": "gate", "args": "show ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "gate", "args": "--help ", "before": "57e3f855", "after": "57e3f855", "exit": 3, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "kinds ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "gate", "args": "show command.py ledger.py report.py main.py ", "before": "57e3f855", "after": "57e3f855", "exit": 0, "ms": 76, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "57e3f855", "after": "1064ddac", "exit": 0, "ms": 6308, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 41, "patch": ""}
+{"tool": "gate", "args": "try ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 386, "patch": ""}
+{"tool": "gate", "args": "want verb == 'transfer' and words[0] != words[1] transfer to another account pays a fee of 1 per 100 begun, on top of the amount ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 6136, "patch": ""}
+{"tool": "gate", "args": "want verb == 'credit' credit NAME N is new ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 6146, "patch": ""}
+{"tool": "gate", "args": "want verb == 'capture' and len(words) == 2 capture ID N takes only N of the hold ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 6167, "patch": ""}
+{"tool": "gate", "args": "want verb == 'show' show lists accounts below 0 first, and balances include credit ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 6175, "patch": ""}
+{"tool": "gate", "args": "want verb == 'table' table free money includes credit and fees ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 6185, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "1064ddac", "after": "1064ddac", "exit": 1, "ms": 15326, "patch": ""}
+{"tool": "gate", "args": "unwant 3 ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "gate", "args": "unwant 1 ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 90, "patch": ""}
+{"tool": "gate", "args": "want verb == 'transfer' and words[1] != words[2] transfer to another account pays a fee of 1 per 100 begun, on top of the amount ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 6153, "patch": ""}
+{"tool": "gate", "args": "want verb == 'capture' and len(words) == 3 capture ID N takes only N of the hold ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 6142, "patch": ""}
+{"tool": "gate", "args": "want verb == 'end' a batch with the new forms answers as they do ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 6137, "patch": ""}
+{"tool": "gate", "args": "want verb == 'hold' and any(w[0] in ('credit', 'transfer') for w in before) free money includes credit and is reduced by fees ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 6166, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "1064ddac", "after": "1064ddac", "exit": 1, "ms": 15306, "patch": ""}
+{"tool": "gate", "args": "want verb == 'capture' and any(len(w) == 3 and w[0] == 'capture' for w in before) a capture after a partial capture of the same hold finds what is left ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 6144, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 15303, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "mypy", "args": "--strict command.py ledger.py report.py main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 1, "ms": 886, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 49, "patch": ""}
+{"tool": "gate", "args": "show ledger.py:86-104 ", "before": "1064ddac", "after": "1064ddac", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "gate", "args": "edit ", "before": "1064ddac", "after": "ec5be0e4", "exit": 0, "ms": 6326, "patch": ""}
+{"tool": "mypy", "args": "--strict command.py ledger.py report.py main.py ", "before": "ec5be0e4", "after": "ec5be0e4", "exit": 0, "ms": 115, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ec5be0e4", "after": "ec5be0e4", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ec5be0e4", "after": "ec5be0e4", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ec5be0e4", "after": "ec5be0e4", "exit": 0, "ms": 31, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ec5be0e4", "after": "ec5be0e4", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "gate", "args": "check ", "before": "ec5be0e4", "after": "ec5be0e4", "exit": 0, "ms": 15314, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ec5be0e4", "after": "ec5be0e4", "exit": 0, "ms": 39, "patch": ""}
