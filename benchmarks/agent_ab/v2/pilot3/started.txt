@@ -2,3 +2,6 @@ orders-P+-1
 leases-O-1
 orders-O-1
 leases-P+-1
+desk-P+-1
+desk-O-1
+intake-P+-1
