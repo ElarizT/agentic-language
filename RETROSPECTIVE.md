@@ -100,7 +100,7 @@ P+ is not a tool. It is an instruction in the prompt, and the agent writes the c
 
 ## Left open
 
-Written before `oopsie edit` was built. That one never refuses an edit for what it does, and shows every kind of difference, which was meant to answer 1 and 2 (no agent has tried it yet). Claims still have both faults. 3 is fixed.
+Written before `oopsie edit` was built. That one never refuses an edit for what it does, and shows every kind of difference, which was meant to answer 1 and 2 (in [pilot 3](benchmarks/agent_ab/v2/PILOT3.md) 12 agents used it: all were right, at 1.6 times the cost of Python instead of 5.2). Claims still have both faults. 3 is fixed.
 
 1. **A wide condition hides bugs.** `where` says for which inputs old and new may differ. 24 of 86 were wider than needed. In `leases R 2` such a condition let a planted bug through that breaks 129 of 300 old inputs. The gate must show every kind of difference inside, not only the smallest.
 2. **Needless refusals.** Crashes in states that can't happen (11 of 37), and changed types (7). When a type changes, agents write the function again under a new name, and then only its callers are compared.

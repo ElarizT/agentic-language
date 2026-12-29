@@ -166,7 +166,18 @@ Since then text counts characters, the gate compares across changed types, `@cha
 
 The gate refused 61 of 85 patches. 27 of the 37 refusals for a claim or a crash were not needed, and none stopped a bug. 12 runs per arm are too few to tell 1 bug from 2.
 
-`oopsie edit` was built after that, against what cost the agents most: refusals, code sent again and long answers. **No agent has used it yet**, so nothing is known about its effect. The 85 patches of the second pilot were sent through it without a model ([`edits.py`](benchmarks/agent_ab/v2/edits.py)): it saves all 83 that contain code (10 of them don't compile yet), where the gate had applied 24, and answers with 56 KB instead of 232 KB in total. Of 57 bugs planted in the right solutions that the hidden tests catch, 53 appear as a difference if nothing should have changed. If a feature was added at the same time, the answer differs from that for the right solution in 48 of 57 ([`shown.py`](benchmarks/agent_ab/v2/shown.py)). Somebody still has to notice it.
+`oopsie edit` was built after that, against what cost the agents most: refusals, code sent again and long answers. In a [third pilot](benchmarks/agent_ab/v2/PILOT3.md) with 24 runs on the same six tasks, **the gap in cost shrank from 5.2 to 1.6 times, and is not closed**:
+
+| 12 runs each | Python that compares | Oopsie with `edit` |
+|---|---|---|
+| Right | 11 | 12 |
+| Silent bug | 1 | 0 |
+| Cost of a right program | $0.036 | $0.058 |
+| Seconds | 446 | 226 |
+
+12 against 11 can be chance, and `edit` had been tried out on these six tasks while it was built. So this doesn't show that Oopsie is safer.
+
+Before that, the 85 patches of the second pilot were sent through it without a model ([`edits.py`](benchmarks/agent_ab/v2/edits.py)): it saves all 83 that contain code (10 of them don't compile yet), where the gate had applied 24, and answers with 56 KB instead of 232 KB in total. Of 57 bugs planted in the right solutions that the hidden tests catch, 53 appear as a difference if nothing should have changed. If a feature was added at the same time, the answer differs from that for the right solution in 48 of 57 ([`shown.py`](benchmarks/agent_ab/v2/shown.py)). Somebody still has to notice it.
 
 The rules, raw transcripts and limits are in [`benchmarks/agent_ab`](benchmarks/agent_ab/README.md). To grade the saved programs again: `python3 benchmarks/agent_ab/ab.py report`.
 

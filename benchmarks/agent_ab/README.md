@@ -2,7 +2,7 @@
 
 > The language is now called **Oopsie**. This record keeps the name it had at the time, Ratchet, with the command `ratchet` and files that end in `.rat`. Grading and replaying work with the current toolchain. For new agent runs, use commit `503b860`, the last one before the change: today's `spec` names the command `oopsie`, the prompts say `ratchet`.
 
-This is the first benchmark. The second has harder tasks: [rubric](V2.md) and two pilots of 36 runs each. In the [first](v2/PILOT.md) Ratchet did worse than Python. In the [second](v2/PILOT2.md), after changes to language, gate and tasks, it did no better than Python that compares with the old version, at five times the cost.
+This is the first benchmark. The second has harder tasks: [rubric](V2.md) and three pilots. In the [first](v2/PILOT.md) Ratchet did worse than Python. In the [second](v2/PILOT2.md), after changes to language, gate and tasks, it did no better than Python that compares with the old version, at five times the cost. In the [third](v2/PILOT3.md), 24 runs with the new `oopsie edit`, it was right in 12 of 12 runs against 11, at 1.6 times the cost.
 
 ```sh
 cargo build --release
