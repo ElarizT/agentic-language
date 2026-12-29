@@ -1,4 +1,4 @@
-// Runtime for programs compiled by Ratchet. Included verbatim in the generated C.
+// Runtime for programs compiled by Oopsie. Included verbatim in the generated C.
 // Values are reference counted and never aliased while mutable, so there is no
 // garbage collector and no cycle can form.
 #define _GNU_SOURCE
@@ -1118,7 +1118,7 @@ static R_TLS char *r_stack_low; // bottom of this thread's stack
 FN void r_segv(int sig, siginfo_t *i, void *u) {
   (void)sig; (void)u;
   static const char deep[] = "{\"trap\":\"depth\",\"msg\":\"recursion used up the stack\"}\n";
-  static const char bug[] = "{\"error\":\"internal\",\"msg\":\"native code crashed; this is a bug in ratchet, not in the program. `ratchet run` without --native does not use it\"}\n";
+  static const char bug[] = "{\"error\":\"internal\",\"msg\":\"native code crashed; this is a bug in oopsie, not in the program. `oopsie run` without --native does not use it\"}\n";
   char *p = i->si_addr;
   bool d = p > r_stack_low - (1 << 20) && p < r_stack_low + (1 << 20);
 #ifdef R_PAR
@@ -1230,11 +1230,11 @@ FN void *r_worker(void *a) {
   }
   return a;
 }
-// Threads to use, the program's own included. RATCHET_THREADS overrides the count.
+// Threads to use, the program's own included. OOPSIE_THREADS overrides the count.
 FN int r_threads(void) {
   if (r_job.threads < 0) {
     cpu_set_t c;
-    const char *e = getenv("RATCHET_THREADS");
+    const char *e = getenv("OOPSIE_THREADS");
     int n = e ? atoi(e) : sched_getaffinity(0, sizeof c, &c) ? 1 : CPU_COUNT(&c);
     // A container may be allowed less than it sees.
     FILE *f = e ? NULL : fopen("/sys/fs/cgroup/cpu.max", "r");

@@ -1,5 +1,7 @@
 # Pilot 2: 36 runs, 25 December 2026
 
+> The language is now called **Oopsie**. This record keeps the name it had at the time, Ratchet, with the command `ratchet` and files that end in `.rat`.
+
 Six tasks, three arms, two runs each, `claude-haiku-5-5`. Cost: **$2.00**, below the stop at $2.50 but above the expected $1.10. The rules were fixed before the runs ([V2.md](../V2.md)). No batch was started.
 
 | Arm | What the agent was told |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Text against Python: lengths, positions, slices, searches and quoting count characters, for any bytes.
 
-usage: tests/text.py [--n 12] [--seed 0] [--jobs 4] [--bin target/release/ratchet]
+usage: tests/text.py [--n 12] [--seed 0] [--jobs 4] [--bin target/release/oopsie]
 Python decodes the same bytes with `surrogateescape`, which also gives every broken byte a character of its
 own. The interpreter, native code and sanitized native code (with loops split over threads) must print what
 Python computes. A failing program is kept and its path printed.
@@ -145,10 +145,10 @@ class Gen:
 
 
 def one(a, seed, d):
-    f = f"{d}/{seed}.rat"
+    f = f"{d}/{seed}.oopsie"
     src, want = Gen(seed).program()
     open(f, "w").write(src)
-    env = {**os.environ, "RATCHET_THREADS": "4"}
+    env = {**os.environ, "OOPSIE_THREADS": "4"}
     run = lambda *cmd: subprocess.run(cmd, capture_output=True, timeout=120, env=env)
     built = run(a.bin, "build", "--emit-c", f, "-o", f"{d}/{seed}.c")
     if built.returncode:
@@ -177,15 +177,15 @@ if __name__ == "__main__":
     p.add_argument("--n", type=int, default=12)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--jobs", type=int, default=4)
-    p.add_argument("--bin", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target/release/ratchet"))
+    p.add_argument("--bin", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target/release/oopsie"))
     a = p.parse_args()
-    d = tempfile.mkdtemp(prefix="ratchet-text-")
+    d = tempfile.mkdtemp(prefix="oopsie-text-")
     bad = 0
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         for seed, why in ex.map(lambda s: one(a, s, d), range(a.seed, a.seed + a.n)):
             if why:
                 bad += 1
-                print(f"--- {d}/{seed}.rat\n{why}")
+                print(f"--- {d}/{seed}.oopsie\n{why}")
     print(f"{a.n - bad} of {a.n} programs print what Python computes")
     if not bad:
         shutil.rmtree(d)

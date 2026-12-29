@@ -28,19 +28,19 @@ use json::{obj, J};
 use project::{analyze, analyze_with, is_std, load, programs, recall, remember, Loaded};
 use std::io::{Read, Write};
 
-const USAGE: &str = "ratchet: a language for agents. Every edit is a claim; the toolchain checks the claim.
+const USAGE: &str = "oopsie: a language for agents. Every edit is a claim; the toolchain checks the claim.
 
-  ratchet spec                              the whole language, for your context window
-  ratchet check FILE [--fix] [--effort N]   types, effects, examples, contracts on generated inputs
-  ratchet run FILE [--native] [--allow io,fs] [--session S [--offline] [--fork N]] [-- ARGS]
-  ratchet build FILE [-o OUT] [--emit-c]    native executable
-  ratchet ls FILE                           every definition: hash and signature
-  ratchet ctx FILE NAME [--tokens N]        what you need to edit NAME, and nothing else
-  ratchet patch FILE [--forbid-change] [--allow-change F,G] [--deny trust,untested] [--dry] [--untested] [--tol X] [--effort N]
-                                            claims and code on stdin; --forbid-change: a `@change` or `@fix` must say
-                                            `where` it changes something, except for F and G
-  ratchet diff OLD NEW [--strict]           behavioural diff; OLD may be GITREV:path
-  ratchet fix FILE                          apply every machine-applicable fix
+  oopsie spec                              the whole language, for your context window
+  oopsie check FILE [--fix] [--effort N]   types, effects, examples, contracts on generated inputs
+  oopsie run FILE [--native] [--allow io,fs] [--session S [--offline] [--fork N]] [-- ARGS]
+  oopsie build FILE [-o OUT] [--emit-c]    native executable
+  oopsie ls FILE                           every definition: hash and signature
+  oopsie ctx FILE NAME [--tokens N]        what you need to edit NAME, and nothing else
+  oopsie patch FILE [--forbid-change] [--allow-change F,G] [--deny trust,untested] [--dry] [--untested] [--tol X] [--effort N]
+                                           claims and code on stdin; --forbid-change: a `@change` or `@fix` must say
+                                           `where` it changes something, except for F and G
+  oopsie diff OLD NEW [--strict]           behavioural diff; OLD may be GITREV:path
+  oopsie fix FILE                          apply every machine-applicable fix
 
 Exit: 0 ok, 1 check or claim failed, 2 does not compile, 3 reached a hole, 4 bug trapped,
 5 program failed, 6 session stopped, 64 bad usage.
@@ -128,7 +128,7 @@ fn errors_json(l: &Loaded) -> J {
         j.push("more", (ds.len() - MAX_ERRORS).into());
     }
     if fixable > 0 {
-        j.push("fixable", format!("{}/{}: run `ratchet fix`", fixable, l.diags.len()).into());
+        j.push("fixable", format!("{}/{}: run `oopsie fix`", fixable, l.diags.len()).into());
     }
     j
 }
@@ -168,9 +168,9 @@ fn save(new: &Sources, old: &Sources) -> Result<(), String> {
     Ok(())
 }
 
-/// `.ratchet/` beside the source holds only things that can be recomputed.
+/// `.oopsie/` beside the source holds only things that can be recomputed.
 fn cache_dir(file: &str) -> Option<std::path::PathBuf> {
-    let d = std::path::Path::new(file).parent()?.join(".ratchet");
+    let d = std::path::Path::new(file).parent()?.join(".oopsie");
     if !d.exists() {
         std::fs::create_dir(&d).ok()?;
         std::fs::write(d.join(".gitignore"), "*\n").ok()?;
@@ -408,7 +408,7 @@ fn run(a: Vec<String>) -> Result<i32, String> {
             Ok(0)
         }
         "--version" | "version" => {
-            println!("ratchet {}", env!("CARGO_PKG_VERSION"));
+            println!("oopsie {}", env!("CARGO_PKG_VERSION"));
             Ok(0)
         }
         "spec" => {
@@ -560,6 +560,6 @@ fn run(a: Vec<String>) -> Result<i32, String> {
             say(&j);
             Ok(if c.has("strict") && !clean { 1 } else { 0 })
         }
-        _ => Err(format!("unknown command `{}`; `ratchet` alone lists them", cmd)),
+        _ => Err(format!("unknown command `{}`; `oopsie` alone lists them", cmd)),
     }
 }

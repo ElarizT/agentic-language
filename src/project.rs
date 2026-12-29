@@ -15,7 +15,12 @@ pub struct Loaded {
     pub broken: Vec<(String, Span)>,
 }
 
-const STD: &[(&str, &str)] = &[("std/json.rat", include_str!("../std/json.rat"))];
+const STD: &[(&str, &str)] = &[("std/json.oopsie", include_str!("../std/json.oopsie"))];
+
+/// A file of the standard library. Programs written before the language was renamed say `std/json.rat`.
+fn std_file(name: &str) -> Option<&'static (&'static str, &'static str)> {
+    STD.iter().find(|s| s.0 == name || name.strip_suffix(".rat").is_some_and(|n| s.0.strip_suffix(".oopsie") == Some(n)))
+}
 
 pub fn is_std(path: &str) -> bool {
     path.starts_with("std:")
@@ -79,10 +84,10 @@ pub fn recall(top: &str, dir: &Path) -> Option<Loaded> {
     l.ok().then_some(l)
 }
 
-/// The Ratchet files in a folder.
+/// The Oopsie files in a folder. `.rat` is the ending from before the language was renamed.
 fn listed(dir: &Path) -> Vec<PathBuf> {
     let d = if dir.as_os_str().is_empty() { Path::new(".") } else { dir };
-    let mut v: Vec<PathBuf> = std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| dir.join(e.file_name())).filter(|p| p.extension().is_some_and(|x| x == "rat") && p.is_file()).collect();
+    let mut v: Vec<PathBuf> = std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| dir.join(e.file_name())).filter(|p| p.extension().is_some_and(|x| x == "oopsie" || x == "rat") && p.is_file()).collect();
     v.sort();
     v
 }
@@ -123,7 +128,7 @@ fn needs(file: &Path, read: &dyn Fn(&Path) -> Option<String>) -> Vec<PathBuf> {
             let Some(u) = l.trim_start().strip_prefix("use").and_then(|r| r.trim_start().strip_prefix('"')).and_then(|r| r.split('"').next()) else { continue };
             let p = dir.join(u);
             let p = std::fs::canonicalize(&p).unwrap_or(p);
-            if !all.contains(&p) && !STD.iter().any(|s| s.0 == u) {
+            if !all.contains(&p) && std_file(u).is_none() {
                 all.push(p);
             }
         }
@@ -141,7 +146,7 @@ pub fn sees(src: &Sources, a: usize) -> Vec<usize> {
 }
 
 /// The programs that a file is part of: files beside or above it that use it, and that no other
-/// such file uses. `main.rat` comes first, then the largest.
+/// such file uses. `main.oopsie` comes first, then the largest.
 pub fn programs(file: &str) -> Vec<String> {
     let read = |p: &Path| std::fs::read_to_string(p).ok();
     let Ok(me) = std::fs::canonicalize(file) else { return vec![] };
@@ -166,7 +171,7 @@ pub fn programs(file: &str) -> Vec<String> {
     }
     let top = |x: &(PathBuf, PathBuf, Vec<PathBuf>)| found.iter().all(|y| !y.2.contains(&x.1) || x.2.contains(&y.1));
     let mut tops: Vec<&(PathBuf, PathBuf, Vec<PathBuf>)> = found.iter().filter(|x| top(x)).collect();
-    tops.sort_by_key(|x| (!x.0.ends_with("main.rat"), std::cmp::Reverse(x.2.len())));
+    tops.sort_by_key(|x| (!(x.0.ends_with("main.oopsie") || x.0.ends_with("main.rat")), std::cmp::Reverse(x.2.len())));
     tops.into_iter().map(|x| x.0.to_string_lossy().into_owned()).collect()
 }
 
@@ -182,8 +187,8 @@ pub fn analyze_with(mut src: Sources, read: &dyn Fn(&str) -> Result<String, Stri
         items.extend(m.items.into_iter().map(|x| (x, i as u32)));
         for (u, sp) in m.uses {
             let dir = std::path::Path::new(&src.files[i].path).parent().map(|p| p.to_path_buf()).unwrap_or_default();
-            let (path, text) = match STD.iter().find(|s| s.0 == u) {
-                Some(s) => (format!("std:{}", u), Ok(s.1.to_string())),
+            let (path, text) = match std_file(&u) {
+                Some(s) => (format!("std:{}", s.0), Ok(s.1.to_string())),
                 None => {
                     let p = dir.join(&u).to_string_lossy().into_owned();
                     let t = read(&p);

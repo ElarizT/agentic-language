@@ -158,13 +158,13 @@ impl<'a> Parser<'a> {
             "use" | "import" => {
                 self.bump();
                 if w == "import" {
-                    self.foreign(lo, "files are included with `use \"path.rat\"`", "use");
+                    self.foreign(lo, "files are included with `use \"path.oopsie\"`", "use");
                 }
                 match self.bump().t {
                     Tok::Str(s) => m.uses.push((String::from_utf8_lossy(&s).into_owned(), self.prev())),
                     _ => {
                         self.pos -= 1;
-                        return self.err("expected a path string: use \"util.rat\"");
+                        return self.err("expected a path string: use \"util.oopsie\"");
                     }
                 }
                 self.eat(";");

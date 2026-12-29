@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How far can a `@same` claim be trusted? Two measurements.
 
-usage: tests/mutants.py [--bin target/release/ratchet] [--show] [--honest] [FILE...]
+usage: tests/mutants.py [--bin target/release/oopsie] [--show] [--honest] [FILE...]
 
 Plants one small bug at a time under `@same`:
   refuted   a counterexample was found, or the new version breaks its own checks
@@ -16,14 +16,14 @@ import argparse, concurrent.futures as cf, glob, json, os, re, subprocess, tempf
 SWAPS = [("<=", "<"), (">=", ">"), (" < ", " <= "), (" > ", " >= "), ("==", "!="), ("!=", "=="), (" + ", " - "), (" - ", " + "), ("+= 1", "+= 2"), ("&&", "||"), ("||", "&&"),
          (" * ", " + "), (" / ", " * "), (" % ", " / "), ("0..", "1.."), ("break", "continue"), ("true", "false"), ("false", "true"), (" 1)", " 2)"), (" 0", " 1"), ("starts_with", "ends_with")]
 p = argparse.ArgumentParser()
-p.add_argument("--bin", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target/release/ratchet"))
+p.add_argument("--bin", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target/release/oopsie"))
 p.add_argument("--show", action="store_true")
 p.add_argument("--honest", action="store_true")
 p.add_argument("--effort", default="1")
 p.add_argument("files", nargs="*", help="default: the examples and the JSON library, which is what the README reports")
 a = p.parse_args()
 home = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-a.files = a.files or sorted(glob.glob(home + "/examples/*.rat")) + [home + "/std/json.rat"]
+a.files = a.files or sorted(glob.glob(home + "/examples/*.oopsie")) + [home + "/std/json.oopsie"]
 
 def bodies(src):
     """(name, start, end) of each function body; formatted code ends one with a `}` in column 0."""

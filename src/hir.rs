@@ -50,7 +50,7 @@ pub struct Bi {
     pub b: B,
     pub eff: u8,
     pub fails: bool,
-    /// Shown by `ratchet spec` and in arity errors.
+    /// Shown by `oopsie spec` and in arity errors.
     pub sig: &'static str,
 }
 

@@ -1,6 +1,6 @@
 // A small agent job: gather facts with slow commands, then decide what to do with them.
 // Try it with a session, so that nothing runs twice while you edit:
-//   ratchet run examples/release_notes.rat --session notes
+//   oopsie run examples/release_notes.oopsie --session notes
 // Replace the body of `headline` with a hole (`return ?headline`), run it again under a
 // new session, and the run stops there with the live values. Fill the hole, rerun, and
 // it picks up from the recorded commands.

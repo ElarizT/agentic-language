@@ -1,12 +1,12 @@
-# What Ratchet showed
+# What Oopsie showed
 
-Ratchet is a programming language for AI agents. Its main idea is a gate: an agent may change a function only if it says what stays the same, and the gate runs old and new code to check that. Two pilots with 36 agent runs each tested it against Python, both times with `claude-haiku-5-5`. **Work on the language stops here for now.** The part worth keeping is the comparison of old and new, and it doesn't need a language.
+Oopsie is a programming language for AI agents. Its main idea is a gate: an agent may change a function only if it says what stays the same, and the gate runs old and new code to check that. Two pilots with 36 agent runs each tested it against Python, both times with `claude-haiku-5-5`. **Work on the language stops here for now.** The part worth keeping is the comparison of old and new, and it doesn't need a language.
 
 | Arm | What the agent was told |
 |---|---|
 | **P** | Python |
 | **P+** | Python; keep the old version and compare the two on random inputs |
-| **R** | Ratchet; change existing functions only through `ratchet patch`, the *gate*. It refuses a patch if old and new differ where the agent didn't say they would |
+| **R** | Oopsie; change existing functions only through `oopsie patch`, the *gate*. It refuses a patch if old and new differ where the agent didn't say they would |
 
 ## Pilot 1
 
@@ -18,7 +18,7 @@ Six tasks, two runs each per arm, $0.74 ([report](benchmarks/agent_ab/v2/PILOT.m
 | Silent bug | 1 of 12 | 1 of 12 | 4 of 12 |
 | Cost of all runs | $0.14 | $0.25 | $0.35 |
 
-All four silent bugs of Ratchet had one cause, a flaw of the language: `len` and `slice` counted bytes. That was fixed before pilot 2. The two in Python came from a sentence in a task that could be read in two ways.
+All four silent bugs of Oopsie had one cause, a flaw of the language: `len` and `slice` counted bytes. That was fixed before pilot 2. The two in Python came from a sentence in a task that could be read in two ways.
 
 ## Pilot 2
 
@@ -83,7 +83,7 @@ P+ is not a tool. It is an instruction in the prompt, and the agent writes the c
 
 ## Why the language lost
 
-- **It has to be learned in every run**, and the agents wrote 2.5 times as much. Half of the runs went over 100,000 tokens in one prompt, where this model costs five times as much. Without that step Ratchet still costs 2.6 times as much as P+.
+- **It has to be learned in every run**, and the agents wrote 2.5 times as much. Half of the runs went over 100,000 tokens in one prompt, where this model costs five times as much. Without that step Oopsie still costs 2.6 times as much as P+.
 - **The gate asked for claims before it had seen a difference.** So agents guessed: wrong hash, wrong kind of claim, forbidden option.
 - **It made up states that the program never has**, and refused edits because of them. Of the 37 refusals above, 27 were not needed.
 - **It stopped no bug.** 11 of the 37 refused edits did have a bug or were too slow, but they were refused for something else. None of the 35 that could be tested would have broken anything old.
@@ -94,8 +94,8 @@ P+ is not a tool. It is an instruction in the prompt, and the agent writes the c
 - **That comparing removes such bugs.** 3 of 12 against 0 of 12 can be chance (p = 0.22, Fisher's exact test), and two of the three are the same bug in the same task. 0 of 12 still allows a true rate of up to 26%.
 - **Pilot 1 shows no such effect.** In the three tasks that both pilots share, one run of P and one of P+ changed old answers. Both did it on purpose, because of the unclear sentence.
 - **That comparing helps with what is new.** There is no old answer to compare with. Bugs there: 0 of 12 for P, 1 for P+, 2 for R.
-- **Which part of Ratchet cost how much.** R differs from P+ in language, gate and patch format at once.
-- **Anything about outside text.** Ratchet refuses an edit that lets outside text reach further than before. No task had a place where that matters, so it was never tested with agents.
+- **Which part of Oopsie cost how much.** R differs from P+ in language, gate and patch format at once.
+- **Anything about outside text.** Oopsie refuses an edit that lets outside text reach further than before. No task had a place where that matters, so it was never tested with agents.
 - **Anything about other models or bigger programs.** One small model, starting programs of 100 to 370 lines. The author of the language wrote the tasks and the tests, and judged the refusals.
 
 ## Left open

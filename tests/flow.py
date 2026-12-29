@@ -11,7 +11,7 @@ slashes of its own, and outside text must never
   D  make a step `..` of the path of a file that is written, before the last: `out/..` is
      a folder, and writing to it fails.
 
-usage: tests/flow.py [--n 400] [--seed 0] [--bin target/release/ratchet]
+usage: tests/flow.py [--n 400] [--seed 0] [--bin target/release/oopsie]
 """
 import argparse, concurrent.futures as cf, json, os, random, re, shutil, subprocess, tempfile
 
@@ -19,7 +19,7 @@ p = argparse.ArgumentParser()
 p.add_argument("--n", type=int, default=400)
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--jobs", type=int, default=4)
-p.add_argument("--bin", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target/release/ratchet"))
+p.add_argument("--bin", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target/release/oopsie"))
 a = p.parse_args()
 a.bin = os.path.abspath(a.bin)
 
@@ -229,13 +229,13 @@ def one(seed, d):
     uses = [i for i, l in enumerate(lines) if "run_cmd(" in l or "write_file(" in l]
     home = f"{d}/{seed}"
     os.makedirs(home + "/out")
-    f = home + "/p.rat"
+    f = home + "/p.oopsie"
     while True:
         open(f, "w").write("\n".join(lines))
         # Each check in turn has something to let through.
         given = [b"..\n.\n", b".\n..\n", b".\n.\n", b"\n..\n"][seed // 2 % 4] if seed % 2 else b"-@/%@\n@-%/k\n"
         try:
-            r = subprocess.run([a.bin, "run", "p.rat"], cwd=home, input=given, capture_output=True, timeout=3)
+            r = subprocess.run([a.bin, "run", "p.oopsie"], cwd=home, input=given, capture_output=True, timeout=3)
         except subprocess.TimeoutExpired:
             n["slow"] += 1
             return n, ""
@@ -260,7 +260,7 @@ def one(seed, d):
     shutil.rmtree(home)
     return n, ""
 
-d = tempfile.mkdtemp(prefix="ratchet-flow-")
+d = tempfile.mkdtemp(prefix="oopsie-flow-")
 total, shown = {}, 0
 with cf.ThreadPoolExecutor(a.jobs) as ex:
     for n, msg in ex.map(lambda s: one(s, d), range(a.seed, a.seed + a.n)):

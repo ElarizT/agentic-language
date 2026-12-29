@@ -1,5 +1,5 @@
 // Touches every statement and type once; interpreter and native output must match.
-use "std/json.rat"
+use "std/json.oopsie"
 
 struct P { x: int, y: float, tag: str }
 struct Line { from: P, to: P, notes: [str] }

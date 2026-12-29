@@ -1293,7 +1293,7 @@ mod tests {
             let pre = if seed % 3 == 0 { format!("  pre {}\n", ["n < len(as)", "n <= k && k < 5", "len(as) == len(bs)"][seed as usize / 3 % 3]) } else { String::new() };
             let (more, start) = if texts { (", s: str, qs: [str]", "var u = s\nvar ws = qs\n") } else { ("", "") };
             let text = format!("fn f(as: [int], bs: [int], q: {{int: int}}, n: int, k: int{}) -> int\n{}{{\nvar xs = as\nvar ys = bs\nvar m = q\nvar i = 0\n{}{}return 0\n}}\n{}", more, pre, start, body, helpers);
-            let l = analyze(Sources { files: vec![SrcFile { path: "gen.rat".into(), text: text.clone() }] });
+            let l = analyze(Sources { files: vec![SrcFile { path: "gen.oopsie".into(), text: text.clone() }] });
             // Some have statements after a `return`, or read a list they change; those don't compile.
             if !l.ok() {
                 assert!(l.diags.iter().all(|d| matches!(d.code, "E108" | "E109")), "{}\n{}", l.diags[0].msg, text);
@@ -1338,7 +1338,7 @@ mod tests {
              fn need(a: str) fails {{ if !digits(a) || len(a) > 9 {{ fail \"no\" }} }}\n",
             body
         );
-        let l = analyze(Sources { files: vec![SrcFile { path: "f.rat".into(), text: text.clone() }] });
+        let l = analyze(Sources { files: vec![SrcFile { path: "f.oopsie".into(), text: text.clone() }] });
         assert!(l.ok(), "{}: {}\n{}", l.src.at(l.diags[0].span), l.diags[0].msg, text);
         let f = l.prog.find("f").unwrap();
         let all = &l.prog.branches;

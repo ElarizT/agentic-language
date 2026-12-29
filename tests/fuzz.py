@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Random programs: the interpreter, native code and sanitized native code must agree.
 
-usage: tests/fuzz.py [--n 40] [--seed 0] [--jobs 4] [--undo] [--bin target/release/ratchet]
+usage: tests/fuzz.py [--n 40] [--seed 0] [--jobs 4] [--undo] [--bin target/release/oopsie]
 --undo makes programs full of `attempt`: lists, texts and maps change before something fails.
 A failing program is kept and its path printed. Needs gcc for the sanitizer build.
 """
@@ -401,7 +401,7 @@ def run(cmd, seconds=20):
 GOOD = ("ok", "trap", "slow", "skipped")
 
 def one(a, seed, d):
-    f = os.path.join(d, f"{seed}.rat")
+    f = os.path.join(d, f"{seed}.oopsie")
     with open(f, "w") as h:
         h.write(program(seed, a.undo))
     c, out, err = run([a.bin, "run", f], 3)
@@ -432,19 +432,19 @@ if __name__ == "__main__":
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--undo", action="store_true")
-    p.add_argument("--bin", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target/release/ratchet"))
+    p.add_argument("--bin", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target/release/oopsie"))
     a = p.parse_args()
-    d = tempfile.mkdtemp(prefix="ratchet-fuzz-")
+    d = tempfile.mkdtemp(prefix="oopsie-fuzz-")
     n = {}
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         for seed, kind, msg in ex.map(lambda s: one(a, s, d), range(a.seed, a.seed + a.n)):
             n[kind] = n.get(kind, 0) + 1
             if kind in GOOD:
-                for y in (".rat", ".c", ""):
+                for y in (".oopsie", ".c", ""):
                     if os.path.exists(f"{d}/{seed}{y}"):
                         os.remove(f"{d}/{seed}{y}")
             if kind not in GOOD:
-                print(f"--- {kind}: {d}/{seed}.rat\n{msg}")
+                print(f"--- {kind}: {d}/{seed}.oopsie\n{msg}")
     print(n)
     if not os.listdir(d):
         os.rmdir(d)

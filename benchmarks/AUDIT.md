@@ -1,5 +1,7 @@
 # Audit of the claim gate
 
+> The language is now called **Oopsie**. This record keeps the name it had at the time, Ratchet, with the command `ratchet` and files that end in `.rat`.
+
 ## Which planted-bug number is right?
 
 All of them were measured, but on different files and different versions of the gate. Only the last line is current.

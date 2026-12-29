@@ -577,7 +577,7 @@ pub fn fmt_float(x: f64) -> String {
     o
 }
 
-/// Can it be told from other characters by looking at it? `ratchet.h` has the same list.
+/// Can it be told from other characters by looking at it? `oopsie.h` has the same list.
 fn visible(c: u32) -> bool {
     match c {
         0x20..=0x7e => true,

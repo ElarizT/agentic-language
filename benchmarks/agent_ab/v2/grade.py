@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 import hidden, same
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RATCHET = os.path.dirname(os.path.dirname(os.path.dirname(HERE))) + "/target/release/ratchet"
+RATCHET = os.path.dirname(os.path.dirname(os.path.dirname(HERE))) + "/target/release/oopsie"
 EXT = {"python": ".py", "ratchet": ".rat"}
 
 
@@ -80,7 +80,10 @@ def grade(task, lang, program, tests=None, jailed=True, limit=20, stop=False, ra
                     sh.append(f"cp -r . $here/out/{at}.files")
             sh.append("cd $here; rm -rf work/*")
         put(f"{d}/go.sh", "\n".join(sh) + "\n")
-        env = {**os.environ, "PATH": f"{os.path.dirname(RATCHET)}:{os.environ['PATH']}", "PYTHONDONTWRITEBYTECODE": "1", "LANG": "C.UTF-8"}
+        if not jailed:      # the jail does this itself: in the benchmark the command keeps its old name
+            os.mkdir(f"{d}/bin")
+            os.symlink(RATCHET, f"{d}/bin/ratchet")
+        env = {**os.environ, "PATH": f"{d}/bin:{os.environ['PATH']}", "PYTHONDONTWRITEBYTECODE": "1", "LANG": "C.UTF-8"}
         for k in ("AB_INSIDE", "AB_TMP", "AB_LOG"):
             env.pop(k, None)
         cmd = ["bash", f"{d}/go.sh"]

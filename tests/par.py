@@ -6,7 +6,7 @@ overflow, shared data and endless loops behind an early exit. Each case runs in 
 interpreter and in builds that split every loop they can: one plain, one with
 ThreadSanitizer and one with AddressSanitizer. All must agree.
 
-usage: tests/par.py [--n 8] [--seed 0] [--jobs 4] [--bin target/release/ratchet]
+usage: tests/par.py [--n 8] [--seed 0] [--jobs 4] [--bin target/release/oopsie]
 A failing program is kept and its path printed. Needs clang and gcc.
 """
 import argparse, concurrent.futures as cf, os, random, re, shutil, subprocess, sys, tempfile
@@ -205,9 +205,9 @@ def run(cmd, cwd, seconds=30, **env):
 
 def one(a, seed, d):
     os.makedirs(d)
-    with open(f"{d}/p.rat", "w") as f:
+    with open(f"{d}/p.oopsie", "w") as f:
         f.write(Gen(seed).program(CASES))
-    code, out, err = run([a.bin, "build", "--emit-c", "p.rat", "-o", "p.c"], d)
+    code, out, err = run([a.bin, "build", "--emit-c", "p.oopsie", "-o", "p.c"], d)
     if code != 0:
         return "invalid", seed, (out + err)[:600], 0, 0
     c = open(f"{d}/p.c").read()
@@ -217,13 +217,13 @@ def one(a, seed, d):
             return "broken", seed, f"{b} did not compile: {err[:600]}", 0, 0
     cases = 0
     for k in range(CASES):
-        want = run([a.bin, "run", "p.rat", str(k)], d)
+        want = run([a.bin, "run", "p.oopsie", str(k)], d)
         if want[0] == "timeout" or '"depth"' in want[2]:
             continue  # sanitized stacks differ, and slow cases prove nothing
         cases += 1
         for b in BUILDS:
             # A piece that is told to stop drops what it holds, at most three times per loop.
-            got = run([f"./{b}", str(k)], d, ASAN_OPTIONS="detect_leaks=0" if "break" in c or "fail" in c else "", RATCHET_THREADS="4", TSAN_OPTIONS="atexit_sleep_ms=0")
+            got = run([f"./{b}", str(k)], d, ASAN_OPTIONS="detect_leaks=0" if "break" in c or "fail" in c else "", OOPSIE_THREADS="4", TSAN_OPTIONS="atexit_sleep_ms=0")
             if got != want:
                 return "broken", seed, f"case {k}, {b}:\n  want {str(want)[:300]}\n  got  {str((got[0], got[1], got[2]))[:900]}", cases, 0
     shutil.rmtree(d)
@@ -235,10 +235,10 @@ def main():
     p.add_argument("--n", type=int, default=8)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--jobs", type=int, default=4)
-    p.add_argument("--bin", default="target/release/ratchet")
+    p.add_argument("--bin", default="target/release/oopsie")
     a = p.parse_args()
     a.bin = os.path.abspath(a.bin)
-    tmp = tempfile.mkdtemp(prefix="ratchet-par-")
+    tmp = tempfile.mkdtemp(prefix="oopsie-par-")
     tally, cases, loops = {"ok": 0, "invalid": 0, "broken": 0}, 0, 0
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         for f in cf.as_completed([ex.submit(one, a, s, os.path.join(tmp, str(s))) for s in range(a.seed, a.seed + a.n)]):
@@ -247,7 +247,7 @@ def main():
             cases += c
             loops += l
             if kind != "ok":
-                print(f"{kind.upper()} {tmp}/{seed}/p.rat: {why}", flush=True)
+                print(f"{kind.upper()} {tmp}/{seed}/p.oopsie: {why}", flush=True)
     print({**tally, "cases": cases, "split loops": loops})
     if not os.listdir(tmp):
         os.rmdir(tmp)

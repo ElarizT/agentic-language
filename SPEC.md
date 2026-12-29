@@ -1,7 +1,7 @@
-# Ratchet: the whole language
+# Oopsie: the whole language
 
-```ratchet
-use "std/json.rat"                        // flat namespace; relative paths too
+```oopsie
+use "std/json.oopsie"                     // flat namespace; relative paths too
 
 const LIMIT: int = 100
 struct Item { name: str, qty: int, tags: [str] }
@@ -79,18 +79,18 @@ fn main() uses io, fs {
 - io: `read_line() -> str?` `args() -> [str]`; time: `now_ms()`; rand: `rand_int(lo, hi)` (hi excluded)
 - fs, all but file_exists called with `?`: `read_file(p) -> str` `write_file(p, s)` `append_file(p, s)` `remove_file(p)` `list_dir(p) -> [str]` `file_exists(p) -> bool`
 - proc: `run_cmd(["ls", "-l"], stdin)? -> CmdResult { code: int, out: str, err: str }`
-- `std/json.rat`: `enum Json { JNull, JBool(bool), JNum(float), JStr(str), JArr([Json]), JObj({str: Json}) }`, `json_parse(s)? -> Json` (strict), `json_text(j) -> str`, `json_get(j, key) -> Json?`
+- `std/json.oopsie`: `enum Json { JNull, JBool(bool), JNum(float), JStr(str), JArr([Json]), JObj({str: Json}) }`, `json_parse(s)? -> Json` (strict), `json_text(j) -> str`, `json_get(j, key) -> Json?`
 
 # Working on a program
 
-`ratchet check F` types it, runs every `ex`, and tries every function on generated inputs that satisfy `pre`, looking for traps and broken `post`. Fix the code, or rule the input out with `pre`. `"ok": true` can come with `warnings` (overflow on huge inputs) and `gaps` (branches no input reached). `ratchet run F ARGS` runs it; `run --native F ARGS` compiles first, and skips `post` and `cost`. `ratchet fix F` applies the mechanical corrections in compile errors. Output is JSON. Exit codes: 1 check or claim failed, 2 doesn't compile, 3 hole, 4 trap, 5 uncaught `fail`.
+`oopsie check F` types it, runs every `ex`, and tries every function on generated inputs that satisfy `pre`, looking for traps and broken `post`. Fix the code, or rule the input out with `pre`. `"ok": true` can come with `warnings` (overflow on huge inputs) and `gaps` (branches no input reached). `oopsie run F ARGS` runs it; `run --native F ARGS` compiles first, and skips `post` and `cost`. `oopsie fix F` applies the mechanical corrections in compile errors. Output is JSON. Exit codes: 1 check or claim failed, 2 doesn't compile, 3 hole, 4 trap, 5 uncaught `fail`.
 
 Change existing code with a claim about the edit. It is tested against the old version, `main` also on the files `in` and `*.in` below `tests`. If false, you get a counterexample and nothing changes. A patch can edit all files of the program, and must include what the edit would break.
 
 ```
-ratchet ls F              # hash and signature of every definition
-ratchet ctx F NAME        # the source of NAME, its hash, and what it depends on
-ratchet patch F <<'END'
+oopsie ls F              # hash and signature of every definition
+oopsie ctx F NAME        # the source of NAME, its hash, and what it depends on
+oopsie patch F <<'END'
 @same area 3f2a9c01de
 fn area(s: Shape) -> float ...whole new definition...
 @new helper
@@ -114,4 +114,4 @@ An edit may change types and signatures: values are matched by the names of fiel
 
 Only `@change` may drop or loosen a `post`, `ex`, `cost`, `pre` or effect list, add `trust` (also by calling a helper that has it; a new such helper is `@change name` without a hash), or replace a definition that doesn't compile. A claim is refused as `untested` if the edit touches a line that never ran or a condition (each part of `a && b` counts) that never came out both ways: add an `ex` that does it, or pass `--untested`. Keep bounds checks and `?? default` even if nothing ever needs them: a new one is only noted (`guards`), and deleting one is refused (`removed_guards`) except under `@change`. A stale hash gets you the current source.
 
-`ratchet run --session S F` records effects; run again after an edit, it replays them and goes on live (`--offline` only replays, `--fork N` keeps the first N). `ratchet diff HEAD:F F` lists changes in behaviour.
+`oopsie run --session S F` records effects; run again after an edit, it replays them and goes on live (`--offline` only replays, `--fork N` keeps the first N). `oopsie diff HEAD:F F` lists changes in behaviour.

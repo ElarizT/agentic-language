@@ -45,7 +45,7 @@ def tree(n):
 
 
 def notations():
-    names, rows = ("Python source", "without comments", "... with line numbers", "S-expressions", "JSON", "Ratchet v1"), []
+    names, rows = ("Python source", "without comments", "... with line numbers", "S-expressions", "JSON", "Oopsie v1"), []
     for t in TASKS:
         source = "\n".join(files(f"tasks/{t}/ref/python", ".py").values())
         short = bare(source)

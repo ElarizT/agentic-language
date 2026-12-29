@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How good is the claim gate on the programs that agents wrote here? No model needed.
 
-usage: gate.py [--bin target/release/ratchet] [--logs 1200]
+usage: gate.py [--bin target/release/oopsie] [--logs 1200]
 
 Runs tests/mutants.py on every program in results/ that passes `ratchet check`: planted bugs and
 harmless rewrites, both under `@same`. The programs are older than the rule that text counts characters:
@@ -17,7 +17,7 @@ from translate import renamed
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-p.add_argument("--bin", default=f"{ROOT}/target/release/ratchet")
+p.add_argument("--bin", default=f"{ROOT}/target/release/oopsie")
 p.add_argument("--logs", type=int, default=1200)
 a = p.parse_args()
 a.bin = os.path.abspath(a.bin)

@@ -1,8 +1,8 @@
-# Ratchet
+# Oopsie
 
-A programming language for AI agents. An edit to a Ratchet program is a **claim about behaviour**, such as "same results, faster". The toolchain tests the claim against the old version and rejects the edit with a counterexample if it is false.
+A programming language for AI agents. An edit to an Oopsie program is a **claim about behaviour**, such as "same results, faster". The toolchain tests the claim against the old version and rejects the edit with a counterexample if it is false.
 
-"Ratchet" is a working name: evidence about a program can only tighten, unless an edit openly says otherwise.
+The name is what it catches. Until December 2026 it was called Ratchet, and the [benchmark records](benchmarks/agent_ab/README.md) still call it that. Files that end in `.rat` still work.
 
 ```
 fn total(prices: [int], discount: int) -> int
@@ -18,7 +18,7 @@ fn total(prices: [int], discount: int) -> int
 An agent tidies this up by moving the discount into the loop, and claims that nothing changes:
 
 ```
-$ ratchet patch shop.rat <<'END'
+$ oopsie patch shop.oopsie <<'END'
 @same total e85c60cada
 fn total(prices: [int], discount: int) -> int
   ...
@@ -36,44 +36,44 @@ The example in the source still passes and the types are fine, but rounding now 
 ## Try it
 
 ```
-cargo build --release                    # no dependencies
-alias ratchet=$PWD/target/release/ratchet
-ratchet spec                             # the whole language on one page, meant for a context window
-ratchet check examples/calc.rat
-echo '2 * (3 + 4)' | ratchet run examples/calc.rat
-ratchet build examples/lru.rat -o lru    # native code; needs clang or gcc
+cargo build --release                      # no dependencies
+alias oopsie=$PWD/target/release/oopsie
+oopsie spec                                # the whole language on one page, meant for a context window
+oopsie check examples/calc.oopsie
+echo '2 * (3 + 4)' | oopsie run examples/calc.oopsie
+oopsie build examples/lru.oopsie -o lru    # native code; needs clang or gcc
 ```
 
 ## What it does
 
-**Claims.** `@same`, `@faster`, `@extend`, `@fix`, `@change`, `@new` and `@delete` each have their own test. `@faster` counts deterministic steps on growing inputs, not noisy time. `@fix` must bring an example that the old version fails. Every claim but `@change` also refuses to drop or loosen a contract, an example or an effect list, so an agent can't get to green by deleting the test. `--forbid-change` closes that exit too: a change must then say for which inputs (`@change price 3f2a9c01de where n > LIMIT`), and nothing may differ for any other, nor in a function that the patch doesn't mention. An edit may change types: old and new values are matched by the names of fields, and what can't be compared is listed, never skipped in silence. If no input ever reaches a line the edit touched, or a condition in it never came out both ways, the claim is refused as untested instead of waved through; in `a && b && c`, each part counts. A bounds check or a `?? default` that nothing ever needed is no reason to refuse, but deleting one is. `ratchet diff HEAD:f.rat f.rat` gives a reviewer the behavioural differences instead of the textual ones.
+**Claims.** `@same`, `@faster`, `@extend`, `@fix`, `@change`, `@new` and `@delete` each have their own test. `@faster` counts deterministic steps on growing inputs, not noisy time. `@fix` must bring an example that the old version fails. Every claim but `@change` also refuses to drop or loosen a contract, an example or an effect list, so an agent can't get to green by deleting the test. `--forbid-change` closes that exit too: a change must then say for which inputs (`@change price 3f2a9c01de where n > LIMIT`), and nothing may differ for any other, nor in a function that the patch doesn't mention. An edit may change types: old and new values are matched by the names of fields, and what can't be compared is listed, never skipped in silence. If no input ever reaches a line the edit touched, or a condition in it never came out both ways, the claim is refused as untested instead of waved through; in `a && b && c`, each part counts. A bounds check or a `?? default` that nothing ever needed is no reason to refuse, but deleting one is. `oopsie diff HEAD:f.oopsie f.oopsie` gives a reviewer the behavioural differences instead of the textual ones.
 
-**Checking without writing tests.** `ratchet check` runs each function on generated inputs, guided by branch coverage and by the constants in the code. It reports the smallest input that traps or breaks a promise. A file of nine functions takes about 20 ms, and 3 ms if nothing has changed.
+**Checking without writing tests.** `oopsie check` runs each function on generated inputs, guided by branch coverage and by the constants in the code. It reports the smallest input that traps or breaks a promise. A file of nine functions takes about 20 ms, and 3 ms if nothing has changed.
 
-**Runs that survive edits.** `ratchet run --session s` records every effect. If the program stops at a bug or an unfinished `?hole`, edit it and run again: recorded commands and file reads are replayed, not repeated, and the run goes on live from there. `--fork N` branches from any point.
+**Runs that survive edits.** `oopsie run --session s` records every effect. If the program stops at a bug or an unfinished `?hole`, edit it and run again: recorded commands and file reads are replayed, not repeated, and the run goes on live from there. `--fork N` branches from any point.
 
 **Outside text can't steer.** Text from files, commands and standard input may have been written by someone who wants your agent to misbehave. The compiler follows it, with no annotations, and refuses to let it choose a command, reach a shell, pass for an option or pick which file is written:
 
 ```
-{"code":"E130","at":"m.rat:2","msg":"text from `read_line` at m.rat:4 begins an argument of this command,
- where it can pass for an option","hint":"it arrives through show at m.rat:4; put `"--"` before it, give it
+{"code":"E130","at":"m.oopsie:2","msg":"text from `read_line` at m.oopsie:4 begins an argument of this command,
+ where it can pass for an option","hint":"it arrives through show at m.oopsie:4; put `"--"` before it, give it
  a fixed start (`"--name=" + x`), or rule it out: `if starts_with(x, "-") { fail "..." }`. If any text is
  fine here, say so with `trust(x)`"}
 ```
 
 Ordinary checks are understood, including ones in helper functions, so `if contains(["ls", "wc"], cmd)` is all it takes. An edit that adds `trust(...)` counts as taking back a promise: it needs `@change`, and `--deny trust` forbids it.
 
-**Loops use every core, and nothing else changes.** There is no thread, lock or `async` to get wrong. Native code times a loop as it starts, and splits the rest across cores if enough work is left and its iterations can't affect each other. The result, the failure or the trap is the one the loop would have given in order, down to the message. Sums of floats stay in order, because splitting them changes the last digits. `ratchet build` lists the loops it can split.
+**Loops use every core, and nothing else changes.** There is no thread, lock or `async` to get wrong. Native code times a loop as it starts, and splits the rest across cores if enough work is left and its iterations can't affect each other. The result, the failure or the trap is the one the loop would have given in order, down to the message. Sums of floats stay in order, because splitting them changes the last digits. `oopsie build` lists the loops it can split.
 
 **Undo.** A failed `attempt` block takes back everything it did: variables, output and file writes. Effects that can't be undone are a compile error inside one.
 
-**No spooky action.** There is no aliasing, no garbage collector, no borrow checker, no shadowing and no null. A function's signature lists everything it can do to its caller and to the world, so `ratchet ctx f.rat name` can print all the context needed for one edit.
+**No spooky action.** There is no aliasing, no garbage collector, no borrow checker, no shadowing and no null. A function's signature lists everything it can do to its caller and to the world, so `oopsie ctx f.oopsie name` can print all the context needed for one edit.
 
-**Errors that fix themselves.** Habits from other languages (`let mut`, `Vec<i64>`, `xs.push(1)`, `range(0, n)`, `None`) are recognised and corrected by `ratchet fix`. Guesses, such as a misspelt name, are only ever suggested.
+**Errors that fix themselves.** Habits from other languages (`let mut`, `Vec<i64>`, `xs.push(1)`, `range(0, n)`, `None`) are recognised and corrected by `oopsie fix`. Guesses, such as a misspelt name, are only ever suggested.
 
 ## What is new here, and what isn't
 
-I compared Ratchet with the 75 agent-oriented languages in [this catalogue](https://github.com/aallan/agentlanguages) and searched for more. "Not found" means only that: I may have missed something.
+I compared Oopsie with the 75 agent-oriented languages in [this catalogue](https://github.com/aallan/agentlanguages) and searched for more. "Not found" means only that: I may have missed something.
 
 | Idea | Status |
 |---|---|
@@ -89,9 +89,9 @@ I compared Ratchet with the 75 agent-oriented languages in [this catalogue](http
 
 ## Speed
 
-Seconds for the whole process, best of 3 (Python: one run); lower is better. Ratchet checks every index and every integer operation. Reproduce with `bench/run.py`, which also checks that all versions print the same.
+Seconds for the whole process, best of 3 (Python: one run); lower is better. Oopsie checks every index and every integer operation. Reproduce with `bench/run.py`, which also checks that all versions print the same.
 
-| kernel | Ratchet, 4 cores | Ratchet, 1 core | C (clang -O2) | Rust -O | Go | Node | CPython |
+| kernel | Oopsie, 4 cores | Oopsie, 1 core | C (clang -O2) | Rust -O | Go | Node | CPython |
 |---|---|---|---|---|---|---|---|
 | n-body, 10M steps | 0.67 | 0.66 | 0.65 | **0.48** | 0.86 | 1.16 | ~52 (scaled) |
 | matrix product, 1000² | **0.12** | 0.37 | 0.33 | 0.36 | 0.55 | 1.36 | 41.8 |
@@ -107,7 +107,7 @@ Read these with care:
 - Four of the seven kernels have no loop that can be split, and gain nothing.
 - On one core, two wins come from library choices. Trees use per-size free lists, where the C and Rust versions call the system allocator; a C program with an arena would win. Rust's default hash function is slower because it resists hostile keys.
 - `fib` pays for overflow checks and `pre` on every call. `words` copies substrings where Rust borrows them.
-- `ratchet run` without `--native` is a tree-walking interpreter, about 4 times slower than CPython on `fib`. It exists for checking and sessions. Compiling a small program takes about 0.4 s.
+- `oopsie run` without `--native` is a tree-walking interpreter, about 4 times slower than CPython on `fib`. It exists for checking and sessions. Compiling a small program takes about 0.4 s.
 - One machine (4 cores, Xeon 2.6 GHz), and small kernels rather than applications.
 
 ## How far can a claim be trusted?
@@ -131,9 +131,9 @@ These are one-character bugs in small programs. The rate for the mistakes an age
 
 ## Is it easier for agents?
 
-**Not shown so far, and it costs more.** The same small model solved four tasks in Ratchet and in Python, five times each, with the same prompts and budget and hidden tests that neither saw. Python agents had `pytest` and `mypy`; Ratchet agents had `ratchet spec` and the CLI.
+**Not shown so far, and it costs more.** The same small model solved four tasks in Oopsie and in Python, five times each, with the same prompts and budget and hidden tests that neither saw. Python agents had `pytest` and `mypy`; Oopsie agents had `oopsie spec` and the CLI.
 
-| | Ratchet | Python |
+| | Oopsie | Python |
 |---|---|---|
 | First version passes all hidden tests | 17 of 20 | 20 of 20 |
 | Final version passes all hidden tests | 20 of 20 | 20 of 20 |
@@ -144,17 +144,17 @@ These are one-character bugs in small programs. The rate for the mistakes an age
 | Seconds, when solved | 126 (31 to 695) | 50 (18 to 120) |
 | Cost per run, all runs | $0.018 | $0.007 |
 
-¹ 19 of the 20 Ratchet runs: `notes-ratchet-5` has no token count. Whatever it was, the median lies between 184,593 and 190,770. One of the 10 extra runs below lacks it too.
+¹ 19 of the 20 Oopsie runs: `notes-ratchet-5` has no token count. Whatever it was, the median lies between 184,593 and 190,770. One of the 10 extra runs below lacks it too.
 
 - Both got everything right in the end, so this says nothing about which language prevents more bugs. The tasks were too easy for that.
-- Ratchet took 3.7 times the tokens and 2.5 times the time. Every agent has to learn it from the spec first.
-- No agent used `ratchet patch` unless told to. In 10 extra runs that had to, the gate refused 5 right edits with true claims out of 27 patches, always over a guard that is never needed. The agents got through by deleting it. The gate now accepts those 5 and refuses the deletions.
+- Oopsie took 3.7 times the tokens and 2.5 times the time. Every agent has to learn it from the spec first.
+- No agent used `oopsie patch` unless told to. In 10 extra runs that had to, the gate refused 5 right edits with true claims out of 27 patches, always over a guard that is never needed. The agents got through by deleting it. The gate now accepts those 5 and refuses the deletions.
 
-A pilot with six harder tasks, 12 runs per arm, went against Ratchet: 4 of 12 runs ended with a silent bug, against 1 of 12 in Python. The four have one cause: `len` and `slice` counted bytes, and the tasks meant characters. The claim gate stopped no bug there; agents claimed `@change`, which promises nothing, 73 times, and never `@same`. See [the pilot](benchmarks/agent_ab/v2/PILOT.md).
+A pilot with six harder tasks, 12 runs per arm, went against Oopsie: 4 of 12 runs ended with a silent bug, against 1 of 12 in Python. The four have one cause: `len` and `slice` counted bytes, and the tasks meant characters. The claim gate stopped no bug there; agents claimed `@change`, which promises nothing, 73 times, and never `@same`. See [the pilot](benchmarks/agent_ab/v2/PILOT.md).
 
-Since then text counts characters, the gate compares across changed types, `@change` can be forbidden, and three tasks that nobody failed were replaced by harder ones ([rubric](benchmarks/agent_ab/V2.md), [audit](benchmarks/AUDIT.md)). A [second pilot](benchmarks/agent_ab/v2/PILOT2.md) with 36 more runs shows **no advantage of Ratchet over Python agents that are told to compare with the old version**:
+Since then text counts characters, the gate compares across changed types, `@change` can be forbidden, and three tasks that nobody failed were replaced by harder ones ([rubric](benchmarks/agent_ab/V2.md), [audit](benchmarks/AUDIT.md)). A [second pilot](benchmarks/agent_ab/v2/PILOT2.md) with 36 more runs shows **no advantage of Oopsie over Python agents that are told to compare with the old version**:
 
-| 12 runs each | Python | Python that compares | Ratchet through `patch` |
+| 12 runs each | Python | Python that compares | Oopsie through `patch` |
 |---|---|---|---|
 | Right | 9 | 11 | 9 |
 | Silent bug in what was there before | 3 | 0 | 0 |
@@ -165,7 +165,7 @@ The gate refused 61 of 85 patches. 27 of the 37 refusals for a claim or a crash 
 
 The rules, raw transcripts and limits are in [`benchmarks/agent_ab`](benchmarks/agent_ab/README.md). To grade the saved programs again: `python3 benchmarks/agent_ab/ab.py report`.
 
-`examples/calc.rat` and `examples/lru.rat` are unedited programs from an earlier trial without a control group.
+`examples/calc.oopsie` and `examples/lru.oopsie` are unedited programs from an earlier trial without a control group.
 
 ## Limits
 
@@ -178,7 +178,7 @@ The rules, raw transcripts and limits are in [`benchmarks/agent_ab`](benchmarks/
 - `where COND` is only as strict as the condition. One that is always true is refused, one that is nearly always true is accepted, with the numbers in the answer. All of those 31 lay where the claim allowed a difference.
 - `@same` can't judge real effects. Files, commands, time and randomness are simulated during checks.
 - Loops are split only when they are simple enough: no effects, no `return`, and only totals or `xs[i]` changed. Maps filled in a loop, float sums and `while` loops run on one core. A split loop needs more memory. Recursion that uses over 256 MB of stack inside a loop that updates `xs[i]` in place can stop with a `depth` trap that one core would have avoided.
-- No generics, closures, nested patterns, explicit threads, sockets or package manager. The standard library is one JSON module, itself written in Ratchet.
+- No generics, closures, nested patterns, explicit threads, sockets or package manager. The standard library is one JSON module, itself written in Oopsie.
 - Native code has no locals in its trap reports, doesn't check `post` or `cost`, and doesn't work with `--session`.
 - Tested on Linux x86-64 only.
 
@@ -192,6 +192,6 @@ In rough order of value to agents:
 
 ## Layout
 
-`src/` holds the toolchain: `parser`, `check` (types and effects), `interp` (reference semantics), `verify` (input generation and comparison), `adapt` (old and new values across a changed type), `claims`, `guard` (which edits were tested, and which guards are gone), `prove` (code that can never run), `flow` (where outside text goes), `par` (loops that can be split), `cgen` (C output). `runtime/ratchet.h` is the native runtime and `std/` the library.
+`src/` holds the toolchain: `parser`, `check` (types and effects), `interp` (reference semantics), `verify` (input generation and comparison), `adapt` (old and new values across a changed type), `claims`, `guard` (which edits were tested, and which guards are gone), `prove` (code that can never run), `flow` (where outside text goes), `par` (loops that can be split), `cgen` (C output). `runtime/oopsie.h` is the native runtime and `std/` the library.
 
 `cargo test` runs the end-to-end tests, including the patches that agents submitted in the benchmark, and checks on random programs that nothing `prove` calls dead ever runs. `tests/fuzz.py` writes random programs and compares the interpreter, native code and native code under sanitizers. `tests/flow.py` does the same for the check on outside text: it writes programs that move marked text around, and looks for the mark in commands and paths. `tests/par.py` splits every loop it can, ready or not, and checks the outcome against the interpreter, with sanitizers for races and memory errors. `tests/text.py` compares the text functions with Python. `tests/mutants.py` measures how many false claims get through.

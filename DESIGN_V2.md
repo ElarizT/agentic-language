@@ -1,4 +1,4 @@
-# Ratchet v2: a design
+# Oopsie v2: a design
 
 A draft. Nothing here is built, and no agent has seen it. The goal: an agent makes fewer silent mistakes than in Python, Rust or C++, at a lower cost.
 
@@ -29,7 +29,7 @@ What each idea saves on that, if thinking stays the same:
 | Core spec of 400 tokens instead of 2,900 | v1 paid $0.0011 per run for its spec | nothing against Python, 1% of v1 |
 | **All of them** | | **about 10%** |
 
-**To be 20% cheaper than Python, v2 also needs about 15% less thinking.** Ratchet v1 needed more than twice as much.
+**To be 20% cheaper than Python, v2 also needs about 15% less thinking.** Oopsie v1 needed more than twice as much.
 
 Thinking is what is left after everything visible. Tokens are counted with a public tokenizer, not Claude's own, so the ratios are safer than the numbers. [`spent.py`](benchmarks/agent_ab/v2/spent.py) prints both this and the next table.
 
@@ -41,7 +41,7 @@ Thinking is what is left after everything visible. Tokens are counted with a pub
 |---|---|
 | Tree as JSON | 5.66 |
 | Tree as S-expressions | 2.22 |
-| Ratchet v1 | 1.37 |
+| Oopsie v1 | 1.37 |
 | Python source | 1 |
 | **Python without comments, with line numbers** | **0.95** |
 
@@ -91,7 +91,7 @@ A difference never blocks an edit, only `rt seal`. v1 refused 61 of 85 patches, 
 This is all that an agent gets at the start: 378 tokens. v1 has grown to 1,601 words, about 2,900 tokens.
 
 ```
-Ratchet: a line gives the answer it gives in Python, or an error.
+Oopsie: a line gives the answer it gives in Python, or an error.
 
 types  int float bool str [T] {K: V} T?
        rec Item(name: str, qty: int)      enum Cmd: Add(str, int) | Quit
@@ -119,7 +119,7 @@ rt seal                the next version, once every difference is claimed and no
 rt why CODE            more about a message
 ```
 
-**What makes this possible: a line gives the answer that it gives in Python, or an error.** An error can explain itself, a different answer can't. All four silent bugs of Ratchet in pilot 1 came from one such difference: `len` counted bytes.
+**What makes this possible: a line gives the answer that it gives in Python, or an error.** An error can explain itself, a different answer can't. All four silent bugs of Oopsie in pilot 1 came from one such difference: `len` counted bytes.
 
 | A rule that ... | is delivered like this |
 |---|---|
@@ -140,7 +140,7 @@ rt why CODE            more about a message
 |---|---|
 | **A** | Python, told to compare with the old version (P+ of pilot 2) |
 | **B** | Python with pygate, edits by address and "predict first": every idea here that needs no language |
-| **C** | Ratchet v2 |
+| **C** | Oopsie v2 |
 
 Without B, a win of C could be the gate's and not the language's.
 

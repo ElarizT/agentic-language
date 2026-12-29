@@ -7,7 +7,7 @@ usage: same.py [--n 10000] [--tasks holds,leases] [--ref]      --ref compares th
 import argparse, concurrent.futures as cf, glob, io, os, random, re, shutil, subprocess, sys, tempfile, types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RATCHET = os.path.dirname(os.path.dirname(os.path.dirname(HERE))) + "/target/release/ratchet"
+RATCHET = os.path.dirname(os.path.dirname(os.path.dirname(HERE))) + "/target/release/oopsie"
 
 
 def holds(r):

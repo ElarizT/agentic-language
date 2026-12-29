@@ -10,15 +10,15 @@ here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
 kernels = ["fib", "sieve", "nbody", "matmul", "trees", "maps", "words"]
 langs = {
-    "ratchet": ("rat", [os.path.join(root, "target/release/ratchet"), "build", "{src}", "-o", "{exe}"]),
-    "ratchet, 1 thread": ("rat", [os.path.join(root, "target/release/ratchet"), "build", "{src}", "-o", "{exe}"]),
+    "oopsie": ("oopsie", [os.path.join(root, "target/release/oopsie"), "build", "{src}", "-o", "{exe}"]),
+    "oopsie, 1 thread": ("oopsie", [os.path.join(root, "target/release/oopsie"), "build", "{src}", "-o", "{exe}"]),
     "c": ("c", ["clang", "-O2", "-w", "{src}", "-o", "{exe}", "-lm"]),
     "rust": ("rs", ["rustc", "-O", "-C", "codegen-units=1", "-A", "warnings", "{src}", "-o", "{exe}"]),
     "go": ("go", ["go", "build", "-o", "{exe}", "{src}"]),
     "node": ("js", None),
     "python": ("py", None),
 }
-dirs = {"rat": "rat", "c": "c", "rs": "rust", "go": "go", "js": "js", "py": "py"}
+dirs = {"oopsie": "oopsie", "c": "c", "rs": "rust", "go": "go", "js": "js", "py": "py"}
 a = argparse.ArgumentParser()
 a.add_argument("--reps", type=int, default=3)
 a.add_argument("--no-python", action="store_true")
@@ -28,7 +28,7 @@ a = a.parse_args()
 kernels = a.kernels or kernels
 if a.no_python:
     del langs["python"]
-tmp = tempfile.mkdtemp(prefix="ratchet-bench-")
+tmp = tempfile.mkdtemp(prefix="oopsie-bench-")
 rows, bad = {}, False
 try:
     for k in kernels:
@@ -51,7 +51,7 @@ try:
             best = None
             for _ in range(1 if lang == "python" else a.reps):
                 t = time.perf_counter()
-                env = {**os.environ, "RATCHET_THREADS": "1"} if "1 thread" in lang else None
+                env = {**os.environ, "OOPSIE_THREADS": "1"} if "1 thread" in lang else None
                 out = subprocess.run(cmd, check=True, capture_output=True, env=env).stdout
                 t = (time.perf_counter() - t) * scale
                 best = t if best is None else min(best, t)

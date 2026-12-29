@@ -2378,7 +2378,7 @@ mod tests {
     /// If the last case that the budget allows is worse than the one before, that is still the end.
     #[test]
     fn shrinking_ends() {
-        let l = analyze(Sources { files: vec![SrcFile { path: "m.rat".into(), text: "fn f(xs: [int]) { print(xs) }\n".into() }] });
+        let l = analyze(Sources { files: vec![SrcFile { path: "m.oopsie".into(), text: "fn f(xs: [int]) { print(xs) }\n".into() }] });
         let p = &l.prog;
         // Numbers that occur twice, more of them than there are tries.
         let xs = (0..1000).map(|i| Val::Int(10 + i % 500)).collect();

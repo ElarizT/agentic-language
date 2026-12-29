@@ -1,12 +1,12 @@
 [package]
-name = "ratchet"
+name = "oopsie"
 version = "0.1.0"
 edition = "2021"
 description = "A programming language for AI agents: every edit is a claim, and the toolchain checks the claim."
 license = "MIT"
 
 [[bin]]
-name = "ratchet"
+name = "oopsie"
 path = "src/main.rs"
 
 [profile.release]

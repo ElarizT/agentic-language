@@ -1,4 +1,5 @@
 target/
+.oopsie/
 .ratchet/
 *.lock.tmp
 __pycache__/

@@ -96,7 +96,7 @@ def not_compared_then(ratchet):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ratchet", default=os.path.dirname(os.path.dirname(os.path.dirname(HERE))) + "/target/release/ratchet")
+    ap.add_argument("--ratchet", default=os.path.dirname(os.path.dirname(os.path.dirname(HERE))) + "/target/release/oopsie")
     ap.add_argument("--forbid-change", action="store_true")
     ap.add_argument("--blind", action="store_true")
     ap.add_argument("--show")

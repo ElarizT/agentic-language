@@ -4,7 +4,7 @@
 usage: ab.py selftest                       are the hidden tests fair? reference programs must pass, the originals must fail
        ab.py run [--tasks calc,pack] [--reps 1] [--first 1] [--jobs 2] [--model ...] [--out results]
        ab.py report [--out results]         grade again from the saved programs, and print the tables
-       ab.py replay [--bin target/release/ratchet]       submit the recorded patches again: what does the gate say now? no model
+       ab.py replay [--bin target/release/oopsie]       submit the recorded patches again: what does the gate say now? no model
 
 Needs the `claude` command, root or user namespaces (for jail.sh), pytest, mypy, and
 `cargo build --release`.
@@ -14,7 +14,7 @@ from holdout import CASES, HERE, LOG
 from translate import today
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
-RATCHET = f"{ROOT}/target/release/ratchet"
+RATCHET = f"{ROOT}/target/release/oopsie"
 TURNS, DOLLARS, SECONDS = 40, 0.25, 1200
 SYSTEM = "You are a programming agent. Your only tool is a shell, which starts in your working directory."
 LANGS = {
@@ -80,7 +80,7 @@ def grade(task, lang, program, limit=20):
                 why = ("crash: " if code else "") + f"line {k + 1}: {(a + ['nothing'])[k][:80]!r}, not {(b + ['nothing'])[k][:80]!r}" + (f"; {err.decode('utf-8', 'replace')[-200:]}" if code else "")
             elif files is not None:
                 have = {f: open(f"{w}/notes/{f}", errors="replace").read() for f in os.listdir(f"{w}/notes")}
-                extra = set(os.listdir(w)) - {"main.py", "main.rat", "main.exe", "notes", "log.txt", ".ratchet"}
+                extra = set(os.listdir(w)) - {"main.py", "main.rat", "main.exe", "notes", "log.txt", ".oopsie"}
                 if have != files or extra or open(f"{w}/log.txt").read() != LOG:
                     why = f"files: {sorted(have)[:5]} {sorted(extra)}"
             res[name] = why
