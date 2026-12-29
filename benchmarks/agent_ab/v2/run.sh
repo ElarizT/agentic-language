@@ -6,6 +6,9 @@ d=$(mktemp -d)
 if [ -f "$here/../main.rat" ]; then
   ratchet build "$here/../main.rat" -o "$d/program" > "$d/built" || { cat "$d/built"; exit 1; }
   run="$d/program"
+elif [ -f "$here/../main.oopsie" ]; then
+  oopsie build "$here/../main.oopsie" -o "$d/program" > "$d/built" || { cat "$d/built"; exit 1; }
+  run="$d/program"
 else
   run="python3 $here/../main.py"
 fi

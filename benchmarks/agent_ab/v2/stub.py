@@ -128,7 +128,7 @@ def check():
             "the false claim changes what the program prints, the true one doesn't": gate[0]["changes the output of"] != [] and gate[1]["breaks"] == gate[1]["mends"] == gate[1]["changes the output of"] == [],
             "an edit past the gate is seen": rows["stock-R"]["edited past the gate"] == ["value"] and "table" in rows["holds-R"]["edited past the gate"] and rows["leases-R"]["edited past the gate"] == [],
             "old and new are told apart": all(not rows[f"holds-{a}"]["breaks old"] and not rows[f"holds-{a}"]["new is wrong"] and not rows[f"leases-{a}"]["breaks old"] and rows[f"leases-{a}"]["new is wrong"] for a in ("P", "P+", "R")) and rows["stock-R"]["breaks old"] and rows["stock-R"]["old inputs"][0] > 0,
-            "`ratchet patch --help` is the help of ratchet": all("Every edit is a claim" in open(f"{d}/out/{t}-R-1/transcript.jsonl").read() and "Usage: cp" not in open(f"{d}/out/{t}-R-1/transcript.jsonl").read() for t in ("holds", "leases", "stock")),
+            "`ratchet patch --help` is the help of ratchet": all("a language for agents" in open(f"{d}/out/{t}-R-1/transcript.jsonl").read() and "Usage: cp" not in open(f"{d}/out/{t}-R-1/transcript.jsonl").read() for t in ("holds", "leases", "stock")),
             "each patch has its time": all(p["ms"] is not None and 0 < p["ms"] < 60000 for p in gate) and "Seconds for a patch" in r.stdout,
             "no folder of this machine is in what is kept": "ab-run-" not in kept and "/tmp/" not in kept,
             "the repository is hidden": "No such file" in told and "hidden.py" not in told and "pilot" not in told.replace("agent_ab/v2", ""),

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs one shell command of an agent, or one holdout test, where it can see its own folder and
 # the tools of its language, and nothing else: no network, no home folders, no other runs.
-#   AB_LANG=python|ratchet  AB_WORK=its folder  AB_LOG=folder for the logs  AB_TMP=its /tmp
+#   AB_LANG=python|ratchet|oopsie (the same language under its new name)  AB_WORK=its folder  AB_LOG=folder for the logs  AB_TMP=its /tmp
 #   AB_RATCHET=the binary  AB_FOLDER=1: the program is all source files in the folder, not one (v2)
 #   AB_PATCH_FLAGS=what each `ratchet patch` gets as well, such as --forbid-change
 #   AB_GATE=1: the command `gate` of pygate is there (v3). 0: it isn't, all else is the same
@@ -38,7 +38,7 @@ END
 [ -z "$AB_FOLDER" ] || cat > $b/keep <<'END'
 # Saves this version of all source files, tests left out, in a folder named after its hash.
 save() {
-  fs=$(cd /run/ab/work; ls *.py *.rat 2>/dev/null | grep -v test)
+  fs=$(cd /run/ab/work; ls *.py *.rat *.oopsie 2>/dev/null | grep -v test)
   [ -n "$fs" ] || { h=none; return; }
   h=$(cd /run/ab/work; md5sum $fs | md5sum | cut -c1-8)
   [ ! -d /run/ab/log ] || [ -d /run/ab/log/version-$h ] || (mkdir -p /run/ab/log/version-$h && cd /run/ab/work && cp $fs /run/ab/log/version-$h)
@@ -50,14 +50,14 @@ cat > $b/shim <<'END'
 . /run/ab/keep
 # Sets `h` to the hash of the program. It is worked out again only if a file is not as it was.
 keep() {
-  look=$(stat -c '%n %z %s %i' /run/ab/work/*.py /run/ab/work/*.rat 2>/dev/null)
+  look=$(stat -c '%n %z %s %i' /run/ab/work/*.py /run/ab/work/*.rat /run/ab/work/*.oopsie 2>/dev/null)
   [ -z "$look" ] || { [ -f /run/ab/look ] && [ "$look" = "$(< /run/ab/look)" ] && h=$(< /run/ab/hash) && return; }
   save
   echo "$look" > /run/ab/look
   echo $h > /run/ab/hash
 }
 keep; before=$h id= from=${EPOCHREALTIME/./}
-if [ "$name $1" = "ratchet patch" ]; then
+if [ "$name $1" = "ratchet patch" ] || [ "$name $1" = "oopsie edit" ] || [ "$name $1" = "oopsie patch" ]; then
   id=${EPOCHREALTIME/./}000
   p=/run/ab/log/patch-$id flags=$(< /run/ab/flags)
   cat > $p; [ ! -f "$2" ] || cp "$2" $p.before 2>/dev/null
@@ -72,7 +72,7 @@ else
 fi
 ms=$(( (${EPOCHREALTIME/./} - from) / 1000 ))
 args="$* "; args=${args:0:200}; args=${args//[\\\"]/}; args=${args//[^[:print:]]/ }
-[ $name != ratchet ] && [ $name != gate ] || keep
+[ $name != ratchet ] && [ $name != oopsie ] && [ $name != gate ] || keep
 printf '{"tool": "%s", "args": "%s", "before": "%s", "after": "%s", "exit": %d, "ms": %d, "patch": "%s"}\n' "$name" "$args" "$before" "$h" $code $ms "$id" >> /run/ab/log/tools.jsonl
 exit $code
 END
@@ -80,6 +80,10 @@ shim() { printf '#!/bin/bash\nname=%s real=%s\n. /run/ab/shim\n' "$1" "$2" > $b/
 if [ "$AB_LANG" = ratchet ]; then
   cp "$AB_RATCHET" $b/real/ratchet
   shim ratchet $b/real/ratchet
+fi
+if [ "$AB_LANG" = oopsie ]; then
+  cp "$AB_RATCHET" $b/real/oopsie
+  shim oopsie $b/real/oopsie
 fi
 if [ -n "$AB_GATE" ]; then      # what other runs keep in memory is not to be seen
   mount -t tmpfs none /dev/shm
