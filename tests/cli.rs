@@ -178,7 +178,150 @@ fn the_spec_example_works() {
         assert_eq!(d.read("stock.txt"), "2 items, first nut\n");
     }
     // The spec has to stay small enough to live in a context window.
-    assert!(spec.len() < 9700, "the spec grew to {} bytes", spec.len());
+    assert!(spec.len() < 9100, "the spec grew to {} bytes", spec.len());
+    assert!(d.go(&["spec", "claims"], "").1.contains("@same name hash"));
+}
+
+const TILL: &str = r#"// What is in the till.
+struct Till { sum: int, log: [str] }
+
+// Coins go in.
+fn put(mut t: Till, n: int) -> str fails {
+  if n <= 0 { fail "amount" }
+  t.sum += n
+  push(mut t.log, f"put {n}")
+  return f"sum {t.sum}"
+}
+
+fn answer(mut t: Till, line: str) -> str fails {
+  let w = split(line, " ")
+  if len(w) != 2 { fail "syntax" }
+  let n = parse_int(w[1]) ?? 0
+  match w[0] {
+    "put" => return put(mut t, n)?
+    _ => fail "unknown"
+  }
+}
+
+fn main() uses io {
+  var t = Till { sum: 0, log: [] }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => { attempt { print(answer(mut t, line)?) } else e { print(f"error: {e}") } }
+    }
+  }
+}
+"#;
+
+#[test]
+fn edits_by_line_show_what_changed() {
+    let d = Dir::new("edit");
+    d.write("main.oopsie", TILL);
+    let edit = |t: &str| {
+        let (c, out, err) = d.go(&["edit", "main.oopsie"], t);
+        assert_eq!(err, "");
+        (c, out)
+    };
+    // Nobody can know the numbers before they were shown.
+    let (c, out) = edit("put.2: if n < 0 { fail \"amount\" }\n");
+    assert!(c == 1 && out.contains("haven't seen") && out.contains("2    if n <= 0 { fail \"amount\" }\n"), "{}", out);
+    assert_eq!(d.read("main.oopsie"), TILL);
+    let (c, out, _) = d.go(&["show", "main.oopsie"], "");
+    assert!(c == 0 && out.contains("   // Coins go in.\n1  fn put(") && out.contains("\n1  fn main()"), "{}", out);
+
+    // Numbers mean the lines as shown, in whatever order the edits come. What is wrong is saved too.
+    let (c, out) = edit("answer.6+ \"take\" => return take(mut t, n)?\nput.4:\nput.3: let was = t.sum\nt.sum = was + n\nput.2+\n  // More than nothing.\n");
+    assert!(c == 2 && out.contains("saved, but it does NOT compile") && out.contains("answer.7: ") && out.contains("`take`"), "{}", out);
+    let put = "fn put(mut t: Till, n: int) -> str fails {\n  if n <= 0 { fail \"amount\" }\n  // More than nothing.\n  let was = t.sum\n  t.sum = was + n\n  return f\"sum {t.sum}\"\n}\n";
+    assert!(d.read("main.oopsie").contains(put), "{}", d.read("main.oopsie"));
+
+    // Only the missing part is sent. The difference is to the version before all edits.
+    let take = "// Coins go out.\nfn take(mut t: Till, n: int) -> str fails {\n  if n <= 0 { fail \"amount\" }\n  t.sum -= n\n  return f\"sum {t.sum}\"\n}\n";
+    let (c, out) = edit(take);
+    assert!(c == 0 && out.contains("saved. compiles\n") && out.contains("Is each of them wanted?"), "{}", out);
+    assert!(out.contains("   base: error: unknown\n   now:  sum -") && out.contains("   base: error: unknown\n   now:  error: amount\n"), "{}", out);
+    assert!(d.read("main.oopsie").ends_with(&format!("}}\n\n{}", take)));
+
+    // What was said is not said again, what is new is.
+    let (c, out) = edit("take.3: if t.sum < n { fail \"empty\" }\n  t.sum -= n\n");
+    assert!(c == 0 && out.contains("now:  error: empty") && !out.contains("now:  error: amount") && out.contains("have seen before"), "{}", out);
+    let (c, all, _) = d.go(&["diff", "main.oopsie"], "");
+    assert!(c == 0 && all.contains("now:  error: empty") && all.contains("now:  error: amount") && !all.contains("seen before"), "{}", all);
+    assert_eq!(d.go(&["diff", "main.oopsie", "--strict"], "").0, 1);
+
+    // A crash is always shown, with its address.
+    let (_, out) = edit("take.3: let x = 1 / (t.sum - n)\n  if t.sum < n { fail \"empty\" }\n");
+    assert!(out.contains("CRASHES at take.3: "), "{}", out);
+    let (_, out) = edit("take.4+ let y = 2\n");
+    assert!(out.contains("CRASHES at take.3: "), "{}", out);
+    let (c, _) = edit("take.3:\ntake.5:\n");
+    assert_eq!(c, 0);
+
+    // A base from yesterday may belong to another task.
+    assert!(!d.go(&["diff", "main.oopsie"], "").1.contains("hours old"));
+    let base = fs::File::options().write(true).open(d.0.join(".oopsie/base-main.json")).unwrap();
+    base.set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(30 * 3600)).unwrap();
+    assert!(d.go(&["diff", "main.oopsie"], "").1.contains("the base is 30 hours old"));
+
+    // From here on there is nothing to report.
+    assert_eq!(d.go(&["accept", "main.oopsie"], "").0, 0);
+    let (c, out) = edit("answer.4: let n = parse_int(w[1]) ?? (1 - 1)\n");
+    assert!(c == 0 && out.contains("main: no difference to the base"), "{}", out);
+    assert_eq!(d.go(&["diff", "main.oopsie", "--strict"], "").0, 0);
+}
+
+#[test]
+fn edits_that_make_no_sense_change_nothing() {
+    let d = Dir::new("edit-no");
+    d.write("main.oopsie", TILL);
+    d.go(&["show", "main.oopsie"], "");
+    let no = |t: &str, why: &str| {
+        let before = d.read("main.oopsie");
+        let (c, out, err) = d.go(&["edit", "main.oopsie"], t);
+        assert!(c == 1 && out.starts_with("NOT applied: ") && out.contains(why), "{}\n{}{}", t, out, err);
+        assert_eq!(d.read("main.oopsie"), before);
+    };
+    no("", "is empty");
+    no("  t.sum += 1\n", "line 1 is `t.sum += 1`");
+    no("put.9: x\n", "`put` has lines 1 to 6, not 9");
+    no("puts.1: x\n", "there is no `puts`; there are Till, put, answer, main");
+    no("put.2-3: x\nput.3+ y\nput.3: z\n", "touch the same line");
+    no("put.2: x\ndelete put\n", "by line and also as a whole");
+    no("fn put(mut t: Till, n: int) -> str fails {\n  return \"\"\n", "line 2 of this: a `{` is not closed");
+    // Somebody else has changed it: line 3 is another one now, but line 5 can still be found.
+    d.write("main.oopsie", &TILL.replace("  t.sum += n\n", "  // Counts.\n  t.sum += n + 0\n"));
+    no("put.3: t.sum += 2 * n\n", "has changed since you saw it. This is what it is now\n1  fn put");
+    d.write("main.oopsie", &TILL.replace("  t.sum += n\n", "  // Counts.\n  // Twice.\n  t.sum += n\n"));
+    let (c, out, _) = d.go(&["edit", "main.oopsie"], "put.7: return f\"now {t.sum}\"\n");
+    assert_eq!(c, 1, "{}", out);
+    d.go(&["show", "main.oopsie", "put"], "");
+    let (c, out, _) = d.go(&["edit", "main.oopsie"], "put.7: return f\"now {t.sum}\"\n");
+    assert!(c == 0 && out.contains("base: sum ") && out.contains("now:  now "), "{}", out);
+}
+
+#[test]
+fn edits_reach_all_files_of_a_program() {
+    let d = Dir::new("edit-files");
+    d.write("main.oopsie", "use \"a.oopsie\"\n\nfn main() uses io {\n  print(twice(4))\n}\n");
+    d.write("a.oopsie", "fn twice(n: int) -> int\n  ex twice(2) == 4\n{\n  return n * 2\n}\n\nfn unused() -> int { return 1 }\n");
+    let (c, out, _) = d.go(&["show", "a.oopsie"], "");
+    assert!(c == 0 && out.contains("== main.oopsie\n") && out.contains("== a.oopsie\n"), "{}", out);
+    // The one who edits a.oopsie sees what becomes of main, and of the example.
+    let (c, out, _) = d.go(&["edit", "a.oopsie"], "twice.4: return n * three()\ndelete unused\nfn three() -> int { return 3 }\n");
+    assert!(c == 1 && out.contains("saved. example of twice FAILS: ex twice(2) == 4\n") && out.contains("base: 8\n   now:  12\n"), "{}", out);
+    assert_eq!(d.read("a.oopsie"), "fn twice(n: int) -> int\n  ex twice(2) == 4\n{\n  return n * three()\n}\n\n\nfn three() -> int { return 3 }\n");
+    let (c, out, _) = d.go(&["edit", "main.oopsie"], "twice.2: ex twice(2) == 6\nfn four() -> int { return 4 }\n");
+    assert!(c == 0 && out.contains("nothing calls `four`"), "{}", out);
+    // A library has no `main`: what nothing calls is compared.
+    d.write("lib.oopsie", "fn half(n: int) -> int { return n / 2 }\n\nfn both(a: int, b: int) -> int { return half(a) + half(b) }\n");
+    d.go(&["show", "lib.oopsie"], "");
+    let (c, out, _) = d.go(&["edit", "lib.oopsie"], "half.1: fn half(n: int) -> int { return n >> 1 }\n");
+    assert!(c == 0 && out.contains("both: ") && !out.contains("half: "), "{}", out);
+    // A new file.
+    let (c, out, _) = d.go(&["edit", "new.oopsie"], "fn main() uses io {\n  print(one())\n}\nfn one() -> int { return 1 }\n");
+    assert!(c == 0 && out.contains("saved. compiles"), "{}", out);
+    assert_eq!(d.go(&["run", "new.oopsie"], "").1, "1\n");
 }
 
 #[test]
@@ -1052,6 +1195,68 @@ fn a_failed_attempt_takes_back_what_changed_in_a_map() {
         {1: \"x\", 4: \"w\", 10: \"x\", 40: \"w\"}\ntrue\n\
         Shop { items: {\"x\": Item { tags: {\"new\": 0}, n: 1 }}, owner: {1: \"x\", 5: \"v\"}, count: 1 }\n{1: \"x\"}\n";
     assert_eq!(agree(d.0.join("u.oopsie").to_str().unwrap(), &[], "", None), want);
+}
+
+/// One map takes the place of another before something fails: directly, in a function, and in one
+/// attempt inside another. Other names for the old map see no difference.
+#[test]
+fn a_failed_attempt_takes_back_a_map_that_was_replaced() {
+    let d = Dir::new("undo-replaced");
+    d.write(
+        "r.oopsie",
+        r#"struct Shop { of: {str: int}, n: int }
+fn renew(mut s: Shop, w: str) fails {
+  s.of["old"] = 1
+  s.of = {}
+  s.of[w] = 2
+  s.n += 1
+  if w == "bad" { fail "renew" }
+}
+fn empty(mut m: {str: int}) { m = {} }
+fn main() uses io {
+  var s = Shop { of: {"a": 1, "b": 2}, n: 0 }
+  attempt { renew(mut s, "bad")? } else e { print(f"{e} {s}") }
+  var other: {str: int} = {}
+  attempt { other = s.of; s.of = {}; other["c"] = 3; s.of["d"] = 4; fail to_str(other) } else e { print(f"{e} {other} {s}") }
+  attempt { empty(mut s.of); s.of["x"] = 1; empty(mut s.of); fail "twice" } else e { print(f"{e} {s}") }
+  attempt {
+    remove(mut s.of, "a")
+    attempt { renew(mut s, "z")?; s.of["y"] = 3; fail "inner" } else e { print(f"{e} {s}") }
+    attempt { renew(mut s, "z")? } else { print("no") }
+    print(s)
+    fail to_str(s)
+  } else e { print(f"{e} {s}") }
+  attempt { let was = s.of; renew(mut s, "good")?; print(was) } else { print("no") }
+  print(s)
+  var m = {1: 1}
+  attempt { m = m; m[2] = 2; m = {3: 3}; m = {}; fail "own" } else e { print(f"{e} {m}") }
+}
+"#,
+    );
+    let was = "Shop { of: {\"a\": 1, \"b\": 2}, n: 0 }";
+    let want = format!(
+        "renew {was}\n{{\"a\": 1, \"b\": 2, \"c\": 3}} {{}} {was}\ntwice {was}\n\
+         Shop {{ of: {{\"z\": 2}}, n: 1 }} {was}\n{{\"a\": 1, \"b\": 2}}\nShop {{ of: {{\"good\": 2}}, n: 1 }}\nown {{1: 1}}\n"
+    );
+    assert_eq!(agree(d.0.join("r.oopsie").to_str().unwrap(), &[], "", None), want);
+    // A replacement that hardly ever happens costs nothing.
+    let n = if cfg!(debug_assertions) { 3000 } else { 200_000 };
+    let program = r#"struct S { m: {int: int}, late: bool }
+fn put(mut s: S, i: int) fails {
+  if s.late { s.m = {}; s.late = false }
+  s.m[i] = i
+  if i % 4 == 3 { fail "no" }
+}
+fn main() uses io {
+  var s = S { m: {}, late: false }
+  for i in 0..N { attempt { put(mut s, i)? } else {} }
+  print(len(s.m))
+}
+"#;
+    d.write("g.oopsie", &format!("const N: int = {}\n{}", n, program));
+    let start = std::time::Instant::now();
+    assert_eq!(agree(d.0.join("g.oopsie").to_str().unwrap(), &[], "", None), format!("{}\n", n / 4 * 3));
+    assert!(start.elapsed().as_secs() < 20, "{:?}", start.elapsed());
 }
 
 #[test]

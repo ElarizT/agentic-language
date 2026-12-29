@@ -1,6 +1,6 @@
 # Oopsie v2: a design
 
-A draft. Nothing here is built, and no agent has seen it. The goal: an agent makes fewer silent mistakes than in Python, Rust or C++, at a lower cost.
+A draft. Part of sections 1 and 2 has been built into Oopsie since: `show`, `edit`, `diff` and `accept`. The rest has not: no new notation, no core of 400 tokens. No agent has seen any of it. The goal: an agent makes fewer silent mistakes than in Python, Rust or C++, at a lower cost.
 
 - **A dense notation, a small spec and fewer turns are not enough.** Together they save about 10% of what a Python agent costs. Two thirds of the cost is thinking.
 - **Comparing old and new is not enough either.** Python agents that do it already broke nothing old in pilot 2 (0 of 12 runs). Their one silent bug was in *new* behavior, and our Python gate doesn't show it.

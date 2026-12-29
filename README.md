@@ -1,6 +1,6 @@
 # Oopsie
 
-A programming language for AI agents. An edit to an Oopsie program is a **claim about behaviour**, such as "same results, faster". The toolchain tests the claim against the old version and rejects the edit with a counterexample if it is false.
+A programming language for AI agents. After every edit, the toolchain tells the agent **what the program now does differently**, each kind of difference once, with the smallest input that shows it. Where nothing may change, an edit can be a **claim** that is tested and refused if it is false.
 
 The name is what it catches. Until December 2026 it was called Ratchet, and the [benchmark records](benchmarks/agent_ab/README.md) still call it that. Files that end in `.rat` still work.
 
@@ -15,23 +15,24 @@ fn total(prices: [int], discount: int) -> int
 }
 ```
 
-An agent tidies this up by moving the discount into the loop, and claims that nothing changes:
+An agent tidies this up by moving the discount into the loop. It sends only the two lines:
 
 ```
-$ oopsie patch shop.oopsie <<'END'
-@same total e85c60cada
-fn total(prices: [int], discount: int) -> int
-  ...
-  for p in prices { sum += p * (100 - discount) / 100 }
-  return sum
-...
+$ oopsie edit shop.oopsie <<'END'
+total.6: for p in prices { sum += p * (100 - discount) / 100 }
+total.7: return sum
 END
-{"ok":false,"applied":false,"error":"claim","claims":[{"claim":"same","name":"total",
- "counterexample":{"call":"total([-1, -1], 1)","old":"-1","new":"0"},
- "holds":false,"reason":"the two versions behave differently"}]}
+saved. compiles, the example holds
+total: 544 of 2002 inputs give something else than the base, in 2 ways. Is each of them wanted?
+1. 540x total([1, 1], 1)
+   base: 1
+   now:  0
+2. 4x total([-9223372036854775808, -1], 99)
+   base: CRASHES at total.6: -9223372036854775808 + -1 does not fit in int
+   now:  -92233720368547758
 ```
 
-The example in the source still passes and the types are fine, but rounding now happens once per item. The file is left untouched.
+The example in the source still passes and the types are fine, but rounding now happens once per item.
 
 ## Try it
 
@@ -46,7 +47,9 @@ oopsie build examples/lru.oopsie -o lru    # native code; needs clang or gcc
 
 ## What it does
 
-**Claims.** `@same`, `@faster`, `@extend`, `@fix`, `@change`, `@new` and `@delete` each have their own test. `@faster` counts deterministic steps on growing inputs, not noisy time. `@fix` must bring an example that the old version fails. Every claim but `@change` also refuses to drop or loosen a contract, an example or an effect list, so an agent can't get to green by deleting the test. `--forbid-change` closes that exit too: a change must then say for which inputs (`@change price 3f2a9c01de where n > LIMIT`), and nothing may differ for any other, nor in a function that the patch doesn't mention. An edit may change types: old and new values are matched by the names of fields, and what can't be compared is listed, never skipped in silence. If no input ever reaches a line the edit touched, or a condition in it never came out both ways, the claim is refused as untested instead of waved through; in `a && b && c`, each part counts. A bounds check or a `?? default` that nothing ever needed is no reason to refuse, but deleting one is. `oopsie diff HEAD:f.oopsie f.oopsie` gives a reviewer the behavioural differences instead of the textual ones.
+**Edits by address.** `oopsie show` prints the program with the lines of each definition numbered, and `oopsie edit` changes lines by such an address, in any file of the program. Every edit is saved, even one that doesn't compile yet, so no code has to be sent twice. The numbers mean the lines as the agent last saw them. If a line has changed since, the edit is refused and the new text shown. A program with a `main` is compared as a whole, on inputs made from its tests and its own words, so no difference is reported for a state that it can't get into. `oopsie diff` lists all differences to the base, the version before the first edit, and `oopsie accept` moves the base. Lines that no input reached are named.
+
+**Claims.** `oopsie patch` writes an edit only if a claim about it holds. `@same`, `@faster`, `@extend`, `@fix`, `@change`, `@new` and `@delete` each have their own test. `@faster` counts deterministic steps on growing inputs, not noisy time. `@fix` must bring an example that the old version fails. Every claim but `@change` also refuses to drop or loosen a contract, an example or an effect list, so an agent can't get to green by deleting the test. `--forbid-change` closes that exit too: a change must then say for which inputs (`@change price 3f2a9c01de where n > LIMIT`), and nothing may differ for any other, nor in a function that the patch doesn't mention. An edit may change types: old and new values are matched by the names of fields, and what can't be compared is listed, never skipped in silence. If no input ever reaches a line the edit touched, or a condition in it never came out both ways, the claim is refused as untested instead of waved through; in `a && b && c`, each part counts. A bounds check or a `?? default` that nothing ever needed is no reason to refuse, but deleting one is. `oopsie diff HEAD:f.oopsie f.oopsie` gives a reviewer the behavioural differences instead of the textual ones.
 
 **Checking without writing tests.** `oopsie check` runs each function on generated inputs, guided by branch coverage and by the constants in the code. It reports the smallest input that traps or breaks a promise. A file of nine functions takes about 20 ms, and 3 ms if nothing has changed.
 
@@ -163,12 +166,15 @@ Since then text counts characters, the gate compares across changed types, `@cha
 
 The gate refused 61 of 85 patches. 27 of the 37 refusals for a claim or a crash were not needed, and none stopped a bug. 12 runs per arm are too few to tell 1 bug from 2.
 
+`oopsie edit` was built after that, against what cost the agents most: refusals, code sent again and long answers. **No agent has used it yet**, so nothing is known about its effect. The 85 patches of the second pilot were sent through it without a model ([`edits.py`](benchmarks/agent_ab/v2/edits.py)): it saves all 83 that contain code (10 of them don't compile yet), where the gate had applied 24, and answers with 56 KB instead of 232 KB in total. Of 57 bugs planted in the right solutions that the hidden tests catch, 53 appear as a difference if nothing should have changed. If a feature was added at the same time, the answer differs from that for the right solution in 48 of 57 ([`shown.py`](benchmarks/agent_ab/v2/shown.py)). Somebody still has to notice it.
+
 The rules, raw transcripts and limits are in [`benchmarks/agent_ab`](benchmarks/agent_ab/README.md). To grade the saved programs again: `python3 benchmarks/agent_ab/ab.py report`.
 
 `examples/calc.oopsie` and `examples/lru.oopsie` are unedited programs from an earlier trial without a control group.
 
 ## Limits
 
+- `oopsie edit` stops nothing. It shows differences, and an agent can ignore them. Like the claims, it has only seen the inputs that it tried, and it groups them by a rule of thumb: two differences that look alike but for numbers and names count as one kind.
 - Claims are **tested, not proved**. A difference that needs a rare input can get through, as the table above shows. An edit is refused if its own conditions never came out both ways, but for a condition elsewhere in the function that is only noted (`one_sided`).
 - A guard that was never needed is **not proven** to be needless. The compiler proves that only in simple cases, such as `i < len(xs)` inside `for i in 0..len(xs)`. What counts as a guard is a rule about its form: it compares a position or size, or gives a plain default, and keeps an operation that can trap from running.
 - The gate compares a patch with the program in the file. It can't know about a guard that an agent wrote and dropped before it submitted anything.
@@ -192,6 +198,6 @@ In rough order of value to agents:
 
 ## Layout
 
-`src/` holds the toolchain: `parser`, `check` (types and effects), `interp` (reference semantics), `verify` (input generation and comparison), `adapt` (old and new values across a changed type), `claims`, `guard` (which edits were tested, and which guards are gone), `prove` (code that can never run), `flow` (where outside text goes), `par` (loops that can be split), `cgen` (C output). `runtime/oopsie.h` is the native runtime and `std/` the library.
+`src/` holds the toolchain: `edit` (edits by address, and the report), `parser`, `check` (types and effects), `interp` (reference semantics), `verify` (input generation and comparison), `adapt` (old and new values across a changed type), `claims`, `guard` (which edits were tested, and which guards are gone), `prove` (code that can never run), `flow` (where outside text goes), `par` (loops that can be split), `cgen` (C output). `runtime/oopsie.h` is the native runtime and `std/` the library.
 
 `cargo test` runs the end-to-end tests, including the patches that agents submitted in the benchmark, and checks on random programs that nothing `prove` calls dead ever runs. `tests/fuzz.py` writes random programs and compares the interpreter, native code and native code under sanitizers. `tests/flow.py` does the same for the check on outside text: it writes programs that move marked text around, and looks for the mark in commands and paths. `tests/par.py` splits every loop it can, ready or not, and checks the outcome against the interpreter, with sanitizers for races and memory errors. `tests/text.py` compares the text functions with Python. `tests/mutants.py` measures how many false claims get through.

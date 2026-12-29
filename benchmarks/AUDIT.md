@@ -145,7 +145,7 @@ While measuring this, `tests/mutants.py` turned out to plant bugs in comments, a
 | `where` or `@same` for a struct is refused, though a struct promises nothing in any case | 5 |
 | It counts as a difference if the old version crashes and the new one fails cleanly | 2 |
 | The usage text offers `--allow-change` where it is forbidden | 7 errors in the text |
-| `attempt` copies a map in full if any function in it could replace that map, even if none does | 40,000 commands: 5.9 s instead of 0.005 s |
+| `attempt` copied a map in full if any function in it could replace that map, even if none did (fixed since: the replaced map is set aside instead) | 40,000 commands: 5.9 s instead of 0.005 s |
 
 ## Parallel loops
 

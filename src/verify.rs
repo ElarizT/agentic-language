@@ -1841,6 +1841,109 @@ pub struct Comparison {
     /// Cases inside the scope, and those among them that differ, with one of them.
     pub inside: (usize, usize),
     pub changes: Option<(String, String, String)>,
+    /// All differences by kind, if asked for.
+    pub kinds: Vec<Kind>,
+}
+
+/// Differences that look the same but for numbers and words of the input.
+pub struct Kind {
+    /// What makes others the same: two ways to see it, if a word is both in the input and the program's own.
+    pub keys: Vec<String>,
+    pub cases: usize,
+    /// The smallest input found, and the first thing that differs there. Empty if there were too many kinds.
+    pub call: String,
+    pub old: String,
+    pub new: String,
+    /// The new version crashes: where. And the old one.
+    pub trap: Option<u32>,
+    pub trapped: Option<u32>,
+}
+
+/// For more kinds than this, no small example is looked for.
+const MOST_KINDS: usize = 12;
+
+/// Everything that a run shows, piece by piece: each line printed, each other effect, and how it ended.
+fn pieces(p: &Prog, f: usize, o: &Out) -> Vec<String> {
+    let mut all = vec![];
+    for r in &o.log {
+        match r {
+            Req::Print(t) => all.extend(String::from_utf8_lossy(t).split('\n').map(String::from)),
+            Req::WriteFile(f, t) | Req::AppendFile(f, t) => {
+                let how = if matches!(r, Req::WriteFile(..)) { "writes" } else { "appends to" };
+                all.push(format!("{} {}", how, String::from_utf8_lossy(f)));
+                all.extend(String::from_utf8_lossy(t).split('\n').map(|l| format!("in {}: {}", String::from_utf8_lossy(f), l)));
+            }
+            r => all.push(r.json().text()),
+        }
+    }
+    match &o.end {
+        End::Done(v) => {
+            let h = &p.fns[f];
+            if h.ret != Ty::Unit {
+                all.push(lit(p, &h.ret, v));
+            }
+            let names = h.params.iter().enumerate().filter(|x| x.1.mutable);
+            all.extend(names.zip(&o.muts).map(|((i, q), v)| format!("{} = {}", h.slots[i].name, lit(p, &q.ty, v))));
+        }
+        End::Fail(m) => all.push(format!("fails: {}", String::from_utf8_lossy(m))),
+        End::Trap(t) => all.push(format!("CRASHES at {}: {}", p.at(t.line), t.msg)),
+        End::Hole => all.push("reaches a hole".into()),
+        End::Limit => all.push("does not finish".into()),
+        End::Gone => {}
+    }
+    all
+}
+
+pub fn alike(a: &[String], b: &[String]) -> bool {
+    a.iter().any(|x| b.contains(x))
+}
+
+/// The first piece that differs.
+fn apart(a: Vec<String>, b: Vec<String>) -> (String, String) {
+    let i = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
+    let at = |v: &[String]| v.get(i).cloned().unwrap_or("(nothing)".into());
+    (at(&a), at(&b))
+}
+
+/// Words, numbers and what is between them.
+fn split_words(t: &str) -> Vec<&str> {
+    let kind = |c: char| if c.is_ascii_digit() { 1 } else if c.is_alphanumeric() || c == '_' { 2 } else { 3 };
+    let mut v = vec![];
+    let (mut at, mut last) = (0, 0);
+    for (i, c) in t.char_indices() {
+        if i > 0 && (kind(c) == 3 || kind(c) != last) {
+            v.push(&t[at..i]);
+            at = i;
+        }
+        last = kind(c);
+    }
+    v.extend((at < t.len()).then(|| &t[at..]));
+    v
+}
+
+/// What makes two differences alike. Numbers don't count, nor words that only the input has. If
+/// the program has a word too, it counts where the two versions differ, and may count elsewhere.
+fn kind_of(old: &str, new: &str, crash: bool, input: &[Vec<u8>], own: &[Vec<u8>]) -> Vec<String> {
+    let lines: Vec<_> = input.iter().map(|l| String::from_utf8_lossy(l)).collect();
+    let given: Vec<&str> = lines.iter().flat_map(|l| split_words(l)).collect();
+    let (a, b) = (split_words(old), split_words(new));
+    let head = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
+    let shape = |ws: &[&str], mine: bool| -> String {
+        let word = |(i, w): (usize, &&str)| {
+            let c = w.chars().next().unwrap();
+            let number = |i: usize| ws.get(i).is_some_and(|w| w.as_bytes()[0].is_ascii_digit());
+            if *w == "-" && number(i + 1) && (i == 0 || !wordy(ws[i - 1].as_bytes().last().unwrap())) {
+                return String::new();
+            }
+            let varies = c.is_ascii_digit() || c.is_alphanumeric() && given.contains(w) && (i < head && !mine || !own.iter().any(|o| o == w.as_bytes()));
+            if varies { "_".to_string() } else { w.to_string() }
+        };
+        ws.iter().enumerate().map(word).collect()
+    };
+    // For a crash it matters where it is, not what came before.
+    let mut keys: Vec<String> = [true, false].map(|m| if crash { shape(&b, m) } else { format!("{} -> {}", shape(&a, m), shape(&b, m)) }).into();
+    keys.dedup();
+    keys
 }
 
 impl Comparison {
@@ -1891,6 +1994,8 @@ pub struct How {
     pub part: bool,
     /// A function of the new program that says for which inputs the versions may differ.
     pub scope: Option<usize>,
+    /// Sort all differences by kind.
+    pub kinds: bool,
     /// What the edit touches in the old version and in the new one.
     pub edited: (Edited, Edited),
 }
@@ -2080,7 +2185,7 @@ pub fn compare(p: &Prog, f: usize, q: &Prog, g: usize, how: How) -> Comparison {
 }
 
 fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> Comparison {
-    let How { mode, tol, effort, growth, stop, edited, free, keep, scope, .. } = how;
+    let How { mode, tol, effort, growth, stop, edited, free, keep, scope, kinds, .. } = how;
     let mut pool = Pool::both(p, f, q, g);
     if let Some(s) = scope {
         pool.mine(q, s);
@@ -2122,8 +2227,19 @@ fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> 
     };
     let bad = |r: &Round| differs(&r.fit) && !r.inside;
     let enough = LONG_LIMIT * effort as u64;
+    let first = |o: &Round| apart(pieces(p, f, &o.old), pieces(q, g, &o.new));
+    let mut words = Pool::default();
+    if kinds {
+        words.mine_in(p, &p.reach(f), None);
+        words.mine_in(q, &q.reach(g), None);
+    }
+    let own = &words.words;
+    let key = |k: &Case, o: &Round| {
+        let (x, y) = first(o);
+        kind_of(&x, &y, matches!(o.new.end, End::Trap(_)) && y.starts_with("CRASHES"), &k.input, own)
+    };
     // The smallest input like this one that `want` accepts, and what happens there.
-    let smallest = |d: &mut Duel, k: &Case, lim: u64, want: &dyn Fn(&Round) -> bool| {
+    let smallest = |d: &mut Duel, k: &Case, lim: u64, want: &dyn Fn(&Case, &Round) -> bool| {
         // New parts keep the values that they were given.
         let mut k = Case { args: bridge.map_or(k.args.clone(), |b| b.args(&k.args).1), ..k.clone() };
         // The seed can't be read or made smaller; the files that it stands for can.
@@ -2139,13 +2255,13 @@ fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> 
             }
             let r = d.run(k, lim);
             steps += r.as_ref().map_or(0, |r| r.steps);
-            r.is_some_and(|r| want(&r))
+            r.is_some_and(|r| want(k, &r))
         };
         let k = if lim > enough { k } else { shrink(r, h, k, &mut still) };
         let o = d.run(&k, lim).unwrap();
         let call = if bridge.is_some() { d.b.call(&k) } else { d.a.call(&k) };
         let by = if let (Fit::Touches(k), Some(b)) = (&o.fit, bridge) { Some(b.name(*k).to_string()) } else { None };
-        ((call, d.a.show(&o.old), d.b.show(&o.new)), by)
+        ((call, d.a.show(&o.old), d.b.show(&o.new)), by, first(&o))
     };
     let mut goal = max;
     let (mut tried, mut seen) = (0, 0);
@@ -2285,13 +2401,31 @@ fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> 
                 c.differing += 1;
                 c.rescued += matches!((&o.old.end, &o.new.end), (End::Trap(_), _) | (End::Fail(_), End::Done(_) | End::Fail(_))) as usize;
                 if c.differs.is_none() {
-                    let (x, by) = smallest(&mut d, &k, lim.max(CASE_LIMIT), &bad);
+                    let (x, by, _) = smallest(&mut d, &k, lim.max(CASE_LIMIT), &|_, r| bad(r));
                     (c.differs, c.by) = (Some(x), by);
                 }
                 if stop {
                     break;
                 }
-                continue;
+                if !kinds {
+                    continue;
+                }
+                let this = key(&k, &o);
+                if let Some(x) = c.kinds.iter_mut().find(|x| alike(&x.keys, &this)) {
+                    x.cases += 1;
+                } else {
+                    let ran = d.b.take();
+                    let mut x = Kind { keys: this.clone(), cases: 1, call: String::new(), old: String::new(), new: String::new(), trap: None, trapped: None };
+                    let at = |o: &Out| if let End::Trap(t) = &o.end { Some(t.line) } else { None };
+                    (x.trap, x.trapped) = (at(&o.new), at(&o.old));
+                    if c.kinds.len() < MOST_KINDS || x.trap.is_some() && c.kinds.len() < MOST_KINDS * 3 {
+                        let (small, _, (old, new)) = smallest(&mut d, &k, lim.max(CASE_LIMIT), &|k, r| bad(r) && alike(&key(k, r), &this));
+                        (x.call, x.old, x.new) = (small.0, old, new);
+                    }
+                    d.b.take();
+                    d.b.put(&ran);
+                    c.kinds.push(x);
+                }
             }
             if long || o.open {
                 // It ran, and that is all.
@@ -2300,7 +2434,7 @@ fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> 
                 if differs(&o.fit) {
                     c.inside.1 += 1;
                     if c.changes.is_none() {
-                        c.changes = Some(smallest(&mut d, &k, lim.max(CASE_LIMIT), &|r| differs(&r.fit) && r.inside).0);
+                        c.changes = Some(smallest(&mut d, &k, lim.max(CASE_LIMIT), &|_, r| differs(&r.fit) && r.inside).0);
                     }
                 }
             } else if matches!((&o.old.end, &o.new.end), (End::Done(_), End::Done(_))) {
@@ -2332,7 +2466,7 @@ fn compare_as(p: &Prog, f: usize, q: &Prog, g: usize, how: How, guess: bool) -> 
                 }
                 let Some(o) = d.run(&k, 30_000_000) else { continue };
                 if bad(&o) {
-                    let (x, by) = smallest(&mut d, &k, 30_000_000, &bad);
+                    let (x, by, _) = smallest(&mut d, &k, 30_000_000, &|_, r| bad(r));
                     (c.differs, c.by) = (Some(x), by);
                     return c;
                 }

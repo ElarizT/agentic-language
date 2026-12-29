@@ -273,7 +273,7 @@ impl Clone for OMap {
 }
 
 thread_local! {
-    /// Maps that an attempt keeps although its variable has gone on with a copy.
+    /// Maps that an attempt keeps although its variable has gone on with a copy or another map.
     static LEFT: RefCell<Vec<Rc<OMap>>> = const { RefCell::new(vec![]) };
 }
 
@@ -346,6 +346,14 @@ impl OMap {
             }
         }
         Rc::get_mut(m).unwrap()
+    }
+    /// Another value takes the place of this one. An attempt may have to put it back.
+    pub fn leave(old: &Val) {
+        if let Val::Map(m) = old {
+            if m.kept.get() > 0 {
+                LEFT.with(|l| l.borrow_mut().push(m.clone()));
+            }
+        }
     }
     /// The last run may have trapped inside an attempt; nothing will be put back.
     pub fn forget() {

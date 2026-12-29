@@ -83,35 +83,35 @@ fn main() uses io, fs {
 
 # Working on a program
 
-`oopsie check F` types it, runs every `ex`, and tries every function on generated inputs that satisfy `pre`, looking for traps and broken `post`. Fix the code, or rule the input out with `pre`. `"ok": true` can come with `warnings` (overflow on huge inputs) and `gaps` (branches no input reached). `oopsie run F ARGS` runs it; `run --native F ARGS` compiles first, and skips `post` and `cost`. `oopsie fix F` applies the mechanical corrections in compile errors. Output is JSON. Exit codes: 1 check or claim failed, 2 doesn't compile, 3 hole, 4 trap, 5 uncaught `fail`.
-
-Change existing code with a claim about the edit. It is tested against the old version, `main` also on the files `in` and `*.in` below `tests`. If false, you get a counterexample and nothing changes. A patch can edit all files of the program, and must include what the edit would break.
-
 ```
-oopsie ls F              # hash and signature of every definition
-oopsie ctx F NAME        # the source of NAME, its hash, and what it depends on
-oopsie patch F <<'END'
-@same area 3f2a9c01de
-fn area(s: Shape) -> float ...whole new definition...
-@new helper
-fn helper() -> int ...
+oopsie show F [NAME...]        # the program F and all its files, or only these definitions, with line numbers
+oopsie edit F <<'END'          # change it; definitions can be in any file of the program
+area.3: let r = s.width / 2.0
+area.5-7: if r < 0.0 {
+    fail "width"
+  }
+area.9+ total += r
+area.12-13:
+delete old_area
+fn helper(x: int) -> int {
+  return x + 1
+}
 END
 ```
 
-A claim passes only if:
-- `@new name`: it did not exist; its examples and contracts hold
-- `@same name hash`: same results and effects on every tested input
-- `@faster name hash`: same, with at most 0.95 of the steps
-- `@extend name hash`: same wherever the old version succeeded; where it failed, anything but a trap
-- `@fix name hash`: it adds an `ex` that the old version fails
-- `@change name hash`: always; differences are reported
-- `@change name hash where COND` (also `@fix`): no difference unless COND holds, which is over the parameters (`where n > LIMIT`) and, if the function reads it, `stdin`, the whole input (`where contains(stdin, "undo")`)
-- `@delete name hash`: nothing uses it any more
+Lines are counted inside each definition: `area.1` is its `fn` line. `area.3: code` replaces line 3, `area.5-7: code` lines 5 to 7, nothing after the colon removes them, and `area.9+ code` adds after line 9. More lines of code can follow each. A whole definition replaces the one of that name, or is new. All numbers in one edit mean the lines as you last saw them. Any edit is saved, even if the program doesn't compile until your next one; send only what is still missing, never the same code again.
 
-With `--forbid-change`, `@change` and `@fix` need a `where`, except for `--allow-change f,g`.
+If it compiles, the answer tells you if an `ex` fails, and what the program now does differently from the **base**, the version before your first edit. `main` runs on thousands of made-up inputs, on the files `in` and `*.in` below `tests`, and on variations of them. You see each kind of difference once, with the smallest input for it:
 
-An edit may change types and signatures: values are matched by the names of fields and parameters. A new field can hold anything under `@same` (`any`) and has one value under `@extend` (`with`). `not_compared` lists what has no counterpart, `judged_by` the callers that were compared instead; test the rest yourself.
+```
+main: 83 of 2040 inputs give something else than the base, in 1 way. Is each of them wanted?
+1. 83x stdin "0 add a\n0 take ann\n50 take a\n0 beat ann 1\n"
+   base: ok
+   now:  error: late
+```
 
-Only `@change` may drop or loosen a `post`, `ex`, `cost`, `pre` or effect list, add `trust` (also by calling a helper that has it; a new such helper is `@change name` without a hash), or replace a definition that doesn't compile. A claim is refused as `untested` if the edit touches a line that never ran or a condition (each part of `a && b` counts) that never came out both ways: add an `ex` that does it, or pass `--untested`. Keep bounds checks and `?? default` even if nothing ever needs them: a new one is only noted (`guards`), and deleting one is refused (`removed_guards`) except under `@change`. A stale hash gets you the current source.
+Nobody judges this for you. Hold each kind against your task: a difference that was not asked for is a bug, and so is one that was asked for and isn't there. `no input reached area.5-6` means that nothing at all is known about those lines: add an `ex`, or an input as `tests/NAME.in`.
 
-`oopsie run --session S F` records effects; run again after an edit, it replays them and goes on live (`--offline` only replays, `--fork N` keeps the first N). `oopsie diff HEAD:F F` lists changes in behaviour.
+`oopsie diff F` shows all differences to the base again, `oopsie accept F` makes the current version the base.
+`oopsie check F` also tries every function by itself on inputs that satisfy its `pre`, looking for traps and a broken `post`: fix the code, or rule the input out with `pre`. `oopsie run F ARGS` runs the program, with `--native` compiled and without `post` and `cost`. `oopsie run --session S F` records effects; run again after an edit, it replays them and goes on live (`--offline` only replays). `oopsie diff HEAD:F F` compares with git. `oopsie spec claims` is about edits that must prove something, such as "nothing changes".
+Exit codes: 1 not applied or something failed, 2 doesn't compile, 3 hole, 4 trap, 5 uncaught `fail`.

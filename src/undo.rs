@@ -17,7 +17,7 @@ pub struct Keep {
 enum How {
     /// Something is added at the end of a list or a text.
     Appends,
-    /// Entries of a map are added, changed or removed.
+    /// Entries of a map are added, changed or removed, or another map takes its place.
     Entries,
     Else,
 }
@@ -100,6 +100,8 @@ fn parts<'a>(all: impl Iterator<Item = &'a Change> + Clone) -> Vec<Vec<usize>> {
 fn change(p: &HPlace, whole: How) -> Change {
     let at: Vec<usize> = p.path.iter().map_while(|x| if let HProj::Field(i) = x.0 { Some(i) } else { None }).collect();
     let how = match p.path.get(at.len()) {
+        // The old map is set aside as it is, and comes back if need be.
+        None if whole == How::Else && matches!(p.ty(), Ty::Map(..)) => How::Entries,
         None => whole,
         Some((HProj::Key(_), _)) => How::Entries,
         _ => How::Else,

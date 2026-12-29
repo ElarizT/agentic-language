@@ -596,7 +596,7 @@ impl<'p> Vm<'p> {
                 let v = self.eval(e)?;
                 if p.path.is_empty() {
                     let b = self.base;
-                    self.stack[b + p.root] = v;
+                    OMap::leave(&std::mem::replace(&mut self.stack[b + p.root], v));
                 } else {
                     let ix = self.path(p)?;
                     // Assigning to a missing map key inserts it.
@@ -607,7 +607,7 @@ impl<'p> Vm<'p> {
                             _ => unreachable!(),
                         }
                     } else {
-                        *self.walk(p, &ix)? = v;
+                        OMap::leave(&std::mem::replace(self.walk(p, &ix)?, v));
                     }
                 }
             }

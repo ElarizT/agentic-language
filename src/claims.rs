@@ -93,9 +93,8 @@ pub fn norm(src: &Sources, s: Span) -> String {
     toks.join(" ")
 }
 
-/// Lines of the bodies that an edit removed and added, ignoring layout and comments.
-fn edited_lines(a: &Sources, f: &FnDef, b: &Sources, g: &FnDef) -> (Vec<u32>, Vec<u32>) {
-    let lines = |src: &Sources, f: &FnDef| {
+/// The lines of a body that have code, with it.
+fn code_lines(src: &Sources, f: &FnDef) -> Vec<(u32, String)> {
         let first = src.line_col(f.span.file, f.head.hi).0;
         let body = Span { file: f.span.file, lo: f.head.hi, hi: f.span.hi };
         let t = src.text(body);
@@ -113,8 +112,16 @@ fn edited_lines(a: &Sources, f: &FnDef, b: &Sources, g: &FnDef) -> (Vec<u32>, Ve
         }
         v.retain(|x| x.1.bytes().any(|c| c.is_ascii_alphanumeric()));
         v
-    };
-    let (x, y) = (lines(a, f), lines(b, g));
+}
+
+/// All lines of a new function.
+pub fn edited_code(src: &Sources, f: &FnDef) -> Vec<u32> {
+    code_lines(src, f).into_iter().map(|x| f.span.file << LINE_BITS | x.0).collect()
+}
+
+/// Lines of the bodies that an edit removed and added, ignoring layout and comments.
+fn edited_lines(a: &Sources, f: &FnDef, b: &Sources, g: &FnDef) -> (Vec<u32>, Vec<u32>) {
+    let (x, y) = (code_lines(a, f), code_lines(b, g));
     // Longest common subsequence of lines.
     let mut t = vec![vec![0u32; y.len() + 1]; x.len() + 1];
     for i in (0..x.len()).rev() {
@@ -138,7 +145,7 @@ fn edited_lines(a: &Sources, f: &FnDef, b: &Sources, g: &FnDef) -> (Vec<u32>, Ve
 }
 
 /// The edit as the search needs it: which lines and which clauses to reach.
-fn touched(a: &Loaded, f: &FnDef, b: &Loaded, g: &FnDef) -> (Versions, (Edited, Edited)) {
+pub fn touched(a: &Loaded, f: &FnDef, b: &Loaded, g: &FnDef) -> (Versions, (Edited, Edited)) {
     let v = Versions::new(a, f, b, g);
     let mut e = v.edited();
     (e.0.lines, e.1.lines) = edited_lines(&a.src, f, &b.src, g);
@@ -289,7 +296,7 @@ impl Opts {
 
 /// A new definition goes into the file that the command names, unless files that can't see that
 /// one use it. For the others: the file they are in.
-fn homes(base: &Loaded, edits: &[Edit], home: usize) -> Vec<usize> {
+pub fn homes(base: &Loaded, edits: &[Edit], home: usize) -> Vec<usize> {
     let ids = |e: &Edit| -> Vec<String> { lex(&e.body, 0, 0, e.body.len(), &mut vec![]).into_iter().filter_map(|k| if let Tok::Id(n) = k.t { Some(n) } else { None }).collect() };
     let ids: Vec<Vec<String>> = edits.iter().map(ids).collect();
     let file = |e: &Edit| base.span(&e.name).map(|s| s.file as usize);
@@ -322,7 +329,7 @@ fn homes(base: &Loaded, edits: &[Edit], home: usize) -> Vec<usize> {
 }
 
 /// Adds the `use` lines that a changed file needs to compile on its own.
-fn supply(mut new: Loaded, base: &Loaded) -> (Loaded, usize) {
+pub fn supply(mut new: Loaded, base: &Loaded) -> (Loaded, usize) {
     let mut n = 0;
     for _ in 0..8 {
         let mut fixes = vec![];
@@ -774,6 +781,7 @@ fn claim(base: &Loaded, new: &Loaded, e: &Edit, o: &Opts, j: &mut J) -> Result<O
         keep: plain,
         part: !strict,
         scope: e.scope.as_ref().and_then(|_| new.prog.find(SCOPE)),
+        kinds: false,
     };
     let c = compare(&base.prog, fi, &new.prog, gi, how);
     for (k, v) in c.evidence() {
@@ -1007,6 +1015,7 @@ fn vouch(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) -
             effort: o.effort,
             growth: false,
             stop: true,
+            kinds: false,
             free: matches!(claim, "same" | "faster"),
             keep: false,
             part: false,
@@ -1102,7 +1111,7 @@ fn others(base: &Loaded, new: &Loaded, edits: &[Edit], open: &[Open], o: &Opts) 
                 continue;
             }
         }
-        let how = How { mode: Mode::Strict, tol: o.tol, effort: 1, growth: false, stop: true, edited: Default::default(), free: false, keep: false, part: true, scope: None };
+        let how = How { mode: Mode::Strict, tol: o.tol, effort: 1, growth: false, stop: true, edited: Default::default(), free: false, keep: false, part: true, scope: None, kinds: false };
         let c = compare(&base.prog, k, &new.prog, m, how);
         if !c.lost.is_empty() || c.long > c.cases {
             out.blind.push((f.name.clone(), in_part(&c).into()));
@@ -1173,7 +1182,7 @@ pub fn diff(a: &Loaded, b: &Loaded, o: &Opts) -> (J, bool) {
         } else {
             clean &= bridge.is_none();
             let (versions, edited) = touched(a, f, b, g);
-            let how = How { mode: Mode::Strict, tol: o.tol, effort: o.effort, growth: false, stop: false, edited, free: false, keep: false, part: true, scope: None };
+            let how = How { mode: Mode::Strict, tol: o.tol, effort: o.effort, growth: false, stop: false, edited, free: false, keep: false, part: true, scope: None, kinds: false };
             let c = compare(&a.prog, fi, &b.prog, gi, how);
             match &c.differs {
                 Some(d) => {

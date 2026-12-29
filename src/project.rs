@@ -58,22 +58,28 @@ pub fn alone(all: &Sources, file: usize) -> Loaded {
     supplied(analyze_with(Sources { files: vec![all.files[file].clone()] }, &read), all)
 }
 
-/// Keeps a version that compiles, to compare with when a later one does not.
-pub fn remember(l: &Loaded, dir: &Path) {
+/// Where something about a program is kept: `good-main.json`.
+pub fn kept(kind: &str, top: &str, dir: &Path) -> PathBuf {
+    dir.join(format!("{}-{}.json", kind, Path::new(top).file_stem().unwrap_or_default().to_string_lossy()))
+}
+
+/// Keeps a version that compiles, to compare with: `good` is the last one, `base` the one before the edits.
+pub fn remember(l: &Loaded, dir: &Path, kind: &str) {
     let top = Path::new(&l.src.files[0].path);
     let from = top.parent().unwrap_or(Path::new(""));
     let own = l.src.files.iter().filter(|f| !is_std(&f.path));
     let text = J::A(own.map(|f| J::A(vec![relative(from, Path::new(&f.path)).into(), f.text.clone().into()])).collect()).text();
-    let file = dir.join(format!("good-{}.json", top.file_stem().unwrap_or_default().to_string_lossy()));
+    let file = kept(kind, &l.src.files[0].path, dir);
     if l.ok() && std::fs::read_to_string(&file).ok().as_ref() != Some(&text) {
         let _ = std::fs::write(file, text);
     }
 }
 
-pub fn recall(top: &str, dir: &Path) -> Option<Loaded> {
+pub fn recall(top: &str, dir: &Path, kind: &str) -> Option<Loaded> {
+    let file = kept(kind, top, dir);
     let top = Path::new(top);
     let from = top.parent().unwrap_or(Path::new(""));
-    let text = std::fs::read_to_string(dir.join(format!("good-{}.json", top.file_stem()?.to_string_lossy()))).ok()?;
+    let text = std::fs::read_to_string(file).ok()?;
     let text_of = |j: &J| j.bytes().map(|b| String::from_utf8_lossy(b).into_owned());
     let J::A(files) = J::parse(&text)? else { return None };
     let file = |j: J| match j {

@@ -5,6 +5,7 @@ mod check;
 mod claims;
 mod ctx;
 mod diag;
+mod edit;
 mod flow;
 mod guard;
 mod par;
@@ -25,12 +26,17 @@ use diag::{apply_fixes, Sources, SrcFile};
 use hir::EFFECTS;
 use interp::{Stop, Vm};
 use json::{obj, J};
-use project::{analyze, analyze_with, is_std, load, programs, recall, remember, Loaded};
+use project::{analyze, analyze_with, is_std, kept, load, programs, recall, remember, Loaded};
 use std::io::{Read, Write};
 
-const USAGE: &str = "oopsie: a language for agents. Every edit is a claim; the toolchain checks the claim.
+const USAGE: &str = "oopsie: a language for agents. After every edit you see what the program does differently.
 
-  oopsie spec                              the whole language, for your context window
+  oopsie spec [claims]                     the whole language, for your context window; or how to prove an edit
+  oopsie show FILE [NAME...]               the program with line numbers for `edit`
+  oopsie edit FILE                         edits on stdin (`NAME.3: code`, `NAME.3-5:`, `NAME.3+ code`, `delete NAME`,
+                                           whole definitions); saves them and shows what changed since the base
+  oopsie diff FILE                         all differences to the base, the version before the first edit
+  oopsie accept FILE                       the current version becomes the base
   oopsie check FILE [--fix] [--effort N]   types, effects, examples, contracts on generated inputs
   oopsie run FILE [--native] [--allow io,fs] [--session S [--offline] [--fork N]] [-- ARGS]
   oopsie build FILE [-o OUT] [--emit-c]    native executable
@@ -168,6 +174,19 @@ fn save(new: &Sources, old: &Sources) -> Result<(), String> {
     Ok(())
 }
 
+/// Saves the new version. Returns other programs that use a changed file, such as a scratch file
+/// with tests, and no longer compile.
+fn save_all(new: &Loaded, old: &Loaded) -> Result<Vec<String>, String> {
+    let works = |t: &String| load(t).is_ok_and(|l| l.ok());
+    let changed = new.src.files.iter().filter(|f| old.src.files.iter().any(|g| g.path == f.path && g.text != f.text));
+    let mut others: Vec<String> = changed.flat_map(|f| programs(&f.path)).filter(|t| old.file(t).is_none() && works(t)).collect();
+    others.sort();
+    others.dedup();
+    save(&new.src, &old.src)?;
+    others.retain(|t| !works(t));
+    Ok(others)
+}
+
 /// `.oopsie/` beside the source holds only things that can be recomputed.
 fn cache_dir(file: &str) -> Option<std::path::PathBuf> {
     let d = std::path::Path::new(file).parent()?.join(".oopsie");
@@ -233,7 +252,7 @@ fn cmd_check(c: &Cli, file: &str) -> Result<i32, String> {
     if let Some(p) = cache {
         let keep: Vec<String> = fns.iter().filter(clean).map(|&f| tag(f)).collect();
         let _ = write_atomic(&p.to_string_lossy(), &(keep.join("\n") + "\n"));
-        remember(&l, p.parent().unwrap());
+        remember(&l, p.parent().unwrap(), "good");
     }
     let (gaps, warnings) = (r.gaps, r.warnings);
     let ok = r.failures.is_empty();
@@ -264,6 +283,99 @@ fn cmd_check(c: &Cli, file: &str) -> Result<i32, String> {
     }
     say(&j);
     Ok(if ok { 0 } else { 1 })
+}
+
+/// The program that a file is part of.
+fn whole(file: &str) -> String {
+    programs(file).first().cloned().unwrap_or(file.to_string())
+}
+
+/// `show`, `edit`, `diff FILE`, `accept`: they share what the agent has seen and the base.
+fn cmd_edit(c: &Cli, cmd: &str, file: &str) -> Result<i32, String> {
+    let fresh = !std::path::Path::new(file).exists() && cmd == "edit";
+    let top = if fresh { file.to_string() } else { whole(file) };
+    let _guard = lock(&top);
+    let dir = cache_dir(&top).ok_or(format!("can't write to the folder of {}", top))?;
+    let now = if fresh { analyze(Sources { files: vec![SrcFile { path: file.into(), text: String::new() }] }) } else { load(&top)? };
+    let at = kept("seen", &top, &dir);
+    let mut seen = edit::seen_from(std::fs::read_to_string(&at).ok().and_then(|t| J::parse(&t)));
+    let keep = |s: &edit::Seen| std::fs::write(&at, edit::seen_json(s).text()).map_err(|e| format!("{}: {}", at.display(), e));
+    let base = || recall(&top, &dir, "base");
+    let effort: usize = c.num("effort", 1)?;
+    // Differences that the agent has been told about.
+    let told = kept("told", &top, &dir);
+    let mut known: Vec<String> = std::fs::read_to_string(&told).unwrap_or_default().lines().map(String::from).collect();
+    let hold = |k: &[String]| std::fs::write(&told, k.iter().map(|k| k.replace('\n', " ") + "\n").collect::<String>()).map_err(|e| format!("{}: {}", told.display(), e));
+    // A base left over from another task explains nothing.
+    let age = || {
+        let hours = std::fs::metadata(kept("base", &top, &dir)).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).map_or(0, |t| t.as_secs() / 3600);
+        if hours >= 12 { format!("the base is {} hours old; `oopsie accept {}` makes the current version the base\n", hours, file) } else { String::new() }
+    };
+    match cmd {
+        "show" => {
+            print!("{}", edit::show(&now, &c.pos[1..], &mut seen)?);
+            keep(&seen)?;
+            Ok(0)
+        }
+        "accept" => {
+            if !now.ok() {
+                print!("{}", edit::errors(&now));
+                return Ok(2);
+            }
+            remember(&now, &dir, "base");
+            hold(&[])?;
+            println!("this version is the base now");
+            Ok(0)
+        }
+        "diff" => {
+            if !now.ok() {
+                print!("{}", edit::errors(&now));
+                return Ok(2);
+            }
+            let old = base().ok_or(format!("there is no base yet: the first `oopsie edit {}` keeps the version before it, or write `oopsie diff OLD NEW`", file))?;
+            known.clear();
+            let r = edit::report(&old, &now, effort, &mut known);
+            hold(&known)?;
+            print!("{}{}", r.text, if r.same { String::new() } else { age() });
+            Ok(if r.broken || c.has("strict") && !r.same { 1 } else { 0 })
+        }
+        _ => {
+            let mut text = String::new();
+            std::io::stdin().read_to_string(&mut text).map_err(|e| e.to_string())?;
+            let r = edit::edit(&now, now.file(file).unwrap_or(0), &text, &mut seen);
+            keep(&seen)?;
+            let done = match r {
+                Ok(d) => d,
+                Err(m) => {
+                    println!("NOT applied: {}", m);
+                    return Ok(1);
+                }
+            };
+            if base().is_none() {
+                // What was there before the first edit. If that is broken, the last version that wasn't.
+                match recall(&top, &dir, "good") {
+                    Some(l) if !now.ok() => remember(&l, &dir, "base"),
+                    _ => remember(&now, &dir, "base"),
+                }
+            }
+            for t in save_all(&done.new, &now)? {
+                println!("{} no longer compiles", t);
+            }
+            for n in &done.notes {
+                println!("{}", n);
+            }
+            if !done.new.ok() {
+                print!("saved, but it {}", edit::errors(&done.new));
+                return Ok(2);
+            }
+            remember(&done.new, &dir, "good");
+            let from = base().filter(|_| !fresh);
+            let r = edit::report(from.as_ref().unwrap_or(&done.new), &done.new, effort, &mut known);
+            print!("saved. {}{}", r.text, if r.same { String::new() } else { age() });
+            hold(&known)?;
+            Ok(if r.broken { 1 } else { 0 })
+        }
+    }
 }
 
 fn eprint_json(j: &J) {
@@ -412,7 +524,11 @@ fn run(a: Vec<String>) -> Result<i32, String> {
             Ok(0)
         }
         "spec" => {
-            print!("{}", include_str!("../SPEC.md"));
+            match c.pos.first().map(|s| s.as_str()) {
+                None => print!("{}", include_str!("../SPEC.md")),
+                Some("claims") => print!("{}", include_str!("../CLAIMS.md")),
+                Some(x) => return Err(format!("there is no `spec {}`, only `spec` and `spec claims`", x)),
+            }
             Ok(0)
         }
         "check" => cmd_check(&c, file()?),
@@ -504,9 +620,9 @@ fn run(a: Vec<String>) -> Result<i32, String> {
                     base = own;
                 }
             }
-            let good = if base.ok() { None } else { cache.as_ref().and_then(|d| recall(&base.src.files[0].path, d)) };
+            let good = if base.ok() { None } else { cache.as_ref().and_then(|d| recall(&base.src.files[0].path, d, "good")) };
             if let Some(d) = &cache {
-                remember(&base, d);
+                remember(&base, d, "good");
             }
             if good.is_some() {
                 note = Some("the current version does not compile, so the edit was compared with the last one that did".into());
@@ -518,17 +634,10 @@ fn run(a: Vec<String>) -> Result<i32, String> {
             let o = claims::Opts { effort: c.num("effort", 1)?, tol: c.num("tol", 0.0)?, deny, dry: c.has("dry"), untested, forbid, home: base.file(f).unwrap_or(0) };
             let (mut j, new) = claims::patch(&base, good.as_ref().unwrap_or(&base), &edits, &o);
             if let (Some(n), false) = (&new, o.dry) {
-                // Other programs that use a changed file, such as a scratch file with tests.
-                let works = |t: &String| load(t).is_ok_and(|l| l.ok());
-                let changed = n.src.files.iter().filter(|f| base.src.files.iter().any(|g| g.path == f.path && g.text != f.text));
-                let mut others: Vec<String> = changed.flat_map(|f| programs(&f.path)).filter(|t| base.file(t).is_none() && works(t)).collect();
-                others.sort();
-                others.dedup();
-                save(&n.src, &base.src)?;
+                let broken: Vec<J> = save_all(n, &base)?.into_iter().map(|t| t.into()).collect();
                 if let Some(d) = &cache {
-                    remember(n, d);
+                    remember(n, d, "good");
                 }
-                let broken: Vec<J> = others.into_iter().filter(|t| !works(t)).map(|t| t.into()).collect();
                 if !broken.is_empty() {
                     j.push("no_longer_compile", J::A(broken));
                 }
@@ -545,6 +654,8 @@ fn run(a: Vec<String>) -> Result<i32, String> {
                 1
             })
         }
+        "show" | "edit" | "accept" => cmd_edit(&c, &cmd, file()?),
+        "diff" if c.pos.len() == 1 => cmd_edit(&c, &cmd, file()?),
         "diff" => {
             let (a, b) = (load_version(file()?)?, load_version(c.pos.get(1).ok_or("diff OLD NEW")?)?);
             for (l, w) in [(&a, "old"), (&b, "new")] {

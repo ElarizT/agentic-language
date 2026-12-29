@@ -100,10 +100,10 @@ P+ is not a tool. It is an instruction in the prompt, and the agent writes the c
 
 ## Left open
 
-None of this is being fixed now. It matters to whoever builds the next gate.
+Written before `oopsie edit` was built. That one never refuses an edit for what it does, and shows every kind of difference, which was meant to answer 1 and 2 (no agent has tried it yet). Claims still have both faults. 3 is fixed.
 
 1. **A wide condition hides bugs.** `where` says for which inputs old and new may differ. 24 of 86 were wider than needed. In `leases R 2` such a condition let a planted bug through that breaks 129 of 300 old inputs. The gate must show every kind of difference inside, not only the smallest.
 2. **Needless refusals.** Crashes in states that can't happen (11 of 37), and changed types (7). When a type changes, agents write the function again under a new name, and then only its callers are compared.
-3. **`attempt` copies a map in full** if any function in it could replace that map. 40,000 commands take 5.9 s instead of 0.005 s.
+3. **`attempt` copied a map in full** if any function in it could replace that map. 40,000 commands took 5.9 s instead of 0.005 s. Fixed: a map that is replaced is set aside, and comes back if the attempt fails.
 
 The full list is in the [audit](benchmarks/AUDIT.md#what-the-second-pilot-found).

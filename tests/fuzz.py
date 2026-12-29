@@ -286,6 +286,8 @@ fn into(n: int, mut s: S, i: int) { s.m[i] = n }
     def __init__(self, seed):
         self.r = random.Random(seed)
         self.n = 0
+        # Where all of `s` can be replaced, an attempt copies it. Its maps go back on their own only in the other half.
+        self.whole = seed % 4 == 1
 
     def name(self):
         self.n += 1
@@ -301,7 +303,7 @@ fn into(n: int, mut s: S, i: int) { s.m[i] = n }
             [f"for {j} in 0..{many} {{ {m}[{j} * {r.randint(1, 3)} + {r.randint(0, 9)}] = {j} }}"], [f"for {j} in 0..{many} {{ remove(mut {m}, {j}) }}"], [f"for {j} in {i}..{i} + {r.choice([10, 13, 18, 22])} {{ remove(mut {m}, {j}) }}"],
             [f"for {k}, {v} in {m} {{", f"  if {k} % {r.randint(2, 4)} == 0 {{ remove(mut {m}, {k}) }} else {{ {m}[{k} + {r.randint(1, 3)}] = {v} }}", "}"],
             [f"let {k} = {m}", f"{m}[{i}] = len({k})", f"print(len({k}))"], [f"var {k} = {m}", f"{k}[{i}] = 1", f"remove(mut {m}, {i})", f"print(len({k}))"],
-            [f"var {k} = {m}", f"remove(mut {k}, {i})", f"{m} = {k}"], [f"{m} = {{{i}: 1}}"] if r.random() < 0.2 else [f"{m}[{i} + 1] = 0"],
+            [f"var {k} = {m}", f"remove(mut {k}, {i})", f"{m} = {k}"], [f"{m} = {{{i}: 1}}"] if r.random() < 0.6 else [f"{m}[{i} + 1] = 0"], [f"let {k} = {m}", f"{m} = {{}}", f"for {j}, {v} in {k} {{ if {j} % 2 == 0 {{ {m}[{j}] = {v} }} }}"],
         ])
 
     def item(self, q, i, fails=False):
@@ -315,7 +317,7 @@ fn into(n: int, mut s: S, i: int) { s.m[i] = n }
         has = lambda b: [f"if contains({s}.q, {i}) {{", *("  " + l for l in b), "}"]
         ways = [self.ints(f"{s}.m", i, calls), self.ints(f"{s}.m", i, calls), [f"{s}.q[{i}] = Q {{ xs: [{i}], k: {{\"a\": {i}}}, n: 0 }}"], has(self.item(f"{s}.q[{i}]", i, calls)), has(self.item(f"{s}.q[{i}]", i, calls)),
                 has([f"{s}.q[{i} + 1] = {s}.q[{i}]"]), [f"remove(mut {s}.q, {i})"], [f"let {k} = f\"t{{{i} % 7}}\"", f"if contains({s}.t, {k}) {{ push(mut {s}.t[{k}], {i}) }} else {{ {s}.t[{k}] = [{i}] }}"],
-                [f"remove(mut {s}.t, f\"t{{{i} % 7}}\")"], [f"{s}.n += {i}", f"{s}.w += \"x\""], [f"var {k} = {s}", f"{k}.m[{i}] = 5", f"{s}.n = len({k}.m)"], [f"var {k} = {s}", f"{k}.m[{i}] = 6", f"{s} = {k}"]]
+                [f"remove(mut {s}.t, f\"t{{{i} % 7}}\")"], [f"{s}.n += {i}", f"{s}.w += \"x\""], [f"var {k} = {s}", f"{k}.m[{i}] = 5", f"{s}.n = len({k}.m)"], [f"var {k} = {s}", f"{k}.m[{i}] = 6", f"{s} = {k}" if self.whole else f"{s}.m = {k}.m"]]
         if calls:
             ways += [[f"into({i}, mut {s}, odd({i})?)"], [f"put(mut {s}.m, {i}, odd({i} + 1)?)"], [f"g(mut {s}.m, mut r)?"], has([f"h(mut {s}.q[{i}], mut r)?"]), [f"if d > 0 {{ f(mut {s}, mut r, d - 1)? }}"]]
         return r.choice(ways)
