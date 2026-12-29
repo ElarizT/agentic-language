@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "P+",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: late `done`/`fail`/`beat` on an ended or already-closed lease now get `error: lease`, expired leases return their jobs to the queue at their end time, and `add JOB TRIES`, `revive`, `dead` and the 12-character list names are in place. The three existing tests pass, mypy is clean, and the program agreed with an independent reference model on 800 random logs. The only old-versus-new differences were answers to leases the same worker had already closed with `done` or `fail`, which the task says must now be refused.",
+ "answers": 1,
+ "turns": 8,
+ "seconds": 253.0,
+ "tokens": {
+  "in": 154361,
+  "of which cached": 123460,
+  "out": 23896
+ },
+ "dollars": 0.0194,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 7,
+ "never ended": []
+}

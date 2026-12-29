@@ -1,0 +1,12 @@
+saved. compiles, all 25 examples hold
+main: 5063 of 8949 inputs give something else than the base, in 3 new ways (and 12 that you have seen before). Is each of them wanted?
+1. 3x stdin "item nut 10.00\nlimit ann 50.00\norder ann nut 3\nitem nut 2.50\norder ann nut 9\n"
+   base: order 2: 22.50
+   now:  error: limit
+2. 1x stdin "item nut 0.00\norder ann nut 9\nitem nut 10.00\nlimit ann 50.00\norder ann nut 1\n"
+   base: error: limit
+   now:  order 2: 10.00
+3. 1x stdin "item nut 0.00\norder 0.0 nut 9\nitem nut 3.00\nshow 1\n"
+   base: 0.0, rebate 0%: 0.00 of 27.00
+   now:  0.0, rebate 0%: 0.00 of 0.00
+no input reached which.4: test it yourself, with an `ex` or an input file tests/NAME.in

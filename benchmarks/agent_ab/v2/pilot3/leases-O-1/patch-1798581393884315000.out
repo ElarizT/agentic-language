@@ -1,0 +1,28 @@
+saved. compiles, all 9 examples hold
+main: 6197 of 12537 inputs give something else than the base, in 14 ways. Is each of them wanted?
+1. 2783x stdin "0 add a\n0 take ann\n40 take a\n0 done ann 1\n"
+   base: ok
+   now:  error: lease
+2. 2104x stdin "0 add a 2\n"
+   base: error: syntax
+   now:  ok
+3. 535x stdin "0 revive 0\n"
+   base: error: unknown
+   now:  error: job
+4. 441x stdin "0 revive\n"
+   base: error: unknown
+   now:  error: syntax
+5. 192x stdin "0 fail a 0\n"
+   base: error: lease
+   now:  error: syntax
+6. 97x stdin "0 add a\n0 take a\n40 list\n"
+   base: a leased a
+   now:  a waiting
+7. 26x stdin "0 add wash\n0 add wash 2\n"
+   base: error: syntax
+   now:  error: exists
+8. 4x stdin "0 add a\n0 take leased\n40 add a\n0 list\n"
+   base: a leased leased
+   now:  a waiting
+   and 15 inputs with other differences
+no input reached release.4-5, revive.3-5: test them yourself, with an `ex` or an input file tests/NAME.in

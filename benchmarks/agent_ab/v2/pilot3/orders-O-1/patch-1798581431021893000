@@ -1,0 +1,39 @@
+fn words(verb: str) -> int? {
+  match verb {
+    "open" | "customers" => return some(0)
+    "drop" | "show" | "account" | "sales" => return some(1)
+    "item" | "rebate" | "limit" | "pay" | "send" | "back" | "merge" => return some(2)
+    "offer" | "order" => return some(3)
+    _ => return none
+  }
+}
+
+// Whether a verb can take this many words: order takes names and pieces in pairs, send and back take one or two more.
+fn allowed(verb: str, count: int) -> bool
+  ex allowed("order", 3)
+  ex !allowed("order", 2)
+  ex allowed("send", 3)
+  ex !allowed("send", 4)
+{
+  if verb == "order" { return count >= 3 && count % 2 == 1 }
+  if verb == "send" || verb == "back" { return count == 2 || count == 3 }
+  return count == (words(verb) ?? -1)
+}
+
+fn parse(line: str) -> Command fails
+  ex parse("order ann nut 5") == Command { verb: "order", words: ["ann", "nut", "5"] }
+  ex parse("order ann nut") fails
+  ex parse("order ann  5") fails
+  ex parse("steal nut") fails
+{
+  let parts = split(line, " ")
+  if len(parts) == 0 { fail "unknown" }
+  match words(parts[0]) {
+    none => { fail "unknown" }
+    some(_) => {
+      let rest = slice(parts, 1, len(parts))
+      if !allowed(parts[0], len(rest)) || contains(rest, "") { fail "syntax" }
+      return Command { verb: parts[0], words: rest }
+    }
+  }
+}

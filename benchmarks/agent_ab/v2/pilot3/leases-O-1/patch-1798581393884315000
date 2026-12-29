@@ -1,0 +1,124 @@
+struct Queue { now: int, jobs: {str: str}, waiting: [str], leases: [Lease], limit: {str: int}, used: {str: int} }
+fn new_queue() -> Queue {
+  return Queue { now: 0, jobs: {}, waiting: [], leases: [], limit: {}, used: {} }
+}
+fn tick(mut q: Queue, time: int) {
+  q.now = max(q.now, time)
+  expire(mut q)
+}
+fn add(mut q: Queue, job: str, tries: int) -> str fails {
+  if contains(q.jobs, job) { fail "exists" }
+  q.limit[job] = tries
+  q.used[job] = 0
+  back(mut q, job)
+  return "ok"
+}
+fn release(mut q: Queue, job: str) {
+  let max_tries = get(q.limit, job) ?? 0
+  if max_tries > 0 && (get(q.used, job) ?? 0) >= max_tries {
+    q.jobs[job] = "dead"
+  } else {
+    back(mut q, job)
+  }
+}
+fn expire(mut q: Queue)
+  ex { var q = Queue { now: 40, jobs: {"a": "leased"}, waiting: [], leases: [Lease { worker: "w", job: "a", until: 40, open: true }], limit: {}, used: {} }; expire(mut q); q.waiting == ["a"] }
+{
+  var over: [Lease] = []
+  for i in 0..len(q.leases) {
+    if q.leases[i].open && q.leases[i].until <= q.now {
+      push(mut over, q.leases[i])
+      q.leases[i].open = false
+    }
+  }
+  sort_by(mut over, ends)
+  for lease in over {
+    if (get(q.jobs, lease.job) ?? "") == "leased" { release(mut q, lease.job) }
+  }
+}
+fn find(q: Queue, worker: str, text: str) -> int fails
+  post result >= 0 && result < len(q.leases)
+{
+  let n = number(text)?
+  if n < 1 || n > len(q.leases) { fail "lease" }
+  let lease = q.leases[n - 1]
+  if !lease.open || lease.until <= q.now || lease.worker != worker { fail "lease" }
+  return n - 1
+}
+fn give_up(mut q: Queue, worker: str, text: str) -> str fails {
+  let i = find(q, worker, text)?
+  let job = q.leases[i].job
+  q.leases[i].open = false
+  if (get(q.jobs, job) ?? "") == "leased" { release(mut q, job) }
+  return "ok"
+}
+fn revive(mut q: Queue, job: str) -> str fails {
+  if (get(q.jobs, job) ?? "") != "dead" { fail "job" }
+  q.used[job] = 0
+  back(mut q, job)
+  return "ok"
+}
+fn rows(q: Queue) -> [str] {
+  var out: [str] = []
+  for job, state in q.jobs {
+    let short = slice(job, 0, min(len(job), 12))
+    if state == "leased" {
+      push(mut out, f"{short} leased {holder(q, job)}")
+    } else {
+      push(mut out, f"{short} {state}")
+    }
+  }
+  return out
+}
+fn words(verb: str) -> int? {
+  match verb {
+    "add" | "take" | "revive" => return some(1)
+    "done" | "fail" | "beat" => return some(2)
+    "list" => return some(0)
+    _ => return none
+  }
+}
+fn is_tries(text: str) -> bool {
+  if len(text) != 1 { return false }
+  let c = code(text, 0)
+  return c >= '1' && c <= '9'
+}
+fn parse(line: str) -> Event fails
+  ex parse("5 take ann") == Event { time: 5, verb: "take", args: ["ann"] }
+  ex parse("5 take") fails
+  ex parse("5 take ") fails
+  ex parse("5 add a 3") == Event { time: 5, verb: "add", args: ["a", "3"] }
+  ex parse("5 add a 0") fails
+  ex parse("5 add a 10") fails
+{
+  let parts = split(line, " ")
+  if len(parts) < 2 || contains(parts, "") { fail "syntax" }
+  let time = number(parts[0])?
+  let args = slice(parts, 2, len(parts))
+  match words(parts[1]) {
+    none => { fail "unknown" }
+    some(n) => {
+      if len(args) != n && !(parts[1] == "add" && len(args) == 2) { fail "syntax" }
+      if len(args) == 2 {
+        if !is_tries(args[1]) { fail "syntax" }
+      }
+      return Event { time: time, verb: parts[1], args: args }
+    }
+  }
+}
+fn answer(mut q: Queue, e: Event) -> [str] fails
+  pre (len(e.args) == (words(e.verb) ?? -1) || (e.verb == "add" && len(e.args) == 2)) && q.now >= 0 && q.now < 1000000000
+{
+  match e.verb {
+    "add" => {
+      let tries = if len(e.args) == 2 { code(e.args[1], 0) - '0' } else { 0 }
+      return [add(mut q, e.args[0], tries)?]
+    }
+    "take" => return [take(mut q, e.args[0])]
+    "done" => return [done(mut q, e.args[0], e.args[1])?]
+    "fail" => return [give_up(mut q, e.args[0], e.args[1])?]
+    "beat" => return [beat(mut q, e.args[0], e.args[1])?]
+    "revive" => return [revive(mut q, e.args[0])?]
+    _ => return rows(q)
+  }
+}

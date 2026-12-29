@@ -1,0 +1,3 @@
+saved, but it does NOT compile yet. Repair these lines:
+main.2: missing fields of Book: names
+    var book = Book { goods: {}, people: {}, orders: {} }

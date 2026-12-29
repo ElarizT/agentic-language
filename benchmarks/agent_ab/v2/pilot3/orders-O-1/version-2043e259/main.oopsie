@@ -1,0 +1,41 @@
+// Reads the commands of a wholesaler from standard input and answers each.
+use "command.oopsie"
+use "orders.oopsie"
+use "report.oopsie"
+
+const QUESTIONS: str = "show open account customers sales"
+
+// The answer to a command: the lines to print.
+fn respond(mut b: Book, line: str) -> [str] fails {
+  let c = parse(line)?
+  if contains(split(QUESTIONS, " "), c.verb) { return answer(b, c)? }
+  return [apply(mut b, c)?]
+}
+
+fn main() uses io {
+  var book = Book { goods: {}, people: {}, orders: {} }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in respond(mut book, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}
+
+// Whether a verb can take this many words: order takes names and pieces in pairs, send and back take one or two more.
+fn allowed(verb: str, count: int) -> bool
+  ex allowed("order", 3)
+  ex !allowed("order", 2)
+  ex allowed("send", 3)
+  ex !allowed("send", 4)
+{
+  if verb == "order" { return count >= 3 && count % 2 == 1 }
+  if verb == "send" || verb == "back" { return count == 2 || count == 3 }
+  return count == (words(verb) ?? -1)
+}

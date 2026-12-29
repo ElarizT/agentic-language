@@ -1,0 +1,24 @@
+fn parse(line: str) -> Event fails
+  ex parse("5 take ann") == Event { time: 5, verb: "take", args: ["ann"] }
+  ex parse("5 take") fails
+  ex parse("5 take ") fails
+  ex parse("5 add a 3") == Event { time: 5, verb: "add", args: ["a", "3"] }
+  ex parse("5 add a 0") fails
+  ex parse("5 add a 10") fails
+  ex parse("5 fail a 0") == Event { time: 5, verb: "fail", args: ["a", "0"] }
+{
+  let parts = split(line, " ")
+  if len(parts) < 2 || contains(parts, "") { fail "syntax" }
+  let time = number(parts[0])?
+  let args = slice(parts, 2, len(parts))
+  match words(parts[1]) {
+    none => { fail "unknown" }
+    some(n) => {
+      if len(args) != n && !(parts[1] == "add" && len(args) == 2) { fail "syntax" }
+      if parts[1] == "add" && len(args) == 2 {
+        if !is_tries(args[1]) { fail "syntax" }
+      }
+      return Event { time: time, verb: parts[1], args: args }
+    }
+  }
+}

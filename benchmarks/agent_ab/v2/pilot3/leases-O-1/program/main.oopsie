@@ -1,0 +1,65 @@
+// Reads the log from standard input and answers each event.
+use "event.oopsie"
+use "jobs.oopsie"
+use "report.oopsie"
+
+fn answer(mut q: Queue, e: Event) -> [str] fails
+  pre (len(e.args) == (words(e.verb) ?? -1) || (e.verb == "add" && len(e.args) == 2)) && q.now >= 0 && q.now < 1000000000
+{
+  match e.verb {
+    "add" => {
+      let tries = if len(e.args) == 2 { number(e.args[1])? } else { 0 }
+      return [add(mut q, e.args[0], tries)?]
+    }
+    "take" => return [take(mut q, e.args[0])]
+    "done" => return [done(mut q, e.args[0], e.args[1])?]
+    "fail" => return [give_up(mut q, e.args[0], e.args[1])?]
+    "beat" => return [beat(mut q, e.args[0], e.args[1])?]
+    "revive" => return [revive(mut q, e.args[0])?]
+    _ => return rows(q)
+  }
+}
+
+fn main() uses io {
+  var q = new_queue()
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        var event: Event? = none
+        attempt { event = some(parse(line)?) } else e { print(f"error: {e}") }
+        if is_some(event) {
+          // Outside the `attempt`: the clock goes on even if the event is refused.
+          tick(mut q, unwrap(event).time)
+          attempt {
+            for row in answer(mut q, unwrap(event))? { print(row) }
+          } else e {
+            print(f"error: {e}")
+          }
+        }
+      }
+    }
+  }
+}
+
+fn release(mut q: Queue, job: str) {
+  let max_tries = get(q.limit, job) ?? 0
+  if max_tries > 0 && (get(q.used, job) ?? 0) >= max_tries {
+    q.jobs[job] = "dead"
+  } else {
+    back(mut q, job)
+  }
+}
+
+fn revive(mut q: Queue, job: str) -> str fails {
+  if (get(q.jobs, job) ?? "") != "dead" { fail "job" }
+  q.used[job] = 0
+  back(mut q, job)
+  return "ok"
+}
+
+fn is_tries(text: str) -> bool {
+  if len(text) != 1 { return false }
+  let c = code(text, 0)
+  return c >= '1' && c <= '9'
+}

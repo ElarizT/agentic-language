@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "O",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: A late `done`, `fail` or `beat` now gets `error: lease` once its lease is over, expired leases go back to the queue as the clock reaches their end time, `add JOB TRIES` and `revive JOB` work as specified, and `list` shows 12-character names. The existing tests pass, `oopsie check` is clean, and I added seven regression tests under `tests/` for the new behavior.",
+ "answers": 1,
+ "turns": 11,
+ "seconds": 137.5,
+ "tokens": {
+  "in": 389060,
+  "of which cached": 337789,
+  "out": 26414
+ },
+ "dollars": 0.0268,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 10,
+ "never ended": []
+}

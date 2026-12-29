@@ -1,0 +1,9 @@
+saved. compiles, all 10 examples hold
+main: 4856 of 14246 inputs give something else than the base, in 2 new ways (and 6 that you have seen before). Is each of them wanted?
+1. 1x stdin "0 add a\n0 take revive\n40 list\n"
+   base: a leased revive
+   now:  a waiting
+2. 1x stdin "0 add a\n0 take error\n40 list\n"
+   base: a leased error
+   now:  a waiting
+no input reached revive.3-5: test them yourself, with an `ex` or an input file tests/NAME.in

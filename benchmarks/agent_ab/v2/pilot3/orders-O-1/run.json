@@ -1,0 +1,25 @@
+{
+ "task": "orders",
+ "arm": "O",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `order`, `send`, `back`, `show` and `open` now handle several items per order, orders keep their snapshotted prices and rebate, and `merge` aliases customers, with the existing tests and three new scenario tests in `tests/` all passing.",
+ "answers": 1,
+ "turns": 11,
+ "seconds": 221.7,
+ "tokens": {
+  "in": 388460,
+  "of which cached": 324320,
+  "out": 43021
+ },
+ "dollars": 0.0376,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 10,
+ "never ended": []
+}

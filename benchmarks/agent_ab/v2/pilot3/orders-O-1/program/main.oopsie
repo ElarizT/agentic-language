@@ -1,0 +1,104 @@
+// Reads the commands of a wholesaler from standard input and answers each.
+use "command.oopsie"
+use "orders.oopsie"
+use "report.oopsie"
+
+const QUESTIONS: str = "show open account customers sales"
+
+// The answer to a command: the lines to print.
+fn respond(mut b: Book, line: str) -> [str] fails {
+  let c = parse(line)?
+  if contains(split(QUESTIONS, " "), c.verb) { return answer(b, c)? }
+  return [apply(mut b, c)?]
+}
+
+fn main() uses io {
+  var book = Book { goods: {}, people: {}, orders: {}, names: {} }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in respond(mut book, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}
+
+// Whether a verb can take this many words: order takes names and pieces in pairs, send and back take one or two more.
+fn allowed(verb: str, count: int) -> bool
+  ex allowed("order", 3)
+  ex !allowed("order", 2)
+  ex allowed("send", 3)
+  ex !allowed("send", 4)
+{
+  if verb == "order" { return count >= 3 && count % 2 == 1 }
+  if verb == "send" || verb == "back" { return count == 2 || count == 3 }
+  return count == (words(verb) ?? -1)
+}
+
+struct Line {
+  item: str,
+  quantity: int,               // without the pieces that were dropped
+  sent: int,
+  back: int,                   // so many of those that were sent have come back
+  each: int,                   // what a piece costs, as it was when the order was made
+}
+
+// The customer that a name belongs to.
+fn canon(b: Book, name: str) -> str {
+  return get(b.names, name) ?? name
+}
+
+// What the pieces that are kept cost. The rebate is rounded once, for all of them together: so the
+// deliveries of an order add up to its price.
+fn kept_total(o: Order) -> int {
+  var t = 0
+  for l in o.lines { t += (l.sent - l.back) * l.each }
+  return less(t, o.rebate)
+}
+
+// What the pieces cost that are not dropped and have not come back.
+fn left_total(o: Order) -> int {
+  var t = 0
+  for l in o.lines { t += (l.quantity - l.back) * l.each }
+  return less(t, o.rebate)
+}
+
+// The place of an item in an order. Without an item, the order must have only one.
+fn which(o: Order, item: str) -> int fails {
+  if item == "" {
+    if len(o.lines) == 1 { return 0 }
+    fail "item"
+  }
+  for k in 0..len(o.lines) {
+    if o.lines[k].item == item { return k }
+  }
+  fail "item"
+}
+
+// The customer of the name that is merged into another one: their orders and what they have paid go to the other.
+fn merge(mut b: Book, keep: str, gone: str) -> str fails {
+  let a = canon(b, keep)
+  let g = canon(b, gone)
+  if a == g { fail "same" }
+  var target = customer(b.people, a)
+  target.paid += customer(b.people, g).paid
+  b.people[a] = target
+  if contains(b.people, g) { remove(mut b.people, g) }
+  for k, o in b.orders {
+    if o.customer == g {
+      var moved = o
+      moved.customer = a
+      b.orders[k] = moved
+    }
+  }
+  for k, v in b.names {
+    if v == g { b.names[k] = a }
+  }
+  b.names[g] = a
+  return "ok"
+}

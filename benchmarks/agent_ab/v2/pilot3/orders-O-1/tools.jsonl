@@ -1,0 +1,22 @@
+{"tool": "oopsie", "args": "spec ", "before": "3a7f6429", "after": "3a7f6429", "exit": 0, "ms": 1, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.xIXA7HyqsU/program ", "before": "3a7f6429", "after": "3a7f6429", "exit": 0, "ms": 1790, "patch": ""}
+{"tool": "oopsie", "args": "show main.oopsie ", "before": "3a7f6429", "after": "3a7f6429", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "3a7f6429", "after": "2043e259", "exit": 0, "ms": 6642, "patch": "1798581431021893000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.96TCsxYdwm/program ", "before": "2043e259", "after": "2043e259", "exit": 0, "ms": 2042, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "2043e259", "after": "73d48188", "exit": 2, "ms": 20, "patch": "1798581449824120000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.sTHaqnleHw/program ", "before": "73d48188", "after": "73d48188", "exit": 2, "ms": 4, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "73d48188", "after": "0a854c05", "exit": 2, "ms": 15, "patch": "1798581455777651000"}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "0a854c05", "after": "b53c38a0", "exit": 0, "ms": 4928, "patch": "1798581455807579000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.t0PxpVc2zh/program ", "before": "b53c38a0", "after": "b53c38a0", "exit": 0, "ms": 2427, "patch": ""}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "b53c38a0", "after": "b53c38a0", "exit": 0, "ms": 2753, "patch": ""}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "b53c38a0", "after": "b53c38a0", "exit": 0, "ms": 8, "patch": ""}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "b53c38a0", "after": "b53c38a0", "exit": 0, "ms": 2840, "patch": ""}
+{"tool": "oopsie", "args": "check main.oopsie ", "before": "b53c38a0", "after": "b53c38a0", "exit": 1, "ms": 244, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "b53c38a0", "after": "81a065bb", "exit": 0, "ms": 5111, "patch": "1798581517743427000"}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "81a065bb", "after": "d91c8abb", "exit": 0, "ms": 4811, "patch": "1798581522873548000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.I1Y5iW3ajl/program ", "before": "d91c8abb", "after": "d91c8abb", "exit": 0, "ms": 2649, "patch": ""}
+{"tool": "oopsie", "args": "check main.oopsie ", "before": "d91c8abb", "after": "d91c8abb", "exit": 1, "ms": 175, "patch": ""}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "d91c8abb", "after": "d91c8abb", "exit": 0, "ms": 2605, "patch": ""}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "d91c8abb", "after": "d91c8abb", "exit": 0, "ms": 6, "patch": ""}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "d91c8abb", "after": "d91c8abb", "exit": 0, "ms": 11, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.ofszIONy9x/program ", "before": "d91c8abb", "after": "d91c8abb", "exit": 0, "ms": 6, "patch": ""}

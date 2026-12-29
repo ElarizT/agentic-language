@@ -1,0 +1,16 @@
+fn answer(mut q: Queue, e: Event) -> [str] fails
+  pre (len(e.args) == (words(e.verb) ?? -1) || (e.verb == "add" && len(e.args) == 2)) && q.now >= 0 && q.now < 1000000000
+{
+  match e.verb {
+    "add" => {
+      let tries = if len(e.args) == 2 { number(e.args[1])? } else { 0 }
+      return [add(mut q, e.args[0], tries)?]
+    }
+    "take" => return [take(mut q, e.args[0])]
+    "done" => return [done(mut q, e.args[0], e.args[1])?]
+    "fail" => return [give_up(mut q, e.args[0], e.args[1])?]
+    "beat" => return [beat(mut q, e.args[0], e.args[1])?]
+    "revive" => return [revive(mut q, e.args[0])?]
+    _ => return rows(q)
+  }
+}

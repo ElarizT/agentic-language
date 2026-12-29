@@ -1,0 +1,27 @@
+saved. compiles, all 25 examples hold
+main: 2636 of 12025 inputs give something else than the base, in 180 ways. Is each of them wanted?
+1. 216x stdin "back 0 0 merge\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {}, people: {}, orders: {} }, Command { verb: "back", words: ["0", "0", "merge"] }) breaks `pre len(c.words) == (words ...
+2. 136x stdin "limit a 0.00\npay o 0.00\nback 0 0 merge\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {}, people: {"a": Customer { rebate: 0, limit: some(0), paid: 0 }, "o": Customer { rebate: 0, limit: none, paid: 0 }}, ...
+3. 19x stdin "send 0 0 0\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {}, people: {}, orders: {} }, Command { verb: "send", words: ["0", "0", "0"] }) breaks `pre len(c.words) == (words(c.v ...
+4. 12x stdin "item nut 0.00\norder a nut 9\nsend a 0 0.0\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {"nut": Item { price: 0, offers: {} }}, people: {}, orders: {1: Order { customer: "a", item: "nut", quantity: 9, sent: ...
+5. 8x stdin "item a 0.00\nsend a a 0\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {"a": Item { price: 0, offers: {} }}, people: {}, orders: {} }, Command { verb: "send", words: ["a", "a", "0"] }) brea ...
+6. 4x stdin "item nut 0.00\norder a nut 9\noffer nut 10 0.00\norder a nut 9\nsend n t 0\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {"nut": Item { price: 0, offers: {10: 0} }}, people: {}, orders: {1: Order { customer: "a", item: "nut", quantity: 9,  ...
+7. 3x stdin "item nut 0.00\norder a nut 9\noffer nut 10 0.00\norder a nut 9\norder a nut 1\norder o nut 99\nback bo nut 100\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {"nut": Item { price: 0, offers: {10: 0} }}, people: {}, orders: {1: Order { customer: "a", item: "nut", quantity: 9,  ...
+8. 3x stdin "back a 0 c\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {}, people: {}, orders: {} }, Command { verb: "back", words: ["a", "0", "c"] }) breaks `pre len(c.words) == (words(c.v ...
+   and 2235 inputs with other differences

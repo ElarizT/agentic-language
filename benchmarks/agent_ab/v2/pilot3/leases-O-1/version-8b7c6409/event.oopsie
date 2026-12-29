@@ -1,0 +1,47 @@
+// Takes the lines of the log apart. An event that can't be fails with the reason.
+struct Event { time: int, verb: str, args: [str] }
+
+// How many words follow each verb.
+fn words(verb: str) -> int? {
+  match verb {
+    "add" | "take" => return some(1)
+    "done" | "fail" | "beat" => return some(2)
+    "list" => return some(0)
+    _ => return none
+  }
+}
+
+// A number of 1 to 9 digits.
+fn number(text: str) -> int fails
+  post result >= 0
+  ex number("120") == 120
+  ex number("1x") fails
+{
+  if len(text) < 1 || len(text) > 9 { fail "syntax" }
+  var n = 0
+  for i in 0..len(text) {
+    let c = code(text, i)
+    if c < '0' || c > '9' { fail "syntax" }
+    n = n * 10 + c - '0'
+  }
+  return n
+}
+
+// `TIME VERB WORD...`
+fn parse(line: str) -> Event fails
+  ex parse("5 take ann") == Event { time: 5, verb: "take", args: ["ann"] }
+  ex parse("5 take") fails
+  ex parse("5 take ") fails
+{
+  let parts = split(line, " ")
+  if len(parts) < 2 || contains(parts, "") { fail "syntax" }
+  let time = number(parts[0])?
+  let args = slice(parts, 2, len(parts))
+  match words(parts[1]) {
+    none => { fail "unknown" }
+    some(n) => {
+      if len(args) != n { fail "syntax" }
+      return Event { time: time, verb: parts[1], args: args }
+    }
+  }
+}

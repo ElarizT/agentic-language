@@ -1,0 +1,19 @@
+fn new(mut b: Book, name: str, items: [str], pieces: [int]) -> str fails
+  pre len(items) == len(pieces) && len(items) > 0
+{
+  let n = len(b.orders) + 1
+  var lines: [Line] = []
+  for k in 0..len(items) {
+    let each = price(b.goods, items[k], pieces[k])?
+    push(mut lines, Line { item: items[k], quantity: pieces[k], sent: 0, back: 0, each: each })
+  }
+  let who = customer(b.people, name)
+  let o = Order { customer: name, rebate: who.rebate, lines: lines }
+  let total = left_total(o)
+  match who.limit {
+    none => {}
+    some(most) => { if will_get(b, name) + total - who.paid > most { fail "limit" } }
+  }
+  b.orders[n] = o
+  return f"order {n}: {euros(total)}"
+}

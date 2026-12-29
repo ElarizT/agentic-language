@@ -1,0 +1,1 @@
+apply.2: pre len(c.words) > 0 && (c.verb != "merge" || len(c.words) == 2)
