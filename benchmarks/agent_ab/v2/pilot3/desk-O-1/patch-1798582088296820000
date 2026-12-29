@@ -1,0 +1,123 @@
+struct Ticket {
+  name: str,
+  limit: int,          // it has to be answered within so many seconds of working time
+  used: int,           // working time that it has taken up to `since`
+  since: int?,         // its clock has run since then; none: it waits for the customer
+  base: int,           // when its clock last started
+  left0: int,          // the working time that it had left then
+  due: int,            // when the limit is reached; only set by `running`
+  person: str,         // who has it; "" is nobody
+}
+
+struct Desk {
+  tickets: {str: Ticket},      // those that are open, in the order in which they came
+  spent: {str: int},           // working time that a person has had tickets, up to their `since`
+  done: int,
+  late: int,
+  hours: Hours,                // the working hours
+}
+
+// The working time that a ticket still has at the time t; below 0 it is late.
+fn left(h: Hours, k: Ticket, t: int) -> int {
+  match k.since {
+    none => return k.limit - k.used
+    some(since) => return k.limit - k.used - between(h, since, t)
+  }
+}
+
+// When the limit of a running ticket is reached, with the working hours that there are now.
+fn due_of(h: Hours, k: Ticket) -> int {
+  return reach(h, k.base, k.left0)
+}
+
+// Bring the working time of a ticket, and of the person who has it, up to the time t.
+fn book(mut d: Desk, mut k: Ticket, t: int) {
+  match k.since {
+    none => {}
+    some(since) => {
+      let n = between(d.hours, since, t)
+      k.used += n
+      k.since = some(t)
+      if k.person != "" { d.spent[k.person] = (get(d.spent, k.person) ?? 0) + n }
+    }
+  }
+}
+
+// From the time t on, the clock of the ticket runs with what is left.
+fn restart(h: Hours, mut k: Ticket, t: int) -> str {
+  k.since = some(t)
+  k.base = t
+  k.left0 = k.limit - k.used
+  return f"due {show(due_of(h, k))}"
+}
+
+// Carry out an event that changes something, and return the answer.
+fn apply(mut d: Desk, e: Event) -> str fails
+  pre fits(e.verb, len(e.words))
+{
+  if e.verb == "hours" {
+    let w = weekday(e.words[0])?
+    let shifts = shifts_of(e.words)?
+    var spans: [Span] = []
+    let last = d.hours.epochs[len(d.hours.epochs) - 1].spans
+    for s in last { if s.wd != w { push(mut spans, s) } }
+    let pairs = len(shifts) / 2
+    for i in 0..pairs { push(mut spans, Span { wd: w, a: shifts[2 * i], b: shifts[2 * i + 1] }) }
+    if len(spans) == 0 { fail "hours" }
+    change_hours(mut d.hours, e.time / DAY + 1, spans)
+    return "ok"
+  }
+  if e.verb == "closed" {
+    let c = number(e.words[0], 5)?
+    if c <= e.time / DAY { fail "day" }
+    close_day(mut d.hours, c)
+    return "ok"
+  }
+  let name = e.words[0]
+  let t = e.time
+  if e.verb == "open" {
+    let limit = seconds(e.words[1])?
+    if contains(d.tickets, name) { fail "exists" }
+    var k = Ticket { name: name, limit: limit, used: 0, since: none, base: t, left0: limit, due: t, person: "" }
+    let answer = restart(d.hours, mut k, t)
+    d.tickets[name] = k
+    return answer
+  }
+  if e.verb == "more" {
+    let n = seconds(e.words[1])?
+    var k = ticket(d, name)?
+    book(mut d, mut k, t)
+    k.limit += n
+    var answer = verdict(left(d.hours, k, t))
+    if is_some(k.since) { answer = restart(d.hours, mut k, t) }
+    d.tickets[name] = k
+    return answer
+  }
+  var k = ticket(d, name)?
+  var answer = "ok"
+  match e.verb {
+    "give" => {
+      book(mut d, mut k, t)
+      k.person = e.words[1]
+    }
+    "wait" => {
+      if !is_some(k.since) { fail "waiting" }
+      book(mut d, mut k, t)
+      k.since = none
+    }
+    "back" => {
+      if is_some(k.since) { fail "not waiting" }
+      answer = restart(d.hours, mut k, t)
+    }
+    "done" => {
+      book(mut d, mut k, t)
+      remove(mut d.tickets, name)
+      d.done += 1
+      if left(d.hours, k, t) < 0 { d.late += 1 }
+      return verdict(left(d.hours, k, t))
+    }
+    _ => { fail "unknown" }
+  }
+  d.tickets[name] = k
+  return answer
+}

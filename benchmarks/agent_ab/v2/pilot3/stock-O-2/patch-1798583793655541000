@@ -1,0 +1,27 @@
+struct Row { name: str, profit: int, first: int }
+struct Hit { name: str, left: int, minimum: int, since: int }
+fn oldest(r: Row) -> int { return r.first }
+fn began(h: Hit) -> int { return h.since }
+   // The items with the highest profit; of two with the same, the one that was bought first.
+fn top(shop: Shop, n: int) -> [str]
+  pre n >= 0
+{
+  var rows: [Row] = []
+  for name, i in shop.items { push(mut rows, Row { name: name, profit: i.profit, first: i.first }) }
+  sort_by(mut rows, oldest)
+  sort_by(mut rows, loss)
+  var out: [str] = []
+  for r in slice(rows, 0, min(n, len(rows))) { push(mut out, f"{r.name} {r.profit}") }
+  return out
+}
+answer.22-29:
+    "short" => {
+      var hits: [Hit] = []
+      for name, i in shop.items {
+        if i.since > 0 { push(mut hits, Hit { name: name, left: left(i.lots), minimum: i.minimum, since: i.since }) }
+      }
+      sort_by(mut hits, began)
+      var rows: [str] = []
+      for h in hits { push(mut rows, f"{h.name} {h.left} of {h.minimum}") }
+      return rows
+    }

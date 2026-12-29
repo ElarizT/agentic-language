@@ -1,0 +1,2 @@
+CHANGES.1: const CHANGES: str = "buy sell back lose min cancel"
+main.2:   var shop = Shop { items: {}, log: {}, buyers: {}, entries: 0, ticks: 0 }

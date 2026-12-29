@@ -1,0 +1,6 @@
+saved, but it does NOT compile yet. Repair these lines:
+main.2: Shop has no field `log` (fields: items, sales, buyers, short, entries)
+  and: the type of `{}` is unknown here; annotate: `var m: {str: int} = {}`
+  and: Shop has no field `ticks` (fields: items, sales, buyers, short, entries)
+  and: missing fields of Shop: sales, short
+    var shop = Shop { items: {}, log: {}, buyers: {}, entries: 0, ticks: 0 }

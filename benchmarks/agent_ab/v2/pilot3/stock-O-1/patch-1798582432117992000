@@ -1,0 +1,202 @@
+struct Item { lots: [Lot], minimum: int, profit: int, since: int, first: int, hist: [Event] }
+
+// One accepted change of an item: a purchase, sale, return, loss or new minimum.
+struct Event { kind: str, entry: int, stamp: int, count: int, each: int, buyer: str, sale: int }
+
+struct Shop {
+  items: {str: Item},          // by name
+  sales: {int: Sale},          // by the number of the entry
+  buyers: {str: Buyer},
+  owners: {int: str},          // the item of each entry that is not cancelled
+  entries: int,                // how many there have been
+  stamps: int,                 // how many changes there have been, minimums too
+}
+
+fn tick(mut shop: Shop) -> int {
+  shop.stamps += 1
+  return shop.stamps
+}
+
+fn owner(shop: Shop, n: int) -> str fails {
+  match get(shop.owners, n) {
+    none => { fail "entry" }
+    some(name) => return name
+  }
+}
+
+// An item has changed: is it short now, and since when?
+fn settle(mut i: Item, stamp: int) {
+  if left(i.lots) >= i.minimum {
+    i.since = 0
+  } else if i.since == 0 {
+    i.since = stamp
+  }
+}
+
+// Plays one change on an item, and writes the sale it makes. Returns the cost. Fails if it is not possible.
+fn play(mut shop: Shop, mut i: Item, name: str, e: Event) -> int fails {
+  if e.kind != "buy" && i.first == 0 { fail "item" }
+  if e.kind == "buy" {
+    if i.first == 0 { i.first = e.stamp }
+    push(mut i.lots, Lot { entry: e.entry, left: e.count, cost: e.each })
+    settle(mut i, e.stamp)
+    return 0
+  }
+  if e.kind == "sell" {
+    if left(i.lots) < e.count { fail "stock" }
+    let taken = take(mut i.lots, e.count)
+    shop.sales[e.entry] = Sale { item: name, buyer: e.buyer, price: e.each, sold: e.count, taken: taken }
+    i.profit += e.count * e.each - cost(taken)
+    settle(mut i, e.stamp)
+    return cost(taken)
+  }
+  if e.kind == "back" {
+    var s = sale(shop, e.sale)?
+    if count(s.taken) < e.count { fail "quantity" }
+    let worth = put_back(mut i.lots, mut s.taken, e.count)
+    shop.sales[e.sale] = s
+    i.profit -= e.count * s.price - worth
+    settle(mut i, e.stamp)
+    return worth
+  }
+  if e.kind == "lose" {
+    if left(i.lots) < e.count { fail "stock" }
+    let worth = cost(take(mut i.lots, e.count))
+    i.profit -= worth
+    settle(mut i, e.stamp)
+    return worth
+  }
+  i.minimum = e.count
+  settle(mut i, e.stamp)
+  return 0
+}
+
+// The item as it is after these changes, all played from nothing. Fails if one of them is not possible.
+fn rebuild(mut shop: Shop, name: str, hist: [Event]) -> Item fails {
+  var i = Item { lots: [], minimum: 0, profit: 0, since: 0, first: 0, hist: [] }
+  for e in hist {
+    play(mut shop, mut i, name, e)?
+    push(mut i.hist, e)
+  }
+  return i
+}
+
+fn buy(mut shop: Shop, name: str, quantity: int, each: int) -> str fails {
+  let n = entry(mut shop)
+  var i = get(shop.items, name) ?? Item { lots: [], minimum: 0, profit: 0, since: 0, first: 0, hist: [] }
+  let s = tick(mut shop)
+  let e = Event { kind: "buy", entry: n, stamp: s, count: quantity, each: each, buyer: "", sale: 0 }
+  play(mut shop, mut i, name, e)?
+  push(mut i.hist, e)
+  shop.items[name] = i
+  shop.owners[n] = name
+  return f"entry {n}"
+}
+
+fn sell(mut shop: Shop, name: str, quantity: int, price: int, buyer: str) -> str fails {
+  var i = item(shop, name)?
+  let n = entry(mut shop)
+  let s = tick(mut shop)
+  let e = Event { kind: "sell", entry: n, stamp: s, count: quantity, each: price, buyer: buyer, sale: 0 }
+  let c = play(mut shop, mut i, name, e)?
+  push(mut i.hist, e)
+  shop.items[name] = i
+  shop.owners[n] = name
+  var who = get(shop.buyers, buyer) ?? Buyer { sales: 0, paid: 0 }
+  who.sales += 1
+  who.paid += quantity * price
+  shop.buyers[buyer] = who
+  return f"entry {n}, cost {c}"
+}
+
+// Pieces of a sale come back, and the buyer gets the money back.
+fn back(mut shop: Shop, number: int, quantity: int) -> str fails {
+  let s = sale(shop, number)?
+  var i = item(shop, s.item)?
+  let n = entry(mut shop)
+  let t = tick(mut shop)
+  let e = Event { kind: "back", entry: n, stamp: t, count: quantity, each: 0, buyer: "", sale: number }
+  let worth = play(mut shop, mut i, s.item, e)?
+  push(mut i.hist, e)
+  shop.items[s.item] = i
+  shop.owners[n] = s.item
+  var who = get(shop.buyers, s.buyer) ?? Buyer { sales: 0, paid: 0 }
+  who.paid -= quantity * s.price
+  shop.buyers[s.buyer] = who
+  return f"entry {n}, cost {worth}"
+}
+
+// Pieces are broken or stolen.
+fn lose(mut shop: Shop, name: str, quantity: int) -> str fails {
+  var i = item(shop, name)?
+  let n = entry(mut shop)
+  let t = tick(mut shop)
+  let e = Event { kind: "lose", entry: n, stamp: t, count: quantity, each: 0, buyer: "", sale: 0 }
+  let worth = play(mut shop, mut i, name, e)?
+  push(mut i.hist, e)
+  shop.items[name] = i
+  shop.owners[n] = name
+  return f"entry {n}, cost {worth}"
+}
+
+// There should always be so many pieces of an item in stock.
+fn keep(mut shop: Shop, name: str, minimum: int) -> str fails {
+  var i = item(shop, name)?
+  let t = tick(mut shop)
+  let e = Event { kind: "min", entry: 0, stamp: t, count: minimum, each: 0, buyer: "", sale: 0 }
+  play(mut shop, mut i, name, e)?
+  push(mut i.hist, e)
+  shop.items[name] = i
+  return "ok"
+}
+
+// Takes entry n back: afterwards everything is as if it had never been made. Fails if a later change would not be possible.
+fn cancel(mut shop: Shop, n: int) -> str fails {
+  let name = owner(shop, n)?
+  attempt {
+    var i = item(shop, name)?
+    var hist: [Event] = []
+    var gone = Event { kind: "", entry: 0, stamp: 0, count: 0, each: 0, buyer: "", sale: 0 }
+    for e in i.hist {
+      if e.entry == n { gone = e } else { push(mut hist, e) }
+    }
+    if gone.kind == "sell" {
+      var who = get(shop.buyers, gone.buyer) ?? Buyer { sales: 0, paid: 0 }
+      who.sales -= 1
+      who.paid -= gone.count * gone.each
+      shop.buyers[gone.buyer] = who
+      remove(mut shop.sales, n)
+    }
+    if gone.kind == "back" {
+      let s = sale(shop, gone.sale)?
+      var who = get(shop.buyers, s.buyer) ?? Buyer { sales: 0, paid: 0 }
+      who.paid += gone.count * s.price
+      shop.buyers[s.buyer] = who
+    }
+    if len(hist) == 0 {
+      remove(mut shop.items, name)
+    } else {
+      let fresh = rebuild(mut shop, name, hist)?
+      shop.items[name] = fresh
+    }
+    remove(mut shop.owners, n)
+  } else reason {
+    fail "needed"
+  }
+  return "ok"
+}
+
+// Carry out a command that changes something, and return the answer.
+fn apply(mut shop: Shop, c: Command) -> str fails
+  pre len(c.words) == (words(c.verb) ?? -1) && len(c.words) > 0
+{
+  let name = c.words[0]
+  match c.verb {
+    "buy" => return buy(mut shop, name, number(c.words[1], 1)?, number(c.words[2], 0)?)?
+    "sell" => return sell(mut shop, name, number(c.words[1], 1)?, number(c.words[2], 0)?, c.words[3])?
+    "back" => return back(mut shop, number(name, 1)?, number(c.words[1], 1)?)?
+    "lose" => return lose(mut shop, name, number(c.words[1], 1)?)?
+    "cancel" => return cancel(mut shop, number(name, 1)?)?
+    _ => return keep(mut shop, name, number(c.words[1], 0)?)?
+  }
+}

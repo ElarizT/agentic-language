@@ -1,0 +1,20 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "7afc4335", "after": "7afc4335", "exit": 0, "ms": 24, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 39, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py fields.py order.py store.py ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 753, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 1, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "-I /tmp/tmp.PKiTAehTdQ/check.py ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 1645, "patch": ""}
+{"tool": "python3", "args": "-I check.py ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 1149, "patch": ""}
+{"tool": "python3", "args": "-I gen.py 7 ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 27, "patch": ""}
+{"tool": "python3", "args": "-I - ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 21, "patch": ""}
+{"tool": "python3", "args": "/run/orig/main.py ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "-I - ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 15, "patch": ""}
+{"tool": "python3", "args": "-I - ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 1762, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "mypy", "args": "--strict main.py fields.py order.py store.py ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 109, "patch": ""}
+{"tool": "python3", "args": "-I - ", "before": "57f7a6c6", "after": "57f7a6c6", "exit": 0, "ms": 2313, "patch": ""}

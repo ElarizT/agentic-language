@@ -1,0 +1,7 @@
+`cancel` now:
+12   }
+13   if r.kind == "back" && !contains(old.sales, r.b) { fail "entry" }
+14   if r.kind == "sell" {
+   (old line 13 is now 14, and so on)
+saved. compiles, all 12 examples hold
+main: no new difference to the base; 4 that you have seen before

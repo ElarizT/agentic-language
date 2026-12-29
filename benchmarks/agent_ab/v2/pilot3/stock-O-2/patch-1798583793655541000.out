@@ -1,0 +1,22 @@
+`answer` now:
+22     "short" => {
+23       var hits: [Hit] = []
+24       for name, i in shop.items {
+25         if i.since > 0 { push(mut hits, Hit { name: name, left: left(i.lots), minimum: i.minimum, since: i.since }) }
+26       }
+27       sort_by(mut hits, began)
+28       var rows: [str] = []
+29       for h in hits { push(mut rows, f"{h.name} {h.left} of {h.minimum}") }
+30       return rows
+   (old line 28 is now 30, and so on)
+saved. compiles, all 12 examples hold
+main: 1011 of 2050 inputs give something else than the base, in 3 new ways (and 1 that you have seen before). Is each of them wanted?
+1. 16x stdin "buy nut 50 0\nlose nut 4\nsell nut 3 0 a\ncancel 3\n"
+   base: error: unknown
+   now:  ok
+2. 13x stdin "cancel 4\n"
+   base: error: unknown
+   now:  error: entry
+3. 6x stdin "buy a 1 0\nbuy nut 10 0\nsell nut 6 0 a\nback 3 1\ncancel 3\n"
+   base: error: unknown
+   now:  error: needed

@@ -1,0 +1,25 @@
+{
+ "task": "leases",
+ "arm": "O",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `done`, `fail` and `beat` now require a live lease of this worker, expired leases requeue at their end time (or go dead when their tries run out), `add JOB TRIES` and `revive` work, and `list` truncates names to 12 characters; the existing tests pass, a new `tests/leases` test covers the new cases, and `oopsie check` is clean.",
+ "answers": 1,
+ "turns": 9,
+ "seconds": 97.1,
+ "tokens": {
+  "in": 265052,
+  "of which cached": 224989,
+  "out": 20228
+ },
+ "dollars": 0.0204,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 8,
+ "never ended": []
+}

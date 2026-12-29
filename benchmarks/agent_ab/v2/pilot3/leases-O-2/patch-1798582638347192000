@@ -1,0 +1,122 @@
+struct Queue { now: int, jobs: {str: str}, waiting: [str], leases: [Lease], tries: {str: int}, taken: {str: int} }
+fn new_queue() -> Queue {
+  return Queue { now: 0, jobs: {}, waiting: [], leases: [], tries: {}, taken: {} }
+}
+fn tick(mut q: Queue, time: int) {
+  q.now = max(q.now, time)
+  expire(mut q)
+}
+fn add(mut q: Queue, job: str, limit: int) -> str fails {
+  if contains(q.jobs, job) { fail "exists" }
+  q.tries[job] = limit
+  q.taken[job] = 0
+  back(mut q, job)
+  return "ok"
+}
+fn lost(mut q: Queue, job: str) {
+  let limit = get(q.tries, job) ?? 0
+  let used = get(q.taken, job) ?? 0
+  if limit > 0 && used >= limit { q.jobs[job] = "dead" } else { back(mut q, job) }
+}
+fn expire(mut q: Queue)
+  ex { var q = Queue { now: 40, jobs: {"a": "leased"}, waiting: [], leases: [Lease { worker: "w", job: "a", until: 40, open: true }], tries: {}, taken: {} }; expire(mut q); q.waiting == ["a"] }
+{
+  var over: [Lease] = []
+  for i in 0..len(q.leases) {
+    if q.leases[i].open && q.leases[i].until <= q.now {
+      push(mut over, q.leases[i])
+      q.leases[i].open = false
+    }
+  }
+  sort_by(mut over, ends)
+  for lease in over { lost(mut q, lease.job) }
+}
+fn take(mut q: Queue, worker: str) -> str
+  pre q.now >= 0 && q.now < 1000000000
+{
+  expire(mut q)
+  if len(q.waiting) == 0 { return "none" }
+  let job = remove_at(mut q.waiting, 0)
+  q.jobs[job] = "leased"
+  q.taken[job] = q.taken[job] + 1
+  let until = q.now + SECONDS
+  push(mut q.leases, Lease { worker: worker, job: job, until: until, open: true })
+  return f"lease {len(q.leases)} {job}"
+}
+fn find(q: Queue, worker: str, text: str) -> int fails
+  post result >= 0 && result < len(q.leases)
+{
+  let n = number(text)?
+  if n < 1 || n > len(q.leases) { fail "lease" }
+  let lease = q.leases[n - 1]
+  if lease.worker != worker || lease.open == false || lease.until <= q.now { fail "lease" }
+  return n - 1
+}
+fn give_up(mut q: Queue, worker: str, text: str) -> str fails {
+  let i = find(q, worker, text)?
+  let job = q.leases[i].job
+  q.leases[i].open = false
+  lost(mut q, job)
+  return "ok"
+}
+fn revive(mut q: Queue, job: str) -> str fails {
+  if (get(q.jobs, job) ?? "") != "dead" { fail "job" }
+  q.taken[job] = 0
+  back(mut q, job)
+  return "ok"
+}
+fn rows(q: Queue) -> [str] {
+  var out: [str] = []
+  for job, state in q.jobs {
+    let name = slice(job, 0, min(12, len(job)))
+    if state == "leased" {
+      push(mut out, f"{name} leased {holder(q, job)}")
+    } else {
+      push(mut out, f"{name} {state}")
+    }
+  }
+  return out
+}
+fn words(verb: str) -> int? {
+  match verb {
+    "add" | "take" | "revive" => return some(1)
+    "done" | "fail" | "beat" => return some(2)
+    "list" => return some(0)
+    _ => return none
+  }
+}
+fn parse(line: str) -> Event fails
+  ex parse("5 take ann") == Event { time: 5, verb: "take", args: ["ann"] }
+  ex parse("5 take") fails
+  ex parse("5 take ") fails
+{
+  let parts = split(line, " ")
+  if len(parts) < 2 || contains(parts, "") { fail "syntax" }
+  let time = number(parts[0])?
+  let args = slice(parts, 2, len(parts))
+  match words(parts[1]) {
+    none => { fail "unknown" }
+    some(n) => {
+      let with_tries = parts[1] == "add" && len(args) == 2
+      if len(args) != n && !with_tries { fail "syntax" }
+      if with_tries && (len(args[1]) != 1 || args[1] < "1" || args[1] > "9") { fail "syntax" }
+      return Event { time: time, verb: parts[1], args: args }
+    }
+  }
+}
+fn answer(mut q: Queue, e: Event) -> [str] fails
+  pre (len(e.args) == (words(e.verb) ?? -1) || (e.verb == "add" && len(e.args) == 2)) && q.now >= 0 && q.now < 1000000000
+{
+  match e.verb {
+    "add" => {
+      if len(e.args) == 1 { return [add(mut q, e.args[0], 0)?] }
+      return [add(mut q, e.args[0], number(e.args[1])?)?]
+    }
+    "take" => return [take(mut q, e.args[0])]
+    "done" => return [done(mut q, e.args[0], e.args[1])?]
+    "fail" => return [give_up(mut q, e.args[0], e.args[1])?]
+    "beat" => return [beat(mut q, e.args[0], e.args[1])?]
+    "revive" => return [revive(mut q, e.args[0])?]
+    _ => return rows(q)
+  }
+}

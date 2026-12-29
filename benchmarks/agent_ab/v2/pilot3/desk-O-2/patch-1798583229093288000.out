@@ -1,0 +1,12 @@
+saved. compiles, all 13 examples hold
+main: 407 of 2219 inputs give something else than the base, in 3 ways. Is each of them wanted?
+1. 201x stdin "0 00:00:00 closed a\n"
+   base: error: unknown
+   now:  error: syntax
+2. 181x stdin "0 00:00:00 hours wed\n"
+   base: error: unknown
+   now:  ok
+3. 25x stdin "0 00:50:00 list\n0 00:00:00 hours a\n"
+   base: error: unknown
+   now:  error: time
+no input reached hm_of.2-10, shift_of.4-7, any_shift.5, set_hours.6-9, set_hours.18-19, set_hours.22-24, set_hours.29-30, close_day.3-8 and 1 more places: test them yourself, with an `ex` or an input file tests/NAME.in

@@ -1,0 +1,8 @@
+{"tool": "oopsie", "args": "spec ", "before": "2b7de8b0", "after": "2b7de8b0", "exit": 0, "ms": 1, "patch": ""}
+{"tool": "oopsie", "args": "show main.oopsie ", "before": "2b7de8b0", "after": "2b7de8b0", "exit": 0, "ms": 2, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.OaTDOOHUjc/program ", "before": "2b7de8b0", "after": "2b7de8b0", "exit": 0, "ms": 511, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "2b7de8b0", "after": "60120396", "exit": 0, "ms": 537, "patch": "1798583931134041000"}
+{"tool": "oopsie", "args": "edit order.oopsie ", "before": "60120396", "after": "b281211a", "exit": 0, "ms": 1516, "patch": "1798583931683614000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.IHVw1I8TlN/program ", "before": "b281211a", "after": "b281211a", "exit": 0, "ms": 495, "patch": ""}
+{"tool": "oopsie", "args": "show main.oopsie fields date ymd item ", "before": "b281211a", "after": "b281211a", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.z70Xfrsfu4/program ", "before": "b281211a", "after": "b281211a", "exit": 0, "ms": 506, "patch": ""}

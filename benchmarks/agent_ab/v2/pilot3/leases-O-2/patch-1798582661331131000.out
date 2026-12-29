@@ -1,0 +1,20 @@
+saved. compiles, all 6 examples hold
+main: 4869 of 14239 inputs give something else than the base, in 6 new ways (and 6 that you have seen before). Is each of them wanted?
+1. 66x stdin "0 add abcdefghijkla\n0 take a\n0 list\n"
+   base: abcdefghijkla leased a
+   now:  abcdefghijkl leased a
+2. 15x stdin "0 add abcdefghijkla\n0 list\n"
+   base: abcdefghijkla waiting
+   now:  abcdefghijkl waiting
+3. 2x stdin "0 add abcdefghijkla\n0 take a\n90 list\n"
+   base: abcdefghijkla leased a
+   now:  abcdefghijkl waiting
+4. 1x stdin "0 add a\n0 take job\n40 list\n"
+   base: a leased job
+   now:  a waiting
+5. 1x stdin "0 add aaaaaaaaavvva\n0 take a\n0 list\n"
+   base: aaaaaaaaavvva leased a
+   now:  aaaaaaaaavvv leased a
+6. 1x stdin "0 add abcdefghijkla\n0 take ann\n0 done ann 1\n0 list\n"
+   base: abcdefghijkla done
+   now:  abcdefghijkl done

@@ -1,0 +1,75 @@
+// Reads commands from standard input and answers them.
+use "command.oopsie"
+use "ledger.oopsie"
+use "report.oopsie"
+
+// Carry out all of the lines or none, and return the answer.
+fn batch(mut l: Ledger, lines: [str]) -> str {
+  var trial = l
+  for i in 0..len(lines) {
+    attempt { let _ = apply(mut trial, parse(lines[i])?)? } else e { return f"error: line {i + 1}: {e}" }
+  }
+  l = trial
+  return f"ok {len(lines)}"
+}
+
+fn main() uses io {
+  var ledger = Ledger { balances: {}, limits: {} }
+  // The lines of a batch that has not ended.
+  var waiting: [str]? = none
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        if is_some(waiting) {
+          var lines = unwrap(waiting)
+          if line == "end" {
+            print(batch(mut ledger, lines))
+            waiting = none
+          } else {
+            push(mut lines, line)
+            waiting = some(lines)
+          }
+        } else if line == "batch" {
+          waiting = some([])
+        } else if line == "show" {
+          for row in table(ledger) { print(row) }
+        } else {
+          attempt { print(apply(mut ledger, parse(line)?)?) } else e { print(f"error: {e}") }
+        }
+      }
+    }
+  }
+  if is_some(waiting) { print("error: no end") }
+}
+
+fn whole(text: str) -> int fails
+  ex whole("0") == 0
+  ex whole("1x") fails
+{
+  if len(text) < 1 || len(text) > 12 { fail "syntax" }
+  var n = 0
+  for i in 0..len(text) {
+    let c = code(text, i)
+    if c < '0' || c > '9' { fail "syntax" }
+    n = n * 10 + c - '0'
+  }
+  return n
+}
+
+struct Hold { name: str, n: int, until: int }
+
+fn held(l: Ledger, name: str) -> int {
+  var total = 0
+  for h in values(l.holds) {
+    if h.name == name && h.until > l.clock { total += h.n }
+  }
+  return total
+}
+
+fn live_hold(l: Ledger, id: int) -> bool {
+  match get(l.holds, id) {
+    none => { return false }
+    some(h) => { return h.until > l.clock }
+  }
+}

@@ -1,0 +1,29 @@
+`main` now:
+1  fn main() uses io {
+2    var ledger = Ledger { balances: {}, limits: {}, holds: {}, clock: 0, made: 0 }
+3    // The lines of a batch that has not ended.
+4    var waiting: [str]? = none
+5    while true {
+6      match read_line() {
+7        none => break
+8        some(line) => {
+9          if is_some(waiting) {
+10           var lines = unwrap(waiting)
+11           if line == "end" {
+12             print(batch(mut ledger, lines))
+13             waiting = none
+14           } else {
+15             push(mut lines, line)
+16             waiting = some(lines)
+17           }
+18         } else if line == "batch" {
+19           waiting = some([])
+20         } else if line == "show" {
+21           for row in table(ledger) { print(row) }
+22           } else if line == "table" {
+23     for row in columns(ledger) { print(row) }
+24         } else {
+   (old line 22 is now 24, and so on)
+saved, but it does NOT compile yet. Repair these lines:
+main.23: unknown function `columns`
+    for row in columns(ledger) { print(row) }

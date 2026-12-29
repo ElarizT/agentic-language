@@ -1,0 +1,9 @@
+saved, but it does NOT compile yet. Repair these lines:
+left.4: `between` takes 3 argument(s), 2 given (fn between(h: Hours, a: int, b: int) -> int)
+    some(since) => return k.limit - k.used - between(since, t)
+book.5: `between` takes 3 argument(s), 2 given (fn between(h: Hours, a: int, b: int) -> int)
+    let n = between(since, t)
+restart.3: unknown function `after`
+    k.due = after(t, k.limit - k.used)
+work.6: `between` takes 3 argument(s), 2 given (fn between(h: Hours, a: int, b: int) -> int)
+    some(since) => { if k.person == person { n += between(since, t) } }

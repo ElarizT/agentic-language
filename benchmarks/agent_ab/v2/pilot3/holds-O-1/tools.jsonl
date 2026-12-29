@@ -1,0 +1,16 @@
+{"tool": "oopsie", "args": "spec ", "before": "ff100051", "after": "ff100051", "exit": 0, "ms": 1, "patch": ""}
+{"tool": "oopsie", "args": "show main.oopsie ", "before": "ff100051", "after": "ff100051", "exit": 0, "ms": 2, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.T4N0K4XigU/program ", "before": "ff100051", "after": "ff100051", "exit": 0, "ms": 717, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "ff100051", "after": "fbf821d6", "exit": 0, "ms": 363, "patch": "1798582217334708000"}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "fbf821d6", "after": "8e1b517d", "exit": 0, "ms": 569, "patch": "1798582217713367000"}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "8e1b517d", "after": "1d4c5eb5", "exit": 2, "ms": 9, "patch": "1798582223685783000"}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "1d4c5eb5", "after": "fc0c88a2", "exit": 2, "ms": 9, "patch": "1798582223708905000"}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "fc0c88a2", "after": "4c481fdd", "exit": 2, "ms": 9, "patch": "1798582223732644000"}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "4c481fdd", "after": "bb9a3df4", "exit": 0, "ms": 1019, "patch": "1798582223757266000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.xS6hLzDlTy/program ", "before": "bb9a3df4", "after": "bb9a3df4", "exit": 0, "ms": 1075, "patch": ""}
+{"tool": "oopsie", "args": "run --native ../../main.oopsie ", "before": "bb9a3df4", "after": "bb9a3df4", "exit": 0, "ms": 1026, "patch": ""}
+{"tool": "oopsie", "args": "run --native ../../main.oopsie ", "before": "bb9a3df4", "after": "bb9a3df4", "exit": 0, "ms": 1488, "patch": ""}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "bb9a3df4", "after": "bb9a3df4", "exit": 0, "ms": 1041, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "bb9a3df4", "after": "bb9a3df4", "exit": 0, "ms": 1488, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.sbnDHuolg6/program ", "before": "bb9a3df4", "after": "bb9a3df4", "exit": 0, "ms": 1495, "patch": ""}
+{"tool": "oopsie", "args": "check main.oopsie ", "before": "bb9a3df4", "after": "bb9a3df4", "exit": 0, "ms": 110, "patch": ""}

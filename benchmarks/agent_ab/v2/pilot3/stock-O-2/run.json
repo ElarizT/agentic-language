@@ -1,0 +1,25 @@
+{
+ "task": "stock",
+ "arm": "O",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `cancel N` is implemented in the Oopsie program and passes the existing tests, seven new cancel regression tests, and a random check that non-cancel output is unchanged. The 20,000-entries-on-1,000-items plus 20,000-cancels workload runs in about 0.16 s. Cancel replays only the cancelled entry's item, so a pathological case with 20,000 entries on 10 items takes about 6 s.",
+ "answers": 1,
+ "turns": 24,
+ "seconds": 400.4,
+ "tokens": {
+  "in": 1745107,
+  "of which cached": 1638107,
+  "out": 81432
+ },
+ "dollars": 0.1207,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 23,
+ "never ended": []
+}

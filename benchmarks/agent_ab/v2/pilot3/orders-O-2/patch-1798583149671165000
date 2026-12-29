@@ -1,0 +1,7 @@
+fn worth(o: Order, counts: [int]) -> int
+  pre len(counts) == len(o.lines)
+{
+  var total = 0
+  for i in 0..len(o.lines) { total += counts[i] * o.lines[i].each }
+  return less(total, o.rebate)
+}

@@ -1,0 +1,13 @@
+fn rows(l: Ledger) -> [str] {
+  var width = 0
+  for name in keys(l.balances) {
+    if len(name) > width { width = len(name) }
+  }
+  var out: [str] = []
+  for name, n in l.balances {
+    var label = name
+    while len(label) < width { label = label + " " }
+    push(mut out, f"{label} {n} {n - held(l, name)}")
+  }
+  return out
+}

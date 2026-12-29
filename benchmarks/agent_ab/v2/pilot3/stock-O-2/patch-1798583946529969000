@@ -1,0 +1,2 @@
+apply.2:   pre len(c.words) == (words(c.verb) ?? -1) && (len(c.words) > 1 || c.verb == "cancel")
+cancel.12+ if r.kind == "back" && !contains(old.sales, r.b) { fail "entry" }

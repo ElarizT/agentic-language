@@ -1,0 +1,43 @@
+fn fields(line: str) -> [str] fails
+  ex fields("a,b") == ["a", "b"]
+  ex fields("\"a\"") == ["a"]
+  ex fields("\"a,\"\"b\"\"\",c") == ["a,\"b\"", "c"]
+  ex fields("a\"") fails
+  ex fields("\"a\"b") fails
+  ex fields("\"a") fails
+{
+  var out: [str] = []
+  var i = 0
+  while true {
+    var field = ""
+    if i < len(line) && slice(line, i, i + 1) == "\"" {
+      i += 1
+      var closed = false
+      while !closed {
+        if i >= len(line) { fail "quote" }
+        let c = slice(line, i, i + 1)
+        if c != "\"" {
+          field += c
+          i += 1
+        } else if i + 1 < len(line) && slice(line, i + 1, i + 2) == "\"" {
+          field += "\""
+          i += 2
+        } else {
+          closed = true
+          i += 1
+        }
+      }
+      if i < len(line) && slice(line, i, i + 1) != "," { fail "quote" }
+    } else {
+      while i < len(line) && slice(line, i, i + 1) != "," {
+        if slice(line, i, i + 1) == "\"" { fail "quote" }
+        field += slice(line, i, i + 1)
+        i += 1
+      }
+    }
+    push(mut out, field)
+    if i >= len(line) { break }
+    i += 1
+  }
+  return out
+}

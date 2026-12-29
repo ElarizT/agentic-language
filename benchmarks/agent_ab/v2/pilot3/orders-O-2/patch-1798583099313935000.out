@@ -1,0 +1,6 @@
+saved. compiles, all 26 examples hold
+main: 5845 of 9345 inputs give something else than the base, in 4 new ways (and 12 that you have seen before). Is each of them wanted?
+1. 7x stdin "item nut 0.00\norder a nut 8\nsend 1 nut 5\n"
+   base: error: syntax
+   now:  5 sent for 0.00
+   and 8 inputs with other differences

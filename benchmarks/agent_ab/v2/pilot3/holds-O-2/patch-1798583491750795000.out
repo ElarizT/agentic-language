@@ -1,0 +1,28 @@
+saved. compiles, all 7 examples hold
+main: 10164 of 14369 inputs give something else than the base, in 20 new ways (and 2 that you have seen before). Is each of them wanted?
+1. 3334x stdin "release 3\n"
+   base: error: unknown
+   now:  error: hold
+2. 1372x stdin "table\nlimit a 1\n"
+   base: error: unknown
+   now:  error: account
+3. 156x stdin "table\n"
+   base: error: unknown
+   now:  (nothing)
+4. 144x stdin "open 0\ntable\n"
+   base: error: unknown
+   now:  0 0 0
+5. 77x stdin "table\nopen a\n"
+   base: error: unknown
+   now:  ok
+6. 63x stdin "open a\nopen aaaaaaa\ntable\n"
+   base: error: unknown
+   now:  a       0 0
+7. 24x stdin "open deposit\ntable\n"
+   base: error: unknown
+   now:  deposit 0 0
+8. 8x stdin "open release\ntable\n"
+   base: error: unknown
+   now:  release 0 0
+   and 1120 inputs with other differences
+no input reached apply.41-43, apply.45, apply.48, held.3-4, hold_of.3-5: test them yourself, with an `ex` or an input file tests/NAME.in

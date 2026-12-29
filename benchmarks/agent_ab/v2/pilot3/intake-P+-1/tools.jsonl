@@ -1,0 +1,20 @@
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "1e21644d", "after": "1e21644d", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "64541e95", "after": "64541e95", "exit": 0, "ms": 20, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "cmp.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 1, "ms": 32087, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 21, "patch": ""}
+{"tool": "python3", "args": "cmp.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 33749, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 12, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 38, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 33, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 34, "patch": ""}
+{"tool": "python3", "args": "- ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 12, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 37, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 36, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 35, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 46, "patch": ""}
+{"tool": "mypy", "args": "--strict fields.py order.py store.py main.py ", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 787, "patch": ""}
+{"tool": "python3", "args": "-c  import sys; sys.path.insert(0,'legacy') import fields_old as FO import random random.seed(1) bad=0 for _ in range(200000):     s=''.join(random.choice('ab,,0 ') for _ in range(random.randint(0,12)", "before": "d5d1c8ba", "after": "d5d1c8ba", "exit": 0, "ms": 576, "patch": ""}

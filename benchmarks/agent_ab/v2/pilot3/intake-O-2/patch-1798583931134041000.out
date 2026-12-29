@@ -1,0 +1,20 @@
+saved. compiles, all 16 examples hold
+main: 533 of 2017 inputs give something else than the base, in 6 ways. Is each of them wanted?
+1. 268x stdin "\"\"\n"
+   base: error: quote
+   now:  error: fields
+2. 186x stdin "a,a,,\"\"\n"
+   base: error: quote
+   now:  error: quantity
+3. 71x stdin "\"a\",a,2,\n"
+   base: error: quote
+   now:  error: date
+4. 4x stdin ",,,\"\"\n"
+   base: error: quote
+   now:  error: customer
+5. 2x stdin "\"a\",a,2,2000-02-09\n", no file "orders/b.txt"
+   base: error: quote
+   now:  writes orders/a.txt
+6. 2x stdin "a,,,\"\"\n", no file "orders/ann.txt"
+   base: error: quote
+   now:  error: item

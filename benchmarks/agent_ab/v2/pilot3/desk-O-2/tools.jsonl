@@ -1,0 +1,90 @@
+{"tool": "oopsie", "args": "spec ", "before": "b3ec8728", "after": "b3ec8728", "exit": 0, "ms": 1, "patch": ""}
+{"tool": "oopsie", "args": "show main.oopsie ", "before": "b3ec8728", "after": "b3ec8728", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "oopsie", "args": "show event.oopsie ", "before": "b3ec8728", "after": "b3ec8728", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "oopsie", "args": "show clock.oopsie ", "before": "b3ec8728", "after": "b3ec8728", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "oopsie", "args": "show hours.oopsie ", "before": "b3ec8728", "after": "b3ec8728", "exit": 0, "ms": 5, "patch": ""}
+{"tool": "oopsie", "args": "show desk.oopsie ", "before": "b3ec8728", "after": "b3ec8728", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "oopsie", "args": "show report.oopsie ", "before": "b3ec8728", "after": "b3ec8728", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "oopsie", "args": "show clock.oopsie ", "before": "b3ec8728", "after": "b3ec8728", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "oopsie", "args": "show hours.oopsie ", "before": "b3ec8728", "after": "b3ec8728", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "oopsie", "args": "run --native /tmp/speed/s.oopsie ", "before": "b3ec8728", "after": "b3ec8728", "exit": 0, "ms": 253, "patch": ""}
+{"tool": "oopsie", "args": "edit hours.oopsie ", "before": "b3ec8728", "after": "ab55c273", "exit": 2, "ms": 13, "patch": "1798583216267636000"}
+{"tool": "oopsie", "args": "show hours.oopsie ", "before": "ab55c273", "after": "ab55c273", "exit": 0, "ms": 5, "patch": ""}
+{"tool": "oopsie", "args": "edit desk.oopsie ", "before": "ab55c273", "after": "94ea33f0", "exit": 2, "ms": 15, "patch": "1798583223922366000"}
+{"tool": "oopsie", "args": "edit event.oopsie ", "before": "94ea33f0", "after": "64b34827", "exit": 2, "ms": 21, "patch": "1798583229028386000"}
+{"tool": "oopsie", "args": "edit report.oopsie ", "before": "64b34827", "after": "df3c4bbf", "exit": 2, "ms": 14, "patch": "1798583229064127000"}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "df3c4bbf", "after": "e4218bc6", "exit": 0, "ms": 2920, "patch": "1798583229093288000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.YSKPXezVms/program ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 1946, "patch": ""}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 1926, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 2019, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 6, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 7, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 8, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 10, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 6, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 6, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 2519, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 7, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 1198, "patch": ""}
+{"tool": "oopsie", "args": "run --native /tmp/orig_backup/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 1589, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 2330, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 154, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 2750, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 2235, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 23, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 21, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 2554, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 8, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 7, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 7, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 7, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 7, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 9, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 10, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 2199, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 10, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 9, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 7, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 9, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 8, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 12, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 8, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 7, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 10, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 11, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 2006, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e4218bc6", "after": "e4218bc6", "exit": 0, "ms": 9, "patch": ""}
+{"tool": "oopsie", "args": "edit desk.oopsie ", "before": "e4218bc6", "after": "52599b58", "exit": 0, "ms": 3255, "patch": "1798583376455417000"}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 2455, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 10, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 11, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 6, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 6, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 6, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 6, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 7, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 8, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 6, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 9, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 8, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 10, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 10, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 10, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 8, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 235, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 235, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.rvfbFkRcvB/program ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 2404, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 2293, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 8, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 7, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 6, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 8, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 7, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 14, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 9, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 16, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 6, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.a56sUXoMx7/program ", "before": "52599b58", "after": "52599b58", "exit": 0, "ms": 2163, "patch": ""}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "52599b58", "after": "52599b58", "exit": 141, "ms": 2370, "patch": ""}

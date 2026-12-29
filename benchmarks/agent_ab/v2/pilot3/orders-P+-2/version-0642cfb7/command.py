@@ -1,0 +1,41 @@
+"""Takes the lines of the input apart."""
+from dataclasses import dataclass
+
+
+class Refused(Exception):
+    """A command that can't be carried out; the text is the reason."""
+
+
+@dataclass(frozen=True)
+class Command:
+    verb: str
+    words: list[str]
+
+
+# How many words follow each verb. `order` takes a customer and then any number of item and quantity pairs;
+# `send` and `back` take the item only when the order has more than one.
+WORDS = {"item": (2,), "offer": (3,), "rebate": (2,), "limit": (2,), "pay": (2,), "order": (),
+         "send": (2, 3), "back": (2, 3), "drop": (1,),
+         "show": (1,), "open": (), "account": (1,), "customers": (), "sales": (1,), "merge": (2,)}
+
+
+def fits(verb: str, count: int) -> bool:
+    if verb == "order":
+        return count >= 3 and count % 2 == 1
+    return count in WORDS[verb]
+
+
+def parse(line: str) -> Command:
+    verb, *words = line.split(" ")
+    if verb not in WORDS:
+        raise Refused("unknown")
+    if not fits(verb, len(words)) or "" in words:
+        raise Refused("syntax")
+    return Command(verb, words)
+
+
+def number(text: str, least: int, most: int = 999999) -> int:
+    """A whole number of at most 6 digits."""
+    if not 1 <= len(text) <= 6 or any(c not in "0123456789" for c in text) or not least <= int(text) <= most:
+        raise Refused("syntax")
+    return int(text)

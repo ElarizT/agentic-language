@@ -1,0 +1,211 @@
+// The items and the sales, and what the commands do to them.
+use "command.oopsie"
+use "lots.oopsie"
+
+struct Item { lots: [Lot], minimum: int, profit: int, first: int, since: int, recs: [Rec], sales: {int: Sale} }
+
+struct Sale {
+  item: str,
+  buyer: str,
+  price: int,          // of one piece
+  sold: int,
+  taken: [Taken],      // the pieces that have not come back
+}
+
+struct Buyer { sales: int, paid: int }
+
+struct Shop { items: {str: Item}, log: {int: Rec}, buyers: {str: Buyer}, entries: int, ticks: int }
+   // A change of an item: an entry (entry > 0), or a minimum (entry 0). The changes stay until they are cancelled.
+   // a and b are the numbers of the change, c its cost, who the buyer, name the item.
+
+fn item(shop: Shop, name: str) -> Item fails {
+  match get(shop.items, name) {
+    none => { fail "item" }
+    some(i) => return i
+  }
+}
+
+fn sale(shop: Shop, n: int) -> Sale fails {
+  let r = entry_of(shop, n)?
+  if r.kind != "sell" { fail "entry" }
+  let i = item(shop, r.name)?
+  match get(i.sales, n) {
+    none => { fail "entry" }
+    some(s) => return s
+  }
+}
+
+// The number of a new entry: 1, 2, 3 and so on.
+// An item has changed: is it short now?
+fn put(mut it: Item, tick: int) {
+  if left(it.lots) >= it.minimum {
+    it.since = 0
+  } else if it.since == 0 {
+    it.since = tick
+  }
+}
+   // Applies one change to an item and returns why it is refused, or "" if it is not.
+
+fn buy(mut shop: Shop, name: str, quantity: int, each: int) -> str fails {
+  var r = Rec { kind: "buy", entry: shop.entries + 1, tick: shop.ticks + 1, name: name, a: quantity, b: each, who: "", c: 0 }
+  return record(mut shop, mut r)?
+}
+
+fn sell(mut shop: Shop, name: str, quantity: int, price: int, buyer: str) -> str fails {
+  var r = Rec { kind: "sell", entry: shop.entries + 1, tick: shop.ticks + 1, name: name, a: quantity, b: price, who: buyer, c: 0 }
+  return record(mut shop, mut r)?
+}
+   // Pieces of a sale come back, and the buyer gets the money back.
+
+// Pieces of a sale come back, and the buyer gets the money back.
+fn back(mut shop: Shop, number: int, quantity: int) -> str fails {
+  let s = entry_of(shop, number)?
+  if s.kind != "sell" { fail "entry" }
+  var r = Rec { kind: "back", entry: shop.entries + 1, tick: shop.ticks + 1, name: s.name, a: quantity, b: number, who: "", c: 0 }
+  return record(mut shop, mut r)?
+}
+   // Pieces are broken or stolen.
+
+// Pieces are broken or stolen.
+fn lose(mut shop: Shop, name: str, quantity: int) -> str fails {
+  var r = Rec { kind: "lose", entry: shop.entries + 1, tick: shop.ticks + 1, name: name, a: quantity, b: 0, who: "", c: 0 }
+  return record(mut shop, mut r)?
+}
+   // There should always be so many pieces of an item in stock.
+
+// There should always be so many pieces of an item in stock.
+fn keep(mut shop: Shop, name: str, minimum: int) -> str fails {
+  var r = Rec { kind: "min", entry: 0, tick: shop.ticks + 1, name: name, a: minimum, b: 0, who: "", c: 0 }
+  return record(mut shop, mut r)?
+}
+   // Takes an entry back: the changes of its item are replayed without it, and each must still be possible.
+
+// Carry out a command that changes something, and return the answer.
+fn apply(mut shop: Shop, c: Command) -> str fails
+  pre len(c.words) == (words(c.verb) ?? -1) && len(c.words) > 0
+{
+  let name = c.words[0]
+  match c.verb {
+    "buy" => return buy(mut shop, name, number(c.words[1], 1)?, number(c.words[2], 0)?)?
+    "sell" => return sell(mut shop, name, number(c.words[1], 1)?, number(c.words[2], 0)?, c.words[3])?
+    "back" => return back(mut shop, number(name, 1)?, number(c.words[1], 1)?)?
+    "lose" => return lose(mut shop, name, number(c.words[1], 1)?)?
+    "cancel" => return cancel(mut shop, number(name, 1)?)?
+    _ => return keep(mut shop, name, number(c.words[1], 0)?)?
+  }
+}
+
+struct Rec { kind: str, entry: int, tick: int, name: str, a: int, b: int, who: str, c: int }
+   // The entry with the number n, if there is one.
+
+fn entry_of(shop: Shop, n: int) -> Rec fails {
+  match get(shop.log, n) {
+    none => { fail "entry" }
+    some(r) => return r
+  }
+}
+   // The sale with the number n, if there is one.
+
+fn empty_item() -> Item {
+  return Item { lots: [], minimum: 0, profit: 0, first: 0, since: 0, recs: [], sales: {} }
+}
+   // An item has changed: is it short now? It has been short since the tick given, and 0 means not short.
+
+fn step(mut it: Item, mut r: Rec) -> str {
+  match r.kind {
+    "buy" => {
+      if it.first == 0 { it.first = r.entry }
+      push(mut it.lots, Lot { entry: r.entry, left: r.a, cost: r.b })
+    }
+    "min" => {
+      if it.first == 0 { return "item" }
+      it.minimum = r.a
+    }
+    "sell" => {
+      if it.first == 0 { return "item" }
+      if left(it.lots) < r.a { return "stock" }
+      let taken = take(mut it.lots, r.a)
+      r.c = cost(taken)
+      it.sales[r.entry] = Sale { item: r.name, buyer: r.who, price: r.b, sold: r.a, taken: taken }
+      it.profit += r.a * r.b - r.c
+    }
+    "back" => {
+      if !contains(it.sales, r.b) { return "entry" }
+      var s = it.sales[r.b]
+      if count(s.taken) < r.a { return "quantity" }
+      let worth = put_back(mut it.lots, mut s.taken, r.a)
+      it.sales[r.b] = s
+      r.c = worth
+      it.profit -= r.a * s.price - worth
+    }
+    _ => {
+      if it.first == 0 { return "item" }
+      if left(it.lots) < r.a { return "stock" }
+      r.c = cost(take(mut it.lots, r.a))
+      it.profit -= r.c
+    }
+  }
+  put(mut it, r.tick)
+  return ""
+}
+   // Carries out a change, if it is possible, and answers it.
+
+fn record(mut shop: Shop, mut r: Rec) -> str fails {
+  var i = get(shop.items, r.name) ?? empty_item()
+  let err = step(mut i, mut r)
+  if err != "" { fail err }
+  if r.kind == "sell" {
+    var who = get(shop.buyers, r.who) ?? Buyer { sales: 0, paid: 0 }
+    who.sales += 1
+    who.paid += r.a * r.b
+    shop.buyers[r.who] = who
+  }
+  if r.kind == "back" {
+    let s = i.sales[r.b]
+    var who = get(shop.buyers, s.buyer) ?? Buyer { sales: 0, paid: 0 }
+    who.paid -= r.a * s.price
+    shop.buyers[s.buyer] = who
+  }
+  push(mut i.recs, r)
+  shop.items[r.name] = i
+  shop.ticks = r.tick
+  if r.entry == 0 { return "ok" }
+  shop.entries = r.entry
+  shop.log[r.entry] = r
+  if r.kind == "buy" { return f"entry {r.entry}" }
+  return f"entry {r.entry}, cost {r.c}"
+}
+
+fn cancel(mut shop: Shop, n: int) -> str fails {
+  let r = entry_of(shop, n)?
+  let old = item(shop, r.name)?
+  var j = empty_item()
+  for x in old.recs {
+    if x.entry != n {
+      var y = x
+      let err = step(mut j, mut y)
+      if err != "" { fail "needed" }
+      push(mut j.recs, y)
+    }
+  }
+  if r.kind == "sell" {
+    var who = get(shop.buyers, r.who) ?? Buyer { sales: 0, paid: 0 }
+    who.sales -= 1
+    who.paid -= r.a * r.b
+    shop.buyers[r.who] = who
+  }
+  if r.kind == "back" {
+    let s = old.sales[r.b]
+    var who = get(shop.buyers, s.buyer) ?? Buyer { sales: 0, paid: 0 }
+    who.paid += r.a * s.price
+    shop.buyers[s.buyer] = who
+  }
+  if j.first == 0 {
+    remove(mut shop.items, r.name)
+  } else {
+    shop.items[r.name] = j
+  }
+  remove(mut shop.log, n)
+  return "ok"
+}
+   // Carry out a command that changes something, and return the answer.

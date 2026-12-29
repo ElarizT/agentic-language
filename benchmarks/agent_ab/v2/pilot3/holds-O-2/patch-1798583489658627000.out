@@ -1,0 +1,3 @@
+saved, but it does NOT compile yet. Repair these lines:
+main.2: missing fields of Ledger: holds, clock, made
+    var ledger = Ledger { balances: {}, limits: {} }

@@ -1,0 +1,78 @@
+struct Hold { name: str, amount: int, until: int }
+struct Ledger { balances: {str: int}, limits: {str: int}, holds: {int: Hold}, clock: int, made: int }
+fn held(l: Ledger, name: str) -> int {
+  var sum = 0
+  for h in values(l.holds) {
+    if h.name == name && h.until > l.clock { sum += h.amount }
+  }
+  return sum
+}
+fn free(l: Ledger, name: str) -> int fails {
+  return balance(l, name)? - held(l, name)
+}
+fn hold_of(l: Ledger, id: int) -> Hold fails {
+  if !contains(l.holds, id) { fail "hold" }
+  let h = l.holds[id]
+  if h.until <= l.clock { fail "hold" }
+  return h
+}
+fn take(mut l: Ledger, name: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let has = balance(l, name)?
+  if has - held(l, name) < n { fail "funds" }
+  l.balances[name] = has - n
+}
+fn apply(mut l: Ledger, c: Command) -> str fails
+  pre len(c.args) == (words(c.verb) ?? -1)
+{
+  let name = c.args[0]
+  match c.verb {
+    "open" => {
+      if contains(l.balances, name) { fail "exists" }
+      l.balances[name] = 0
+    }
+    "close" => {
+      let b = balance(l, name)?
+      if held(l, name) > 0 { fail "holds" }
+      if b != 0 { fail "funds" }
+      remove(mut l.balances, name)
+      remove(mut l.limits, name)
+    }
+    "deposit" => { put(mut l, name, amount(c.args[1])?)? }
+    "limit" => {
+      let n = amount(c.args[1])?
+      if balance(l, name)? > n { fail "limit" }
+      l.limits[name] = n
+    }
+    "transfer" => { transfer(mut l, name, c.args[1], amount(c.args[2])?)? }
+    "time" => {
+      let t = whole(name)?
+      if t < l.clock { fail "time" }
+      l.clock = t
+    }
+    "hold" => {
+      let n = amount(c.args[1])?
+      let until = whole(c.args[2])?
+      if until <= l.clock { fail "time" }
+      if free(l, name)? < n { fail "funds" }
+      l.made += 1
+      l.holds[l.made] = Hold { name: name, amount: n, until: until }
+      return f"hold {l.made}"
+    }
+    "capture" => {
+      let id = amount(name)?
+      let h = hold_of(l, id)?
+      let b = balance(l, h.name)?
+      l.balances[h.name] = b - h.amount
+      remove(mut l.holds, id)
+    }
+    "release" => {
+      let id = amount(name)?
+      let _ = hold_of(l, id)?
+      remove(mut l.holds, id)
+    }
+    _ => { fail "unknown" }
+  }
+  return "ok"
+}

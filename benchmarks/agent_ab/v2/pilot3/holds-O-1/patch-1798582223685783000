@@ -1,0 +1,25 @@
+struct Ledger { balances: {str: int}, limits: {str: int}, clock: int, last_id: int, holds: {int: Hold} }
+struct Hold { name: str, n: int, until: int }
+
+fn held(l: Ledger, name: str) -> int {
+  var total = 0
+  for h in values(l.holds) {
+    if h.name == name && h.until > l.clock { total += h.n }
+  }
+  return total
+}
+
+fn live_hold(l: Ledger, id: int) -> bool {
+  match get(l.holds, id) {
+    none => { return false }
+    some(h) => { return h.until > l.clock }
+  }
+}
+
+fn take(mut l: Ledger, name: str, n: int) fails
+  pre n > 0 && n < 1000000000000
+{
+  let bal = balance(l, name)?
+  if bal - held(l, name) < n { fail "funds" }
+  l.balances[name] = bal - n
+}

@@ -1,0 +1,8 @@
+saved. compiles, all 12 examples hold
+main: 326 of 2050 inputs give something else than the base, in 2 ways. Is each of them wanted?
+1. 229x stdin "cancel\n"
+   base: error: unknown
+   now:  error: syntax
+2. 97x stdin "cancel a\n"
+   base: error: unknown
+   now:  0

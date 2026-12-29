@@ -1,0 +1,34 @@
+fn words(verb: str) -> int? {
+  match verb {
+    "open" | "customers" => return some(0)
+    "drop" | "show" | "account" | "sales" => return some(1)
+    "item" | "rebate" | "limit" | "pay" | "merge" | "send" | "back" => return some(2)
+    "order" => return some(3)
+    _ => return none
+  }
+}
+fn parse(line: str) -> Command fails
+  ex parse("order ann nut 5") == Command { verb: "order", words: ["ann", "nut", "5"] }
+  ex parse("order ann nut 5 pin 2") == Command { verb: "order", words: ["ann", "nut", "5", "pin", "2"] }
+  ex parse("order ann nut") fails
+  ex parse("order ann nut 5 pin") fails
+  ex parse("order ann  5") fails
+  ex parse("steal nut") fails
+  ex parse("send 1 nut 5") == Command { verb: "send", words: ["1", "nut", "5"] }
+  ex parse("send 1 5") == Command { verb: "send", words: ["1", "5"] }
+  ex parse("send 1") fails
+{
+  let parts = split(line, " ")
+  if len(parts) == 0 { fail "unknown" }
+  match words(parts[0]) {
+    none => { fail "unknown" }
+    some(n) => {
+      let rest = slice(parts, 1, len(parts))
+      var fits = len(rest) == n
+      if parts[0] == "order" { fits = len(rest) >= 3 && len(rest) % 2 == 1 }
+      if parts[0] == "send" || parts[0] == "back" { fits = len(rest) == 2 || len(rest) == 3 }
+      if !fits || contains(rest, "") { fail "syntax" }
+      return Command { verb: parts[0], words: rest }
+    }
+  }
+}

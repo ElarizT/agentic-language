@@ -1,0 +1,37 @@
+fn item(text: str) -> str fails
+  ex item("a,b \"c\"") == "a,b \"c\""
+  ex item("") fails
+  ex item("abcdefghijklmnopqrstuvwxyzabcd") == "abcdefghijklmnopqrstuvwxyzabcd"
+  ex item("abcdefghijklmnopqrstuvwxyzabcde") fails
+{
+  if text == "" || len(text) > 30 { fail "item" }
+  return text
+}
+fn ymd(y: str, m: str, d: str) -> str fails
+  ex ymd("2024", "02", "29") == "2024-02-29"
+  ex ymd("2023", "02", "29") fails
+{
+  if len(y) != 4 || len(m) != 2 || len(d) != 2 { fail "date" }
+  for p in [y, m, d] { if !only(p, DIGITS) { fail "date" } }
+  let year = parse_int(y) ?? 0
+  let month = parse_int(m) ?? 0
+  let day = parse_int(d) ?? 0
+  if year < 2000 || month < 1 || month > 12 || day < 1 || day > days(year, month) { fail "date" }
+  return f"{y}-{m}-{d}"
+}
+fn date(text: str) -> str fails
+  ex date("2024-02-29") == "2024-02-29"
+  ex date("29.02.2024") == "2024-02-29"
+  ex date("2023-02-29") fails
+  ex date("29.02.2023") fails
+  ex date("2024-2-9") fails
+{
+  if contains(text, ".") {
+    let dotted = split(text, ".")
+    if len(dotted) != 3 { fail "date" }
+    return ymd(dotted[2], dotted[1], dotted[0])?
+  }
+  let parts = split(text, "-")
+  if len(parts) != 3 { fail "date" }
+  return ymd(parts[0], parts[1], parts[2])?
+}

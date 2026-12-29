@@ -1,0 +1,64 @@
+fn reschedule(mut d: Desk, cutoff: int) {
+  let h = d.sched
+  for name, k in d.tickets {
+    match k.since {
+      none => {}
+      some(since) => {
+        if k.due >= cutoff {
+          var kk = k
+          kk.due = after(h, since, kk.limit - kk.used)
+          d.tickets[name] = kk
+        }
+      }
+    }
+  }
+}
+fn set_hours(mut d: Desk, e: Event) -> str fails {
+  let w = weekday_of(e.words[0])?
+  var mins = fill(2880, false)
+  for word in slice(e.words, 1, len(e.words)) {
+    let se = shift_of(word)?
+    var m = se[0] / MINUTE
+    while m < se[1] / MINUTE {
+      mins[m] = true
+      m += 1
+    }
+  }
+  var iv: [int] = []
+  var on = false
+  var start = 0
+  var t = 0
+  while t < 2880 {
+    if mins[t] && !on {
+      on = true
+      start = t * MINUTE
+    }
+    if !mins[t] && on {
+      on = false
+      push(mut iv, start)
+      push(mut iv, t * MINUTE)
+    }
+    t += 1
+  }
+  if on {
+    push(mut iv, start)
+    push(mut iv, 2880 * MINUTE)
+  }
+  var h = d.sched
+  var rs = h.rules[w]
+  push(mut rs, Rule { from: e.time / DAY + 1, iv: iv })
+  h.rules[w] = rs
+  if !any_shift(h) { fail "hours" }
+  d.sched = h
+  reschedule(mut d, (e.time / DAY + 1) * DAY)
+  return "ok"
+}
+fn close_day(mut d: Desk, e: Event) -> str fails {
+  let day = number(e.words[0], 5)?
+  if day <= e.time / DAY { fail "day" }
+  var h = d.sched
+  h.closed[day] = true
+  d.sched = h
+  reschedule(mut d, (e.time / DAY + 1) * DAY)
+  return "ok"
+}

@@ -1,0 +1,15 @@
+saved, but it does NOT compile yet. Repair these lines:
+kept.1: Order has no field `sent` (fields: customer, rebate, lines)
+  and: Order has no field `back` (fields: customer, rebate, lines)
+    fn kept(o: Order) -> int { return o.sent - o.back }
+show.4: Order has no field `item` (fields: customer, rebate, lines)
+  and: Order has no field `quantity` (fields: customer, rebate, lines)
+    let each = price(b.goods, o.item, o.quantity)?
+show.6: `worth` takes 2 argument(s), 3 given (fn worth(o: Order, counts: [int]) -> int)
+    f"{o.customer}, rebate {rebate}%: {euros(worth(b, o, kept(o))?)} of {euros(worth(b, o, o.quantity - o.back)?)}",
+show.7: Order has no field `quantity` (fields: customer, rebate, lines)
+  and: Order has no field `item` (fields: customer, rebate, lines)
+  and: Order has no field `sent` (fields: customer, rebate, lines)
+  and: Order has no field `back` (fields: customer, rebate, lines)
+    f"{o.quantity} {o.item} at {euros(each)}, {o.sent} sent, {o.back} back",
+... and 7 more errors

@@ -1,0 +1,91 @@
+delete works
+struct Rule { from: int, iv: [int] }
+struct Hours { rules: [[Rule]], closed: {int: bool} }
+fn default_hours() -> Hours {
+  var rules: [[Rule]] = []
+  for w in 0..7 {
+    if w < 5 {
+      push(mut rules, [Rule { from: 0, iv: [FROM, TO] }])
+    } else {
+      push(mut rules, [Rule { from: 0, iv: [] }])
+    }
+  }
+  return Hours { rules: rules, closed: {} }
+}
+fn rule_at(h: Hours, w: int, e: int) -> [int] {
+  var i = len(h.rules[w]) - 1
+  while i > 0 {
+    if h.rules[w][i].from <= e { return h.rules[w][i].iv }
+    i -= 1
+  }
+  return h.rules[w][0].iv
+}
+fn eff(h: Hours, e: int) -> [int] {
+  if contains(h.closed, e) { return [] }
+  return rule_at(h, e % 7, e)
+}
+fn ov(s: int, e: int, lo: int, hi: int) -> int {
+  let x = max(s, lo)
+  let y = min(e, hi)
+  return if y > x { y - x } else { 0 }
+}
+fn dayspan(h: Hours, d: int, lo: int, hi: int) -> int {
+  let a = eff(h, d)
+  var p: [int] = []
+  if d > 0 { p = eff(h, d - 1) }
+  var n = 0
+  var i = 0
+  while i < len(a) {
+    n += ov(a[i], min(a[i + 1], DAY), lo, hi)
+    i += 2
+  }
+  var j = 0
+  while j < len(p) {
+    let be = p[j + 1] - DAY
+    n += ov(0, be, lo, hi)
+    var k = 0
+    while k < len(a) {
+      n -= ov(a[k], min(min(a[k + 1], DAY), be), lo, hi)
+      k += 2
+    }
+    j += 2
+  }
+  return n
+}
+fn between(h: Hours, a: int, b: int) -> int {
+  if b <= a { return 0 }
+  var n = 0
+  var d = a / DAY
+  while d * DAY < b {
+    n += dayspan(h, d, max(a - d * DAY, 0), min(b - d * DAY, DAY))
+    d += 1
+  }
+  return n
+}
+fn find_end(h: Hours, d: int, lo: int, need: int) -> int {
+  var x0 = lo
+  var x1 = DAY
+  while x1 - x0 > 1 {
+    let mid = (x0 + x1) / 2
+    if dayspan(h, d, lo, mid) >= need { x1 = mid } else { x0 = mid }
+  }
+  return x1
+}
+fn after(h: Hours, t: int, n: int) -> int {
+  if n <= 0 { return t }
+  var rem = n
+  var d = t / DAY
+  var lo = t - d * DAY
+  var found = -1
+  while found < 0 {
+    let got = dayspan(h, d, lo, DAY)
+    if got >= rem {
+      found = d * DAY + find_end(h, d, lo, rem)
+    } else {
+      rem -= got
+      d += 1
+      lo = 0
+    }
+  }
+  return found
+}

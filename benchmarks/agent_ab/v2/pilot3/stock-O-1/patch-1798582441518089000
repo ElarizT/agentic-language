@@ -1,0 +1,14 @@
+answer.24-29: 
+    "short" => {
+      var fell: [Fell] = []
+      for name, i in shop.items {
+        if i.since > 0 { push(mut fell, Fell { name: name, since: i.since }) }
+      }
+      sort_by(mut fell, since_of)
+      var rows: [str] = []
+      for f in fell {
+        let i = item(shop, f.name)?
+        push(mut rows, f"{f.name} {left(i.lots)} of {i.minimum}")
+      }
+      return rows
+    }

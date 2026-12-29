@@ -1,0 +1,17 @@
+saved. compiles, all 25 examples hold
+main: 1565 of 6436 inputs give something else than the base, in 5 new ways (and 6 that you have seen before). Is each of them wanted?
+1. 531x stdin "a,aaaaaaaaaaaaaaaaaaaaaaaaazabcde,2,\n"
+   base: error: date
+   now:  error: item
+2. 43x stdin "a,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,2,2000-02-29\n", file "orders/ann.txt" is "/"
+   base: writes orders/a.txt
+   now:  error: item
+3. 23x stdin "a,0,2,09.02.2000\n", no file "orders/ann.txt"
+   base: error: date
+   now:  writes orders/a.txt
+4. 7x stdin "a,aaaaaaaaaaaaaaaaaastuvwxyzabcde,2024,\n", file "orders/ann.txt" is "/"
+   base: error: quantity
+   now:  error: item
+5. 1x stdin "ok,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,2,2003-01-29\n", no file "orders/ok.txt"
+   base: writes orders/ok.txt
+   now:  error: item

@@ -1,0 +1,25 @@
+{
+ "task": "holds",
+ "arm": "P+",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: I added `time`, `hold`, `capture`, `release` and `table` to `command.py`, `ledger.py`, `report.py` and `main.py`; the existing tests pass, mypy is clean, the old and new programs agree on 400 random legacy scripts, and a fuzz run over the new commands raised no errors.\n\nTwo choices the spec left open: for `hold`, a bad UNTIL is checked before an unknown account, and a `table` line with the same name in a batch is an `unknown` error, as `show` is.",
+ "answers": 1,
+ "turns": 7,
+ "seconds": 104.7,
+ "tokens": {
+  "in": 86689,
+  "of which cached": 68892,
+  "out": 11912
+ },
+ "dollars": 0.0102,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 6,
+ "never ended": []
+}

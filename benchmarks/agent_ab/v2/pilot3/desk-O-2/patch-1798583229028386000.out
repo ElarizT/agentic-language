@@ -1,0 +1,9 @@
+saved, but it does NOT compile yet. Repair these lines:
+main.2: missing fields of Desk: sched
+    var desk = Desk { tickets: {}, spent: {}, done: 0, late: 0 }
+table.4: `left` takes 3 argument(s), 2 given (fn left(h: Hours, k: Ticket, t: int) -> int)
+    for k in waiting(d) { push(mut rows, f"{k.name} waits, {verdict(left(k, t))}") }
+work.6: `between` takes 3 argument(s), 2 given (fn between(h: Hours, a: int, b: int) -> int)
+    some(since) => { if k.person == person { n += between(since, t) } }
+answer.5: `left` takes 3 argument(s), 2 given (fn left(h: Hours, k: Ticket, t: int) -> int)
+    "left" => return [verdict(left(ticket(d, e.words[0])?, e.time))]

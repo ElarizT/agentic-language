@@ -1,0 +1,16 @@
+{"tool": "oopsie", "args": "spec ", "before": "3a7f6429", "after": "3a7f6429", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.jYsM1n0tDx/program ", "before": "3a7f6429", "after": "3a7f6429", "exit": 0, "ms": 2095, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "3a7f6429", "after": "b60d1db6", "exit": 0, "ms": 4797, "patch": "1798583070763816000"}
+{"tool": "oopsie", "args": "edit orders.oopsie ", "before": "b60d1db6", "after": "9df2d292", "exit": 2, "ms": 14, "patch": "1798583075574747000"}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "9df2d292", "after": "6ccba8c4", "exit": 2, "ms": 14, "patch": "1798583085721012000"}
+{"tool": "oopsie", "args": "edit orders.oopsie ", "before": "6ccba8c4", "after": "3b8005ca", "exit": 2, "ms": 14, "patch": "1798583085748337000"}
+{"tool": "oopsie", "args": "edit report.oopsie ", "before": "3b8005ca", "after": "cce85d78", "exit": 0, "ms": 3648, "patch": "1798583085775425000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.YsyFMStXze/program ", "before": "cce85d78", "after": "cce85d78", "exit": 0, "ms": 2213, "patch": ""}
+{"tool": "oopsie", "args": "edit command.oopsie ", "before": "cce85d78", "after": "676198f2", "exit": 0, "ms": 3724, "patch": "1798583099313935000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.VFqMDAyJsD/program ", "before": "676198f2", "after": "676198f2", "exit": 0, "ms": 2233, "patch": ""}
+{"tool": "oopsie", "args": "build main.oopsie -o /tmp/prog_rmg ", "before": "676198f2", "after": "676198f2", "exit": 0, "ms": 2161, "patch": ""}
+{"tool": "oopsie", "args": "check main.oopsie ", "before": "676198f2", "after": "676198f2", "exit": 1, "ms": 170, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.58dXEJnW2G/program ", "before": "676198f2", "after": "676198f2", "exit": 0, "ms": 2192, "patch": ""}
+{"tool": "oopsie", "args": "edit orders.oopsie ", "before": "676198f2", "after": "1d7ee26e", "exit": 0, "ms": 3722, "patch": "1798583149671165000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.JIPi8wg9am/program ", "before": "1d7ee26e", "after": "1d7ee26e", "exit": 0, "ms": 2173, "patch": ""}
+{"tool": "oopsie", "args": "check main.oopsie ", "before": "1d7ee26e", "after": "1d7ee26e", "exit": 1, "ms": 163, "patch": ""}

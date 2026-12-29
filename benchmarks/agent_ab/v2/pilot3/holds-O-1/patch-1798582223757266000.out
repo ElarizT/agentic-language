@@ -1,0 +1,28 @@
+saved. compiles, all 7 examples hold
+main: 10941 of 15893 inputs give something else than the base, in 15 new ways (and 2 that you have seen before). Is each of them wanted?
+1. 1312x stdin "hold a 5 1\n"
+   base: error: unknown
+   now:  error: account
+2. 1193x stdin "hold a 5 0\n"
+   base: error: unknown
+   now:  error: time
+3. 200x stdin "release 1\n"
+   base: error: unknown
+   now:  error: hold
+4. 181x stdin "table\n"
+   base: error: unknown
+   now:  (nothing)
+5. 81x stdin "open a\ntable\n"
+   base: error: unknown
+   now:  a 0 0
+6. 64x stdin "time 0\n"
+   base: error: unknown
+   now:  ok
+7. 38x stdin "open a\nopen aaa\ntable\n"
+   base: error: unknown
+   now:  a   0 0
+8. 2x stdin "table\nbatch\n"
+   base: error: unknown
+   now:  error: no end
+   and 11 inputs with other differences
+no input reached held.3-4, live_hold.4, apply.34-37, apply.39, apply.42-44, apply.46, apply.49: test them yourself, with an `ex` or an input file tests/NAME.in

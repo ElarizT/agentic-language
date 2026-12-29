@@ -1,0 +1,14 @@
+saved. compiles, all 12 examples hold
+main: 995 of 2050 inputs give something else than the base, in 4 ways. Is each of them wanted?
+1. 351x stdin "buy nut 5 0\nsell nut 5 0 a\ncancel 1\n"
+   base: error: unknown
+   now:  error: needed
+2. 277x stdin "cancel\n"
+   base: error: unknown
+   now:  error: syntax
+3. 186x stdin "cancel 4\n"
+   base: error: unknown
+   now:  error: entry
+4. 181x stdin "buy a 5 0\ncancel 1\n"
+   base: error: unknown
+   now:  ok

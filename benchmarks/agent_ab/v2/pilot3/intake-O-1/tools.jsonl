@@ -1,0 +1,10 @@
+{"tool": "oopsie", "args": "spec ", "before": "2b7de8b0", "after": "2b7de8b0", "exit": 0, "ms": 1, "patch": ""}
+{"tool": "oopsie", "args": "show main.oopsie ", "before": "2b7de8b0", "after": "2b7de8b0", "exit": 0, "ms": 3, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.YleGe8p1Q5/program ", "before": "2b7de8b0", "after": "2b7de8b0", "exit": 0, "ms": 539, "patch": ""}
+{"tool": "oopsie", "args": "check main.oopsie ", "before": "2b7de8b0", "after": "2b7de8b0", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "2b7de8b0", "after": "82add568", "exit": 0, "ms": 1847, "patch": "1798582025417373000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.T6DTsB5x9i/program ", "before": "82add568", "after": "82add568", "exit": 0, "ms": 580, "patch": ""}
+{"tool": "oopsie", "args": "check main.oopsie ", "before": "82add568", "after": "82add568", "exit": 0, "ms": 66, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "82add568", "after": "82add568", "exit": 0, "ms": 562, "patch": ""}
+{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "82add568", "after": "82add568", "exit": 0, "ms": 578, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.aY62jtpBqK/program ", "before": "82add568", "after": "82add568", "exit": 0, "ms": 563, "patch": ""}

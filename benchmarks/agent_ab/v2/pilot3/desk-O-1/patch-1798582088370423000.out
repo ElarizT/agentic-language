@@ -1,0 +1,12 @@
+saved. compiles, all 13 examples hold
+main: 517 of 3153 inputs give something else than the base, in 3 new ways (and 1 that you have seen before). Is each of them wanted?
+1. 331x stdin "0 00:00:00 hours sun\n"
+   base: error: unknown
+   now:  ok
+2. 28x stdin "6 00:00:00 open a a\n0 00:00:00 hours sun\n"
+   base: error: unknown
+   now:  error: time
+3. 1x stdin "1 15:01:00 open mail 120\ntue closed\n10:59:59 16:00:00 list sun\ndone sun 36001\n0 20:15:00 open printer 3601\n0 09:30:00 left printer\n1 16:30:00 closed 0\n"
+   base: error: unknown
+   now:  error: day
+no input reached clock_of.2-9, shift_of.4-7, shifts_of.5-6, apply.11, apply.37-38, cell.9-10, reach.21, reach.23: test them yourself, with an `ex` or an input file tests/NAME.in

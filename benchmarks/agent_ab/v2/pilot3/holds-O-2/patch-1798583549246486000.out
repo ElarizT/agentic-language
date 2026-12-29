@@ -1,0 +1,3 @@
+saved. compiles, all 7 examples hold
+main: no new difference to the base; 24 that you have seen before
+no input reached apply.41-43, apply.45: test them yourself, with an `ex` or an input file tests/NAME.in

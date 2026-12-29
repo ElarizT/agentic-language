@@ -1,0 +1,95 @@
+// Takes the lines of the log apart: the time, a verb, and the words that belong to it.
+use "clock.oopsie"
+
+struct Event { time: int, verb: str, words: [str] }
+
+// How many words follow each verb.
+fn words(verb: str) -> int? {
+  match verb {
+    "list" | "sum" => return some(0)
+    "wait" | "back" | "left" | "done" | "next" | "work" | "closed" => return some(1)
+    "open" | "give" | "more" => return some(2)
+    "hours" => return some(1)
+    _ => return none
+  }
+}
+
+fn parse(line: str) -> Event fails
+  ex parse("0 00:01:00 open mail 7200") == Event { time: 60, verb: "open", words: ["mail", "7200"] }
+  ex parse("0 00:01:00 open mail") fails
+  ex parse("0 00:01:00") fails
+{
+  let parts = split(line, " ")
+  if len(parts) < 3 || contains(parts, "") { fail "syntax" }
+  let time = moment(parts[0], parts[1])?
+  let rest = slice(parts, 3, len(parts))
+  match words(parts[2]) {
+    none => { fail "unknown" }
+    some(_) => {
+      if !fits(parts[2], len(rest)) { fail "syntax" }
+      check_words(parts[2], rest)?
+      return Event { time: time, verb: parts[2], words: rest }
+    }
+  }
+}
+
+// Whether a verb comes with this many words; `hours` comes with one or more.
+fn fits(verb: str, n: int) -> bool {
+  if verb == "hours" { return n >= 1 }
+  return (words(verb) ?? -1) == n
+}
+
+// A clock time of a shift, in seconds from midnight; 24:00 is the end of the day.
+fn clock_of(text: str, is_end: bool) -> int fails {
+  let parts = split(text, ":")
+  if len(parts) != 2 || len(parts[0]) != 2 || len(parts[1]) != 2 { fail "syntax" }
+  let hh = number(parts[0], 2)?
+  let mm = number(parts[1], 2)?
+  if mm > 59 { fail "syntax" }
+  if is_end && hh == 24 && mm == 0 { return DAY }
+  if hh > 23 { fail "syntax" }
+  return hh * HOUR + mm * MINUTE
+}
+
+// A shift HH:MM-HH:MM as its begin and its end, in seconds from the start of its day; an end not later than the begin is on the next day.
+fn shift_of(text: str) -> [int] fails {
+  let ends = split(text, "-")
+  if len(ends) != 2 { fail "syntax" }
+  let a = clock_of(ends[0], false)?
+  let b = clock_of(ends[1], true)?
+  if b <= a { return [a, b + DAY] }
+  return [a, b]
+}
+
+// The shifts of `hours`, all words after the weekday: begin and end of each, one after the other.
+fn shifts_of(rest: [str]) -> [int] fails {
+  var out: [int] = []
+  for i in 1..len(rest) {
+    let p = shift_of(rest[i])?
+    push(mut out, p[0])
+    push(mut out, p[1])
+  }
+  return out
+}
+
+// The weekday of `hours`: 0 for mon up to 6 for sun.
+fn weekday(text: str) -> int fails {
+  match index_of(split("mon tue wed thu fri sat sun", " "), text) {
+    none => { fail "syntax" }
+    some(w) => { return w }
+  }
+}
+
+// The words of a verb that must be right already when the line is read.
+fn check_words(verb: str, rest: [str]) fails {
+  if verb == "hours" {
+    let w = weekday(rest[0])?
+    if w < 0 { fail "syntax" }
+    let s = shifts_of(rest)?
+    if len(s) < 0 { fail "syntax" }
+  }
+  if verb == "closed" {
+    let c = number(rest[0], 5)?
+    if c < 0 { fail "syntax" }
+  }
+}

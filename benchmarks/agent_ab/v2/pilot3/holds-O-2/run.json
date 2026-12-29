@@ -1,0 +1,25 @@
+{
+ "task": "holds",
+ "arm": "O",
+ "rep": 2,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: reservations, the `time` and `table` commands, and the hold-aware `transfer` and `close` are implemented, and the four existing tests plus two new ones (`tests/holds`, `tests/holds_batch`) pass; where a `hold` has both a bad UNTIL and a missing account, the spec doesn't settle the order, so I answer `error: time` first.",
+ "answers": 1,
+ "turns": 19,
+ "seconds": 150.7,
+ "tokens": {
+  "in": 646417,
+  "of which cached": 601553,
+  "out": 30145
+ },
+ "dollars": 0.0301,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 18,
+ "never ended": []
+}

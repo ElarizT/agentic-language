@@ -1,0 +1,16 @@
+const CHANGES: str = "buy sell back lose min cancel"
+fn main() uses io {
+  var shop = Shop { items: {}, sales: {}, buyers: {}, owners: {}, entries: 0, stamps: 0 }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in respond(mut shop, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}

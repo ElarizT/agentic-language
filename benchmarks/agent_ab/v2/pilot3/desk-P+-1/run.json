@@ -1,0 +1,28 @@
+{
+ "task": "desk",
+ "arm": "P+",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `hours` and `closed` are implemented with per-day working-time prefix sums and a weekly horizon, and the program matches the old version on logs without these commands, matches a second-by-second reference on random logs with changes, and runs a 5,000-event, 30-year log in about 1 second.\n\nTwo readings of the spec are my own choices and worth a check against the hidden tests: a shift that began on the day before still counts after midnight even if the later day is closed, and `error: hours` is raised when all seven weekday tables would be empty (closed days do not count).",
+ "answers": 1,
+ "turns": 20,
+ "seconds": 1348.0,
+ "tokens": {
+  "in": 890954,
+  "of which cached": 826243,
+  "out": 55486
+ },
+ "dollars": 0.0489,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 19,
+ "never ended": [
+  "mkdir -p /tmp/harness && cat > /tmp/harness/gen.py <<'EOF'\nimport random, sys\ndef gen(rng, n, hours=True, maxday=20, maxlim=5000):\n    t = rng.randrange(0, 3) * 86400 + rng.randrange(0, 86400)\n    names = [\"a\", \"b\", \"c\", \"d\"]; people = [\"ann\", \"bob\"]\n    lines = []\n    for _ in range(n):\n        t += rng.choice([0, 0, 1, 59, 600, 3600, 7200, 40000, 86400 * rng.randrange(1, 4)])\n        day, rem = ",
+  "cd /tmp/harness && cat > unit.py <<'EOF'\nimport random, sys\nsys.path.insert(0, \"/work\")\nfrom hours import Hours, parse_shift\nfrom clock import DAY, HOUR\nbad = 0\nfor seed in range(400):\n    rng = random.Random(seed)\n    h = Hours()\n    cur_day = 0\n    for step in range(12):\n        # random change on a day >= cur_day, then check queries\n        if rng.random() < 0.5:\n           "
+ ]
+}

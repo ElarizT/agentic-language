@@ -1,0 +1,27 @@
+saved. compiles, all 26 examples hold
+main: 4366 of 7035 inputs give something else than the base, in 114 ways. Is each of them wanted?
+1. 23x stdin "send 0 a 0\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {}, people: {}, orders: {} }, Command { verb: "send", words: ["0", "a", "0"] }) breaks `pre len(c.words) == (words(c.v ...
+2. 17x stdin "order a a 0 a 0\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {}, people: {}, orders: {} }, Command { verb: "order", words: ["a", "a", "0", "a", "0"] }) breaks `pre len(c.words) == ...
+3. 9x stdin "limit a 0.00\nsend a a 0\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {}, people: {"a": Customer { rebate: 0, limit: some(0), paid: 0 }}, orders: {} }, Command { verb: "send", words: ["a", ...
+4. 4x stdin "limit a 0.00\norder a a 0 a 0\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {}, people: {"a": Customer { rebate: 0, limit: some(0), paid: 0 }}, orders: {} }, Command { verb: "order", words: ["a" ...
+5. 2x stdin "item nut 0.00\norder a nut 9\norder a nut 4\npay 0 0.00\nrebate a 0\norder a nut 8\nsend 1 5 open\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {"nut": Item { price: 0, offers: {} }}, people: {"0": Customer { rebate: 0, limit: none, paid: 0 }, "a": Customer { re ...
+6. 1x stdin "rebate a 0\nback 0 0 a\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {}, people: {"a": Customer { rebate: 0, limit: none, paid: 0 }}, orders: {} }, Command { verb: "back", words: ["0", "0 ...
+7. 1x stdin "back 0 0 at\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {}, people: {}, orders: {} }, Command { verb: "back", words: ["0", "0", "at"] }) breaks `pre len(c.words) == (words(c. ...
+8. 1x stdin "limit a 0.00\nsend 0 0 '}[/;\n"
+   base: error: syntax
+   now:  CRASHES at respond.4: apply(Book { goods: {}, people: {"a": Customer { rebate: 0, limit: some(0), paid: 0 }}, orders: {} }, Command { verb: "send", words: ["0", ...
+   and 4308 inputs with other differences

@@ -1,0 +1,10 @@
+saved. compiles, all 7 examples hold
+main: 10449 of 14113 inputs give something else than the base, in 8 new ways (and 16 that you have seen before). Is each of them wanted?
+1. 2865x stdin "open a\ndeposit a 9\nhold a 7 2\n"
+   base: error: unknown
+   now:  hold 1
+2. 289x stdin "open holds\ntable\n"
+   base: error: unknown
+   now:  holds 0 0
+   and 8 inputs with other differences
+no input reached apply.41-43, apply.45: test them yourself, with an `ex` or an input file tests/NAME.in

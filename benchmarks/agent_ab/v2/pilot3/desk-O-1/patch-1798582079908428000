@@ -1,0 +1,188 @@
+delete works
+delete after
+struct Span { wd: int, a: int, b: int }
+struct Epoch { start: int, spans: [Span], pw: [int], week: int }
+struct Hours { epochs: [Epoch], closed: {int: bool}, marks: [int], cum: [int] }
+
+// The shifts of one day of a weekday, sorted and merged, as parts of [0, DAY): those that begin on it, and the part after midnight of those of the day before.
+fn start_of(s: Span) -> int { return s.a }
+
+fn cell(today: [Span], before: [Span]) -> [Span] {
+  var parts: [Span] = []
+  for s in today { push(mut parts, Span { wd: 0, a: s.a, b: min(s.b, DAY) }) }
+  for s in before { if s.b > DAY { push(mut parts, Span { wd: 0, a: 0, b: s.b - DAY }) } }
+  sort_by(mut parts, start_of)
+  var out: [Span] = []
+  for s in parts {
+    if len(out) > 0 && s.a <= out[len(out) - 1].b {
+      if s.b > out[len(out) - 1].b { out[len(out) - 1].b = s.b }
+    } else {
+      push(mut out, s)
+    }
+  }
+  return out
+}
+
+fn of_day(spans: [Span], w: int) -> [Span] {
+  var out: [Span] = []
+  for s in spans { if s.wd == w { push(mut out, s) } }
+  return out
+}
+
+fn measure(xs: [Span]) -> int {
+  var n = 0
+  for s in xs { n += s.b - s.a }
+  return n
+}
+
+// The working seconds of the day before the second o of it.
+fn partial(xs: [Span], o: int) -> int {
+  var n = 0
+  for s in xs { if s.a < o { n += min(s.b, o) - s.a } }
+  return n
+}
+
+// The working seconds of the days from p up to q, when one epoch holds all of them.
+fn periodic(e: Epoch, p: int, q: int) -> int {
+  let n = q - p
+  if n <= 0 { return 0 }
+  let weeks = n / 7
+  let extra = n % 7
+  var total = weeks * e.week
+  for i in 0..extra { total += e.pw[(p + i) % 7] }
+  return total
+}
+
+// The hours from day start on, with the weekly pattern worked out once.
+fn make_epoch(start: int, spans: [Span]) -> Epoch {
+  var pw: [int] = []
+  var week = 0
+  for w in 0..7 {
+    let p = measure(cell(of_day(spans, w), of_day(spans, (w + 6) % 7)))
+    push(mut pw, p)
+    week += p
+  }
+  return Epoch { start: start, spans: spans, pw: pw, week: week }
+}
+
+// The index of the epoch that holds the day.
+fn epoch_at(h: Hours, day: int) -> int {
+  var lo = 0
+  var hi = len(h.epochs)
+  while hi - lo > 1 {
+    let mid = (lo + hi) / 2
+    if h.epochs[mid].start <= day { lo = mid } else { hi = mid }
+  }
+  return lo
+}
+
+// The working parts of the day x.
+fn day_cell(h: Hours, x: int) -> [Span] {
+  var today: [Span] = []
+  var before: [Span] = []
+  if !contains(h.closed, x) { today = of_day(h.epochs[epoch_at(h, x)].spans, x % 7) }
+  if x > 0 && !contains(h.closed, x - 1) { before = of_day(h.epochs[epoch_at(h, x - 1)].spans, (x + 6) % 7) }
+  return cell(today, before)
+}
+
+// Works out the working seconds before each mark, so that a question needs one search.
+fn rebuild(mut h: Hours) {
+  var cum: [int] = []
+  var total = 0
+  var pos = 0
+  for m in h.marks {
+    total += periodic(h.epochs[epoch_at(h, pos)], pos, m)
+    total += measure(day_cell(h, m))
+    push(mut cum, total)
+    pos = m + 1
+  }
+  h.cum = cum
+}
+
+// The days where the pattern is not the weekly one: the start of each epoch, each closed day, and the day after it.
+fn add_mark(mut h: Hours, m: int) {
+  if !contains(h.marks, m) {
+    var i = 0
+    while i < len(h.marks) && h.marks[i] < m { i += 1 }
+    insert(mut h.marks, i, m)
+  }
+}
+
+fn default_hours() -> Hours {
+  var spans: [Span] = []
+  for w in 0..5 { push(mut spans, Span { wd: w, a: FROM, b: TO }) }
+  var h = Hours { epochs: [make_epoch(0, spans)], closed: {}, marks: [0], cum: [] }
+  rebuild(mut h)
+  return h
+}
+
+// From day start on, the hours are these.
+fn change_hours(mut h: Hours, start: int, spans: [Span]) {
+  let e = make_epoch(start, spans)
+  let last = len(h.epochs) - 1
+  if h.epochs[last].start == start {
+    h.epochs[last] = e
+  } else {
+    push(mut h.epochs, e)
+    add_mark(mut h, start)
+  }
+  rebuild(mut h)
+}
+
+fn close_day(mut h: Hours, c: int) {
+  h.closed[c] = true
+  add_mark(mut h, c)
+  add_mark(mut h, c + 1)
+  rebuild(mut h)
+}
+
+// The working seconds in the days before day d.
+fn before_day(h: Hours, d: int) -> int {
+  if d <= 0 { return 0 }
+  var lo = 0
+  var hi = len(h.marks)
+  while hi - lo > 1 {
+    let mid = (lo + hi) / 2
+    if h.marks[mid] < d { lo = mid } else { hi = mid }
+  }
+  let m = h.marks[lo]
+  return h.cum[lo] + periodic(h.epochs[epoch_at(h, m + 1)], m + 1, d)
+}
+
+// The working seconds from the start of time up to the second t.
+fn gone(h: Hours, t: int) -> int {
+  let d = t / DAY
+  return before_day(h, d) + partial(day_cell(h, d), t % DAY)
+}
+
+// How many seconds of working time there are from a to b.
+fn between(h: Hours, a: int, b: int) -> int {
+  if b <= a { return 0 }
+  return gone(h, b) - gone(h, a)
+}
+
+// The time at which n seconds of working time have gone by since t: the end of the n-th one.
+fn reach(h: Hours, t: int, n: int) -> int {
+  if n <= 0 { return t }
+  let target = gone(h, t) + n
+  var lo = t / DAY
+  var hi = lo + 1
+  var step = 1
+  while before_day(h, hi) < target {
+    lo = hi
+    step = step * 2
+    hi = lo + step
+  }
+  while hi - lo > 1 {
+    let mid = (lo + hi) / 2
+    if before_day(h, mid) < target { lo = mid } else { hi = mid }
+  }
+  var acc = 0
+  let r = target - before_day(h, lo)
+  for s in day_cell(h, lo) {
+    let w = s.b - s.a
+    if acc + w >= r { return lo * DAY + s.a + (r - acc) }
+    acc += w
+  }
+  return lo * DAY
+}

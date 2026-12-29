@@ -1,0 +1,8 @@
+saved. compiles, all 7 examples hold
+main: 753 of 2015 inputs give something else than the base, in 2 ways. Is each of them wanted?
+1. 750x stdin "hold\n"
+   base: error: unknown
+   now:  error: syntax
+2. 3x stdin "batch\ncapture\nend\n"
+   base: error: line 1: unknown
+   now:  error: line 1: syntax

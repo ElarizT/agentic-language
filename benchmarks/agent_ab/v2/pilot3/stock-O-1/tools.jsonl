@@ -1,0 +1,16 @@
+{"tool": "oopsie", "args": "spec ", "before": "80f48ca8", "after": "80f48ca8", "exit": 0, "ms": 1, "patch": ""}
+{"tool": "oopsie", "args": "spec claims ", "before": "80f48ca8", "after": "80f48ca8", "exit": 0, "ms": 1, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.cDZrCim3cX/program ", "before": "80f48ca8", "after": "80f48ca8", "exit": 0, "ms": 1634, "patch": ""}
+{"tool": "oopsie", "args": "edit shop.oopsie ", "before": "80f48ca8", "after": "0aa3f195", "exit": 2, "ms": 11, "patch": "1798582432117992000"}
+{"tool": "oopsie", "args": "edit shop.oopsie ", "before": "0aa3f195", "after": "8b773b38", "exit": 2, "ms": 12, "patch": "1798582434945811000"}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "8b773b38", "after": "a2ba8405", "exit": 2, "ms": 13, "patch": "1798582434972344000"}
+{"tool": "oopsie", "args": "edit command.oopsie ", "before": "a2ba8405", "after": "38dc9755", "exit": 2, "ms": 12, "patch": "1798582434998478000"}
+{"tool": "oopsie", "args": "show main.oopsie ", "before": "38dc9755", "after": "38dc9755", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "oopsie", "args": "edit command.oopsie ", "before": "38dc9755", "after": "9c6ba7d1", "exit": 2, "ms": 11, "patch": "1798582441465817000"}
+{"tool": "oopsie", "args": "edit report.oopsie ", "before": "9c6ba7d1", "after": "de3d38df", "exit": 2, "ms": 13, "patch": "1798582441490617000"}
+{"tool": "oopsie", "args": "edit report.oopsie ", "before": "de3d38df", "after": "de3d38df", "exit": 1, "ms": 13, "patch": "1798582441518089000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.pOaiGc9AYK/program ", "before": "de3d38df", "after": "de3d38df", "exit": 2, "ms": 3, "patch": ""}
+{"tool": "oopsie", "args": "edit report.oopsie ", "before": "de3d38df", "after": "cd73216e", "exit": 0, "ms": 2225, "patch": "1798582445546636000"}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.7t1MmV8BuI/program ", "before": "cd73216e", "after": "cd73216e", "exit": 0, "ms": 2011, "patch": ""}
+{"tool": "oopsie", "args": "build main.oopsie -o /run/prog ", "before": "cd73216e", "after": "cd73216e", "exit": 0, "ms": 1991, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.N7w1C3iOMC/program ", "before": "cd73216e", "after": "cd73216e", "exit": 0, "ms": 2005, "patch": ""}

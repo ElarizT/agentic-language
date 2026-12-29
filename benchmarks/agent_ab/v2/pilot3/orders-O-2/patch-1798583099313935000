@@ -1,0 +1,9 @@
+fn words(verb: str) -> int? {
+  match verb {
+    "open" | "customers" => return some(0)
+    "drop" | "show" | "account" | "sales" => return some(1)
+    "item" | "rebate" | "limit" | "pay" | "merge" | "send" | "back" => return some(2)
+    "offer" | "order" => return some(3)
+    _ => return none
+  }
+}

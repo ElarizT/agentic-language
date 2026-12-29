@@ -1,0 +1,50 @@
+NOT applied: the braces don't match, so Fell, first_of, since_of would be lost
+1  fn answer(shop: Shop, c: Command) -> [str] fails
+2    pre len(c.words) == (words(c.verb) ?? -1)
+3  {
+4    match c.verb {
+5      "stock" => {
+6        var rows: [str] = []
+7        for lot in item(shop, c.words[0])?.lots {
+8          if lot.left > 0 { push(mut rows, f"entry {lot.entry}: {lot.left} at {lot.cost}") }
+9        }
+10       return if len(rows) > 0 { rows } else { ["nothing"] }
+11     }
+12     "sale" => {
+13       let s = sale(shop, number(c.words[0], 1)?)?
+14       return [f"{s.item} to {s.buyer}: {s.sold} at {s.price}, {s.sold - count(s.taken)} came back, cost {cost(s.taken)}"]
+15     }
+16     "profit" => return [to_str(item(shop, c.words[0])?.profit)]
+17     "buyer" => {
+18       let who = get(shop.buyers, c.words[0]) ?? Buyer { sales: 0, paid: 0 }
+19       return [f"{who.sales} sales, {who.paid} paid"]
+20     }
+21     "top" => return top(shop, number(c.words[0], 1)?)
+22     "short" => {
+23       var rows: [str] = []
+24     "short" => {
+25       var fell: [Fell] = []
+26       for name, i in shop.items {
+27         if i.since > 0 { push(mut fell, Fell { name: name, since: i.since }) }
+28       }
+29       sort_by(mut fell, since_of)
+30       var rows: [str] = []
+31       for f in fell {
+32         let i = item(shop, f.name)?
+33         push(mut rows, f"{f.name} {left(i.lots)} of {i.minimum}")
+34       }
+35       return rows
+36     }
+37     "value" => {
+38       var n = 0
+39       for _, i in shop.items { n += value(i.lots) }
+40       return [to_str(n)]
+41     }
+42     _ => {
+43       var n = 0
+44       for _, i in shop.items { n += i.profit }
+45       return [to_str(n)]
+46     }
+47   }
+48 }
+   ^ line 48 of this: a `{` is not closed before the end of the file

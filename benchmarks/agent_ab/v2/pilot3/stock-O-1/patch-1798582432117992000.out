@@ -1,0 +1,15 @@
+saved, but it does NOT compile yet. Repair these lines:
+main.2: Shop has no field `short` (fields: items, sales, buyers, owners, entries, stamps)
+  and: the type of `{}` is unknown here; annotate: `var m: {str: int} = {}`
+  and: missing fields of Shop: owners, stamps
+    var shop = Shop { items: {}, sales: {}, buyers: {}, short: {}, entries: 0 }
+put.4: Shop has no field `short` (fields: items, sales, buyers, owners, entries, stamps)
+    remove(mut shop.short, name)
+put.5: Shop has no field `short` (fields: items, sales, buyers, owners, entries, stamps)
+    } else if !contains(shop.short, name) {
+put.6: Shop has no field `short` (fields: items, sales, buyers, owners, entries, stamps)
+    shop.short[name] = true
+answer.24: Shop has no field `short` (fields: items, sales, buyers, owners, entries, stamps)
+    for name, _ in shop.short {
+answer.28: this statement can never run
+    return rows

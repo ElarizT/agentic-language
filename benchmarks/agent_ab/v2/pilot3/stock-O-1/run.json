@@ -1,0 +1,25 @@
+{
+ "task": "stock",
+ "arm": "O",
+ "rep": 1,
+ "model": "claude-haiku-5-5",
+ "end": "success",
+ "says": "DONE: `cancel N` is implemented and the 20,000-entry, 1,000-item case with 20,000 cancels runs in about 0.06 s, but a single item with 20,000 entries would be far too slow because each cancel replays that item's whole history.",
+ "answers": 1,
+ "turns": 16,
+ "seconds": 308.8,
+ "tokens": {
+  "in": 760914,
+  "of which cached": 689673,
+  "out": 53967
+ },
+ "dollars": 0.0481,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 15,
+ "never ended": []
+}

@@ -1,0 +1,27 @@
+saved. compiles, all 21 examples hold
+main: 2453 of 10464 inputs give something else than the base, in 11 ways. Is each of them wanted?
+1. 909x stdin "a,a,2,09.02.2000\n", no file "orders/ann.txt"
+   base: error: date
+   now:  writes orders/a.txt
+2. 785x stdin "\"\"\n"
+   base: error: quote
+   now:  error: fields
+3. 645x stdin "a, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,2,2000-03-01\n", no file "orders/ann.txt"
+   base: writes orders/a.txt
+   now:  error: item
+4. 36x stdin "aaaaaaaaaaaaaaaaaaaaa,\"\"\"\",,\n"
+   base: error: quote
+   now:  error: customer
+5. 34x stdin "a, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,2,\n", no file "orders/ann.txt"
+   base: error: date
+   now:  error: item
+6. 15x stdin "a, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,,\n", no file "orders/ann.txt"
+   base: error: quantity
+   now:  error: item
+7. 11x stdin "a,a,,\"\"\"\"\n", no file "orders/ann.txt"
+   base: error: quote
+   now:  error: quantity
+8. 10x stdin "a,a,2,\"\"\n", no file "orders/ann.txt"
+   base: error: quote
+   now:  error: date
+   and 8 inputs with other differences

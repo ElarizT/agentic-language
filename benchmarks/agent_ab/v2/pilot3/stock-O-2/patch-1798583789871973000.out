@@ -1,0 +1,5 @@
+saved, but it does NOT compile yet. Repair these lines:
+answer.24: Shop has no field `short` (fields: items, log, buyers, entries, ticks)
+    for name, _ in shop.short {
+answer.28: this statement can never run
+    return rows

@@ -1,0 +1,53 @@
+// Splits a line into its fields. An order that can't be taken fails with the reason.
+
+fn fields(line: str) -> [str] fails
+  ex fields("a,b") == ["a", "b"]
+  ex fields("\"a\"") == ["a"]
+  ex fields("\"a,b\",c") == ["a,b", "c"]
+  ex fields("\"a\"\"b\"") == ["a\"b"]
+  ex fields("a,") == ["a", ""]
+  ex fields("a\"b") fails
+  ex fields("\"a\"b") fails
+  ex fields("\"a") fails
+{
+  var out: [str] = []
+  var i = 0
+  var more = true
+  let n = len(line)
+  while more {
+    var field = ""
+    if i < n && slice(line, i, i + 1) == "\"" {
+      var j = i + 1
+      var closed = false
+      while !closed {
+        if j >= n { fail "quote" }
+        if slice(line, j, j + 1) == "\"" {
+          if j + 1 < n && slice(line, j + 1, j + 2) == "\"" {
+            field += "\""
+            j += 2
+          } else {
+            closed = true
+            j += 1
+          }
+        } else {
+          field += slice(line, j, j + 1)
+          j += 1
+        }
+      }
+      if j < n && slice(line, j, j + 1) != "," { fail "quote" }
+      i = j + 1
+      more = j < n
+    } else {
+      var k = i
+      while k < n && slice(line, k, k + 1) != "," {
+        if slice(line, k, k + 1) == "\"" { fail "quote" }
+        k += 1
+      }
+      field = slice(line, i, k)
+      i = k + 1
+      more = k < n
+    }
+    push(mut out, field)
+  }
+  return out
+}

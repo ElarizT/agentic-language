@@ -1,0 +1,23 @@
+fn amount(text: str) -> int fails
+  ex amount("120") == 120
+  ex amount("0") fails
+  ex amount("1x") fails
+{
+  let n = whole(text)?
+  if n == 0 { fail "syntax" }
+  return n
+}
+
+fn whole(text: str) -> int fails
+  ex whole("0") == 0
+  ex whole("1x") fails
+{
+  if len(text) < 1 || len(text) > 12 { fail "syntax" }
+  var n = 0
+  for i in 0..len(text) {
+    let c = code(text, i)
+    if c < '0' || c > '9' { fail "syntax" }
+    n = n * 10 + c - '0'
+  }
+  return n
+}

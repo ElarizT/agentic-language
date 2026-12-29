@@ -1,0 +1,2 @@
+main.2: var desk = Desk { tickets: {}, spent: {}, done: 0, late: 0, hours: default_hours() }
+respond.2: pre fits(e.verb, len(e.words))

@@ -1,0 +1,2 @@
+main.22:         } else if line == "table" {
+main.23:           for row in columns(ledger) { print(row) }
