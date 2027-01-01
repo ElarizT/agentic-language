@@ -32,7 +32,7 @@ use std::io::{Read, Write};
 const USAGE: &str = "oopsie: a language for agents. After every edit you see what the program does differently.
 
   oopsie spec [claims]                     the whole language, for your context window; or how to prove an edit
-  oopsie show FILE [NAME...]               the program with line numbers for `edit`
+  oopsie show FILE [NAME...] [--all]       the program with line numbers for `edit` (skips unchanged files already shown)
   oopsie edit FILE                         edits on stdin (`NAME.3: code`, `NAME.3-5:`, `NAME.3+ code`, `delete NAME`,
                                            whole definitions); saves them and shows what changed since the base
   oopsie diff FILE                         all differences to the base, the version before the first edit
@@ -59,7 +59,7 @@ struct Cli {
 }
 
 const VALUED: &[&str] = &["effort", "allow", "session", "fork", "o", "tokens", "deny", "tol", "allow-change"];
-const BARE: &[&str] = &["fix", "native", "offline", "emit-c", "dry", "strict", "untested", "forbid-change"];
+const BARE: &[&str] = &["fix", "native", "offline", "emit-c", "dry", "strict", "untested", "forbid-change", "all"];
 
 impl Cli {
     fn parse(a: Vec<String>) -> Result<Cli, String> {
@@ -313,7 +313,7 @@ fn cmd_edit(c: &Cli, cmd: &str, file: &str) -> Result<i32, String> {
     };
     match cmd {
         "show" => {
-            print!("{}", edit::show(&now, &c.pos[1..], &mut seen)?);
+            print!("{}", edit::show(&now, &c.pos[1..], c.has("all"), &mut seen)?);
             keep(&seen)?;
             Ok(0)
         }

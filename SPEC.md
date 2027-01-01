@@ -84,7 +84,7 @@ fn main() uses io, fs {
 # Working on a program
 
 ```
-oopsie show F [NAME...]        # the program F and all its files, or only these definitions, with line numbers
+oopsie show F [NAME...] [--all] # the program F and its files (skipping unchanged files already shown), or only these definitions
 oopsie edit F <<'END'          # change it; definitions can be in any file of the program
 area.3: let r = s.width / 2.0
 area.5-7: if r < 0.0 {

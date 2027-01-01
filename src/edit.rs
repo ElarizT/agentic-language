@@ -39,7 +39,7 @@ fn numbered(text: &str, from: usize, to: usize) -> String {
 }
 
 /// The source with the number of each line inside its definition.
-pub fn show(l: &Loaded, names: &[String], seen: &mut Seen) -> Result<String, String> {
+pub fn show(l: &Loaded, names: &[String], all_files: bool, seen: &mut Seen) -> Result<String, String> {
     let defs = all(l);
     for n in names {
         if !defs.iter().any(|d| d.0 == *n) {
@@ -47,9 +47,14 @@ pub fn show(l: &Loaded, names: &[String], seen: &mut Seen) -> Result<String, Str
         }
     }
     let mut o = String::new();
+    let mut skipped: Vec<&str> = vec![];
     for (i, f) in l.src.files.iter().enumerate().filter(|f| !is_std(&f.1.path)) {
         let here: Vec<_> = defs.iter().filter(|d| d.1.file as usize == i && (names.is_empty() || names.contains(&d.0))).collect();
         if here.is_empty() && !names.is_empty() {
+            continue;
+        }
+        if names.is_empty() && !all_files && !here.is_empty() && here.iter().all(|(n, s)| seen.get(n).map(String::as_str) == Some(l.src.text(*s))) {
+            skipped.push(&f.path);
             continue;
         }
         o += &format!("== {}\n", f.path);
@@ -70,6 +75,9 @@ pub fn show(l: &Loaded, names: &[String], seen: &mut Seen) -> Result<String, Str
         if names.is_empty() && !f.text[at..].trim().is_empty() {
             o += &f.text[at..].trim_matches('\n').lines().map(|l| format!("   {}\n", l)).collect::<String>();
         }
+    }
+    if !skipped.is_empty() {
+        o += &format!("already shown unchanged: {} (pass --all or a definition name to print again)\n", skipped.join(", "));
     }
     Ok(o)
 }
@@ -351,12 +359,19 @@ pub fn edit(base: &Loaded, home: usize, text: &str, seen: &mut Seen) -> Result<E
         }
     }
     notes.dedup();
+    if !new.ok() {
+        let repaired = notes.iter().filter(|n| n.starts_with("repaired ")).count();
+        if repaired > 1 {
+            notes.retain(|n| !n.starts_with("repaired "));
+            notes.insert(0, format!("repaired {} lines", repaired));
+        }
+    }
     if notes.len() > 8 {
         let more = notes.len() - 8;
         notes.truncate(8);
         notes.push(format!("... and {} more like these", more));
     }
-    // Where numbers have moved, show them: nobody should have to count.
+    // Where numbers have moved, show them once the program compiles: nobody should have to count.
     for (name, s) in all(&new) {
         let now = new.src.text(s);
         let Some(was) = base.span(&name).map(|s| base.src.text(s)) else {
@@ -367,7 +382,7 @@ pub fn edit(base: &Loaded, home: usize, text: &str, seen: &mut Seen) -> Result<E
             continue;
         }
         let (a, b): (Vec<&str>, Vec<&str>) = (was.lines().collect(), now.lines().collect());
-        if !whole.contains(&name) && a.len() != b.len() {
+        if new.ok() && !whole.contains(&name) && a.len() != b.len() {
             let same = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
             let tail = a[same..].iter().rev().zip(b[same..].iter().rev()).take_while(|(x, y)| x == y).count();
             let (lo, hi) = if b.len() <= 16 { (0, b.len()) } else { (same.saturating_sub(1), (b.len() - tail + 1).min(b.len())) };
@@ -421,28 +436,69 @@ fn ranges(l: &Loaded, lines: &[u32]) -> Vec<String> {
     out.into_iter().map(|(f, a, b)| if a == b { format!("{}.{}", f, a) } else { format!("{}.{}-{}", f, a, b) }).collect()
 }
 
-fn error(l: &Loaded, d: &Diag) -> String {
-    let hint = d.hint.as_ref().map_or(String::new(), |h| format!(" ({})", h));
-    format!("{}: {}{}", place(l, d.span), d.msg, hint)
-}
-
 pub fn errors(l: &Loaded) -> String {
-    let mut o = String::from("does NOT compile yet. Repair these lines:\n");
-    // Each line of the program once, below what is wrong with it.
-    let shown: Vec<(String, String, &Diag)> = l.diags.iter().take(10).map(|d| (place(l, d.span), error(l, d), d)).collect();
-    for (i, (at, text, d)) in shown.iter().enumerate() {
-        let before = shown[..i].iter().rev().take_while(|x| x.0 == *at);
-        if before.clone().next().is_none() {
-            o += &format!("{}\n", text);
-        } else if before.clone().all(|x| x.1 != *text) {
-            o += &format!("  and: {}\n", text.split_once(": ").map_or("", |x| x.1));
+    const MAX_LINES: usize = 8;
+    let mut o = String::from("does NOT compile yet:\n");
+    let mut seen_hints: Vec<&str> = vec![];
+    let mut groups: Vec<(String, Vec<&str>, Vec<String>)> = vec![];
+    let mut shown = 0usize;
+    let mut rest_defs: Vec<String> = vec![];
+    for d in &l.diags {
+        let at = place(l, d.span);
+        let idx = groups.iter().position(|g| g.0 == at);
+        if idx.is_none() && groups.len() >= MAX_LINES {
+            if let Some((def, _)) = at.split_once('.') {
+                if !rest_defs.iter().any(|x| x == def) {
+                    rest_defs.push(def.into());
+                }
+            }
+            continue;
         }
-        if shown.get(i + 1).is_none_or(|x| x.0 != *at) {
-            o += &format!("    {}\n", l.src.line_text(d.span).trim());
+        shown += 1;
+        let g = match idx {
+            Some(i) => &mut groups[i],
+            None => {
+                groups.push((at, vec![], vec![]));
+                groups.last_mut().unwrap()
+            }
+        };
+        if g.1.contains(&d.msg.as_str()) {
+            continue;
         }
+        g.1.push(&d.msg);
+        let (body, inline) = match d.msg.rsplit_once(" (fields: ") {
+            Some((head, tail)) if tail.ends_with(')') => (head, Some(&d.msg[head.len() + 2..d.msg.len() - 1])),
+            _ => (d.msg.as_str(), None),
+        };
+        let inline_str = match inline {
+            Some(h) if !seen_hints.contains(&h) => {
+                seen_hints.push(h);
+                format!(" ({})", h)
+            }
+            _ => String::new(),
+        };
+        let hint = match d.hint.as_deref() {
+            Some(h) if !seen_hints.contains(&h) => {
+                seen_hints.push(h);
+                format!(" ({})", h)
+            }
+            _ => String::new(),
+        };
+        g.2.push(format!("{}{}{}", body, inline_str, hint));
     }
-    if l.diags.len() > 10 {
-        o += &format!("... and {} more errors\n", l.diags.len() - 10);
+    for (at, _, msgs) in groups {
+        o += &format!("{}: {}\n", at, msgs.join("; "));
+    }
+    let more = l.diags.len() - shown;
+    if more > 0 {
+        let where_in = if rest_defs.is_empty() {
+            String::new()
+        } else {
+            let shown_defs = rest_defs.iter().take(6).cloned().collect::<Vec<_>>().join(", ");
+            let extra = if rest_defs.len() > 6 { ", ..." } else { "" };
+            format!(" (in {}{})", shown_defs, extra)
+        };
+        o += &format!("... and {} more error{}{}\n", more, if more == 1 { "" } else { "s" }, where_in);
     }
     o
 }

@@ -325,6 +325,96 @@ fn edits_reach_all_files_of_a_program() {
 }
 
 #[test]
+fn show_skips_files_already_shown_unchanged() {
+    let d = Dir::new("show-dedup");
+    d.write("main.oopsie", "use \"a.oopsie\"\nuse \"b.oopsie\"\n\nfn main() uses io {\n  print(fa(1) + fb(2))\n}\n");
+    d.write("a.oopsie", "fn fa(n: int) -> int {\n  return n + 1\n}\n");
+    d.write("b.oopsie", "fn fb(n: int) -> int {\n  return n + 2\n}\n");
+    // First show prints every file of the program.
+    let (c, out, _) = d.go(&["show", "main.oopsie"], "");
+    assert_eq!(c, 0, "{}", out);
+    assert!(out.contains("== main.oopsie\n") && out.contains("== a.oopsie\n") && out.contains("== b.oopsie\n"), "{}", out);
+    assert!(!out.contains("already shown unchanged"), "{}", out);
+
+    // Asking for each sibling file in turn does not repeat the program.
+    for f in ["a.oopsie", "b.oopsie", "main.oopsie"] {
+        let (c, out, _) = d.go(&["show", f], "");
+        assert_eq!(c, 0, "{}", out);
+        assert!(!out.contains("== main.oopsie\n") && !out.contains("fn fa(") && !out.contains("fn fb("), "{}: {}", f, out);
+        has(&out, "already shown unchanged: main.oopsie, a.oopsie, b.oopsie");
+        has(&out, "--all");
+    }
+
+    // Explicit definition names always print, even when already shown.
+    let (c, out, _) = d.go(&["show", "a.oopsie", "fa"], "");
+    assert_eq!(c, 0, "{}", out);
+    assert!(out.contains("== a.oopsie\n") && out.contains("1  fn fa(n: int) -> int {"), "{}", out);
+    assert!(!out.contains("already shown unchanged"), "{}", out);
+
+    // If one file changes on disk, only that file is printed; the rest stay skipped.
+    d.write("b.oopsie", "fn fb(n: int) -> int {\n  return n + 3\n}\n");
+    let (c, out, _) = d.go(&["show", "main.oopsie"], "");
+    assert_eq!(c, 0, "{}", out);
+    assert!(out.contains("== b.oopsie\n") && out.contains("return n + 3"), "{}", out);
+    assert!(!out.contains("== main.oopsie\n") && !out.contains("== a.oopsie\n"), "{}", out);
+    has(&out, "already shown unchanged: main.oopsie, a.oopsie");
+
+    // `--all` prints every file again in full.
+    let (c, out, _) = d.go(&["show", "main.oopsie", "--all"], "");
+    assert_eq!(c, 0, "{}", out);
+    assert!(out.contains("== main.oopsie\n") && out.contains("== a.oopsie\n") && out.contains("== b.oopsie\n"), "{}", out);
+    assert!(!out.contains("already shown unchanged"), "{}", out);
+}
+
+#[test]
+fn non_compiling_edit_replies_stay_compact() {
+    let d = Dir::new("edit-trim");
+    let src = "\
+struct Item { a: int, b: int, c: int }
+fn u1(x: Item) -> int { return x.a + x.b }
+fn u2(x: Item) -> int { return x.a + x.b }
+fn u3(x: Item) -> int { return x.a }
+fn u4(x: Item) -> int { return x.b }
+fn u5(x: Item) -> int { return x.a }
+fn u6(x: Item) -> int { return x.b }
+fn u7(x: Item) -> int { return x.a }
+fn u8(x: Item) -> int { return x.b }
+fn u9(x: Item) -> int { return x.a }
+fn u10(x: Item) -> int { return x.b }
+fn main() uses io {
+  let x = Item { a: 1, b: 2, c: 3 }
+  print(u1(x) + u2(x) + u3(x) + u4(x) + u5(x) + u6(x) + u7(x) + u8(x) + u9(x) + u10(x))
+}
+";
+    d.write("main.oopsie", src);
+    assert_eq!(d.go(&["show", "main.oopsie"], "").0, 0);
+
+    // Change Item to drop `a` and `b`, and add lines to `main` so its line count changes while broken.
+    let (c, out, _) = d.go(
+        &["edit", "main.oopsie"],
+        "struct Item { c: int }\nmain.2+ // shifted line 1\n  // shifted line 2\n",
+    );
+    assert_eq!(c, 2, "{}", out);
+    has(&out, "saved, but it does NOT compile yet:\n");
+    // No renumbered function dump while non-compiling, and no echoed source lines.
+    assert!(!out.contains("`main` now:"), "{}", out);
+    assert!(!out.contains("    fn u1(") && !out.contains("    return x.a"), "{}", out);
+    // Repeated `(fields: c)` hint appears only once.
+    assert_eq!(out.matches("(fields: c)").count(), 1, "{}", out);
+    // Multiple errors on the same line are joined with `; ` rather than separate `  and:` lines.
+    assert!(out.contains("u1.1: Item has no field `a` (fields: c); Item has no field `b`\n"), "{}", out);
+    assert!(!out.contains("  and:"), "{}", out);
+    // Remaining errors beyond the 8-line cap name the unshown definitions.
+    has(&out, "... and ");
+    has(&out, "(in u9, u10, main)");
+
+    // `seen` was still updated for the shifted `main`, so line-addressed edits on the new line numbers work.
+    let (c, out, _) = d.go(&["edit", "main.oopsie"], "struct Item { a: int, b: int, c: int }\nmain.3: // shifted line 2 edited\n");
+    assert_eq!(c, 0, "{}", out);
+    has(&out, "saved. compiles");
+}
+
+#[test]
 fn std_passes_its_own_check() {
     let (c, out, _) = text(oopsie(root(), &["check", "std/json.oopsie"], ""));
     assert_eq!(c, 0, "{}", out);
