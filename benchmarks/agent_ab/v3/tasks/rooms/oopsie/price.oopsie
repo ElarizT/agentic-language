@@ -1,0 +1,20 @@
+// What a room costs.
+use "plan.oopsie"
+
+const HALF: int = 30
+
+// How many half hours are begun.
+fn halves(when: Slot) -> int {
+  return (when.end - when.start + HALF - 1) / HALF
+}
+
+// In cents.
+fn price(r: Room, when: Slot) -> int {
+  return halves(when) * r.rate
+}
+
+fn euros(cents: int) -> str {
+  let r = cents % 100
+  if r < 10 { return f"{cents / 100}.0{r}" }
+  return f"{cents / 100}.{r}"
+}

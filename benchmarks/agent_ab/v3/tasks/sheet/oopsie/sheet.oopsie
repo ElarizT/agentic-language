@@ -1,0 +1,235 @@
+// The cells and what is in them. A value is a number, a text, or an Error.
+use "formula.oopsie"
+use "frac.oopsie"
+use "names.oopsie"
+
+enum Value {
+  VNum(Frac),
+  VStr(str),
+  VErr(str),
+}
+
+struct Sheet {
+  texts: {str: str},  // as they were typed, keyed by cell name
+  trees: {str: Tree}, // of those that are formulas
+}
+
+fn set_cell(mut s: Sheet, at: Cell, text: str) fails {
+  let k = cell_name(at)
+  if starts_with(text, "=") {
+    let tree = read_formula(slice(text, 1, len(text)))?
+    clear_cell(mut s, at)
+    s.texts[k] = text
+    s.trees[k] = tree
+  } else {
+    clear_cell(mut s, at)
+    s.texts[k] = text
+  }
+}
+
+fn clear_cell(mut s: Sheet, at: Cell) {
+  let k = cell_name(at)
+  if contains(s.texts, k) { remove(mut s.texts, k) }
+  if contains(s.trees, k) { remove(mut s.trees, k) }
+}
+
+fn move_formula(text: str, drow: int, dcol: int) -> str fails {
+  let n = len(text)
+  var out = ""
+  var i = 0
+  while i < n {
+    let c = code(text, i)
+    if is_upper(c) && i + 1 < n && code(text, i + 1) >= '1' && code(text, i + 1) <= '9' {
+      var end = i + 2
+      if end < n && is_digit(code(text, end)) { end += 1 }
+      let row = (parse_int(slice(text, i + 1, end)) ?? 0) + drow
+      let col = (c - 64) + dcol
+      if row < 1 || row > 99 || col < 1 || col > 26 { fail "copy" }
+      out = out + cell_name(Cell { row: row, column: col })
+      i = end
+    } else {
+      out = out + slice(text, i, i + 1)
+      i += 1
+    }
+  }
+  return out
+}
+
+// The cells in a formula move along with it.
+fn copy_cell(mut s: Sheet, source: Cell, target: Cell) fails {
+  let sk = cell_name(source)
+  var text = ""
+  match get(s.texts, sk) {
+    none => {
+      clear_cell(mut s, target)
+      return
+    }
+    some(t) => text = t
+  }
+  let moved = if starts_with(text, "=") {
+    move_formula(text, target.row - source.row, target.column - source.column)?
+  } else {
+    text
+  }
+  set_cell(mut s, target, moved)?
+}
+
+fn is_number_text(text: str) -> bool {
+  let body = if starts_with(text, "-") { slice(text, 1, len(text)) } else { text }
+  let n = len(body)
+  if n == 0 { return false }
+  var i = 0
+  while i < n && is_digit(code(body, i)) { i += 1 }
+  if i == 0 { return false }
+  if i == n { return true }
+  if code(body, i) != '.' { return false }
+  i += 1
+  if i == n { return false }
+  while i < n && is_digit(code(body, i)) { i += 1 }
+  return i == n
+}
+
+// What a cell shows. An empty one counts as 0. `above` are the cells that are waiting for this one.
+fn cell_value(s: Sheet, at: Cell, above: [Cell]) -> Value {
+  if contains(above, at) { return VErr("#loop") }
+  let k = cell_name(at)
+  match get(s.trees, k) {
+    some(tree) => {
+      var next = above
+      push(mut next, at)
+      return work_out(s, tree, next)
+    }
+    none => {
+      let text = get(s.texts, k) ?? "0"
+      if is_number_text(text) { return VNum(frac_parse(text)) }
+      return VStr(text)
+    }
+  }
+}
+
+fn calculate(op: str, x: Frac, y: Frac) -> Value {
+  if op == "minus" { return VNum(frac_neg(x)) }
+  if op == "+" { return VNum(frac_add(x, y)) }
+  if op == "-" { return VNum(frac_sub(x, y)) }
+  if op == "*" { return VNum(frac_mul(x, y)) }
+  if op == "/" {
+    if frac_is_zero(y) { return VErr("#div") }
+    return VNum(frac_div(x, y))
+  }
+  // Power `^`
+  if !frac_is_int(y) { return VErr("#value") }
+  let abs_y = big_abs(y.num)
+  if big_cmp(abs_y, big_int(20)) > 0 { return VErr("#value") }
+  if frac_cmp(Frac { num: big_abs(x.num), den: x.den }, frac_int(1000)) > 0 { return VErr("#value") }
+  let e = big_to_int(y.num)
+  if frac_is_zero(x) && e < 0 { return VErr("#div") }
+  return VNum(frac_pow(x, e))
+}
+
+fn eval_call(s: Sheet, name: str, args: [Tree], above: [Cell]) -> Value {
+  // A function. An error in an argument is its result, the first one if there are several.
+  var values: [Frac] = []
+  for a in args {
+    match a {
+      Area(c1, c2) => {
+        for c in area(c1, c2) {
+          match cell_value(s, c, above) {
+            VErr(e) => return VErr(e)
+            VStr(_) => return VErr("#value")
+            VNum(v) => push(mut values, v)
+          }
+        }
+      }
+      _ => {
+        match work_out(s, a, above) {
+          VErr(e) => return VErr(e)
+          VStr(_) => return VErr("#value")
+          VNum(v) => push(mut values, v)
+        }
+      }
+    }
+  }
+  if name == "count" { return VNum(frac_int(len(values))) }
+  if name == "sum" || name == "avg" {
+    var total = frac_int(0)
+    for v in values { total = frac_add(total, v) }
+    if name == "avg" { return VNum(frac_div(total, frac_int(len(values)))) }
+    return VNum(total)
+  }
+  var best = values[0]
+  for i in 1..len(values) {
+    let c = frac_cmp(values[i], best)
+    if (name == "min" && c < 0) || (name == "max" && c > 0) { best = values[i] }
+  }
+  return VNum(best)
+}
+
+fn work_out(s: Sheet, tree: Tree, above: [Cell]) -> Value {
+  match tree {
+    Num(n) => return VNum(n)
+    Ref(c) => return cell_value(s, c, above)
+    Call(name, args) => return eval_call(s, name, args, above)
+    Minus(x) => {
+      match work_out(s, x, above) {
+        VErr(e) => return VErr(e)
+        VStr(_) => return VErr("#value")
+        VNum(v) => return calculate("minus", v, frac_int(0))
+      }
+    }
+    Bin(op, x, y) => {
+      let vx = work_out(s, x, above)
+      let vy = work_out(s, y, above)
+      match vx {
+        VErr(e) => return VErr(e)
+        _ => {}
+      }
+      match vy {
+        VErr(e) => return VErr(e)
+        _ => {}
+      }
+      match vx {
+        VNum(a) => {
+          match vy {
+            VNum(b) => return calculate(op, a, b)
+            _ => return VErr("#value")
+          }
+        }
+        _ => return VErr("#value")
+      }
+    }
+    Area(_, _) => return VErr("#value")
+  }
+}
+
+// The cells whose formulas name this one.
+fn users(s: Sheet, at: Cell) -> [Cell] {
+  var out: [Cell] = []
+  for k, tree in s.trees {
+    if contains(cells(tree), at) {
+      attempt { push(mut out, cell(k)?) } else _ {}
+    }
+  }
+  sort_by(mut out, cell_col)
+  sort_by(mut out, cell_row)
+  return out
+}
+
+// Numbers are rounded to two decimals, and zeros at the end are left out.
+fn shown(v: Value) -> str {
+  match v {
+    VErr(e) => return e
+    VStr(t) => return t
+    VNum(f) => {
+      let cents = frac_round_cents(f)
+      let dm = big_divmod_abs(cents.limbs, big_int(100).limbs)
+      let frac = big_to_int(dm.r)
+      let sign = if cents.neg { "-" } else { "" }
+      let frac_str = if frac < 10 { f"0{frac}" } else { to_str(frac) }
+      var text = f"{sign}{big_to_str(dm.q)}.{frac_str}"
+      var hi = len(text)
+      while hi > 0 && code(text, hi - 1) == '0' { hi -= 1 }
+      if hi > 0 && code(text, hi - 1) == '.' { hi -= 1 }
+      return slice(text, 0, hi)
+    }
+  }
+}

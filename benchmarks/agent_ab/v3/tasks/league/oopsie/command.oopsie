@@ -1,0 +1,51 @@
+// Takes the lines of the input apart.
+
+struct Command { verb: str, words: [str] }
+struct Score { home: int, away: int }
+
+// How many words follow each verb.
+fn words_for(verb: str) -> int? {
+  match verb {
+    "table" | "open" | "leader" => return some(0)
+    "team" | "form" | "team-info" | "best" => return some(1)
+    "remove" | "match" => return some(2)
+    "result" => return some(3)
+    _ => return none
+  }
+}
+
+fn parse(line: str) -> Command fails {
+  let parts = split(line, " ")
+  let verb = parts[0]
+  let words = slice(parts, 1, len(parts))
+  let expected = words_for(verb) ?? -1
+  if expected < 0 { fail "unknown" }
+  if len(words) != expected || contains(words, "") { fail "syntax" }
+  return Command { verb: verb, words: words }
+}
+
+fn digits(text: str) -> bool {
+  if len(text) == 0 { return false }
+  for i in 0..len(text) {
+    let c = code(text, i)
+    if c < '0' || c > '9' { return false }
+  }
+  return true
+}
+
+// A whole number of at most 2 digits.
+fn number(text: str, least: int) -> int fails {
+  if len(text) < 1 || len(text) > 2 || !digits(text) { fail "syntax" }
+  let n = parse_int(text) ?? -1
+  if n < least { fail "syntax" }
+  return n
+}
+
+// `3:1`, the goals of the home team first.
+fn score(text: str) -> Score fails {
+  let at = index_of(text, ":") ?? -1
+  if at < 0 { fail "syntax" }
+  let home = slice(text, 0, at)
+  let away = slice(text, at + 1, len(text))
+  return Score { home: number(home, 0)?, away: number(away, 0)? }
+}
