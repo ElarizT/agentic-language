@@ -158,13 +158,11 @@ def steady(task, n):
 
 
 def hit_100k_step(r):
-    """Heuristic check for the >100K-token prompt pricing step (5x rate): effective $/1k out tokens."""
+    """Heuristic check for the >100K-token prompt pricing step based on average prompt size per turn."""
     toks = r.get("tokens") or {}
-    if not toks or r.get("dollars") is None:
+    if not toks:
         return False
-    # Under standard haiku-5-5 rates (<100K prompt), runs stay well below $0.10 and < $0.0011/out-token.
-    # Above 100K prompt, runs jump past $0.10 with high input-token counts (>900K read across turns).
-    return (r["dollars"] >= 0.10) or (toks.get("in", 0) / max(1, r.get("turns", 1)) >= 80_000)
+    return toks.get("in", 0) / max(1, r.get("turns", 1)) >= 80_000
 
 
 def report(a):
@@ -315,7 +313,7 @@ if __name__ == "__main__":
     p.add_argument("--approved", action="store_true")
     p.add_argument("--before", type=float, default=0, help="what discarded runs cost: it counts towards the cap")
     p.add_argument("--inputs", type=int, default=200, help="random unchanged inputs per task for grading")
-    p.add_argument("--model", default="claude-haiku-5-5")
+    p.add_argument("--model", default="claude-sonnet-5-6")
     p.add_argument("--claude", default="claude", help="another command in its place, to test this script")
     p.add_argument("--out", default=f"{HERE}/pilot4")
     a = p.parse_args()

@@ -34,7 +34,7 @@ Each `.oopsie` starter under `tasks/<task>/oopsie/` was verified 100% behavioral
 | Parameter | Value |
 |---|---|
 | Arms | **P+** (Python that compares, identical to Pilot 3) vs **O** (Oopsie with `show`/`edit`, identical to Pilot 3) |
-| Model | `claude-haiku-5-5` |
+| Model | `claude-sonnet-5-6` |
 | Runs | 5 tasks × 2 arms × 3 reps = **30 runs** (15 per arm), paired order per rep |
 | Per-run limits | 60 turns, $0.25, 45 minutes |
 | Expected cost | **$0.80 to $1.40** (v3 arm A averaged $0.0186/run on these 5 tasks; Pilot 3 O averaged $0.0277/run below the 100K step) |
