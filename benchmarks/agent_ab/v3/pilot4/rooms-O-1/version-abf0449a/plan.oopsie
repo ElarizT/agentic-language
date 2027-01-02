@@ -1,0 +1,69 @@
+// The rooms and when they are taken.
+
+// A part of a day.
+struct Slot {
+  day: int,    // 1 is a Monday
+  start: int,  // in minutes
+  end: int,
+}
+
+fn slot(day: int, start: int, end: int) -> Slot fails {
+  if end <= start { fail "time" }
+  return Slot { day: day, start: start, end: end }
+}
+
+struct Room {
+  name: str,
+  seats: int,
+  rate: int,   // cents for half an hour
+}
+
+struct Booking {
+  number: int,
+  who: str,
+  room: str,
+  when: Slot,
+  price: int,
+}
+
+struct Plan {
+  rooms: {str: Room},      // in the order in which they were added
+  bookings: {int: Booking}, // by their numbers
+  made: int,               // how many there have been
+}
+
+fn room_of(p: Plan, name: str) -> Room fails {
+  match get(p.rooms, name) {
+    none => fail "room"
+    some(r) => return r
+  }
+}
+
+fn booking_of(p: Plan, n: int) -> Booking fails {
+  match get(p.bookings, n) {
+    none => fail "booking"
+    some(b) => return b
+  }
+}
+
+fn add_room(mut p: Plan, name: str, seats: int, rate: int) fails {
+  if contains(p.rooms, name) { fail "exists" }
+  p.rooms[name] = Room { name: name, seats: seats, rate: rate }
+}
+
+// Could `who` have this room at this time, not counting booking `skip`? "" stands for anybody.
+fn is_free(p: Plan, room: str, who: str, when: Slot, skip: int) -> bool {
+  for _, b in p.bookings {
+    if b.room == room && b.number != skip && clashes(b, who, when) { return false }
+  }
+  return true
+}
+
+// The rooms that have enough seats and are free for `who`.
+fn free_rooms(p: Plan, who: str, when: Slot, seats: int) -> [Room] {
+  var out: [Room] = []
+  for _, r in p.rooms {
+    if r.seats >= seats && is_free(p, r.name, who, when, 0) { push(mut out, r) }
+  }
+  return out
+}

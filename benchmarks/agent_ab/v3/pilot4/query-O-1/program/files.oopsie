@@ -1,0 +1,50 @@
+// Reads and writes tables as files: a line for each row, with commas between the values, and the names of the columns first.
+use "table.oopsie"
+
+fn valid_name(name: str) -> bool {
+  if contains(name, "/") || contains(name, "..") || name == "" { return false }
+  var has_alnum = false
+  for i in 0..len(name) {
+    let c = code(name, i)
+    let is_alnum = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+    if is_alnum {
+      has_alnum = true
+    } else if c != '-' {
+      return false
+    }
+  }
+  return has_alnum
+}
+
+fn file_path(name: str) -> str fails {
+  if contains(name, "/") || contains(name, "..") || name == "" { fail "name" }
+  if !valid_name(name) { fail "name" }
+  return f"data/{name}.csv"
+}
+
+fn load_table(name: str) -> Table fails uses fs {
+  let p = file_path(name)?
+  if !file_exists(p) { fail "file" }
+  let text = read_file(p)?
+  var lines = split(text, "\n")
+  if len(lines) > 0 && lines[len(lines) - 1] == "" {
+    let _ = pop(mut lines)
+  }
+  let columns = split(lines[0], ",")
+  var rows: [[str]] = []
+  for i in 1..len(lines) {
+    let r = split(lines[i], ",")
+    if len(r) != len(columns) { fail "rows" }
+    push(mut rows, r)
+  }
+  return Table { columns: columns, rows: rows }
+}
+
+fn save_table(t: Table, name: str) fails uses fs {
+  let p = file_path(name)?
+  var out = join(t.columns, ",") + "\n"
+  for r in t.rows {
+    out = out + join(r, ",") + "\n"
+  }
+  write_file(p, out)?
+}

@@ -1,0 +1,25 @@
+{
+ "task": "rooms",
+ "arm": "O",
+ "rep": 1,
+ "model": "claude-sonnet-5-6",
+ "end": "success",
+ "says": "DONE: all four rule changes are in (cleaning time, evening and weekend surcharge, the new `find` order and no cheaper `move`), the old tests and my new `tests/cleaning` pass, and the only traps `oopsie check` reports come from calling `apply` and `answer` with empty commands that `parse` never produces.",
+ "answers": 1,
+ "turns": 5,
+ "seconds": 43.7,
+ "tokens": {
+  "in": 48044,
+  "of which cached": 32459,
+  "out": 3878
+ },
+ "dollars": 0.1043,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 4,
+ "never ended": []
+}

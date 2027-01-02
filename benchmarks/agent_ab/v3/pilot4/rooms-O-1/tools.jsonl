@@ -1,0 +1,9 @@
+{"tool": "oopsie", "args": "spec ", "before": "f25e07ac", "after": "f25e07ac", "exit": 0, "ms": 5, "patch": ""}
+{"tool": "oopsie", "args": "show main.oopsie ", "before": "f25e07ac", "after": "f25e07ac", "exit": 0, "ms": 10, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "f25e07ac", "after": "abf0449a", "exit": 0, "ms": 2885, "patch": "1798848151845853000"}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "abf0449a", "after": "182d750e", "exit": 0, "ms": 2715, "patch": "1798848154775204000"}
+{"tool": "oopsie", "args": "show main.oopsie price ", "before": "182d750e", "after": "182d750e", "exit": 0, "ms": 9, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.IIDkYvNbhz/program ", "before": "182d750e", "after": "182d750e", "exit": 0, "ms": 3068, "patch": ""}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "182d750e", "after": "182d750e", "exit": 0, "ms": 3074, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.gepufjwoEn/program ", "before": "182d750e", "after": "182d750e", "exit": 0, "ms": 2764, "patch": ""}
+{"tool": "oopsie", "args": "check main.oopsie ", "before": "182d750e", "after": "182d750e", "exit": 1, "ms": 202, "patch": ""}

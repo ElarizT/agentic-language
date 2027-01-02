@@ -1,0 +1,5 @@
+`order_rows` now:
+21   }
+saved. compiles
+main: no difference to the base on 14589 inputs
+no input reached order_rows.7-8, join_tables.15, join_tables.17, join_tables.21, join_tables.24-27: test them yourself, with an `ex` or an input file tests/NAME.in

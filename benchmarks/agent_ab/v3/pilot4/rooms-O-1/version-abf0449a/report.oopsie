@@ -1,0 +1,77 @@
+// The answers to questions. They change nothing.
+use "command.oopsie"
+use "plan.oopsie"
+use "price.oopsie"
+
+fn times(b: Booking) -> str {
+  return f"{written(b.when.start)}-{written(b.when.end)}"
+}
+
+fn show_booking(p: Plan, n: int) -> str fails {
+  let b = booking_of(p, n)?
+  return f"{b.who} in {b.room}, day {b.when.day} {times(b)}, {euros(b.price)}"
+}
+
+fn by_number(b: Booking) -> int { return b.number }
+fn by_start(b: Booking) -> int { return b.when.start }
+
+// All bookings of a day, by the time at which they begin, and then by their numbers.
+fn day(p: Plan, n: int) -> [str] {
+  var found: [Booking] = []
+  for _, b in p.bookings {
+    if b.when.day == n { push(mut found, b) }
+  }
+  sort_by(mut found, by_number)
+  sort_by(mut found, by_start)
+  var rows: [str] = []
+  for b in found { push(mut rows, f"{times(b)} {b.room} {b.who} ({b.number})") }
+  return rows
+}
+
+// What somebody has to pay.
+fn bill(p: Plan, who: str) -> str {
+  var count = 0
+  var total = 0
+  for _, b in p.bookings {
+    if b.who == who {
+      count += 1
+      total += b.price
+    }
+  }
+  return f"{count} bookings, {euros(total)}"
+}
+
+// How long the rooms are booked, and for how much.
+fn usage(p: Plan) -> [str] {
+  var rows: [str] = []
+  for _, r in p.rooms {
+    var minutes = 0
+    var total = 0
+    for _, b in p.bookings {
+      if b.room == r.name {
+        minutes += b.when.end - b.when.start
+        total += b.price
+      }
+    }
+    push(mut rows, f"{r.name}: {minutes} minutes, {euros(total)}")
+  }
+  return rows
+}
+
+fn answer(p: Plan, c: Command) -> [str] fails {
+  let w = c.words
+  if c.verb == "show" { return [show_booking(p, number(w[0])?)?] }
+  if c.verb == "day" {
+    let rows = day(p, number(w[0])?)
+    return if len(rows) > 0 { rows } else { ["nothing"] }
+  }
+  if c.verb == "free" {
+    let when = slot(number(w[0])?, clock(w[1])?, clock(w[2])?)?
+    let seats = number(w[3])?
+    var rows: [str] = []
+    for r in free_rooms(p, "", when, seats) { push(mut rows, f"{r.name} {r.seats}") }
+    return if len(rows) > 0 { rows } else { ["none"] }
+  }
+  if c.verb == "bill" { return [bill(p, w[0])] }
+  return usage(p)
+}

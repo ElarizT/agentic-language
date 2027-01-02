@@ -1,0 +1,25 @@
+{
+ "task": "rooms",
+ "arm": "P+",
+ "rep": 1,
+ "model": "claude-sonnet-5-6",
+ "end": "success",
+ "says": "DONE: all four rule changes are in and the four existing tests pass; 20,000 random runs matched a separate model of the new rules and 20,000 matched the old code where nothing should differ (using `random`, as `hypothesis` wouldn't import and `mypy` didn't run, so types are unchecked), and I read the same-person exemption as allowing any non-overlapping gap, including 1–14 minutes.",
+ "answers": 1,
+ "turns": 6,
+ "seconds": 85.0,
+ "tokens": {
+  "in": 67280,
+  "of which cached": 52557,
+  "out": 7873
+ },
+ "dollars": 0.1429,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 5,
+ "never ended": []
+}

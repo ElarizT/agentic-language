@@ -1,0 +1,68 @@
+// Carries out the commands that change something.
+use "command.oopsie"
+use "plan.oopsie"
+use "price.oopsie"
+
+fn book(mut p: Plan, who: str, r: Room, when: Slot) -> str fails {
+  if !is_free(p, r.name, who, when, 0) { fail "taken" }
+  p.made += 1
+  let cost = price(r, when)
+  let b = Booking { number: p.made, who: who, room: r.name, when: when, price: cost }
+  p.bookings[b.number] = b
+  return f"booking {b.number}: {r.name}, {euros(b.price)}"
+}
+
+// Book the free room with the fewest seats that is big enough; of two with as many, the cheaper one, and then the one that was added first.
+fn find(mut p: Plan, who: str, seats: int, when: Slot) -> str fails {
+  let rs = free_rooms(p, who, when, seats)
+  if len(rs) == 0 { fail "none" }
+  var best = rs[0]
+  for i in 1..len(rs) {
+    let r = rs[i]
+    if r.seats < best.seats || (r.seats == best.seats && price(r, when) < price(best, when)) {
+      best = r
+    }
+  }
+  return book(mut p, who, best, when)?
+}
+
+// The same room at another time.
+fn move(mut p: Plan, n: int, when: Slot) -> str fails {
+  var b = booking_of(p, n)?
+  if !is_free(p, b.room, b.who, when, b.number) { fail "taken" }
+  let r = room_of(p, b.room)?
+  b.when = when
+  b.price = max(b.price, price(r, when))
+  p.bookings[n] = b
+  return f"booking {n}: {b.room}, {euros(b.price)}"
+}
+
+fn cancel(mut p: Plan, n: int) -> str fails {
+  let _ = booking_of(p, n)?
+  remove(mut p.bookings, n)
+  return "ok"
+}
+
+fn apply(mut p: Plan, c: Command) -> str fails {
+  let w = c.words
+  if c.verb == "room" {
+    add_room(mut p, w[0], number(w[1])?, number(w[2])?)?
+    return "ok"
+  }
+  if c.verb == "book" {
+    let when = slot(number(w[2])?, clock(w[3])?, clock(w[4])?)?
+    let r = room_of(p, w[1])?
+    return book(mut p, w[0], r, when)?
+  }
+  if c.verb == "find" {
+    let seats = number(w[1])?
+    let when = slot(number(w[2])?, clock(w[3])?, clock(w[4])?)?
+    return find(mut p, w[0], seats, when)?
+  }
+  if c.verb == "move" {
+    let n = number(w[0])?
+    let when = slot(number(w[1])?, clock(w[2])?, clock(w[3])?)?
+    return move(mut p, n, when)?
+  }
+  return cancel(mut p, number(w[0])?)?
+}

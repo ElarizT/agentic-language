@@ -1,0 +1,71 @@
+const CLEANING: int = 15
+// Are the two in each other's way? Between different people the room has to be cleaned.
+fn clashes(b: Booking, who: str, when: Slot) -> bool
+  ex clashes(Booking { number: 1, who: "a", room: "r", when: Slot { day: 1, start: 600, end: 660 }, price: 0 }, "b", Slot { day: 1, start: 674, end: 700 })
+  ex !clashes(Booking { number: 1, who: "a", room: "r", when: Slot { day: 1, start: 600, end: 660 }, price: 0 }, "b", Slot { day: 1, start: 675, end: 700 })
+  ex clashes(Booking { number: 1, who: "a", room: "r", when: Slot { day: 1, start: 600, end: 660 }, price: 0 }, "b", Slot { day: 1, start: 500, end: 586 })
+  ex !clashes(Booking { number: 1, who: "a", room: "r", when: Slot { day: 1, start: 600, end: 660 }, price: 0 }, "b", Slot { day: 1, start: 500, end: 585 })
+  ex !clashes(Booking { number: 1, who: "a", room: "r", when: Slot { day: 1, start: 600, end: 660 }, price: 0 }, "a", Slot { day: 1, start: 660, end: 700 })
+{
+  let gap = if b.who == who { 0 } else { CLEANING }
+  return b.when.day == when.day && b.when.start < when.end + gap && when.start < b.when.end + gap
+}
+delete meets
+// Could `who` have this room at this time, not counting booking `skip`? "" stands for anybody.
+fn is_free(p: Plan, room: str, who: str, when: Slot, skip: int) -> bool {
+  for _, b in p.bookings {
+    if b.room == room && b.number != skip && clashes(b, who, when) { return false }
+  }
+  return true
+}
+// The rooms that have enough seats and are free for `who`.
+fn free_rooms(p: Plan, who: str, when: Slot, seats: int) -> [Room] {
+  var out: [Room] = []
+  for _, r in p.rooms {
+    if r.seats >= seats && is_free(p, r.name, who, when, 0) { push(mut out, r) }
+  }
+  return out
+}
+book.2: if !is_free(p, r.name, who, when, 0) { fail "taken" }
+// Book the free room with the fewest seats that is big enough; of two with as many, the cheaper one, and then the one that was added first.
+fn find(mut p: Plan, who: str, seats: int, when: Slot) -> str fails {
+  let rs = free_rooms(p, who, when, seats)
+  if len(rs) == 0 { fail "none" }
+  var best = rs[0]
+  for i in 1..len(rs) {
+    let r = rs[i]
+    if r.seats < best.seats || (r.seats == best.seats && price(r, when) < price(best, when)) {
+      best = r
+    }
+  }
+  return book(mut p, who, best, when)?
+}
+move.3: if !is_free(p, b.room, b.who, when, b.number) { fail "taken" }
+move.6: b.price = max(b.price, price(r, when))
+answer.12: for r in free_rooms(p, "", when, seats) { push(mut rows, f"{r.name} {r.seats}") }
+const EVENING: int = 18 * 60
+// Is it Saturday or Sunday? Day 1 is a Monday.
+fn weekend(day: int) -> bool
+  ex !weekend(5)
+  ex weekend(6)
+  ex weekend(7)
+  ex !weekend(8)
+  ex weekend(14)
+{
+  let d = (day - 1) % 7
+  return d >= 5
+}
+// In cents. A half hour in the evening or on a weekend costs half as much again; a part of a cent is rounded up.
+fn price(r: Room, when: Slot) -> int
+  ex price(Room { name: "r", seats: 1, rate: 101 }, Slot { day: 1, start: 1050, end: 1110 }) == 253
+  ex price(Room { name: "r", seats: 1, rate: 101 }, Slot { day: 1, start: 1079, end: 1109 }) == 101
+  ex price(Room { name: "r", seats: 1, rate: 101 }, Slot { day: 6, start: 1080, end: 1140 }) == 303
+  ex price(Room { name: "r", seats: 1, rate: 101 }, Slot { day: 7, start: 600, end: 601 }) == 152
+{
+  var thirds = 0  // in half rates: 2 for a plain half hour, 3 for a dearer one
+  for i in 0..halves(when) {
+    let dearer = weekend(when.day) || when.start + i * HALF >= EVENING
+    thirds += if dearer { 3 } else { 2 }
+  }
+  return (thirds * r.rate + 1) / 2
+}

@@ -1,0 +1,94 @@
+// Reads commands about tables from standard input and answers each. A table is loaded from a file and gets a name;
+// most commands make a new table out of another one, and give it a name, too:
+//
+//     t = load orders
+//     big = where t price > 100
+use "files.oopsie"
+use "table.oopsie"
+
+struct Tables {
+  all: {str: Table},
+}
+
+fn get_table(ts: Tables, name: str) -> Table fails {
+  match get(ts.all, name) {
+    none => fail "table"
+    some(t) => return t
+  }
+}
+
+fn all_distinct(xs: [str]) -> bool {
+  var seen: {str: bool} = {}
+  for x in xs {
+    if contains(seen, x) { return false }
+    seen[x] = true
+  }
+  return true
+}
+
+fn make_table(ts: Tables, verb: str, w: [str]) -> Table fails uses fs {
+  if verb == "load" && len(w) == 1 { return load_table(w[0])? }
+  if verb == "where" && len(w) == 4 { return where_rows(get_table(ts, w[0])?, w[1], w[2], w[3])? }
+  if verb == "order" && (len(w) == 2 || (len(w) == 3 && w[2] == "down")) {
+    return order_rows(get_table(ts, w[0])?, w[1], len(w) == 3)?
+  }
+  if verb == "pick" && len(w) >= 2 && all_distinct(slice(w, 1, len(w))) {
+    return pick(get_table(ts, w[0])?, slice(w, 1, len(w)))?
+  }
+  if verb == "join" && len(w) == 3 {
+    return join_tables(get_table(ts, w[0])?, get_table(ts, w[1])?, w[2])?
+  }
+  if verb == "unique" && len(w) == 1 { return unique(get_table(ts, w[0])?) }
+  if verb == "group" && len(w) == 3 {
+    return group_rows(get_table(ts, w[0])?, w[1], w[2])?
+  }
+  fail "syntax"
+}
+
+fn answer(mut ts: Tables, line: str) -> [str] fails uses fs {
+  let words = split(line, " ")
+  if contains(words, "") { fail "syntax" }
+  if len(words) >= 3 && words[1] == "=" {
+    let t = make_table(ts, words[2], slice(words, 3, len(words)))?
+    ts.all[words[0]] = t
+    return [f"{len(t.rows)} rows"]
+  }
+  let verb = words[0]
+  let w = slice(words, 1, len(words))
+  if verb == "print" && len(w) == 1 {
+    let t = get_table(ts, w[0])?
+    var out = [join(t.columns, " | ")]
+    for r in t.rows { push(mut out, join(r, " | ")) }
+    return out
+  }
+  if verb == "save" && len(w) == 2 {
+    save_table(get_table(ts, w[0])?, w[1])?
+    return ["ok"]
+  }
+  if verb == "sum" && len(w) == 2 {
+    let t = get_table(ts, w[0])?
+    return [to_str(total(t.rows, col_at(t, w[1])?)?)]
+  }
+  if verb == "top" && len(w) == 2 {
+    let t = order_rows(get_table(ts, w[0])?, w[1], true)?
+    let i = col_at(t, w[1])?
+    return if len(t.rows) > 0 && t.rows[0][i] != "" { [join(t.rows[0], " | ")] } else { ["nothing"] }
+  }
+  fail "syntax"
+}
+
+fn main() uses io, fs {
+  var tables = Tables { all: {} }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in answer(mut tables, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}
