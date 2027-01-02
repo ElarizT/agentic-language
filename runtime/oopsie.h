@@ -364,6 +364,7 @@ FN void s_append(S *a, const char *p, int64_t n) {
   uint64_t x = R_SEE(s->x);
   if (!R_SOLE(s)) {
     int64_t room = len + len / 2;
+    if (room < 24) room = 24;
     S t = r_alloc(sizeof(RStr) + room);
     t->rc = 1; t->x = (uint64_t)room << 2 | ((x & 1) && s->len && s_plain(p, n));
     memcpy(t->d, s->d, s->len);
@@ -400,7 +401,10 @@ FN void s_cut(S *a, int64_t n) { // back to the first n bytes
   else { *a = s_make(s->d, n); rel_S(s); }
 }
 FN S s_cat(S a, S b) {
+  if (!a->len) return ret_S(b);
+  if (!b->len) return ret_S(a);
   S s = s_new(a->len + b->len);
+  if ((R_SEE(a->x) & 1) && (R_SEE(b->x) & 1)) s->x |= 1;
   memcpy(s->d, a->d, a->len);
   memcpy(s->d + a->len, b->d, b->len);
   return s;
@@ -418,6 +422,7 @@ FN S s_slice(S s, int64_t a, int64_t b, uint32_t l) {
   int64_t n = s_count(s);
   if (UNLIKELY(a < 0 || b < a || b > n)) r_oos(a, b, n, l);
   if (a == b) return EMPTY_S;
+  if (a == 0 && b == n) return ret_S(s);
   bool plain = s_ascii(s);
   int64_t x = plain ? a : s_off(s, a);
   S t = s_make(s->d + x, (plain ? b : s_off(s, b)) - x);
@@ -426,7 +431,11 @@ FN S s_slice(S s, int64_t a, int64_t b, uint32_t l) {
 }
 FN S s_bslice(S s, int64_t a, int64_t b, uint32_t l) {
   if (UNLIKELY(a < 0 || b < a || b > s->len)) r_oos(a, b, s->len, l);
-  return s_make(s->d + a, b - a);
+  if (a == b) return EMPTY_S;
+  if (a == 0 && b == s->len) return ret_S(s);
+  S t = s_make(s->d + a, b - a);
+  if (R_SEE(s->x) & 1) t->x |= 1;
+  return t;
 }
 IL int64_t s_byte(S s, int64_t i, uint32_t l) { return (unsigned char)s->d[r_idx(i, s->len, l)]; }
 FN int64_t s_char(S s, int64_t i, uint32_t l) {
@@ -446,7 +455,17 @@ FN int s_encode(int64_t c, char *b) {
   b[0] = 0xf00 >> w | c;
   return w;
 }
+#define R_C1(c) {IMMORTAL, 1, (1u << 2) | 1, {(char)(c)}}
+#define R_C8(c) R_C1(c), R_C1((c)+1), R_C1((c)+2), R_C1((c)+3), R_C1((c)+4), R_C1((c)+5), R_C1((c)+6), R_C1((c)+7)
+#define R_C32(c) R_C8(c), R_C8((c)+8), R_C8((c)+16), R_C8((c)+24)
+static struct { int64_t rc, len; uint64_t x; char d[1]; } r_ascii_chr[128] = {
+  R_C32(0), R_C32(32), R_C32(64), R_C32(96)
+};
+#undef R_C1
+#undef R_C8
+#undef R_C32
 FN S s_chr(int64_t c, uint32_t l) {
+  if (LIKELY((uint64_t)c < 128)) return (S)&r_ascii_chr[c];
   char b[4];
   int w = s_encode(c, b);
   if (UNLIKELY(!w)) TRAPF(l, "range", "chr(%lld) is not a character", (long long)c);
@@ -457,22 +476,29 @@ FN S s_trim(S s) {
   int64_t a = 0, b = s->len;
   while (a < b && s_ws(s->d[a])) a++;
   while (b > a && s_ws(s->d[b - 1])) b--;
-  return s_make(s->d + a, b - a);
+  if (a == 0 && b == s->len) return ret_S(s);
+  S t = s_make(s->d + a, b - a);
+  if (a < b && (R_SEE(s->x) & 1)) t->x |= 1;
+  return t;
 }
 FN S s_case(S s, char lo, char hi) {
+  if (!s->len) return EMPTY_S;
   S t = s_make(s->d, s->len);
+  if (R_SEE(s->x) & 1) t->x |= 1;
   for (int64_t i = 0; i < t->len; i++) if (t->d[i] >= lo && t->d[i] <= hi) t->d[i] ^= 32;
   return t;
 }
 FN S s_replace(S s, S a, S b) {
   if (!a->len) return ret_S(s);
+  int64_t i = s_find(s, a, 0);
+  if (i < 0) return ret_S(s);
   S o = EMPTY_S;
-  int64_t at = 0, i;
-  while ((i = s_find(s, a, at)) >= 0) {
+  int64_t at = 0;
+  do {
     s_append(&o, s->d + at, i - at);
     s_append(&o, b->d, b->len);
     at = i + a->len;
-  }
+  } while ((i = s_find(s, a, at)) >= 0);
   s_append(&o, s->d + at, s->len - at);
   return o;
 }
@@ -737,13 +763,14 @@ static struct { int64_t rc, len, used, cap, mask; uint32_t kept, logged; void *e
     index_##N(m); } \
   FN V *slot_##N(N *p, K k, bool *had) { /* takes ownership of k */ \
     uniq_##N(p); N m = *p; \
-    int64_t s = at_##N(m, k); \
-    if (s >= 0) { if (KEPT(m)) note_##N(m, s, true); RELK(k); *had = true; return &m->e[s].v; } \
-    if (m->used == m->cap) { if (KEPT(m)) { copy_##N(p); m = *p; } else grow_##N(m); } \
+    uint64_t h = HASH(k), hi = h >> 32, i = h & m->mask; \
+    for (;; i = (i + 1) & m->mask) { \
+      uint64_t x = m->ix[i]; \
+      if (!x) break; \
+      if ((x >> 32) == hi) { int64_t s = (int64_t)(uint32_t)x - 1; if (m->e[s].live && EQK(m->e[s].k, k)) { if (KEPT(m)) note_##N(m, s, true); RELK(k); *had = true; return &m->e[s].v; } } } \
+    if (UNLIKELY(m->used == m->cap)) { if (KEPT(m)) { copy_##N(p); m = *p; } else grow_##N(m); i = h & m->mask; while (m->ix[i]) i = (i + 1) & m->mask; } \
     if (KEPT(m)) note_##N(m, m->used, false); \
-    uint64_t h = HASH(k), i = h & m->mask; \
-    while (m->ix[i]) i = (i + 1) & m->mask; \
-    s = m->used++; m->ix[i] = (h >> 32 << 32) | (uint32_t)(s + 1); \
+    int64_t s = m->used++; m->ix[i] = (hi << 32) | (uint32_t)(s + 1); \
     m->e[s].k = k; m->e[s].live = true; m->len++; *had = false; return &m->e[s].v; } \
   FN void put_##N(N *p, K k, V v) { bool had; V *s = slot_##N(p, k, &had); if (had) { V o = *s; *s = v; RELV(o); } else *s = v; } \
   FN void tidy_##N(N m) { /* the log knows entries by their place */ \
@@ -977,21 +1004,42 @@ FN bool r_commit(S *why) {
 
 FN A_S s_split(S s, S sep) {
   A_S a = (A_S)&r_empty;
+  bool plain = R_SEE(s->x) & 1;
   if (!sep->len) {
+    if (plain) {
+      if (s->len) room_A_S(&a, s->len);
+      for (int64_t i = 0; i < s->len; i++) a->d[a->len++] = (S)&r_ascii_chr[(unsigned char)s->d[i]];
+      return a;
+    }
     uint32_t c;
-    for (int64_t i = 0, w; i < s->len; i += w) { w = s_decode(s->d + i, s->len - i, &c); push_A_S(&a, s_make(s->d + i, w)); }
+    for (int64_t i = 0, w; i < s->len; i += w) {
+      w = s_decode(s->d + i, s->len - i, &c);
+      push_A_S(&a, w == 1 && (unsigned char)s->d[i] < 128 ? (S)&r_ascii_chr[(unsigned char)s->d[i]] : s_make(s->d + i, w));
+    }
     return a;
   }
   int64_t at = 0, i;
-  while ((i = s_find(s, sep, at)) >= 0) { push_A_S(&a, s_make(s->d + at, i - at)); at = i + sep->len; }
-  push_A_S(&a, s_make(s->d + at, s->len - at));
+  while ((i = s_find(s, sep, at)) >= 0) {
+    S t = s_make(s->d + at, i - at);
+    if (i > at && plain) t->x |= 1;
+    push_A_S(&a, t);
+    at = i + sep->len;
+  }
+  S t = s_make(s->d + at, s->len - at);
+  if (s->len > at && plain) t->x |= 1;
+  push_A_S(&a, t);
   return a;
 }
 FN S s_join(A_S a, S sep) {
   int64_t n = 0;
-  for (int64_t i = 0; i < a->len; i++) n += a->d[i]->len + (i ? sep->len : 0);
+  bool plain = a->len <= 1 || (R_SEE(sep->x) & 1);
+  for (int64_t i = 0; i < a->len; i++) {
+    n += a->d[i]->len + (i ? sep->len : 0);
+    if (plain && !(R_SEE(a->d[i]->x) & 1)) plain = false;
+  }
   if (!n) return EMPTY_S;
   S s = s_new(n);
+  if (plain) s->x |= 1;
   char *p = s->d;
   for (int64_t i = 0; i < a->len; i++) {
     if (i) { memcpy(p, sep->d, sep->len); p += sep->len; }

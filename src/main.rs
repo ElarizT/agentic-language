@@ -351,11 +351,18 @@ fn cmd_edit(c: &Cli, cmd: &str, file: &str) -> Result<i32, String> {
                     return Ok(1);
                 }
             };
-            if base().is_none() {
+            let mut from = if fresh { None } else { base() };
+            if from.is_none() {
                 // What was there before the first edit. If that is broken, the last version that wasn't.
-                match recall(&top, &dir, "good") {
-                    Some(l) if !now.ok() => remember(&l, &dir, "base"),
-                    _ => remember(&now, &dir, "base"),
+                if !now.ok() {
+                    if let Some(l) = recall(&top, &dir, "good") {
+                        remember(&l, &dir, "base");
+                        from = Some(l);
+                    } else {
+                        remember(&now, &dir, "base");
+                    }
+                } else {
+                    remember(&now, &dir, "base");
                 }
             }
             for t in save_all(&done.new, &now)? {
@@ -369,8 +376,16 @@ fn cmd_edit(c: &Cli, cmd: &str, file: &str) -> Result<i32, String> {
                 return Ok(2);
             }
             remember(&done.new, &dir, "good");
-            let from = base().filter(|_| !fresh);
-            let r = edit::report(from.as_ref().unwrap_or(&done.new), &done.new, effort, &mut known);
+            let base_ref = if fresh {
+                &done.new
+            } else if let Some(ref l) = from {
+                l
+            } else if now.ok() {
+                &now
+            } else {
+                &done.new
+            };
+            let r = edit::report(base_ref, &done.new, effort, &mut known);
             print!("saved. {}{}", r.text, if r.same { String::new() } else { age() });
             hold(&known)?;
             Ok(if r.broken { 1 } else { 0 })

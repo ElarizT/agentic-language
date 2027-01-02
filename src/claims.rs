@@ -334,7 +334,7 @@ pub fn supply(mut new: Loaded, base: &Loaded) -> (Loaded, usize) {
     for _ in 0..8 {
         let mut fixes = vec![];
         for (i, f) in new.src.files.iter().enumerate() {
-            if is_std(&f.path) || base.src.files.iter().any(|g| g.path == f.path && g.text == f.text) {
+            if (i == 0 && new.ok()) || is_std(&f.path) || base.src.files.iter().any(|g| g.path == f.path && g.text == f.text) {
                 continue;
             }
             let a = alone(&new.src, i);

@@ -489,11 +489,26 @@ impl<'a> Checker<'a> {
                 }
                 let place = self.place(p, true)?;
                 let pt = place.ty().clone();
-                // `x = x + e` is the same operation as `x += e`.
-                if let (None, ExprKind::Var(v), ExprKind::Bin(BinOp::Add, l, r)) = (op, &p.k, &e.k) {
-                    if matches!(&l.k, ExprKind::Var(w) if w == v) && matches!(pt, Ty::Str | Ty::Arr(_)) {
-                        let h = self.want(r, &pt);
-                        return Some(HStmt { k: HS::Append(place, h), line });
+                // `x = x + a + b + ...` is the same operation as `x += a + b + ...`.
+                if op.is_none() && matches!(pt, Ty::Str | Ty::Arr(_)) {
+                    if let ExprKind::Var(v) = &p.k {
+                        let mut cur = e;
+                        let mut tail: Vec<(&Expr, Span)> = vec![];
+                        while let ExprKind::Bin(BinOp::Add, l, r) = &cur.k {
+                            tail.push((r, cur.span));
+                            cur = l;
+                        }
+                        if !tail.is_empty() && matches!(&cur.k, ExprKind::Var(w) if w == v) {
+                            tail.reverse();
+                            let mut it = tail.into_iter();
+                            let (first, _) = it.next().unwrap();
+                            let mut h = self.want(first, &pt);
+                            for (rhs, sp) in it {
+                                let r = self.want(rhs, &pt);
+                                h = HExpr { k: HK::Bin(BinOp::Add, Box::new(h), Box::new(r)), ty: pt.clone(), line: self.line(sp), trust: false, seen: None };
+                            }
+                            return Some(HStmt { k: HS::Append(place, h), line });
+                        }
                     }
                 }
                 let h = self.want(e, &pt);
