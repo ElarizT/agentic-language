@@ -1,0 +1,88 @@
+// Multi-limb base-10^9 arithmetic modeled on `sheet/oopsie/frac.oopsie`.
+
+const BASE: int = 1000000000
+
+struct Big {
+  neg: bool,
+  limbs: [int],
+}
+
+fn big_norm(neg: bool, limbs: [int]) -> Big {
+  var out = limbs
+  while len(out) > 0 && out[len(out) - 1] == 0 {
+    let _ = pop(mut out)
+  }
+  return Big { neg: neg && len(out) > 0, limbs: out }
+}
+
+fn big_int(n: int) -> Big {
+  if n == 0 { return Big { neg: false, limbs: [] } }
+  let neg = n < 0
+  var v = abs(n)
+  var limbs: [int] = []
+  while v > 0 {
+    push(mut limbs, v % BASE)
+    v /= BASE
+  }
+  return Big { neg: neg, limbs: limbs }
+}
+
+fn big_add_abs(a: [int], b: [int]) -> [int] {
+  let n = max(len(a), len(b))
+  var out: [int] = []
+  var carry = 0
+  for i in 0..n {
+    let av = if i < len(a) { a[i] } else { 0 }
+    let bv = if i < len(b) { b[i] } else { 0 }
+    let s = av + bv + carry
+    if s >= BASE {
+      push(mut out, s - BASE)
+      carry = 1
+    } else {
+      push(mut out, s)
+      carry = 0
+    }
+  }
+  if carry > 0 { push(mut out, carry) }
+  return out
+}
+
+fn big_mul(a: Big, b: Big) -> Big {
+  if len(a.limbs) == 0 || len(b.limbs) == 0 { return big_int(0) }
+  var out = fill(len(a.limbs) + len(b.limbs), 0)
+  for i in 0..len(a.limbs) {
+    var carry = 0
+    for j in 0..len(b.limbs) {
+      let cur = out[i + j] + a.limbs[i] * b.limbs[j] + carry
+      out[i + j] = cur % BASE
+      carry = cur / BASE
+    }
+    out[i + len(b.limbs)] += carry
+  }
+  return big_norm(a.neg != b.neg, out)
+}
+
+fn big_trim(a: Big, max_limbs: int) -> Big {
+  if len(a.limbs) <= max_limbs { return a }
+  return big_norm(a.neg, slice(a.limbs, 0, max_limbs))
+}
+
+fn main() uses io {
+  var num = big_int(1)
+  var den = big_int(1)
+  var checksum = 0
+  for k in 1..150001 {
+    let a = big_int(k * 7 + 3)
+    let b = big_int(k * 13 + 5)
+    // Exact rational-style step: num = num*b + den*a, den = den*b (trimmed to 6 limbs)
+    let t1 = big_mul(num, b)
+    let t2 = big_mul(den, a)
+    num = big_trim(big_norm(false, big_add_abs(t1.limbs, t2.limbs)), 6)
+    den = big_trim(big_mul(den, b), 6)
+    if len(num.limbs) > 0 {
+      checksum = (checksum + num.limbs[0] + len(num.limbs)) % 1000000007
+    }
+  }
+  let top = if len(num.limbs) > 0 { num.limbs[len(num.limbs) - 1] } else { 0 }
+  print(f"{len(num.limbs)} {top} {checksum}")
+}

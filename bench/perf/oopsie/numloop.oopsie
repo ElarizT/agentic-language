@@ -1,0 +1,28 @@
+// Tight numeric loop: stencil updates and reduction over an int array.
+
+fn main() uses io {
+  let n = 200000
+  let passes = 40
+  var xs = fill(n, 0)
+  var seed = 1234567
+  for i in 0..n {
+    seed = (seed * 1103515245 + 12345) % 2147483647
+    xs[i] = (seed % 2001) - 1000
+  }
+
+  var acc = 0
+  for p in 0..passes {
+    var s = 0
+    var lo = xs[0]
+    var hi = xs[0]
+    for i in 1..(n - 1) {
+      let v = (xs[i - 1] + 2 * xs[i] + xs[i + 1]) / 4
+      xs[i] = v
+      s += v
+      lo = min(lo, v)
+      hi = max(hi, v)
+    }
+    acc += s + lo + hi + p
+  }
+  print(f"{acc} {xs[n / 2]}")
+}

@@ -1,0 +1,72 @@
+// Text processing modeled on `wrap`: split, trim, char-by-char uppercase, greedy line wrapping.
+
+fn to_upper_chars(s: str) -> str {
+  var out = ""
+  for i in 0..len(s) {
+    let c = code(s, i)
+    if c >= 'a' && c <= 'z' {
+      out = out + chr(c - 32)
+    } else {
+      out = out + chr(c)
+    }
+  }
+  return out
+}
+
+fn wrap_words(ws: [str], width: int) -> [str] {
+  var out: [str] = []
+  var line = ""
+  var empty = true
+  for w in ws {
+    if !empty && len(line) + 1 + len(w) > width {
+      push(mut out, line)
+      line = ""
+      empty = true
+    }
+    if empty {
+      line = line + w
+    } else {
+      line = line + " " + w
+    }
+    empty = false
+  }
+  if !empty {
+    push(mut out, line)
+  }
+  return out
+}
+
+fn main() uses io {
+  let vocab = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliet", "kilo", "lima", "mike", "november", "oscar", "papa"]
+  let n_vocab = len(vocab)
+  var seed = 42
+  var total_lines = 0
+  var total_chars = 0
+  var hash = 0
+
+  for p in 0..2500 {
+    var raw = "  "
+    for j in 0..40 {
+      seed = (seed * 48271) % 2147483647
+      raw += vocab[seed % n_vocab]
+      if j < 39 { raw += " " }
+    }
+    raw += "  "
+    let cleaned = trim(raw)
+    let ws = split(cleaned, " ")
+    var transformed: [str] = []
+    for w in ws {
+      if p % 5 == 0 {
+        push(mut transformed, to_upper_chars(w))
+      } else {
+        push(mut transformed, w)
+      }
+    }
+    let lines = wrap_words(transformed, 60)
+    let joined = join(lines, "\n")
+    total_lines += len(lines)
+    total_chars += len(joined)
+    hash = (hash * 31 + byte_at(joined, 0) + byte_at(joined, byte_len(joined) - 1)) % 1000000007
+  }
+  print(f"{total_lines} {total_chars} {hash}")
+}

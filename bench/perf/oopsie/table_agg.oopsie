@@ -1,0 +1,57 @@
+// Table parsing, filtering, group-by aggregation, and sorting modeled on `query`.
+
+struct Group {
+  key: str,
+  count: int,
+  total: int,
+  peak: int,
+}
+
+fn by_key(g: Group) -> str { return g.key }
+fn by_total_desc(g: Group) -> int { return 0 - g.total }
+
+fn make_rows(n: int) -> [str] {
+  let regions = ["north", "south", "east", "west", "central", "metro"]
+  let cats = ["books", "food", "tech", "home", "tools", "music", "games", "sport"]
+  var rows: [str] = []
+  var seed = 99
+  for i in 0..n {
+    seed = (seed * 48271) % 2147483647
+    let r = regions[seed % 6]
+    seed = (seed * 48271) % 2147483647
+    let c = cats[seed % 8]
+    seed = (seed * 48271) % 2147483647
+    let amt = (seed % 500) + 1
+    let qty = (i % 7) + 1
+    push(mut rows, f"{r},{c},{amt},{qty}")
+  }
+  return rows
+}
+
+fn main() uses io {
+  let rows = make_rows(80000)
+  var counts: {str: int} = {}
+  var totals: {str: int} = {}
+  var peaks: {str: int} = {}
+
+  for row in rows {
+    let cols = split(row, ",")
+    let amt = parse_int(cols[2]) ?? 0
+    let qty = parse_int(cols[3]) ?? 0
+    let val = amt * qty
+    if val < 100 { continue }
+    let key = cols[0] + ":" + cols[1]
+    counts[key] = (get(counts, key) ?? 0) + 1
+    totals[key] = (get(totals, key) ?? 0) + val
+    let prev = get(peaks, key) ?? 0
+    if val > prev { peaks[key] = val }
+  }
+
+  var groups: [Group] = []
+  for k, c in counts {
+    push(mut groups, Group { key: k, count: c, total: totals[k], peak: peaks[k] })
+  }
+  sort_by(mut groups, by_key)
+  sort_by(mut groups, by_total_desc)
+  print(f"{len(groups)} {groups[0].key} {groups[0].count} {groups[0].total} {groups[0].peak}")
+}
