@@ -92,11 +92,36 @@ def cost(a, n):
     return SPARE if d is None else d
 
 
+def check_jail_tools():
+    """Verify P+ tooling (python3, pytest, mypy, hypothesis) and O tooling/isolation inside jail.sh."""
+    jail = f"{os.path.dirname(v2.HERE)}/jail.sh"
+    with tempfile.TemporaryDirectory(prefix="pilot4-tools-") as d:
+        work, log, tmp = f"{d}/work", f"{d}/log", f"{d}/tmp"
+        for p in (work, log, tmp):
+            os.mkdir(p)
+        base_env = {k: v for k, v in os.environ.items() if k != "AB_INSIDE"}
+        py_env = {**base_env, "AB_LANG": "python", "AB_WORK": work, "AB_LOG": log, "AB_TMP": tmp, "AB_FOLDER": "1"}
+        r = subprocess.run(
+            [jail, "python3 --version && pytest --version && mypy --version && python3 -c 'import hypothesis'"],
+            env=py_env, capture_output=True, text=True, timeout=30,
+        )
+        if r.returncode != 0:
+            raise RuntimeError(f"P+ jail tooling check failed (exit {r.returncode}): {r.stdout}{r.stderr}")
+        oo_env = {**base_env, "AB_LANG": "oopsie", "AB_WORK": work, "AB_LOG": log, "AB_TMP": tmp, "AB_RATCHET": v2.RATCHET, "AB_FOLDER": "1"}
+        r2 = subprocess.run(
+            [jail, "oopsie spec >/dev/null && ! python3 --version >/dev/null 2>&1 && ! pytest --version >/dev/null 2>&1 && ! mypy --version >/dev/null 2>&1"],
+            env=oo_env, capture_output=True, text=True, timeout=30,
+        )
+        if r2.returncode != 0:
+            raise RuntimeError(f"O jail tooling/isolation check failed (exit {r2.returncode}): {r2.stdout}{r2.stderr}")
+
+
 def run(a):
     if not a.approved:
         sys.exit("This starts agents and costs money. It needs --approved, which is only for after the user has said yes")
     if a.total > CAP:
         sys.exit(f"The cap is ${CAP:.2f}")
+    check_jail_tools()
     os.makedirs(a.out, exist_ok=True)
     book, lock, busy = f"{a.out}/started.txt", threading.Lock(), 0
     started = set(open(book).read().split()) if os.path.exists(book) else set()
@@ -298,6 +323,9 @@ def selftest(a):
         )
         assert p3.returncode == 0 and p3.stdout.count("NOT STARTED") == 2, f"cap refusal failed: {p3.stdout}"
         print("3. Approval guard, $2.50 cap, reserve enforcement, and no-double-start OK")
+
+    check_jail_tools()
+    print("4. P+ jail tooling (python3, pytest, mypy, hypothesis) and O isolation OK")
     print("ALL SELFTESTS PASSED")
 
 

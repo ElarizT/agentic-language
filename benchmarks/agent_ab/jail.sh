@@ -93,15 +93,19 @@ if [ "$AB_GATE" = 1 ]; then
   cp -r "$(dirname "$0")/../../pygate/pygate" $b/pygate/
   # The version to compare with is the one from before the first command, not from before the first `gate`.
   [ ! -d $b/log ] || [ -d $b/log/gate/old ] || (mkdir -p $b/log/gate && cp -r $b/work $b/log/gate/old)
-  printf '#!/bin/bash\nGATE_STATE=/run/ab/log/gate PYTHONPATH=/run/ab/pygate exec %s -B -m pygate.agent "$@"\n' "$(command -v python3)" > $b/real/gate
+  printf '#!/bin/bash\nGATE_STATE=/run/ab/log/gate PYTHONPATH=/run/ab/pygate exec %s -B -m pygate.agent "$@"\n' "$(PATH=/usr/local/bin:/usr/bin:/bin command -v python3)" > $b/real/gate
   chmod +x $b/real/gate
   shim gate $b/real/gate
 fi
 if [ "$AB_LANG" = python ]; then
-  for t in python3 pytest mypy; do shim $t "$(command -v $t)"; done
-  cp $b/bin/python3 $b/bin/python
+  # Resolve against the system PATH that survives masking /home and /opt below; never create a broken empty-real shim.
+  for t in python3 pytest mypy; do
+    real=$(PATH=/usr/local/bin:/usr/bin:/bin command -v "$t" || true)
+    [ -z "$real" ] || shim "$t" "$real"
+  done
+  [ ! -f $b/bin/python3 ] || cp $b/bin/python3 $b/bin/python
 else
-  for t in /usr/bin/python3* /usr/local/bin/python* /usr/local/bin/pytest /usr/local/bin/mypy; do [ ! -f "$t" ] || mount --bind /dev/null "$t"; done
+  for t in /usr/bin/python3* /usr/bin/pytest* /usr/bin/mypy* /usr/local/bin/python* /usr/local/bin/pytest /usr/local/bin/mypy; do [ ! -f "$t" ] || mount --bind /dev/null "$t"; done
 fi
 for t in /usr/bin/perl* /usr/bin/ruby* /usr/bin/node /usr/bin/php* /usr/bin/java*; do [ ! -f "$t" ] || mount --bind /dev/null "$t"; done
 for d in /home /root /opt /mnt /srv /media /nix; do [ ! -d $d ] || mount -t tmpfs none $d; done
