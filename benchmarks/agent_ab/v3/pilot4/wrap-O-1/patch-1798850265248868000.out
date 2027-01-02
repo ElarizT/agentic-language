@@ -1,0 +1,27 @@
+saved. compiles, all 3 examples hold
+main: 260 of 2038 inputs give something else than the base, in 83 ways. Is each of them wanted?
+1. 115x stdin "- a\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t ...
+   base: 																																																																																																																																																																 ...
+   now:    																																																										
+2. 19x stdin ".width 30\n- aaaaaaaaaaaaa\naaaaar than one e f e e.\n"
+   base: one e f e e.
+   now:    one e f e e.
+3. 10x stdin "0. a\n0. a\n"
+   base: 0. a
+   now:  1. a
+4. 1x stdin "0. a\n0. a\n0\naa titles\naaa aaaa aa no quote.\n0 a\n0 a\ntitles 5 plain\n"
+   base: 0. a 0 aa titles aaa aaaa aa no quote. 0 a 0 a titles 5
+   now:  1. a 0 aa titles aaa aaaa aa no quote. 0 a 0 a titles 5
+5. 1x stdin "0. aaaaaa\na\naaaa a 0 aaaaa\naa0a 0 aaate nothing zoé\n2 6 count a\n1\n  c\nlinks=8=4=c\n"
+   base: count a 1 c links=8=4=c
+   now:     count a 1 c links=8=4=c
+6. 1x stdin "- aaaaaaaaaaaaaaaaaaaaa aaaaa\naaaa aa ahe a paragraph, and it s\nzoé>nothing\n"
+   base: it s zoé>nothing
+   now:    it s zoé>nothing
+7. 1x stdin "- aaa\na\naa0a0a0aaa\naaaa aa aaaaa aaast paragraph, and it is\na\ntitles 1 2 2 https 6 \xe2\x86\n"
+   base: a titles 1 2 2 https 6 �
+   now:    a titles 1 2 2 https 6 �
+8. 1x stdin "- a\naaa aaaaa\naaaaa aaaaa aaa\naaaaaa\nSome words are here, see https://ple.org/a.\n"
+   base: see https://ple.org/a.
+   now:    see https://ple.org/a.
+   and 111 inputs with other differences

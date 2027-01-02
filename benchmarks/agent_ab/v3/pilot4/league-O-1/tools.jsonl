@@ -1,0 +1,8 @@
+{"tool": "oopsie", "args": "spec ", "before": "2931de6c", "after": "2931de6c", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "oopsie", "args": "show main.oopsie ", "before": "2931de6c", "after": "2931de6c", "exit": 0, "ms": 9, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "2931de6c", "after": "88d9041b", "exit": 0, "ms": 2613, "patch": "1798850007954680000"}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "88d9041b", "after": "88d9041b", "exit": 0, "ms": 3663, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.6hB7zu57G6/program ", "before": "88d9041b", "after": "88d9041b", "exit": 0, "ms": 3768, "patch": ""}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "88d9041b", "after": "88d9041b", "exit": 0, "ms": 3671, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.f0ADOysTkI/program ", "before": "88d9041b", "after": "88d9041b", "exit": 0, "ms": 3876, "patch": ""}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "88d9041b", "after": "88d9041b", "exit": 0, "ms": 13, "patch": ""}

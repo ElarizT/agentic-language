@@ -1,0 +1,28 @@
+// Reads the results of a league from standard input and answers questions about it.
+use "command.oopsie"
+use "league.oopsie"
+use "report.oopsie"
+
+const CHANGES: [str] = ["team", "result", "remove"]
+
+fn respond(mut l: League, line: str) -> [str] fails {
+  let c = parse(line)?
+  if contains(CHANGES, c.verb) { return [apply(mut l, c)?] }
+  return answer(l, c)?
+}
+
+fn main() uses io {
+  var league = League { teams: [], matches: {} }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in respond(mut league, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+// What is in a text: the answer to `.contents`, `.count` and `.links` at its end.
+use "blocks.oopsie"
+use "layout.oopsie"
+
+const ORDERS: [str] = [".contents", ".count", ".links"]
+
+struct Section { name: str, count: int }
+
+// The titles, and how many words follow each of them.
+fn contents(blocks: [Block]) -> [str] {
+  var out: [Section] = []
+  for b in blocks {
+    if b.kind == "title" {
+      push(mut out, Section { name: join(words(b), " "), count: 0 })
+    } else if len(out) > 0 && b.kind != "plain" {
+      let last = len(out) - 1
+      out[last].count += len(words(b))
+    }
+  }
+  if len(out) == 0 { return ["no titles"] }
+  var rows: [str] = []
+  for s in out { push(mut rows, f"{s.name}: {s.count} words") }
+  return rows
+}
+
+// How many blocks there are of each kind.
+fn count_blocks(blocks: [Block]) -> [str] {
+  var counts: {str: int} = {}
+  for b in blocks {
+    counts[b.kind] = (get(counts, b.kind) ?? 0) + 1
+  }
+  if len(counts) == 0 { return ["nothing"] }
+  var parts: [str] = []
+  for k, n in counts { push(mut parts, f"{n} {k}") }
+  return [join(parts, ", ")]
+}
+
+fn is_link(w: str) -> bool {
+  let s = if starts_with(w, "(") { slice(w, 1, len(w)) } else { w }
+  return starts_with(s, "http://") || starts_with(s, "https://")
+}
+
+fn clean_link(w: str) -> str {
+  var hi = len(w)
+  while hi > 0 && contains(".,;:!?)", slice(w, hi - 1, hi)) { hi -= 1 }
+  var lo = 0
+  while lo < hi && code(w, lo) == '(' { lo += 1 }
+  return slice(w, lo, hi)
+}
+
+// The addresses in the text, each one once.
+fn links(blocks: [Block]) -> [str] {
+  var out: [str] = []
+  for b in blocks {
+    if b.kind != "plain" {
+      for w in words(b) {
+        if is_link(w) {
+          let u = clean_link(w)
+          if !contains(out, u) { push(mut out, u) }
+        }
+      }
+    }
+  }
+  return if len(out) > 0 { out } else { ["no links"] }
+}
+
+fn answer(order: str, blocks: [Block]) -> [str] {
+  if order == ".contents" { return contents(blocks) }
+  if order == ".count" { return count_blocks(blocks) }
+  return links(blocks)
+}

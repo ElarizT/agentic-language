@@ -8,19 +8,24 @@ fn halves(when: Slot) -> int {
   return (when.end - when.start + HALF - 1) / HALF
 }
 
-// In cents. A half hour in the evening or on a weekend costs half as much again; a part of a cent is rounded up.
+// In cents. A half hour in the evening or at a weekend costs half as much again.
 fn price(r: Room, when: Slot) -> int
-  ex price(Room { name: "r", seats: 1, rate: 101 }, Slot { day: 1, start: 1050, end: 1110 }) == 253
-  ex price(Room { name: "r", seats: 1, rate: 101 }, Slot { day: 1, start: 1079, end: 1109 }) == 101
-  ex price(Room { name: "r", seats: 1, rate: 101 }, Slot { day: 6, start: 1080, end: 1140 }) == 303
-  ex price(Room { name: "r", seats: 1, rate: 101 }, Slot { day: 7, start: 600, end: 601 }) == 152
+  ex price(Room { name: "a", seats: 1, rate: 100 }, Slot { day: 1, start: 1050, end: 1080 }) == 100
+  ex price(Room { name: "a", seats: 1, rate: 100 }, Slot { day: 5, start: 1050, end: 1081 }) == 250
+  ex price(Room { name: "a", seats: 1, rate: 100 }, Slot { day: 1, start: 1079, end: 1109 }) == 100
+  ex price(Room { name: "a", seats: 1, rate: 101 }, Slot { day: 6, start: 600, end: 630 }) == 152
+  ex price(Room { name: "a", seats: 1, rate: 101 }, Slot { day: 7, start: 1080, end: 1140 }) == 303
+  ex price(Room { name: "a", seats: 1, rate: 101 }, Slot { day: 8, start: 600, end: 630 }) == 101
+  ex price(Room { name: "a", seats: 1, rate: 101 }, Slot { day: 13, start: 600, end: 630 }) == 152
+  ex price(Room { name: "a", seats: 1, rate: 101 }, Slot { day: 14, start: 600, end: 630 }) == 152
 {
-  var units = 0  // in half rates: 2 for a plain half hour, 3 for a dearer one
+  let weekend = (when.day - 1) % 7 >= 5
+  var half_cents = 0
   for i in 0..halves(when) {
-    let dearer = weekend(when.day) || when.start + i * HALF >= EVENING
-    units += if dearer { 3 } else { 2 }
+    let dearer = weekend || when.start + i * HALF >= EVENING
+    half_cents += r.rate * (if dearer { 3 } else { 2 })
   }
-  return (units * r.rate + 1) / 2
+  return (half_cents + 1) / 2
 }
 
 fn euros(cents: int) -> str {

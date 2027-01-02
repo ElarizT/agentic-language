@@ -1,2 +1,0 @@
-saved, but it does NOT compile yet:
-order_rows.22: expected `fn`, `struct`, `enum`, `const` or `use`, found `}`

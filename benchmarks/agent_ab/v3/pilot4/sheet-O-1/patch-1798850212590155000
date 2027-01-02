@@ -1,0 +1,10 @@
+// Rounds `f * 100` to the nearest integer, half away from zero.
+fn frac_round_cents(f: Frac) -> Big {
+  let scaled = big_mul(big_abs(f.num), big_int(100))
+  let dm = big_divmod_abs(scaled.limbs, f.den.limbs)
+  var q = dm.q
+  if big_cmp(big_mul(dm.r, big_int(2)), f.den) >= 0 {
+    q = big_add(q, big_int(1))
+  }
+  return if f.num.neg { big_neg(q) } else { q }
+}

@@ -30,28 +30,15 @@ fn main() uses io {
 
 const CLEANING: int = 15
 
-// Are the two in each other's way? Between different people the room has to be cleaned.
-fn clashes(b: Booking, who: str, when: Slot) -> bool
-  ex clashes(Booking { number: 1, who: "a", room: "r", when: Slot { day: 1, start: 600, end: 660 }, price: 0 }, "b", Slot { day: 1, start: 674, end: 700 })
-  ex !clashes(Booking { number: 1, who: "a", room: "r", when: Slot { day: 1, start: 600, end: 660 }, price: 0 }, "b", Slot { day: 1, start: 675, end: 700 })
-  ex clashes(Booking { number: 1, who: "a", room: "r", when: Slot { day: 1, start: 600, end: 660 }, price: 0 }, "b", Slot { day: 1, start: 500, end: 586 })
-  ex !clashes(Booking { number: 1, who: "a", room: "r", when: Slot { day: 1, start: 600, end: 660 }, price: 0 }, "b", Slot { day: 1, start: 500, end: 585 })
-  ex !clashes(Booking { number: 1, who: "a", room: "r", when: Slot { day: 1, start: 600, end: 660 }, price: 0 }, "a", Slot { day: 1, start: 660, end: 700 })
+// Are these two times of one room too close, if `gap` minutes have to be between them?
+fn clash(a: Slot, b: Slot, gap: int) -> bool
+  ex !clash(Slot { day: 1, start: 540, end: 600 }, Slot { day: 1, start: 615, end: 660 }, 15)
+  ex clash(Slot { day: 1, start: 540, end: 600 }, Slot { day: 1, start: 614, end: 660 }, 15)
+  ex clash(Slot { day: 1, start: 614, end: 660 }, Slot { day: 1, start: 540, end: 600 }, 15)
+  ex !clash(Slot { day: 1, start: 600, end: 660 }, Slot { day: 1, start: 540, end: 600 }, 0)
+  ex !clash(Slot { day: 1, start: 1380, end: 1440 }, Slot { day: 2, start: 0, end: 60 }, 15)
 {
-  let gap = if b.who == who { 0 } else { CLEANING }
-  return b.when.day == when.day && b.when.start < when.end + gap && when.start < b.when.end + gap
+  return a.day == b.day && a.start < b.end + gap && b.start < a.end + gap
 }
 
 const EVENING: int = 18 * 60
-
-// Is it Saturday or Sunday? Day 1 is a Monday.
-fn weekend(day: int) -> bool
-  ex !weekend(5)
-  ex weekend(6)
-  ex weekend(7)
-  ex !weekend(8)
-  ex weekend(14)
-{
-  let d = (day - 1) % 7
-  return d >= 5
-}

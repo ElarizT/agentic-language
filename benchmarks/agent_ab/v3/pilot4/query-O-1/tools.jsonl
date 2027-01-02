@@ -1,14 +1,11 @@
-{"tool": "oopsie", "args": "spec ", "before": "7c5d7566", "after": "7c5d7566", "exit": 0, "ms": 3, "patch": ""}
-{"tool": "oopsie", "args": "show main.oopsie ", "before": "7c5d7566", "after": "7c5d7566", "exit": 0, "ms": 8, "patch": ""}
-{"tool": "oopsie", "args": "spec ", "before": "7c5d7566", "after": "7c5d7566", "exit": 0, "ms": 4, "patch": ""}
-{"tool": "oopsie", "args": "show main.oopsie ", "before": "7c5d7566", "after": "7c5d7566", "exit": 0, "ms": 9, "patch": ""}
-{"tool": "oopsie", "args": "show main.oopsie --all ", "before": "7c5d7566", "after": "7c5d7566", "exit": 0, "ms": 10, "patch": ""}
-{"tool": "oopsie", "args": "edit main.oopsie ", "before": "7c5d7566", "after": "b7f4b597", "exit": 2, "ms": 25, "patch": "1798848097702003000"}
-{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "b7f4b597", "after": "b7f4b597", "exit": 2, "ms": 7, "patch": ""}
-{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.RDSHhOxL1C/program ", "before": "b7f4b597", "after": "b7f4b597", "exit": 2, "ms": 7, "patch": ""}
-{"tool": "oopsie", "args": "show main.oopsie order_rows ", "before": "b7f4b597", "after": "b7f4b597", "exit": 0, "ms": 8, "patch": ""}
-{"tool": "oopsie", "args": "edit main.oopsie ", "before": "b7f4b597", "after": "e3a2f805", "exit": 0, "ms": 3419, "patch": "1798848104996247000"}
-{"tool": "oopsie", "args": "show main.oopsie order_rows ", "before": "e3a2f805", "after": "e3a2f805", "exit": 0, "ms": 10, "patch": ""}
-{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e3a2f805", "after": "e3a2f805", "exit": 0, "ms": 4483, "patch": ""}
-{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.zY1fI9pTtf/program ", "before": "e3a2f805", "after": "e3a2f805", "exit": 0, "ms": 3969, "patch": ""}
-{"tool": "oopsie", "args": "run --native /work/main.oopsie ", "before": "e3a2f805", "after": "e3a2f805", "exit": 0, "ms": 4827, "patch": ""}
+{"tool": "oopsie", "args": "spec ", "before": "7c5d7566", "after": "7c5d7566", "exit": 0, "ms": 5, "patch": ""}
+{"tool": "oopsie", "args": "show main.oopsie ", "before": "7c5d7566", "after": "7c5d7566", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "7c5d7566", "after": "9d276266", "exit": 2, "ms": 36, "patch": "1798849901319267000"}
+{"tool": "oopsie", "args": "show main.oopsie Key key_of where_rows order_rows join_tables total answer ", "before": "9d276266", "after": "9d276266", "exit": 0, "ms": 13, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "9d276266", "after": "34917cf3", "exit": 0, "ms": 3616, "patch": "1798849909561444000"}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "34917cf3", "after": "34917cf3", "exit": 0, "ms": 5692, "patch": ""}
+{"tool": "oopsie", "args": "run --native ../../../main.oopsie ", "before": "34917cf3", "after": "34917cf3", "exit": 0, "ms": 4194, "patch": ""}
+{"tool": "oopsie", "args": "run --native ../../../main.oopsie ", "before": "34917cf3", "after": "34917cf3", "exit": 0, "ms": 4563, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.htHirAC0UI/program ", "before": "34917cf3", "after": "34917cf3", "exit": 0, "ms": 5197, "patch": ""}
+{"tool": "oopsie", "args": "run --native ../../../main.oopsie ", "before": "34917cf3", "after": "34917cf3", "exit": 0, "ms": 4525, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.wFBeyVH4ga/program ", "before": "34917cf3", "after": "34917cf3", "exit": 0, "ms": 4336, "patch": ""}

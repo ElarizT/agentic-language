@@ -1,0 +1,25 @@
+{
+ "task": "league",
+ "arm": "P+",
+ "rep": 1,
+ "model": "claude-sonnet-5-6",
+ "end": "success",
+ "says": "DONE: all four rule changes are in and the existing tests pass; on random inputs, table ranks and points and the final `leader` answer matched an independent model, and the sampled differences from the old version were intended `leader` changes (`mypy --strict` reports two errors on the `reconfigure` line in `main.py`, which I didn't change).",
+ "answers": 1,
+ "turns": 3,
+ "seconds": 387.1,
+ "tokens": {
+  "in": 20412,
+  "of which cached": 11050,
+  "out": 4383
+ },
+ "dollars": 0.0824,
+ "was given": {
+  "tools": [
+   "Bash"
+  ],
+  "mcp": []
+ },
+ "commands": 2,
+ "never ended": []
+}

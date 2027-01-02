@@ -1,0 +1,7 @@
+{"tool": "python3", "args": "- ", "before": "c753f544", "after": "c753f544", "exit": 0, "ms": 25, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f650bac0", "after": "f650bac0", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f650bac0", "after": "f650bac0", "exit": 0, "ms": 79, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "f650bac0", "after": "f650bac0", "exit": 0, "ms": 98, "patch": ""}
+{"tool": "mypy", "args": "--strict blocks.py contents.py layout.py main.py ", "before": "f650bac0", "after": "f650bac0", "exit": 1, "ms": 2334, "patch": ""}
+{"tool": "python3", "args": "/tmp/cmp.py ", "before": "f650bac0", "after": "f650bac0", "exit": 0, "ms": 48148, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "f650bac0", "after": "f650bac0", "exit": 0, "ms": 63, "patch": ""}

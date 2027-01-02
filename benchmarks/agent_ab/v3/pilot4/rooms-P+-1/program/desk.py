@@ -23,7 +23,7 @@ def find(plan: Plan, who: str, seats: int, when: Slot) -> str:
 
 
 def move(plan: Plan, n: int, when: Slot) -> str:
-    """The same room at another time; the price never goes down."""
+    """The same room at another time. It never becomes cheaper."""
     b = plan.booking(n)
     if not b.room.is_free(when, b.who, but=b):
         raise Refused("taken")

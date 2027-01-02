@@ -1,0 +1,5 @@
+{"tool": "oopsie", "args": "spec ", "before": "98a87172", "after": "98a87172", "exit": 0, "ms": 4, "patch": ""}
+{"tool": "oopsie", "args": "show main.oopsie --all ", "before": "98a87172", "after": "98a87172", "exit": 0, "ms": 8, "patch": ""}
+{"tool": "oopsie", "args": "edit main.oopsie ", "before": "98a87172", "after": "117d2311", "exit": 0, "ms": 3560, "patch": "1798850265248868000"}
+{"tool": "oopsie", "args": "run --native main.oopsie ", "before": "117d2311", "after": "117d2311", "exit": 0, "ms": 2590, "patch": ""}
+{"tool": "oopsie", "args": "build /work/tests/../main.oopsie -o /tmp/tmp.AYA0ZFBknN/program ", "before": "117d2311", "after": "117d2311", "exit": 0, "ms": 2428, "patch": ""}

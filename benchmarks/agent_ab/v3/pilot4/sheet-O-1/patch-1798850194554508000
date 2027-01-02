@@ -1,0 +1,66 @@
+parse_products.2: var tree = parse_signed(mut r)?
+parse_products.5: let right = parse_signed(mut r)?
+fn parse_powers(mut r: Reader) -> Tree fails {
+  let base = parse_one(mut r)?
+  if peek(r) != "^" { return base }
+  let op = take(mut r, "")?
+  // The exponent may have its own minus and its own `^`, so this goes from the right.
+  return Bin(op, base, parse_signed(mut r)?)
+}
+parse_signed.6: return parse_powers(mut r)?
+tokenize.16-21: } else if is_upper(c) || c == '$' {
+      // A cell. The `$` only matter to copying, so the token is without them.
+      if c == '$' { at += 1 }
+      if at >= n || !is_upper(code(text, at)) { fail "formula" }
+      let letter = slice(text, at, at + 1)
+      at += 1
+      if at < n && code(text, at) == '$' { at += 1 }
+      if at >= n || code(text, at) < '1' || code(text, at) > '9' { fail "formula" }
+      let start = at
+      at += 1
+      if at < n && is_digit(code(text, at)) { at += 1 }
+      if at < n && (is_word_char(code(text, at)) || code(text, at) >= 128) { fail "formula" }
+      push(mut out, letter + slice(text, start, at))
+fn move_formula(text: str, drow: int, dcol: int) -> str fails {
+  let n = len(text)
+  var out = ""
+  var i = 0
+  while i < n {
+    let c = code(text, i)
+    // Where the number starts, if this is a cell: after the letter and maybe a `$`.
+    var digits = i + 1
+    if digits < n && code(text, digits) == '$' { digits += 1 }
+    if is_upper(c) && digits < n && code(text, digits) >= '1' && code(text, digits) <= '9' {
+      var end = digits + 1
+      if end < n && is_digit(code(text, end)) { end += 1 }
+      let keep_col = ends_with(replace(out, " ", ""), "$")
+      let keep_row = digits == i + 2
+      let row = (parse_int(slice(text, digits, end)) ?? 0) + if keep_row { 0 } else { drow }
+      let col = (c - 64) + if keep_col { 0 } else { dcol }
+      if row < 1 || row > 99 || col < 1 || col > 26 { fail "copy" }
+      out = out + chr(64 + col) + slice(text, i + 1, digits) + to_str(row)
+      i = end
+    } else {
+      out = out + slice(text, i, i + 1)
+      i += 1
+    }
+  }
+  return out
+}
+eval_call.7-13: for c in area(c1, c2) {
+          // Empty cells and texts are left out.
+          if contains(s.texts, cell_name(c)) {
+            match cell_value(s, c, above) {
+              VErr(e) => return VErr(e)
+              VStr(_) => {}
+              VNum(v) => push(mut values, v)
+            }
+          }
+        }
+eval_call.28: if name == "avg" {
+      if len(values) == 0 { return VErr("#div") }
+      return VNum(frac_div(total, frac_int(len(values))))
+    }
+eval_call.31: if len(values) == 0 { return VNum(frac_int(0)) }
+  var best = values[0]
+frac_round_cents.7-8: if cmp >= 0 {

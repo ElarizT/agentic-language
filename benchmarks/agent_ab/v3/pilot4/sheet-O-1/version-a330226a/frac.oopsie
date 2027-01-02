@@ -1,0 +1,305 @@
+// Exact rational numbers backed by arbitrary-precision integers (base 10^9).
+
+const BASE: int = 1000000000
+
+struct Big {
+  neg: bool,
+  limbs: [int], // little-endian base-10^9 digits; empty means 0
+}
+
+fn big_norm(neg: bool, limbs: [int]) -> Big {
+  var out = limbs
+  while len(out) > 0 && out[len(out) - 1] == 0 {
+    let _ = pop(mut out)
+  }
+  return Big { neg: neg && len(out) > 0, limbs: out }
+}
+
+fn big_int(n: int) -> Big {
+  if n == 0 { return Big { neg: false, limbs: [] } }
+  let neg = n < 0
+  var v = abs(n)
+  var limbs: [int] = []
+  while v > 0 {
+    push(mut limbs, v % BASE)
+    v /= BASE
+  }
+  return Big { neg: neg, limbs: limbs }
+}
+
+fn big_is_zero(a: Big) -> bool { return len(a.limbs) == 0 }
+
+fn big_neg(a: Big) -> Big {
+  return Big { neg: !a.neg && len(a.limbs) > 0, limbs: a.limbs }
+}
+
+fn big_abs(a: Big) -> Big {
+  return Big { neg: false, limbs: a.limbs }
+}
+
+fn big_cmp_abs(a: [int], b: [int]) -> int {
+  if len(a) != len(b) { return if len(a) < len(b) { -1 } else { 1 } }
+  var i = len(a) - 1
+  while i >= 0 {
+    if a[i] != b[i] { return if a[i] < b[i] { -1 } else { 1 } }
+    i -= 1
+  }
+  return 0
+}
+
+fn big_cmp(a: Big, b: Big) -> int {
+  if a.neg != b.neg { return if a.neg { -1 } else { 1 } }
+  let c = big_cmp_abs(a.limbs, b.limbs)
+  return if a.neg { 0 - c } else { c }
+}
+
+fn big_add_abs(a: [int], b: [int]) -> [int] {
+  let n = max(len(a), len(b))
+  var out: [int] = []
+  var carry = 0
+  for i in 0..n {
+    let av = if i < len(a) { a[i] } else { 0 }
+    let bv = if i < len(b) { b[i] } else { 0 }
+    let s = av + bv + carry
+    if s >= BASE {
+      push(mut out, s - BASE)
+      carry = 1
+    } else {
+      push(mut out, s)
+      carry = 0
+    }
+  }
+  if carry > 0 { push(mut out, carry) }
+  return out
+}
+
+// Assumes a >= b.
+fn big_sub_abs(a: [int], b: [int]) -> [int] {
+  var out: [int] = []
+  var borrow = 0
+  for i in 0..len(a) {
+    let bv = if i < len(b) { b[i] } else { 0 }
+    var d = a[i] - bv - borrow
+    if d < 0 {
+      d += BASE
+      borrow = 1
+    } else {
+      borrow = 0
+    }
+    push(mut out, d)
+  }
+  return out
+}
+
+fn big_add(a: Big, b: Big) -> Big {
+  if a.neg == b.neg { return big_norm(a.neg, big_add_abs(a.limbs, b.limbs)) }
+  let c = big_cmp_abs(a.limbs, b.limbs)
+  if c == 0 { return big_int(0) }
+  if c > 0 { return big_norm(a.neg, big_sub_abs(a.limbs, b.limbs)) }
+  return big_norm(b.neg, big_sub_abs(b.limbs, a.limbs))
+}
+
+fn big_sub(a: Big, b: Big) -> Big {
+  return big_add(a, big_neg(b))
+}
+
+fn big_mul(a: Big, b: Big) -> Big {
+  if big_is_zero(a) || big_is_zero(b) { return big_int(0) }
+  var out = fill(len(a.limbs) + len(b.limbs), 0)
+  for i in 0..len(a.limbs) {
+    var carry = 0
+    for j in 0..len(b.limbs) {
+      let cur = out[i + j] + a.limbs[i] * b.limbs[j] + carry
+      out[i + j] = cur % BASE
+      carry = cur / BASE
+    }
+    out[i + len(b.limbs)] += carry
+  }
+  return big_norm(a.neg != b.neg, out)
+}
+
+fn big_mul_small(a: [int], k: int) -> [int] {
+  if k == 0 || len(a) == 0 { return [] }
+  var out: [int] = []
+  var carry = 0
+  for x in a {
+    let cur = x * k + carry
+    push(mut out, cur % BASE)
+    carry = cur / BASE
+  }
+  if carry > 0 { push(mut out, carry) }
+  return out
+}
+
+struct DivMod { q: Big, r: Big }
+
+// Non-negative integer division: a >= 0, b > 0.
+fn big_divmod_abs(a: [int], b: [int]) -> DivMod {
+  if big_cmp_abs(a, b) < 0 {
+    return DivMod { q: big_int(0), r: big_norm(false, a) }
+  }
+  var q = fill(len(a), 0)
+  var rem: [int] = []
+  var i = len(a) - 1
+  while i >= 0 {
+    // rem = rem * BASE + a[i]
+    if len(rem) > 0 || a[i] > 0 {
+      insert(mut rem, 0, a[i])
+    }
+    if big_cmp_abs(rem, b) >= 0 {
+      var lo = 1
+      var hi = BASE - 1
+      while lo < hi {
+        let mid = (lo + hi + 1) / 2
+        if big_cmp_abs(big_mul_small(b, mid), rem) <= 0 {
+          lo = mid
+        } else {
+          hi = mid - 1
+        }
+      }
+      q[i] = lo
+      rem = big_norm(false, big_sub_abs(rem, big_mul_small(b, lo))).limbs
+    }
+    i -= 1
+  }
+  return DivMod { q: big_norm(false, q), r: big_norm(false, rem) }
+}
+
+fn big_gcd(a: Big, b: Big) -> Big {
+  var x = big_abs(a)
+  var y = big_abs(b)
+  while !big_is_zero(y) {
+    let dm = big_divmod_abs(x.limbs, y.limbs)
+    x = y
+    y = dm.r
+  }
+  return x
+}
+
+fn big_to_int(a: Big) -> int {
+  if len(a.limbs) == 0 { return 0 }
+  let v = a.limbs[0]
+  return if a.neg { 0 - v } else { v }
+}
+
+fn pad9(n: int) -> str {
+  var s = to_str(n)
+  while len(s) < 9 { s = "0" + s }
+  return s
+}
+
+fn big_to_str(a: Big) -> str {
+  if len(a.limbs) == 0 { return "0" }
+  var out = if a.neg { "-" } else { "" }
+  var i = len(a.limbs) - 1
+  out = out + to_str(a.limbs[i])
+  i -= 1
+  while i >= 0 {
+    out = out + pad9(a.limbs[i])
+    i -= 1
+  }
+  return out
+}
+
+struct Frac {
+  num: Big,
+  den: Big, // always > 0, gcd(|num|, den) == 1
+}
+
+fn frac_norm(num: Big, den: Big) -> Frac {
+  if big_is_zero(num) { return Frac { num: big_int(0), den: big_int(1) } }
+  let n = if den.neg { big_neg(num) } else { num }
+  let d = big_abs(den)
+  let g = big_gcd(n, d)
+  if len(g.limbs) == 1 && g.limbs[0] == 1 {
+    return Frac { num: n, den: d }
+  }
+  let qn = big_divmod_abs(n.limbs, g.limbs).q
+  let qd = big_divmod_abs(d.limbs, g.limbs).q
+  return Frac { num: Big { neg: n.neg, limbs: qn.limbs }, den: qd }
+}
+
+fn frac_int(n: int) -> Frac {
+  return Frac { num: big_int(n), den: big_int(1) }
+}
+
+fn frac_is_zero(f: Frac) -> bool { return big_is_zero(f.num) }
+
+fn frac_is_int(f: Frac) -> bool {
+  return len(f.den.limbs) == 1 && f.den.limbs[0] == 1
+}
+
+fn frac_neg(f: Frac) -> Frac {
+  return Frac { num: big_neg(f.num), den: f.den }
+}
+
+fn frac_add(a: Frac, b: Frac) -> Frac {
+  return frac_norm(big_add(big_mul(a.num, b.den), big_mul(b.num, a.den)), big_mul(a.den, b.den))
+}
+
+fn frac_sub(a: Frac, b: Frac) -> Frac {
+  return frac_add(a, frac_neg(b))
+}
+
+fn frac_mul(a: Frac, b: Frac) -> Frac {
+  return frac_norm(big_mul(a.num, b.num), big_mul(a.den, b.den))
+}
+
+fn frac_div(a: Frac, b: Frac) -> Frac {
+  return frac_norm(big_mul(a.num, b.den), big_mul(a.den, b.num))
+}
+
+fn frac_cmp(a: Frac, b: Frac) -> int {
+  return big_cmp(big_mul(a.num, b.den), big_mul(b.num, a.den))
+}
+
+fn big_pow(base: Big, exp: int) -> Big {
+  var result = big_int(1)
+  var b = base
+  var e = exp
+  while e > 0 {
+    if e % 2 == 1 { result = big_mul(result, b) }
+    e /= 2
+    if e > 0 { b = big_mul(b, b) }
+  }
+  return result
+}
+
+fn frac_pow(a: Frac, exp: int) -> Frac {
+  if exp == 0 { return frac_int(1) }
+  if exp > 0 {
+    return frac_norm(big_pow(a.num, exp), big_pow(a.den, exp))
+  }
+  let e = 0 - exp
+  return frac_norm(big_pow(a.den, e), big_pow(a.num, e))
+}
+
+fn frac_parse(text: str) -> Frac {
+  let neg = starts_with(text, "-")
+  let body = if neg { slice(text, 1, len(text)) } else { text }
+  var num = big_int(0)
+  var den = big_int(1)
+  var seen_dot = false
+  let ten = big_int(10)
+  for i in 0..len(body) {
+    let c = code(body, i)
+    if c == '.' {
+      seen_dot = true
+    } else {
+      num = big_add(big_mul(num, ten), big_int(c - '0'))
+      if seen_dot { den = big_mul(den, ten) }
+    }
+  }
+  return frac_norm(if neg { big_neg(num) } else { num }, den)
+}
+
+// Rounds `f * 100` to the nearest integer, half away from zero.
+fn frac_round_cents(f: Frac) -> Big {
+  let scaled = big_mul(big_abs(f.num), big_int(100))
+  let dm = big_divmod_abs(scaled.limbs, f.den.limbs)
+  var q = dm.q
+  if big_cmp(big_mul(dm.r, big_int(2)), f.den) >= 0 {
+    q = big_add(q, big_int(1))
+  }
+  return if f.num.neg { big_neg(q) } else { q }
+}

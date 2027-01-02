@@ -1,0 +1,49 @@
+answer.25-28: if verb == "top" && len(w) == 2 {
+    let t = order_rows(get_table(ts, w[0])?, w[1], true)?
+    let i = col_at(t, w[1])?
+    return if len(t.rows) > 0 && t.rows[0][i] != "" { [join(t.rows[0], " | ")] } else { ["nothing"] }
+  }
+where_rows.5: let found = holds(r[i], op, value)?
+    if found && r[i] != "" { push(mut out, r) }
+order_rows.3-10: var keyed: [KeyedRow] = []
+  var unknown: [[str]] = []
+  for r in t.rows {
+    if r[i] == "" {
+      push(mut unknown, r)
+    } else {
+      push(mut keyed, KeyedRow { key: key_of(r[i]), row: r })
+    }
+  }
+  // Turned around before and after sorting, rows with the same value keep their order.
+  if down { reverse(mut keyed) }
+  sort_by(mut keyed, row_text)
+  sort_by(mut keyed, row_num)
+  sort_by(mut keyed, row_kind)
+  if down { reverse(mut keyed) }
+  var out: [[str]] = []
+  for x in keyed { push(mut out, x.row) }
+  out = out + unknown
+join_tables.14-22: for r in a.rows {
+    var found = false
+    for s in b.rows {
+      if r[i] != "" && holds(r[i], "=", s[j])? {
+        var row = r
+        for k in rest { push(mut row, s[k]) }
+        push(mut out, row)
+        found = true
+      }
+    }
+    if !found {
+      var row = r
+      for _ in rest { push(mut row, "") }
+      push(mut out, row)
+    }
+  }
+total.3-6: for r in rows {
+    if r[i] == "" { continue }
+    if !is_number(r[i]) { fail "number" }
+    sum += parse_int(r[i]) ?? 0
+  }
+Key.2: kind: int, // 0 for number, 1 for text, 2 for empty
+key_of.2: if text == "" { return Key { kind: 2, num: 0, text: "" } }
+  if is_number(text) {

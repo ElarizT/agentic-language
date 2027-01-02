@@ -1,0 +1,35 @@
+struct Key {
+  kind: int, // 0 for number, 1 for text, 2 for empty
+  num: int,
+  text: str,
+}
+fn key_of(text: str) -> Key {
+  if text == "" { return Key { kind: 2, num: 0, text: "" } }
+  if is_number(text) {
+    return Key { kind: 0, num: parse_int(text) ?? 0, text: "" }
+  }
+  return Key { kind: 1, num: 0, text: text }
+}
+fn order_rows(t: Table, column: str, down: bool) -> Table fails {
+  let i = col_at(t, column)?
+  var keyed: [KeyedRow] = []
+  var empty: [[str]] = []
+  for r in t.rows {
+    if r[i] == "" {
+      push(mut empty, r)
+    } else {
+      push(mut keyed, KeyedRow { key: key_of(r[i]), row: r })
+    }
+  }
+  // Reversed before and after, so that rows with the same value stay in their order.
+  if down { reverse(mut keyed) }
+  sort_by(mut keyed, row_text)
+  sort_by(mut keyed, row_num)
+  sort_by(mut keyed, row_kind)
+  if down { reverse(mut keyed) }
+  var out: [[str]] = []
+  for x in keyed { push(mut out, x.row) }
+  return Table { columns: t.columns, rows: out + empty }
+}
+answer.26: let t = order_rows(get_table(ts, w[0])?, w[1], true)?
+    let i = col_at(t, w[1])?

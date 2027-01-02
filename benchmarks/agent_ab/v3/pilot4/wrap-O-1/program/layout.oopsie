@@ -1,0 +1,109 @@
+// Puts blocks on the page.
+use "blocks.oopsie"
+
+fn words(b: Block) -> [str] {
+  var out: [str] = []
+  for line in b.lines { out = out + line_words(line) }
+  return out
+}
+
+fn repeat_str(s: str, n: int) -> str {
+  return join(fill(n, s), "")
+}
+
+// Lines with as many words as there is room for. `first` stands before the first line, and `rest` before the others.
+// A word that is too long for a whole line is cut.
+fn fill_lines(ws: [str], width: int, first: str, rest: str) -> [str]
+  pre len(first) == len(rest) && len(rest) < width
+  ex fill_lines(["ab", "cdefghij", "k"], 4, "", "") == ["ab", "cdef", "ghij", "k"]
+  ex fill_lines(["abcdef", "g"], 5, "- ", "  ") == ["- abc", "  def", "  g"]
+  ex fill_lines(["abc"], 5, "- ", "  ") == ["- abc"]
+{
+  var out: [str] = []
+  var line = first
+  var empty = true
+  for w in ws {
+    if !empty && len(line) + 1 + len(w) > width {
+      push(mut out, line)
+      line = rest
+      empty = true
+    }
+    if empty { line = line + w } else { line = line + " " + w }
+    empty = false
+    while len(line) > width {
+      push(mut out, slice(line, 0, width))
+      line = rest + slice(line, width, len(line))
+    }
+  }
+  push(mut out, line)
+  return out
+}
+
+fn to_upper(s: str) -> str {
+  var out = ""
+  for i in 0..len(s) {
+    let c = code(s, i)
+    if (c >= 'a' && c <= 'z') || (c >= 0xe0 && c <= 0xf6) || (c >= 0xf8 && c <= 0xfe) {
+      out = out + chr(c - 32)
+    } else {
+      out = out + chr(c)
+    }
+  }
+  return out
+}
+
+// In capital letters, and underlined.
+fn title(b: Block) -> [str] {
+  var up: [str] = []
+  for w in words(b) { push(mut up, to_upper(w)) }
+  var ls = fill_lines(up, b.width, "", "")
+  var widest = 0
+  for l in ls { widest = max(widest, len(l)) }
+  push(mut ls, repeat_str("=", widest))
+  return ls
+}
+
+fn item_lines(b: Block, mark: str) -> [str] {
+  let first = f"{repeat_str("  ", b.level)}{mark} "
+  return fill_lines(words(b), b.width, first, repeat_str(" ", len(first)))
+}
+
+// The paragraphs of a quote, with a line `>` between them.
+fn quote_lines(b: Block) -> [str] {
+  var out: [str] = []
+  var para: [str] = []
+  for line in b.lines + [""] {
+    let ws = line_words(line)
+    if len(ws) > 0 {
+      para = para + ws
+    } else if len(para) > 0 {
+      if len(out) > 0 { push(mut out, ">") }
+      out = out + fill_lines(para, b.width, "> ", "> ")
+      para = []
+    }
+  }
+  if len(out) == 0 { return ["> "] }
+  return out
+}
+
+fn block_lines(b: Block, mark: str) -> [str] {
+  if b.kind == "title" { return title(b) }
+  if b.kind == "item" { return item_lines(b, mark) }
+  if b.kind == "quote" { return quote_lines(b) }
+  if b.kind == "plain" { return b.lines }
+  return fill_lines(words(b), b.width, "", "")
+}
+
+// All blocks with an empty line between them, but none between the items of a list.
+fn page(blocks: [Block]) -> [str] {
+  let marks = page_marks(blocks)
+  var out: [str] = []
+  for i in 0..len(blocks) {
+    let b = blocks[i]
+    if i > 0 && !(b.kind == "item" && blocks[i - 1].kind == "item") {
+      push(mut out, "")
+    }
+    for l in block_lines(b, marks[i]) { push(mut out, l) }
+  }
+  return out
+}

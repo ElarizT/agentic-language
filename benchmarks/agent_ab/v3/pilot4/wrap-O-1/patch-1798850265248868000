@@ -1,0 +1,114 @@
+fn line_words(line: str) -> [str] {
+  var out: [str] = []
+  for w in split(line, " ") {
+    if len(w) > 0 { push(mut out, w) }
+  }
+  return out
+}
+fn words(b: Block) -> [str] {
+  var out: [str] = []
+  for line in b.lines { out = out + line_words(line) }
+  return out
+}
+// Lines with as many words as there is room for. `first` stands before the first line, and `rest` before the others.
+// A word that is too long for a whole line is cut.
+fn fill_lines(ws: [str], width: int, first: str, rest: str) -> [str]
+  pre len(first) == len(rest) && len(rest) < width
+  ex fill_lines(["ab", "cdefghij", "k"], 4, "", "") == ["ab", "cdef", "ghij", "k"]
+  ex fill_lines(["abcdef", "g"], 5, "- ", "  ") == ["- abc", "  def", "  g"]
+  ex fill_lines(["abc"], 5, "- ", "  ") == ["- abc"]
+{
+  var out: [str] = []
+  var line = first
+  var empty = true
+  for w in ws {
+    if !empty && len(line) + 1 + len(w) > width {
+      push(mut out, line)
+      line = rest
+      empty = true
+    }
+    if empty { line = line + w } else { line = line + " " + w }
+    empty = false
+    while len(line) > width {
+      push(mut out, slice(line, 0, width))
+      line = rest + slice(line, width, len(line))
+    }
+  }
+  push(mut out, line)
+  return out
+}
+fn item_lines(b: Block, mark: str) -> [str] {
+  let first = f"{repeat_str("  ", b.level)}{mark} "
+  return fill_lines(words(b), b.width, first, repeat_str(" ", len(first)))
+}
+// The paragraphs of a quote, with a line `>` between them.
+fn quote_lines(b: Block) -> [str] {
+  var out: [str] = []
+  var para: [str] = []
+  for line in b.lines + [""] {
+    let ws = line_words(line)
+    if len(ws) > 0 {
+      para = para + ws
+    } else if len(para) > 0 {
+      if len(out) > 0 { push(mut out, ">") }
+      out = out + fill_lines(para, b.width, "> ", "> ")
+      para = []
+    }
+  }
+  if len(out) == 0 { return ["> "] }
+  return out
+}
+fn block_lines(b: Block, mark: str) -> [str] {
+  if b.kind == "title" { return title(b) }
+  if b.kind == "item" { return item_lines(b, mark) }
+  if b.kind == "quote" { return quote_lines(b) }
+  if b.kind == "plain" { return b.lines }
+  return fill_lines(words(b), b.width, "", "")
+}
+// Makes the marks of one list equally wide.
+fn align(mut marks: [str], list: [int]) {
+  var widest = 0
+  for i in list { widest = max(widest, len(marks[i])) }
+  for i in list { marks[i] = repeat_str(" ", widest - len(marks[i])) + marks[i] }
+}
+// The mark of each block as it stands on the page: numbers are counted and aligned.
+fn page_marks(blocks: [Block]) -> [str] {
+  var marks: [str] = []
+  for b in blocks { push(mut marks, b.mark) }
+  var lists: [[int]] = fill(DEEPEST + 1, [])    // of each level: the items of the numbered list that goes on
+  for i in 0..len(blocks) {
+    let b = blocks[i]
+    // the first level whose list ends here
+    var end = 0
+    if b.kind == "item" {
+      end = if b.mark == "-" { b.level } else { b.level + 1 }
+    }
+    for l in end..DEEPEST + 1 {
+      align(mut marks, lists[l])
+      lists[l] = []
+    }
+    if b.kind == "item" && b.mark != "-" {
+      if len(lists[b.level]) > 0 {
+        let typed = blocks[lists[b.level][0]].mark
+        let start = unwrap(parse_int(slice(typed, 0, len(typed) - 1)))
+        marks[i] = f"{start + len(lists[b.level])}."
+      }
+      push(mut lists[b.level], i)
+    }
+  }
+  for list in lists { align(mut marks, list) }
+  return marks
+}
+// All blocks with an empty line between them, but none between the items of a list.
+fn page(blocks: [Block]) -> [str] {
+  let marks = page_marks(blocks)
+  var out: [str] = []
+  for i in 0..len(blocks) {
+    let b = blocks[i]
+    if i > 0 && !(b.kind == "item" && blocks[i - 1].kind == "item") {
+      push(mut out, "")
+    }
+    for l in block_lines(b, marks[i]) { push(mut out, l) }
+  }
+  return out
+}

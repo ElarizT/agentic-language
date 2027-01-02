@@ -56,8 +56,8 @@ class Tables:
             return [str(total(t.rows, t.at(w[1])))]
         if verb == "top" and len(w) == 2:
             t = order(self.get(w[0]), w[1], True)
-            # empty values are last, so if the first row has one, all have
-            return [" | ".join(t.rows[0])] if t.rows and t.rows[0][t.at(w[1])] != "" else ["nothing"]
+            i = t.at(w[1])
+            return [" | ".join(t.rows[0])] if t.rows and t.rows[0][i] != "" else ["nothing"]
         raise Refused("syntax")
 
 

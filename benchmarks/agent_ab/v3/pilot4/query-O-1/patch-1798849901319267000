@@ -1,0 +1,44 @@
+Key.2: kind: int, // 0 for number, 1 for text, 2 for empty
+key_of.2-: if text == "" { return Key { kind: 2, num: 0, text: "" } }
+  if is_number(text) {
+where_rows.5: if holds(r[i], op, value)? && r[i] != "" { push(mut out, r) }
+order_rows.3-12: var keyed: [KeyedRow] = []
+  var empty: [[str]] = []
+  for r in t.rows {
+    if r[i] == "" {
+      push(mut empty, r)
+    } else {
+      push(mut keyed, KeyedRow { key: key_of(r[i]), row: r })
+    }
+  }
+  // Reversed before and after, so that rows with the same value stay in their order.
+  if down { reverse(mut keyed) }
+  sort_by(mut keyed, row_text)
+  sort_by(mut keyed, row_num)
+  sort_by(mut keyed, row_kind)
+  if down { reverse(mut keyed) }
+  var out: [[str]] = []
+  for x in keyed { push(mut out, x.row) }
+  return Table { columns: t.columns, rows: out + empty }
+}
+join_tables.14-22: for r in a.rows {
+    var found = false
+    for s in b.rows {
+      // An empty value is not the same as any other.
+      if r[i] != "" && holds(r[i], "=", s[j])? {
+        var row = r
+        for k in rest { push(mut row, s[k]) }
+        push(mut out, row)
+        found = true
+      }
+    }
+    if !found { push(mut out, r + fill(len(rest), "")) }
+  }
+total.3-6: for r in rows {
+    if r[i] != "" {
+      if !is_number(r[i]) { fail "number" }
+      sum += parse_int(r[i]) ?? 0
+    }
+  }
+answer.26-27: let i = col_at(t, w[1])?
+    return if len(t.rows) > 0 && t.rows[0][i] != "" { [join(t.rows[0], " | ")] } else { ["nothing"] }

@@ -69,7 +69,7 @@ fn answer(p: Plan, c: Command) -> [str] fails {
     let when = slot(number(w[0])?, clock(w[1])?, clock(w[2])?)?
     let seats = number(w[3])?
     var rows: [str] = []
-    for r in free_rooms(p, "", when, seats) { push(mut rows, f"{r.name} {r.seats}") }
+    for r in free_rooms(p, when, "", seats) { push(mut rows, f"{r.name} {r.seats}") }
     return if len(rows) > 0 { rows } else { ["none"] }
   }
   if c.verb == "bill" { return [bill(p, w[0])] }

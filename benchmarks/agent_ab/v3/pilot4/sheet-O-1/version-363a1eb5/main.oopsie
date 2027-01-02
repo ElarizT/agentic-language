@@ -1,0 +1,83 @@
+// Reads commands for a sheet of cells from standard input and answers each.
+use "names.oopsie"
+use "sheet.oopsie"
+
+// How many words follow each verb. The last one of `set` is the rest of the line.
+fn words_for(verb: str) -> int? {
+  match verb {
+    "show" => return some(0)
+    "clear" | "get" | "text" | "users" => return some(1)
+    "set" | "copy" => return some(2)
+    _ => return none
+  }
+}
+
+fn answer(mut s: Sheet, line: str) -> [str] fails {
+  var verb = ""
+  var words: [str] = []
+  if starts_with(line, "set ") {
+    verb = "set"
+    let rest = slice(line, 4, len(line))
+    match index_of(rest, " ") {
+      none => words = [rest]
+      some(i) => words = [slice(rest, 0, i), slice(rest, i + 1, len(rest))]
+    }
+  } else {
+    let parts = split(line, " ")
+    verb = parts[0]
+    words = slice(parts, 1, len(parts))
+  }
+  let expected = words_for(verb) ?? -1
+  if expected < 0 { fail "unknown" }
+  if len(words) != expected || contains(words, "") { fail "syntax" }
+  if verb == "set" {
+    set_cell(mut s, cell(words[0])?, words[1])?
+    return ["ok"]
+  }
+  if verb == "clear" {
+    clear_cell(mut s, cell(words[0])?)
+    return ["ok"]
+  }
+  if verb == "copy" {
+    copy_cell(mut s, cell(words[0])?, cell(words[1])?)?
+    return ["ok"]
+  }
+  if verb == "get" {
+    return [shown(cell_value(s, cell(words[0])?, []))]
+  }
+  if verb == "text" {
+    return [get(s.texts, cell_name(cell(words[0])?)) ?? "nothing"]
+  }
+  if verb == "users" {
+    let us = users(s, cell(words[0])?)
+    if len(us) == 0 { return ["none"] }
+    var names: [str] = []
+    for c in us { push(mut names, cell_name(c)) }
+    return [join(names, " ")]
+  }
+  // show
+  var cs: [Cell] = []
+  for k, _ in s.texts { push(mut cs, cell(k)?) }
+  sort_by(mut cs, cell_col)
+  sort_by(mut cs, cell_row)
+  if len(cs) == 0 { return ["nothing"] }
+  var rows: [str] = []
+  for c in cs { push(mut rows, f"{cell_name(c)} {shown(cell_value(s, c, []))}") }
+  return rows
+}
+
+fn main() uses io {
+  var sheet = Sheet { texts: {}, trees: {} }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in answer(mut sheet, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}

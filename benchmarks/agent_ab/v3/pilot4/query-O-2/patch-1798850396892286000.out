@@ -1,0 +1,75 @@
+`answer` now:
+26     let t = order_rows(get_table(ts, w[0])?, w[1], true)?
+27     let i = col_at(t, w[1])?
+28     return if len(t.rows) > 0 && t.rows[0][i] != "" { [join(t.rows[0], " | ")] } else { ["nothing"] }
+29   }
+   (old line 28 is now 29, and so on)
+`where_rows` now:
+1  fn where_rows(t: Table, column: str, op: str, value: str) -> Table fails {
+2    let i = col_at(t, column)?
+3    var out: [[str]] = []
+4    for r in t.rows {
+5      let found = holds(r[i], op, value)?
+6      if found && r[i] != "" { push(mut out, r) }
+7    }
+8    return Table { columns: t.columns, rows: out }
+9  }
+`order_rows` now:
+3    var keyed: [KeyedRow] = []
+4    var unknown: [[str]] = []
+5    for r in t.rows {
+6      if r[i] == "" {
+7        push(mut unknown, r)
+8      } else {
+9        push(mut keyed, KeyedRow { key: key_of(r[i]), row: r })
+10     }
+11   }
+12   // Turned around before and after sorting, rows with the same value keep their order.
+13   if down { reverse(mut keyed) }
+14   sort_by(mut keyed, row_text)
+15   sort_by(mut keyed, row_num)
+16   sort_by(mut keyed, row_kind)
+17   if down { reverse(mut keyed) }
+18   var out: [[str]] = []
+19   for x in keyed { push(mut out, x.row) }
+20   out = out + unknown
+21   return Table { columns: t.columns, rows: out }
+   (old line 11 is now 21, and so on)
+`join_tables` now:
+14   for r in a.rows {
+15     var found = false
+16     for s in b.rows {
+17       if r[i] != "" && holds(r[i], "=", s[j])? {
+18         var row = r
+19         for k in rest { push(mut row, s[k]) }
+20         push(mut out, row)
+21         found = true
+22       }
+23     }
+24     if !found {
+25       var row = r
+26       for _ in rest { push(mut row, "") }
+27       push(mut out, row)
+28     }
+   (old line 21 is now 28, and so on)
+`total` now:
+1  fn total(rows: [[str]], i: int) -> int fails {
+2    var sum = 0
+3    for r in rows {
+4      if r[i] == "" { continue }
+5      if !is_number(r[i]) { fail "number" }
+6      sum += parse_int(r[i]) ?? 0
+7    }
+8    return sum
+9  }
+`key_of` now:
+1  fn key_of(text: str) -> Key {
+2    if text == "" { return Key { kind: 2, num: 0, text: "" } }
+3    if is_number(text) {
+4      return Key { kind: 0, num: parse_int(text) ?? 0, text: "" }
+5    }
+6    return Key { kind: 1, num: 0, text: text }
+7  }
+saved. compiles
+main: no difference to the base on 14687 inputs
+no input reached order_rows.5-9, join_tables.15, join_tables.17, join_tables.21, join_tables.24-27: test them yourself, with an `ex` or an input file tests/NAME.in

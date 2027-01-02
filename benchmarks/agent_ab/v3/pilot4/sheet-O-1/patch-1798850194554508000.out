@@ -1,0 +1,69 @@
+`eval_call` now:
+7          for c in area(c1, c2) {
+8            // Empty cells and texts are left out.
+9            if contains(s.texts, cell_name(c)) {
+10             match cell_value(s, c, above) {
+11               VErr(e) => return VErr(e)
+12               VStr(_) => {}
+13               VNum(v) => push(mut values, v)
+14             }
+15           }
+16         }
+17       }
+18       _ => {
+19         match work_out(s, a, above) {
+20           VErr(e) => return VErr(e)
+21           VStr(_) => return VErr("#value")
+22           VNum(v) => push(mut values, v)
+23         }
+24       }
+25     }
+26   }
+27   if name == "count" { return VNum(frac_int(len(values))) }
+28   if name == "sum" || name == "avg" {
+29     var total = frac_int(0)
+30     for v in values { total = frac_add(total, v) }
+31     if name == "avg" {
+32       if len(values) == 0 { return VErr("#div") }
+33       return VNum(frac_div(total, frac_int(len(values))))
+34     }
+35     return VNum(total)
+36   }
+37   if len(values) == 0 { return VNum(frac_int(0)) }
+38   var best = values[0]
+   (old line 31 is now 38, and so on)
+`tokenize` now:
+15       push(mut out, slice(text, start, at))
+16     } else if is_upper(c) || c == '$' {
+17       // A cell. The `$` only matter to copying, so the token is without them.
+18       if c == '$' { at += 1 }
+19       if at >= n || !is_upper(code(text, at)) { fail "formula" }
+20       let letter = slice(text, at, at + 1)
+21       at += 1
+22       if at < n && code(text, at) == '$' { at += 1 }
+23       if at >= n || code(text, at) < '1' || code(text, at) > '9' { fail "formula" }
+24       let start = at
+25       at += 1
+26       if at < n && is_digit(code(text, at)) { at += 1 }
+27       if at < n && (is_word_char(code(text, at)) || code(text, at) >= 128) { fail "formula" }
+28       push(mut out, letter + slice(text, start, at))
+29     } else if is_lower(c) {
+   (old line 22 is now 29, and so on)
+`frac_round_cents` now:
+1  fn frac_round_cents(f: Frac) -> Big {
+2    let scaled = big_mul(big_abs(f.num), big_int(100))
+3    let dm = big_divmod_abs(scaled.limbs, f.den.limbs)
+4    var q = dm.q
+5    let twice_r = big_mul(dm.r, big_int(2))
+6    let cmp = big_cmp(twice_r, f.den)
+7    if cmp >= 0 {
+8      q = big_add(q, big_int(1))
+9    }
+10   return if f.num.neg { big_neg(q) } else { q }
+11 }
+saved. compiles
+main: 6 of 1431 inputs give something else than the base, in 1 way. Is each of them wanted?
+1. 6x stdin "set A3 =(1+A2)/8\nget A3\n"
+   base: 0.12
+   now:  0.13
+no input reached eval_call.12: test it yourself, with an `ex` or an input file tests/NAME.in

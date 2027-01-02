@@ -19,13 +19,13 @@ class Table:
 
 
 def where(t: Table, column: str, operator: str, value: str) -> Table:
-    """The rows for which a condition holds; never one where the value in this column is empty."""
+    """The rows for which a condition holds. A row with an empty value in the column is never one of them."""
     i = t.at(column)
     return Table(t.columns, [r for r in t.rows if holds(r[i], operator, value) and r[i] != ""])
 
 
 def order(t: Table, column: str, down: bool) -> Table:
-    """Sorted by a column, empty values last. Rows with the same value stay in their order."""
+    """Sorted by a column. Rows with the same value stay in their order; those with an empty value come last."""
     i = t.at(column)
     rows = sorted((r for r in t.rows if r[i] != ""), key=lambda r: key(r[i]), reverse=down)
     return Table(t.columns, rows + [r for r in t.rows if r[i] == ""])
@@ -38,16 +38,16 @@ def pick(t: Table, columns: list[str]) -> Table:
 
 
 def join(a: Table, b: Table, column: str) -> Table:
-    """Each row of a with each row of b that has the same value in a column that both have. A row of a without such a row
-    is there once, with empty values for b. An empty value isn't the same as any other."""
+    """Each row of a with each row of b that has the same value in a column that both have. A row of a without
+    such a row stays, with empty values in the columns of b. An empty value is not the same as any other."""
     i, j = a.at(column), b.at(column)
     rest = [k for k in range(len(b.columns)) if k != j]
     if any(b.columns[k] in a.columns for k in rest):
         raise Refused("twice")
     rows: list[Row] = []
     for r in a.rows:
-        found = [s for s in b.rows if r[i] != "" and holds(r[i], "=", s[j])]
-        rows += [r + [s[k] for k in rest] for s in found] or [r + [""] * len(rest)]
+        found = [r + [s[k] for k in rest] for s in b.rows if r[i] != "" and holds(r[i], "=", s[j])]
+        rows += found or [r + [""] * len(rest)]
     return Table(a.columns + [b.columns[k] for k in rest], rows)
 
 
@@ -57,6 +57,7 @@ def unique(t: Table) -> Table:
 
 
 def total(rows: list[Row], i: int) -> int:
+    """The sum of a column, leaving out empty values."""
     values = [r[i] for r in rows if r[i] != ""]
     if not all(is_number(v) for v in values):
         raise Refused("number")
@@ -64,7 +65,7 @@ def total(rows: list[Row], i: int) -> int:
 
 
 def group(t: Table, by: str, column: str) -> Table:
-    """For each value of a column how many rows have it, and the sum of another column in them; sorted by the value, empty last."""
+    """For each value of a column how many rows have it, and the sum of another column in them; sorted by the value, empty values last."""
     i, j = t.at(by), t.at(column)
     groups: dict[tuple[int, int, str], list[Row]] = {}
     for r in t.rows:

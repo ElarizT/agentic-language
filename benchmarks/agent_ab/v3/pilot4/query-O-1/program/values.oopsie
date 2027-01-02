@@ -11,7 +11,7 @@ fn is_number(text: str) -> bool {
 }
 
 struct Key {
-  kind: int, // 0 for number, 1 for text, 2 for empty (unknown)
+  kind: int, // 0 for number, 1 for text, 2 for empty
   num: int,
   text: str,
 }

@@ -51,19 +51,20 @@ fn add_room(mut p: Plan, name: str, seats: int, rate: int) fails {
   p.rooms[name] = Room { name: name, seats: seats, rate: rate }
 }
 
-// Could `who` have this room at this time, not counting booking `skip`? "" stands for anybody.
-fn is_free(p: Plan, room: str, who: str, when: Slot, skip: int) -> bool {
+// Could `who` have this room at this time, leaving aside the booking `skip`? For "", who is nobody in particular.
+fn is_free(p: Plan, room: str, when: Slot, who: str, skip: int) -> bool {
   for _, b in p.bookings {
-    if b.room == room && b.number != skip && clashes(b, who, when) { return false }
+    let gap = if b.who == who { 0 } else { CLEANING }
+    if b.room == room && b.number != skip && clash(b.when, when, gap) { return false }
   }
   return true
 }
 
-// The rooms that have enough seats and are free for `who`.
-fn free_rooms(p: Plan, who: str, when: Slot, seats: int) -> [Room] {
+// The rooms that have enough seats and that `who` could have at this time.
+fn free_rooms(p: Plan, when: Slot, who: str, seats: int) -> [Room] {
   var out: [Room] = []
   for _, r in p.rooms {
-    if r.seats >= seats && is_free(p, r.name, who, when, 0) { push(mut out, r) }
+    if r.seats >= seats && is_free(p, r.name, when, who, 0) { push(mut out, r) }
   }
   return out
 }

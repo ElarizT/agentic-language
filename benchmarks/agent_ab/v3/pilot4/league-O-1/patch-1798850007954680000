@@ -1,0 +1,57 @@
+const CHANGES: [str] = ["team", "result", "remove", "minus"]
+main.2: var league = League { teams: [], matches: {}, minus: {} }
+words_for.5: "remove" | "match" | "minus" => return some(2)
+struct League {
+  teams: [str],
+  matches: {str: Match}, // by "home away", in the order in which they were played
+  minus: {str: int}, // the points taken away from a team
+}
+apply.11-12: let again = contains(l.matches, k)
+    // a correction keeps the place of the match in the map
+    l.matches[k] = Match { home: home, away: away, home_goals: sc.home, away_goals: sc.away }
+    if again { return "corrected" }
+  } else if c.verb == "minus" {
+    let n = number(c.words[1], 1)?
+    let t = team_of(l, c.words[0])?
+    l.minus[t] = (get(l.minus, t) ?? 0) + n
+struct Record {
+  team: str,
+  won: int,
+  drawn: int,
+  lost: int,
+  shot: int,
+  got: int,
+  minus: int, // points taken away
+  direct_points: int, // from the matches against the teams with the same points
+  direct_diff: int, // the difference of goals in these matches
+}
+points.2: return 3 * r.won + r.drawn - r.minus
+record_of.2: var r = Record { team: team, won: 0, drawn: 0, lost: 0, shot: 0, got: 0, minus: 0, direct_points: 0, direct_diff: 0 }
+fn by_neg_direct_points(r: Record) -> int { return 0 - r.direct_points }
+fn by_neg_direct_diff(r: Record) -> int { return 0 - r.direct_diff }
+same_order.2: return points(a) == points(b) && a.direct_points == b.direct_points && a.direct_diff == b.direct_diff && (a.got - a.shot) == (b.got - b.shot) && a.shot == b.shot
+// Fills in what each team did against the teams that have as many points as it has.
+fn compare_directly(l: League, mut records: [Record]) {
+  var totals: {str: int} = {}
+  for r in records { totals[r.team] = points(r) }
+  for i in 0..len(records) {
+    let team = records[i].team
+    var between: [Match] = []
+    for m in played_by(l, team) {
+      if totals[m.home] == totals[m.away] { push(mut between, m) }
+    }
+    // without the points taken away: they have nothing to do with these matches
+    let direct = record_of(team, between)
+    records[i].direct_points = points(direct)
+    records[i].direct_diff = direct.shot - direct.got
+  }
+}
+table.3: for t in l.teams {
+    var r = record_of(t, played_by(l, t))
+    r.minus = get(l.minus, t) ?? 0
+    push(mut records, r)
+  }
+  compare_directly(l, mut records)
+table.6+ sort_by(mut records, by_neg_direct_diff)
+  sort_by(mut records, by_neg_direct_points)
+leader.5: if points(p.record) == points(places[0].record) { push(mut first, p.record) }

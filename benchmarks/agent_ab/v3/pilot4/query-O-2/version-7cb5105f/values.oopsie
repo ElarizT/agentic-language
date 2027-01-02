@@ -1,0 +1,51 @@
+// The values in a table. All are texts; those that look like whole numbers are compared as numbers.
+
+fn is_number(text: str) -> bool {
+  let digits = if starts_with(text, "-") { slice(text, 1, len(text)) } else { text }
+  if len(digits) == 0 { return false }
+  for i in 0..len(digits) {
+    let c = code(digits, i)
+    if c < '0' || c > '9' { return false }
+  }
+  return true
+}
+
+struct Key {
+  kind: int, // 0 for number, 1 for text, 2 for empty
+  num: int,
+  text: str,
+}
+
+// To sort by: numbers first, by their value, and then texts.
+fn key_of(text: str) -> Key {
+  if text == "" { return Key { kind: 2, num: 0, text: "" } }
+  if is_number(text) {
+    return Key { kind: 0, num: parse_int(text) ?? 0, text: "" }
+  }
+  return Key { kind: 1, num: 0, text: text }
+}
+
+fn cmp_key(a: Key, b: Key) -> int {
+  if a.kind != b.kind { return if a.kind < b.kind { -1 } else { 1 } }
+  if a.kind == 0 {
+    if a.num != b.num { return if a.num < b.num { -1 } else { 1 } }
+    return 0
+  }
+  if a.text < b.text { return -1 }
+  if a.text > b.text { return 1 }
+  return 0
+}
+
+// `a operator b`. A number is never equal to a text, and always less.
+fn holds(a: str, op: str, b: str) -> bool fails {
+  let c = cmp_key(key_of(a), key_of(b))
+  match op {
+    "=" => return c == 0
+    "!=" => return c != 0
+    "<" => return c < 0
+    ">" => return c > 0
+    "<=" => return c <= 0
+    ">=" => return c >= 0
+    _ => fail "operator"
+  }
+}

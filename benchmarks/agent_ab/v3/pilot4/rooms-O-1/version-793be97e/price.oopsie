@@ -1,0 +1,35 @@
+// What a room costs.
+use "plan.oopsie"
+
+const HALF: int = 30
+
+// How many half hours are begun.
+fn halves(when: Slot) -> int {
+  return (when.end - when.start + HALF - 1) / HALF
+}
+
+// In cents. A half hour in the evening or at a weekend costs half as much again.
+fn price(r: Room, when: Slot) -> int
+  ex price(Room { name: "a", seats: 1, rate: 100 }, Slot { day: 1, start: 1050, end: 1080 }) == 100
+  ex price(Room { name: "a", seats: 1, rate: 100 }, Slot { day: 5, start: 1050, end: 1081 }) == 250
+  ex price(Room { name: "a", seats: 1, rate: 100 }, Slot { day: 1, start: 1079, end: 1109 }) == 100
+  ex price(Room { name: "a", seats: 1, rate: 101 }, Slot { day: 6, start: 600, end: 630 }) == 152
+  ex price(Room { name: "a", seats: 1, rate: 101 }, Slot { day: 7, start: 1080, end: 1140 }) == 303
+  ex price(Room { name: "a", seats: 1, rate: 101 }, Slot { day: 8, start: 600, end: 630 }) == 101
+  ex price(Room { name: "a", seats: 1, rate: 101 }, Slot { day: 13, start: 600, end: 630 }) == 152
+  ex price(Room { name: "a", seats: 1, rate: 101 }, Slot { day: 14, start: 600, end: 630 }) == 152
+{
+  let weekend = (when.day - 1) % 7 >= 5
+  var half_cents = 0
+  for i in 0..halves(when) {
+    let dearer = weekend || when.start + i * HALF >= EVENING
+    half_cents += r.rate * (if dearer { 3 } else { 2 })
+  }
+  return (half_cents + 1) / 2
+}
+
+fn euros(cents: int) -> str {
+  let r = cents % 100
+  if r < 10 { return f"{cents / 100}.0{r}" }
+  return f"{cents / 100}.{r}"
+}

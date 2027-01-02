@@ -1,0 +1,65 @@
+// Reads a text from standard input and prints it as a page of a certain width. `.width 40` sets the width from
+// there on. A last line `.contents`, `.count` or `.links` asks for something else than the page.
+use "blocks.oopsie"
+use "contents.oopsie"
+use "layout.oopsie"
+
+fn main() uses io {
+  var lines: [str] = []
+  while true {
+    match read_line() {
+      none => break
+      some(line) => push(mut lines, line)
+    }
+  }
+  let rows = if len(lines) > 0 && contains(ORDERS, lines[len(lines) - 1]) {
+    answer(lines[len(lines) - 1], read_blocks(slice(lines, 0, len(lines) - 1)))
+  } else {
+    page(read_blocks(lines))
+  }
+  for row in rows { print(row) }
+}
+
+fn line_words(line: str) -> [str] {
+  var out: [str] = []
+  for w in split(line, " ") {
+    if len(w) > 0 { push(mut out, w) }
+  }
+  return out
+}
+
+// Makes the marks of one list equally wide.
+fn align(mut marks: [str], list: [int]) {
+  var widest = 0
+  for i in list { widest = max(widest, len(marks[i])) }
+  for i in list { marks[i] = repeat_str(" ", widest - len(marks[i])) + marks[i] }
+}
+
+// The mark of each block as it stands on the page: numbers are counted and aligned.
+fn page_marks(blocks: [Block]) -> [str] {
+  var marks: [str] = []
+  for b in blocks { push(mut marks, b.mark) }
+  var lists: [[int]] = fill(DEEPEST + 1, [])    // of each level: the items of the numbered list that goes on
+  for i in 0..len(blocks) {
+    let b = blocks[i]
+    // the first level whose list ends here
+    var end = 0
+    if b.kind == "item" {
+      end = if b.mark == "-" { b.level } else { b.level + 1 }
+    }
+    for l in end..DEEPEST + 1 {
+      align(mut marks, lists[l])
+      lists[l] = []
+    }
+    if b.kind == "item" && b.mark != "-" {
+      if len(lists[b.level]) > 0 {
+        let typed = blocks[lists[b.level][0]].mark
+        let start = unwrap(parse_int(slice(typed, 0, len(typed) - 1)))
+        marks[i] = f"{start + len(lists[b.level])}."
+      }
+      push(mut lists[b.level], i)
+    }
+  }
+  for list in lists { align(mut marks, list) }
+  return marks
+}

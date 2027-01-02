@@ -37,24 +37,24 @@ fn row_kind(x: KeyedRow) -> int { return x.key.kind }
 fn order_rows(t: Table, column: str, down: bool) -> Table fails {
   let i = col_at(t, column)?
   var keyed: [KeyedRow] = []
-    var unknown: [[str]] = []
-    for r in t.rows {
-      if r[i] == "" {
-        push(mut unknown, r)
-      } else {
-        push(mut keyed, KeyedRow { key: key_of(r[i]), row: r })
-      }
+  var empty: [[str]] = []
+  for r in t.rows {
+    if r[i] == "" {
+      push(mut empty, r)
+    } else {
+      push(mut keyed, KeyedRow { key: key_of(r[i]), row: r })
     }
-    // Reversed before and after sorting, rows with the same value keep their order with `down`, too.
-    if down { reverse(mut keyed) }
-    sort_by(mut keyed, row_text)
-    sort_by(mut keyed, row_num)
-    sort_by(mut keyed, row_kind)
-    if down { reverse(mut keyed) }
-    var out: [[str]] = []
-    for x in keyed { push(mut out, x.row) }
-    return Table { columns: t.columns, rows: out + unknown }
   }
+  // Reversed before and after, so that rows with the same value stay in their order.
+  if down { reverse(mut keyed) }
+  sort_by(mut keyed, row_text)
+  sort_by(mut keyed, row_num)
+  sort_by(mut keyed, row_kind)
+  if down { reverse(mut keyed) }
+  var out: [[str]] = []
+  for x in keyed { push(mut out, x.row) }
+  return Table { columns: t.columns, rows: out + empty }
+}
 
 // Only some columns, in this order.
 fn pick(t: Table, columns: [str]) -> Table fails {
@@ -86,18 +86,15 @@ fn join_tables(a: Table, b: Table, column: str) -> Table fails {
   for r in a.rows {
     var found = false
     for s in b.rows {
-      if holds(r[i], "=", s[j])? && r[i] != "" {
+      // An empty value is not the same as any other.
+      if r[i] != "" && holds(r[i], "=", s[j])? {
         var row = r
         for k in rest { push(mut row, s[k]) }
         push(mut out, row)
         found = true
       }
     }
-    if !found {
-      var row = r
-      for _ in rest { push(mut row, "") }
-      push(mut out, row)
-    }
+    if !found { push(mut out, r + fill(len(rest), "")) }
   }
   return Table { columns: cols, rows: out }
 }
@@ -114,9 +111,10 @@ fn unique(t: Table) -> Table {
 fn total(rows: [[str]], i: int) -> int fails {
   var sum = 0
   for r in rows {
-    if r[i] == "" { continue }
-    if !is_number(r[i]) { fail "number" }
-    sum += parse_int(r[i]) ?? 0
+    if r[i] != "" {
+      if !is_number(r[i]) { fail "number" }
+      sum += parse_int(r[i]) ?? 0
+    }
   }
   return sum
 }

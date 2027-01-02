@@ -1,0 +1,166 @@
+// Tables, and what can be made of them. Nothing here changes a table: the result is always a new one.
+use "values.oopsie"
+
+struct Table {
+  columns: [str],
+  rows: [[str]],
+}
+
+// The place of a column.
+fn col_at(t: Table, column: str) -> int fails {
+  match index_of(t.columns, column) {
+    none => fail "column"
+    some(i) => return i
+  }
+}
+
+// The rows for which a condition holds.
+fn where_rows(t: Table, column: str, op: str, value: str) -> Table fails {
+  let i = col_at(t, column)?
+  var out: [[str]] = []
+  for r in t.rows {
+    if holds(r[i], op, value)? && r[i] != "" { push(mut out, r) }
+  }
+  return Table { columns: t.columns, rows: out }
+}
+
+struct KeyedRow {
+  key: Key,
+  row: [str],
+}
+
+fn row_text(x: KeyedRow) -> str { return x.key.text }
+fn row_num(x: KeyedRow) -> int { return x.key.num }
+fn row_kind(x: KeyedRow) -> int { return x.key.kind }
+
+// Sorted by a column. Rows with the same value stay in their order.
+fn order_rows(t: Table, column: str, down: bool) -> Table fails {
+  let i = col_at(t, column)?
+  var keyed: [KeyedRow] = []
+    var empty: [[str]] = []
+    for r in t.rows {
+      if r[i] == "" {
+        push(mut empty, r)
+      } else {
+        push(mut keyed, KeyedRow { key: key_of(r[i]), row: r })
+      }
+    }
+    // Reversed before and after, so that rows with the same value stay in their order.
+    if down { reverse(mut keyed) }
+    sort_by(mut keyed, row_text)
+    sort_by(mut keyed, row_num)
+    sort_by(mut keyed, row_kind)
+    if down { reverse(mut keyed) }
+    var out: [[str]] = []
+    for x in keyed { push(mut out, x.row) }
+    return Table { columns: t.columns, rows: out + empty }
+  }
+
+// Only some columns, in this order.
+fn pick(t: Table, columns: [str]) -> Table fails {
+  var places: [int] = []
+  for c in columns { push(mut places, col_at(t, c)?) }
+  var out: [[str]] = []
+  for r in t.rows {
+    var row: [str] = []
+    for i in places { push(mut row, r[i]) }
+    push(mut out, row)
+  }
+  return Table { columns: columns, rows: out }
+}
+
+// Each row of a with each row of b that has the same value in a column that both have.
+fn join_tables(a: Table, b: Table, column: str) -> Table fails {
+  let i = col_at(a, column)?
+  let j = col_at(b, column)?
+  var rest: [int] = []
+  var cols = a.columns
+  for k in 0..len(b.columns) {
+    if k != j {
+      if contains(a.columns, b.columns[k]) { fail "twice" }
+      push(mut rest, k)
+      push(mut cols, b.columns[k])
+    }
+  }
+  var out: [[str]] = []
+  for r in a.rows {
+    var found = false
+    for s in b.rows {
+      // An empty value is not the same as any other.
+      if r[i] != "" && holds(r[i], "=", s[j])? {
+        var row = r
+        for k in rest { push(mut row, s[k]) }
+        push(mut out, row)
+        found = true
+      }
+    }
+    if !found { push(mut out, r + fill(len(rest), "")) }
+  }
+  return Table { columns: cols, rows: out }
+}
+
+// Rows that are there more than once stay only in the first place.
+fn unique(t: Table) -> Table {
+  var out: [[str]] = []
+  for r in t.rows {
+    if !contains(out, r) { push(mut out, r) }
+  }
+  return Table { columns: t.columns, rows: out }
+}
+
+fn total(rows: [[str]], i: int) -> int fails {
+  var sum = 0
+  for r in rows {
+    if r[i] != "" {
+      if !is_number(r[i]) { fail "number" }
+      sum += parse_int(r[i]) ?? 0
+    }
+  }
+  return sum
+}
+
+struct Group {
+  key: Key,
+  rows: [[str]],
+}
+
+fn group_text(g: Group) -> str { return g.key.text }
+fn group_num(g: Group) -> int { return g.key.num }
+fn group_kind(g: Group) -> int { return g.key.kind }
+
+// For each value of a column how many rows have it, and the sum of another column in them; sorted by the value.
+fn group_rows(t: Table, by: str, column: str) -> Table fails {
+  let i = col_at(t, by)?
+  let j = col_at(t, column)?
+  var by_tag: {str: [[str]]} = {}
+  var tags: [str] = []
+  var tag_key: {str: Key} = {}
+  for r in t.rows {
+    let k = key_of(r[i])
+    let tag = if k.kind == 0 { f"0:{k.num}" } else { f"1:{k.text}" }
+    match get(by_tag, tag) {
+      none => {
+        by_tag[tag] = [r]
+        push(mut tags, tag)
+        tag_key[tag] = k
+      }
+      some(existing) => {
+        var next = existing
+        push(mut next, r)
+        by_tag[tag] = next
+      }
+    }
+  }
+  var groups: [Group] = []
+  for tag in tags {
+    push(mut groups, Group { key: tag_key[tag], rows: by_tag[tag] })
+  }
+  sort_by(mut groups, group_text)
+  sort_by(mut groups, group_num)
+  sort_by(mut groups, group_kind)
+  var out: [[str]] = []
+  for g in groups {
+    push(mut out, [g.rows[0][i], to_str(len(g.rows)), to_str(total(g.rows, j)?)])
+  }
+  return Table { columns: [by, "rows", "sum"], rows: out }
+}

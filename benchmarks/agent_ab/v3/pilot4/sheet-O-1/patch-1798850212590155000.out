@@ -1,0 +1,20 @@
+saved. compiles
+main: 215 of 1360 inputs give something else than the base, in 6 new ways (and 1 that you have seen before). Is each of them wanted?
+1. 82x stdin "set G1 =0+Z$1\n"
+   base: error: formula
+   now:  ok
+2. 42x stdin "set E2 =0+sum(E$1:a\n"
+   base: error: formula
+   now:  error: cell
+3. 38x stdin "set C5 =avg(B1:B3)\nget C5\n"
+   base: 0
+   now:  #div
+4. 32x stdin "set A1 =-0^0\nget A1\n"
+   base: 1
+   now:  -1
+5. 6x stdin "set B1 a\nset C3 =min(B1:B3)\nget C3\n"
+   base: #value
+   now:  0
+6. 1x stdin "set B3 =1/3\nset C3 =min(B1:B3)\nget C3\n"
+   base: 0
+   now:  0.33

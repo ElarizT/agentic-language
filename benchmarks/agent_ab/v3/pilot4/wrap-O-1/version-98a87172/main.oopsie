@@ -1,0 +1,21 @@
+// Reads a text from standard input and prints it as a page of a certain width. `.width 40` sets the width from
+// there on. A last line `.contents`, `.count` or `.links` asks for something else than the page.
+use "blocks.oopsie"
+use "contents.oopsie"
+use "layout.oopsie"
+
+fn main() uses io {
+  var lines: [str] = []
+  while true {
+    match read_line() {
+      none => break
+      some(line) => push(mut lines, line)
+    }
+  }
+  let rows = if len(lines) > 0 && contains(ORDERS, lines[len(lines) - 1]) {
+    answer(lines[len(lines) - 1], read_blocks(slice(lines, 0, len(lines) - 1)))
+  } else {
+    page(read_blocks(lines))
+  }
+  for row in rows { print(row) }
+}

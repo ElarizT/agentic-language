@@ -1,0 +1,50 @@
+`apply` now:
+10     let k = match_key(home, away)
+11     let again = contains(l.matches, k)
+12     // a correction keeps the place of the match in the map
+13     l.matches[k] = Match { home: home, away: away, home_goals: sc.home, away_goals: sc.away }
+14     if again { return "corrected" }
+15   } else if c.verb == "minus" {
+16     let n = number(c.words[1], 1)?
+17     let t = team_of(l, c.words[0])?
+18     l.minus[t] = (get(l.minus, t) ?? 0) + n
+19   } else {
+   (old line 13 is now 19, and so on)
+`table` now:
+2    var records: [Record] = []
+3    for t in l.teams {
+4      var r = record_of(t, played_by(l, t))
+5      r.minus = get(l.minus, t) ?? 0
+6      push(mut records, r)
+7    }
+8    compare_directly(l, mut records)
+9    sort_by(mut records, by_team)
+10   sort_by(mut records, by_neg_shot)
+11   sort_by(mut records, by_neg_diff)
+12   sort_by(mut records, by_neg_direct_diff)
+13   sort_by(mut records, by_neg_direct_points)
+14   sort_by(mut records, by_neg_points)
+   (old line 7 is now 14, and so on)
+saved. compiles
+main: 1776 of 6102 inputs give something else than the base, in 7 ways. Is each of them wanted?
+1. 561x stdin "minus 0 1\n"
+   base: error: unknown
+   now:  error: team
+2. 488x stdin "minus\n"
+   base: error: unknown
+   now:  error: syntax
+3. 438x stdin "team ann\nteam bo\nteam cy\nresult ann bo 0:1\nresult bo cy 0:4\nleader\n"
+   base: cy by 0
+   now:  cy bo
+4. 176x stdin "team ann\nteam bo\nresult ann bo 0:0\nresult ann bo 0:0\n"
+   base: error: played
+   now:  corrected
+5. 61x stdin "team ann\nteam bo\nteam cy\nresult ann bo 2:1\nresult bo cy 3:0\ntable\n"
+   base: 1. bo 2 1-0-1 4:2 3
+   now:  1. ann 1 1-0-0 2:1 3
+6. 50x stdin "team 8\nminus 8 1\n"
+   base: error: unknown
+   now:  ok
+7. 2x stdin "team bo\nteam ann\nresult ann bo 2:0\nteam cy\nresult bo cy 3:0\nresult cy bo 1:0\nleader\n"
+   base: ann by 0
+   now:  ann bo cy

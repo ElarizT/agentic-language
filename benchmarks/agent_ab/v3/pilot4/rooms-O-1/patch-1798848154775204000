@@ -1,6 +1,0 @@
-price.7-12: var units = 0  // in half rates: 2 for a plain half hour, 3 for a dearer one
-  for i in 0..halves(when) {
-    let dearer = weekend(when.day) || when.start + i * HALF >= EVENING
-    units += if dearer { 3 } else { 2 }
-  }
-  return (units * r.rate + 1) / 2

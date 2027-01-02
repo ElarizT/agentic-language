@@ -1,0 +1,8 @@
+`answer` now:
+25   if verb == "top" && len(w) == 2 {
+26     let t = order_rows(get_table(ts, w[0])?, w[1], true)?
+27     let i = col_at(t, w[1])?
+   (old line 26 is now 27, and so on)
+saved. compiles
+main: no difference to the base on 14687 inputs
+no input reached order_rows.5-9, join_tables.15, join_tables.18, join_tables.22, join_tables.25: test them yourself, with an `ex` or an input file tests/NAME.in

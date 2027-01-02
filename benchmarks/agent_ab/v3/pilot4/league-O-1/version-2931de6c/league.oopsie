@@ -1,0 +1,68 @@
+// The teams and their matches.
+use "command.oopsie"
+
+struct Match {
+  home: str,
+  away: str,
+  home_goals: int,
+  away_goals: int,
+}
+
+// The goals that a team shot, and those that it got.
+struct Goals { shot: int, got: int }
+
+fn goals_of(m: Match, team: str) -> Goals {
+  if team == m.home { return Goals { shot: m.home_goals, got: m.away_goals } }
+  return Goals { shot: m.away_goals, got: m.home_goals }
+}
+
+struct League {
+  teams: [str],
+  matches: {str: Match}, // by "home away", in the order in which they were played
+}
+
+fn match_key(home: str, away: str) -> str {
+  return f"{home} {away}"
+}
+
+fn team_of(l: League, name: str) -> str fails {
+  if !contains(l.teams, name) { fail "team" }
+  return name
+}
+
+fn match_of(l: League, home: str, away: str) -> Match fails {
+  let h = team_of(l, home)?
+  let a = team_of(l, away)?
+  match get(l.matches, match_key(h, a)) {
+    none => fail "match"
+    some(m) => return m
+  }
+}
+
+fn played_by(l: League, team: str) -> [Match] {
+  var out: [Match] = []
+  for _, m in l.matches {
+    if m.home == team || m.away == team { push(mut out, m) }
+  }
+  return out
+}
+
+// Carry out a command that changes something, and return the answer.
+fn apply(mut l: League, c: Command) -> str fails {
+  if c.verb == "team" {
+    if contains(l.teams, c.words[0]) { fail "exists" }
+    push(mut l.teams, c.words[0])
+  } else if c.verb == "result" {
+    let sc = score(c.words[2])?
+    let home = team_of(l, c.words[0])?
+    let away = team_of(l, c.words[1])?
+    if home == away { fail "same" }
+    let k = match_key(home, away)
+    if contains(l.matches, k) { fail "played" }
+    l.matches[k] = Match { home: home, away: away, home_goals: sc.home, away_goals: sc.away }
+  } else {
+    let m = match_of(l, c.words[0], c.words[1])?
+    remove(mut l.matches, match_key(m.home, m.away))
+  }
+  return "ok"
+}

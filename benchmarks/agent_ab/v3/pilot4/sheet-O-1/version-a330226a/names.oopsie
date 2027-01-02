@@ -1,0 +1,37 @@
+// The names of cells: A1 to Z99.
+
+struct Cell {
+  row: int,
+  column: int,
+}
+
+fn cell_name(c: Cell) -> str {
+  return f"{chr(64 + c.column)}{c.row}"
+}
+
+fn cell_col(c: Cell) -> int { return c.column }
+fn cell_row(c: Cell) -> int { return c.row }
+
+fn cell(text: str) -> Cell fails {
+  if len(text) < 2 || len(text) > 3 { fail "cell" }
+  let col = code(text, 0)
+  if col < 'A' || col > 'Z' { fail "cell" }
+  let row_str = slice(text, 1, len(text))
+  if code(row_str, 0) == '0' { fail "cell" }
+  for i in 0..len(row_str) {
+    let c = code(row_str, i)
+    if c < '0' || c > '9' { fail "cell" }
+  }
+  return Cell { row: parse_int(row_str) ?? 0, column: col - 64 }
+}
+
+// All cells between two corners.
+fn area(a: Cell, b: Cell) -> [Cell] {
+  var out: [Cell] = []
+  for r in min(a.row, b.row)..max(a.row, b.row) + 1 {
+    for c in min(a.column, b.column)..max(a.column, b.column) + 1 {
+      push(mut out, Cell { row: r, column: c })
+    }
+  }
+  return out
+}

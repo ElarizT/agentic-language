@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 
 from command import Refused
 
-CLEANING = 15               # minutes between the bookings of different people
+CLEANING = 15               # minutes between the bookings of two people
 
 
 @dataclass(frozen=True)
@@ -31,10 +31,8 @@ class Room:
     rate: int               # cents for half an hour
     bookings: "list[Booking]" = field(default_factory=list)
 
-    def is_free(self, when: Slot, who: str | None, but: "Booking | None" = None) -> bool:
-        """Can `who` have the room at this time? `but` is a booking that doesn't count.
-
-        Somebody else's booking must leave time for cleaning; with `who` as None, every booking is somebody else's."""
+    def is_free(self, when: Slot, who: str | None = None, but: "Booking | None" = None) -> bool:
+        """Can `who` have the room at this time, leaving the booking `but` aside? Without `who`: can anybody?"""
         return not any(b.when.meets(when, 0 if b.who == who else CLEANING) for b in self.bookings if b is not but)
 
 
@@ -69,5 +67,5 @@ class Plan:
         self.rooms[name] = Room(name, seats, rate)
 
     def free(self, when: Slot, seats: int, who: str | None = None) -> list[Room]:
-        """The rooms that have enough seats and are free for `who`, or for everybody."""
+        """The rooms that have enough seats and are free for `who`, or without `who` for everybody."""
         return [r for r in self.rooms.values() if r.seats >= seats and r.is_free(when, who)]

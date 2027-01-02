@@ -4,7 +4,7 @@ use "plan.oopsie"
 use "price.oopsie"
 
 fn book(mut p: Plan, who: str, r: Room, when: Slot) -> str fails {
-  if !is_free(p, r.name, who, when, 0) { fail "taken" }
+  if !is_free(p, r.name, when, who, 0) { fail "taken" }
   p.made += 1
   let cost = price(r, when)
   let b = Booking { number: p.made, who: who, room: r.name, when: when, price: cost }
@@ -12,9 +12,9 @@ fn book(mut p: Plan, who: str, r: Room, when: Slot) -> str fails {
   return f"booking {b.number}: {r.name}, {euros(b.price)}"
 }
 
-// Book the free room with the fewest seats that is big enough; of two with as many, the cheaper one, and then the one that was added first.
+// Book the smallest room that is big enough; of two with as many seats the cheaper one, and then the one that was added first.
 fn find(mut p: Plan, who: str, seats: int, when: Slot) -> str fails {
-  let rs = free_rooms(p, who, when, seats)
+  let rs = free_rooms(p, when, who, seats)
   if len(rs) == 0 { fail "none" }
   var best = rs[0]
   for i in 1..len(rs) {
@@ -29,7 +29,7 @@ fn find(mut p: Plan, who: str, seats: int, when: Slot) -> str fails {
 // The same room at another time.
 fn move(mut p: Plan, n: int, when: Slot) -> str fails {
   var b = booking_of(p, n)?
-  if !is_free(p, b.room, b.who, when, b.number) { fail "taken" }
+  if !is_free(p, b.room, when, b.who, b.number) { fail "taken" }
   let r = room_of(p, b.room)?
   b.when = when
   b.price = max(b.price, price(r, when))

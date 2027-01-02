@@ -1,0 +1,16 @@
+{"tool": "python3", "args": "/tmp/edit.py ", "before": "117425a2", "after": "117425a2", "exit": 0, "ms": 42, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ba905d39", "after": "ba905d39", "exit": 0, "ms": 78, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ba905d39", "after": "ba905d39", "exit": 0, "ms": 85, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ba905d39", "after": "ba905d39", "exit": 0, "ms": 81, "patch": ""}
+{"tool": "mypy", "args": "--strict formula.py main.py names.py sheet.py ", "before": "ba905d39", "after": "ba905d39", "exit": 1, "ms": 2598, "patch": ""}
+{"tool": "python3", "args": "/tmp/cmp.py ", "before": "ba905d39", "after": "ba905d39", "exit": 0, "ms": 30464, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ba905d39", "after": "ba905d39", "exit": 0, "ms": 87, "patch": ""}
+{"tool": "mypy", "args": "--strict formula.py main.py names.py sheet.py ", "before": "ba905d39", "after": "ba905d39", "exit": 1, "ms": 2532, "patch": ""}
+{"tool": "python3", "args": "/tmp/cmp.py ", "before": "ba905d39", "after": "ba905d39", "exit": 1, "ms": 99, "patch": ""}
+{"tool": "python3", "args": "/tmp/area.py ", "before": "ba905d39", "after": "ba905d39", "exit": 0, "ms": 6517, "patch": ""}
+{"tool": "python3", "args": "-c print(set A1 =+^.join([1]*900)+nget A1) ", "before": "ba905d39", "after": "ba905d39", "exit": 0, "ms": 25, "patch": ""}
+{"tool": "python3", "args": "main.py ", "before": "ba905d39", "after": "ba905d39", "exit": 0, "ms": 122, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ba905d39", "after": "ba905d39", "exit": 0, "ms": 83, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ba905d39", "after": "ba905d39", "exit": 0, "ms": 102, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "ba905d39", "after": "ba905d39", "exit": 0, "ms": 90, "patch": ""}
+{"tool": "python3", "args": "/tmp/cmp.py ", "before": "ba905d39", "after": "ba905d39", "exit": 0, "ms": 22951, "patch": ""}

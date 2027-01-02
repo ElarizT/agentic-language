@@ -1,0 +1,49 @@
+// Reads the results of a league from standard input and answers questions about it.
+use "command.oopsie"
+use "league.oopsie"
+use "report.oopsie"
+
+const CHANGES: [str] = ["team", "result", "remove", "minus"]
+
+fn respond(mut l: League, line: str) -> [str] fails {
+  let c = parse(line)?
+  if contains(CHANGES, c.verb) { return [apply(mut l, c)?] }
+  return answer(l, c)?
+}
+
+fn main() uses io {
+  var league = League { teams: [], matches: {}, minus: {} }
+  while true {
+    match read_line() {
+      none => break
+      some(line) => {
+        attempt {
+          for row in respond(mut league, line)? { print(row) }
+        } else reason {
+          print(f"error: {reason}")
+        }
+      }
+    }
+  }
+}
+
+fn by_neg_direct_points(r: Record) -> int { return 0 - r.direct_points }
+
+fn by_neg_direct_diff(r: Record) -> int { return 0 - r.direct_diff }
+
+// Fills in what each team did against the teams that have as many points as it has.
+fn compare_directly(l: League, mut records: [Record]) {
+  var totals: {str: int} = {}
+  for r in records { totals[r.team] = points(r) }
+  for i in 0..len(records) {
+    let team = records[i].team
+    var between: [Match] = []
+    for m in played_by(l, team) {
+      if totals[m.home] == totals[m.away] { push(mut between, m) }
+    }
+    // without the points taken away: they have nothing to do with these matches
+    let direct = record_of(team, between)
+    records[i].direct_points = points(direct)
+    records[i].direct_diff = direct.shot - direct.got
+  }
+}

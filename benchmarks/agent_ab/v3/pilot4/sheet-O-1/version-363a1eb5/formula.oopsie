@@ -1,0 +1,165 @@
+// Reads formulas. A formula is a tree of nodes:
+// Num(n), Ref(Cell), Minus(x), Bin(op, x, y), Call(name, [arg, ...]), and Area(Cell, Cell).
+use "frac.oopsie"
+use "names.oopsie"
+
+const FUNCTIONS: [str] = ["sum", "min", "max", "avg", "count"]
+
+enum Tree {
+  Num(Frac),
+  Ref(Cell),
+  Minus(Tree),
+  Bin(str, Tree, Tree),
+  Call(str, [Tree]),
+  Area(Cell, Cell),
+}
+
+fn is_digit(c: int) -> bool { return c >= '0' && c <= '9' }
+fn is_upper(c: int) -> bool { return c >= 'A' && c <= 'Z' }
+fn is_lower(c: int) -> bool { return c >= 'a' && c <= 'z' }
+fn is_word_char(c: int) -> bool { return is_digit(c) || is_upper(c) || is_lower(c) || c == '_' }
+
+fn tokenize(raw: str) -> [str] fails {
+  let text = replace(raw, " ", "")
+  let n = len(text)
+  var out: [str] = []
+  var at = 0
+  while at < n {
+    let c = code(text, at)
+    if is_digit(c) {
+      let start = at
+      while at < n && is_digit(code(text, at)) { at += 1 }
+      if at + 1 < n && code(text, at) == '.' && is_digit(code(text, at + 1)) {
+        at += 1
+        while at < n && is_digit(code(text, at)) { at += 1 }
+      }
+      push(mut out, slice(text, start, at))
+    } else if is_upper(c) && at + 1 < n && code(text, at + 1) >= '1' && code(text, at + 1) <= '9' {
+      let start = at
+      at += 2
+      if at < n && is_digit(code(text, at)) { at += 1 }
+      if at < n && (is_word_char(code(text, at)) || code(text, at) >= 128) { fail "formula" }
+      push(mut out, slice(text, start, at))
+    } else if is_lower(c) {
+      let start = at
+      while at < n && is_lower(code(text, at)) { at += 1 }
+      push(mut out, slice(text, start, at))
+    } else if contains("-+*/^(),:", slice(text, at, at + 1)) {
+      push(mut out, slice(text, at, at + 1))
+      at += 1
+    } else {
+      fail "formula"
+    }
+  }
+  return out
+}
+
+struct Reader {
+  left: [str],
+  pos: int,
+}
+
+fn peek(r: Reader) -> str {
+  if r.pos < len(r.left) { return r.left[r.pos] }
+  return ""
+}
+
+fn take(mut r: Reader, wanted: str) -> str fails {
+  if r.pos >= len(r.left) { fail "formula" }
+  let t = r.left[r.pos]
+  if len(wanted) > 0 && t != wanted { fail "formula" }
+  r.pos += 1
+  return t
+}
+
+fn parse_sums(mut r: Reader) -> Tree fails {
+  var tree = parse_products(mut r)?
+  while peek(r) == "+" || peek(r) == "-" {
+    let op = take(mut r, "")?
+    let right = parse_products(mut r)?
+    tree = Bin(op, tree, right)
+  }
+  return tree
+}
+
+fn parse_products(mut r: Reader) -> Tree fails {
+  var tree = parse_powers(mut r)?
+  while peek(r) == "*" || peek(r) == "/" {
+    let op = take(mut r, "")?
+    let right = parse_powers(mut r)?
+    tree = Bin(op, tree, right)
+  }
+  return tree
+}
+
+fn parse_powers(mut r: Reader) -> Tree fails {
+  var tree = parse_signed(mut r)?
+  while peek(r) == "^" {
+    let op = take(mut r, "")?
+    let right = parse_signed(mut r)?
+    tree = Bin(op, tree, right)
+  }
+  return tree
+}
+
+fn parse_signed(mut r: Reader) -> Tree fails {
+  if peek(r) == "-" {
+    let _ = take(mut r, "")?
+    return Minus(parse_signed(mut r)?)
+  }
+  return parse_one(mut r)?
+}
+
+fn parse_arg(mut r: Reader) -> Tree fails {
+  if r.pos + 1 < len(r.left) && r.left[r.pos + 1] == ":" {
+    let a = take(mut r, "")?
+    let _ = take(mut r, ":")?
+    let b = take(mut r, "")?
+    return Area(cell(a)?, cell(b)?)
+  }
+  return parse_sums(mut r)?
+}
+
+fn parse_one(mut r: Reader) -> Tree fails {
+  let t = take(mut r, "")?
+  let c = code(t, 0)
+  if is_digit(c) { return Num(frac_parse(t)) }
+  if is_upper(c) { return Ref(cell(t)?) }
+  if t == "(" {
+    let tree = parse_sums(mut r)?
+    let _ = take(mut r, ")")?
+    return tree
+  }
+  if !contains(FUNCTIONS, t) { fail "formula" }
+  let _ = take(mut r, "(")?
+  var args = [parse_arg(mut r)?]
+  while peek(r) == "," {
+    let _ = take(mut r, "")?
+    push(mut args, parse_arg(mut r)?)
+  }
+  let _ = take(mut r, ")")?
+  return Call(t, args)
+}
+
+fn read_formula(text: str) -> Tree fails {
+  var r = Reader { left: tokenize(text)?, pos: 0 }
+  let tree = parse_sums(mut r)?
+  if r.pos < len(r.left) { fail "formula" }
+  return tree
+}
+
+// All cells that a formula names, from left to right; those of an area too.
+fn cells(tree: Tree) -> [Cell] {
+  match tree {
+    Num(_) => return []
+    Ref(c) => return [c]
+    Area(a, b) => return area(a, b)
+    Minus(x) => return cells(x)
+    Bin(_, x, y) => return cells(x) + cells(y)
+    Call(_, args) => {
+      var out: [Cell] = []
+      for a in args { out = out + cells(a) }
+      return out
+    }
+  }
+}

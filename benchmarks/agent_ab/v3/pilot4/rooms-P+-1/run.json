@@ -4,22 +4,22 @@
  "rep": 1,
  "model": "claude-sonnet-5-6",
  "end": "success",
- "says": "DONE: all four rule changes are in and the four existing tests pass; 20,000 random runs matched a separate model of the new rules and 20,000 matched the old code where nothing should differ (using `random`, as `hypothesis` wouldn't import and `mypy` didn't run, so types are unchecked), and I read the same-person exemption as allowing any non-overlapping gap, including 1–14 minutes.",
+ "says": "DONE: all four rule changes are in, the tests (including two new ones) pass and random comparisons agree (mypy's only error, in `main.py`, was there before), though I read the cleaning exemption as letting the same person's bookings have any gap, including 1–14 minutes, not only follow each other directly.",
  "answers": 1,
- "turns": 6,
- "seconds": 85.0,
+ "turns": 4,
+ "seconds": 63.1,
  "tokens": {
-  "in": 67280,
-  "of which cached": 52557,
-  "out": 7873
+  "in": 34703,
+  "of which cached": 24634,
+  "out": 5433
  },
- "dollars": 0.1429,
+ "dollars": 0.0971,
  "was given": {
   "tools": [
    "Bash"
   ],
   "mcp": []
  },
- "commands": 5,
+ "commands": 3,
  "never ended": []
 }

@@ -2,3 +2,13 @@ query-O-1
 query-P+-1
 rooms-P+-1
 rooms-O-1
+league-O-1
+league-P+-1
+sheet-P+-1
+sheet-O-1
+wrap-O-1
+wrap-P+-1
+query-O-2
+query-P+-2
+rooms-O-2
+rooms-P+-2

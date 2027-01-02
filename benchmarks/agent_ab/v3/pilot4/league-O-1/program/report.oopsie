@@ -1,0 +1,114 @@
+// The answers to questions. They change nothing.
+use "command.oopsie"
+use "league.oopsie"
+use "table.oopsie"
+
+fn letter(shot: int, got: int) -> str {
+  if shot > got { return "W" }
+  if shot == got { return "D" }
+  return "L"
+}
+
+fn row(p: Place) -> str {
+  let r = p.record
+  return f"{p.rank}. {r.team} {played_count(r)} {r.won}-{r.drawn}-{r.lost} {r.shot}:{r.got} {points(r)}"
+}
+
+// The last five matches of a team, the newest last.
+fn form(l: League, team: str) -> str fails {
+  let ms = played_by(l, team_of(l, team)?)
+  let start = max(0, len(ms) - 5)
+  var out = ""
+  for i in start..len(ms) {
+    let g = goals_of(ms[i], team)
+    out = out + letter(g.shot, g.got)
+  }
+  return if len(out) > 0 { out } else { "none" }
+}
+
+// How a team does at home and away, and its place.
+fn info(l: League, team: str) -> [str] fails {
+  let all = played_by(l, team_of(l, team)?)
+  var home_ms: [Match] = []
+  var away_ms: [Match] = []
+  for m in all {
+    if m.home == team { push(mut home_ms, m) } else { push(mut away_ms, m) }
+  }
+  let home = record_of(team, home_ms)
+  let away = record_of(team, away_ms)
+  let places = table(l)
+  var place = places[0]
+  for p in places {
+    if p.record.team == team { place = p }
+  }
+  return [
+    f"{team}: place {place.rank} of {len(l.teams)}, {points(place.record)} points",
+    f"home {home.won}-{home.drawn}-{home.lost} {home.shot}:{home.got}",
+    f"away {away.won}-{away.drawn}-{away.lost} {away.shot}:{away.got}",
+  ]
+}
+
+// The teams with the most goals; if it is the same number, by their names.
+fn best(l: League, n: int) -> [str] {
+  var records: [Record] = []
+  for t in l.teams { push(mut records, record_of(t, played_by(l, t))) }
+  sort_by(mut records, by_team)
+  sort_by(mut records, by_neg_shot)
+  var rows: [str] = []
+  let limit = min(n, len(records))
+  for i in 0..limit {
+    let r = records[i]
+    if r.shot > 0 { push(mut rows, f"{r.team} {r.shot}") }
+  }
+  return rows
+}
+
+// How many matches each team has still to play: everybody plays everybody else at home and away.
+fn still_open(l: League) -> [str] {
+  let total = 2 * (len(l.teams) - 1)
+  var rows: [str] = []
+  for t in l.teams {
+    let n = len(played_by(l, t))
+    if n < total { push(mut rows, f"{t} {total - n}") }
+  }
+  return rows
+}
+
+// Who is first, and how many points ahead of the next team.
+fn leader(l: League) -> str {
+  let places = table(l)
+  var first: [Record] = []
+  for p in places {
+    if points(p.record) == points(places[0].record) { push(mut first, p.record) }
+  }
+  if len(first) == 1 && len(places) > 1 {
+    return f"{first[0].team} by {points(first[0]) - points(places[1].record)}"
+  }
+  var names: [str] = []
+  for r in first { push(mut names, r.team) }
+  return join(names, " ")
+}
+
+fn answer(l: League, c: Command) -> [str] fails {
+  if c.verb == "table" {
+    var rows: [str] = []
+    for p in table(l) { push(mut rows, row(p)) }
+    return rows
+  }
+  if c.verb == "form" { return [form(l, c.words[0])?] }
+  if c.verb == "team-info" { return info(l, c.words[0])? }
+  if c.verb == "match" {
+    let m = match_of(l, c.words[0], c.words[1])?
+    return [f"{m.home} {m.home_goals}:{m.away_goals} {m.away}"]
+  }
+  if c.verb == "best" {
+    let rows = best(l, number(c.words[0], 1)?)
+    return if len(rows) > 0 { rows } else { ["none"] }
+  }
+  if c.verb == "open" {
+    let rows = still_open(l)
+    return if len(rows) > 0 { rows } else { ["none"] }
+  }
+  let top = leader(l)
+  return [if len(top) > 0 { top } else { "none" }]
+}

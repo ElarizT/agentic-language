@@ -1,0 +1,8 @@
+{"tool": "python3", "args": "- ", "before": "bf18e309", "after": "bf18e309", "exit": 0, "ms": 40, "patch": ""}
+{"tool": "python3", "args": "/tmp/cmp.py /work ", "before": "be956397", "after": "be956397", "exit": 0, "ms": 10143, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "be956397", "after": "be956397", "exit": 0, "ms": 104, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "be956397", "after": "be956397", "exit": 0, "ms": 104, "patch": ""}
+{"tool": "python3", "args": "/work/tests/../main.py ", "before": "be956397", "after": "be956397", "exit": 0, "ms": 105, "patch": ""}
+{"tool": "mypy", "args": "files.py main.py table.py values.py ", "before": "be956397", "after": "be956397", "exit": 1, "ms": 3207, "patch": ""}
+{"tool": "python3", "args": "/work/main.py ", "before": "be956397", "after": "be956397", "exit": 0, "ms": 80, "patch": ""}
+{"tool": "mypy", "args": "--cache-dir=/tmp/mc files.py main.py table.py values.py ", "before": "be956397", "after": "be956397", "exit": 1, "ms": 2834, "patch": ""}

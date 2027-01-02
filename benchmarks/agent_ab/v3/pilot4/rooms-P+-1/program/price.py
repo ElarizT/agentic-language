@@ -11,11 +11,11 @@ def halves(when: Slot) -> int:
 
 
 def price(room: Room, when: Slot) -> int:
-    """In cents, rounded up. Half hours in the evening or at the weekend cost half as much again."""
-    count = halves(when)
-    weekend = when.day % 7 in (6, 0)        # day 1 is a Monday
-    dear = sum(weekend or when.start + i * HALF >= EVENING for i in range(count))
-    return ((2 * count + dear) * room.rate + 1) // 2
+    """In cents, rounded up. Half hours in the evening or at a weekend cost half as much again."""
+    weekend = (when.day - 1) % 7 >= 5       # day 1 is a Monday
+    dear = sum(weekend or when.start + i * HALF >= EVENING for i in range(halves(when)))
+    half_cents = (2 * halves(when) + dear) * room.rate
+    return (half_cents + 1) // 2
 
 
 def euros(cents: int) -> str:
