@@ -141,6 +141,14 @@ def run_toolchain_suite(oopsie, cc):
         subprocess.run([oopsie, "build", single, "-o", exe1], check=True, stdout=subprocess.DEVNULL, env=env1)
         tc["build_single_cold_ms"] = (time.perf_counter() - t0) * 1000.0
 
+        # Cold program rebuild with cached runtime object (rt-*.o kept)
+        for f in os.listdir(os.path.join(cache1, "oopsie")):
+            if not f.startswith("rt-"):
+                os.remove(os.path.join(cache1, "oopsie", f))
+        t0 = time.perf_counter()
+        subprocess.run([oopsie, "build", single, "-o", exe1], check=True, stdout=subprocess.DEVNULL, env=env1)
+        tc["build_single_rebuild_ms"] = (time.perf_counter() - t0) * 1000.0
+
         t0 = time.perf_counter()
         subprocess.run([oopsie, "build", single, "-o", exe1], check=True, stdout=subprocess.DEVNULL, env=env1)
         tc["build_single_warm_ms"] = (time.perf_counter() - t0) * 1000.0
@@ -162,6 +170,13 @@ def run_toolchain_suite(oopsie, cc):
             t0 = time.perf_counter()
             subprocess.run([oopsie, "build", main_f, "-o", exe2], check=True, stdout=subprocess.DEVNULL, env=env2)
             tc["build_sheet_cold_ms"] = (time.perf_counter() - t0) * 1000.0
+
+            for f in os.listdir(os.path.join(cache2, "oopsie")):
+                if not f.startswith("rt-"):
+                    os.remove(os.path.join(cache2, "oopsie", f))
+            t0 = time.perf_counter()
+            subprocess.run([oopsie, "build", main_f, "-o", exe2], check=True, stdout=subprocess.DEVNULL, env=env2)
+            tc["build_sheet_rebuild_ms"] = (time.perf_counter() - t0) * 1000.0
 
             t0 = time.perf_counter()
             subprocess.run([oopsie, "build", main_f, "-o", exe2], check=True, stdout=subprocess.DEVNULL, env=env2)
